@@ -14,6 +14,12 @@
  *     из режима. Выключение режима — выход из полноэкранного, если мы в него входили.
  *   Хранение: localStorage «aiustaz:quran-pages-full.v1» = { версия: 1, вкл } (в try/catch: приватный режим — до
  *   перезагрузки). При следующем открытии режим включён, но без Fullscreen API (нужно нажатие). Нативно — в памяти.
+ *
+ * Полноэкранный браузера держат «хозяева» (владелец 28.11.2026: «Экран не поворачивается… Добавь, чтобы
+ *   поворачивалось» — кнопка поворота, quran/screenRotate.ts, тоже входит в полноэкранный): 'режим' (этот модуль) и
+ *   'поворот'. войтиВПолноэкранный(кто) — синхронно из нажатия, запрос — только если ещё не полноэкранный;
+ *   отпуститьПолноэкранный(кто) — выход, когда не держит никто и входили мы. Браузер вышел сам — хозяева сброшены,
+ *   режим выключен (если держал), подписчики приВыходеИзПолноэкранного узнают об этом.
  * Без импортов кода, кроме React.
  */
 import { useSyncExternalStore } from 'react';
@@ -21,8 +27,12 @@ import { useSyncExternalStore } from 'react';
 const КЛЮЧ = 'aiustaz:quran-pages-full.v1';
 
 let сейчас: boolean | null = null;
-let браузерМы = false;
+/** Кто держит полноэкранный браузера; входилиМы — запрос делали мы (чужой полноэкранный не закрываем). */
+type Хозяин = 'режим' | 'поворот';
+const держат = new Set<Хозяин>();
+let входилиМы = false;
 const слушатели = new Set<() => void>();
+const приВыходе = new Set<() => void>();
 
 function текущий(): boolean {
   if (сейчас === null) {
@@ -41,11 +51,17 @@ type Док = { fullscreenEnabled?: boolean; fullscreenElement?: unknown; exitFu
 const док = (): Док | null => (typeof document !== 'undefined' ? (document as unknown as Док) : null);
 
 /** iPhone, iPod и iPad (в том числе iPadOS, который называет себя Macintosh, но с касанием). */
-function этоIOS(): boolean {
+export function этоIOS(): boolean {
   const н = globalThis.navigator as (Navigator & { standalone?: boolean }) | undefined;
   if (!н) return false;
   if (н.standalone !== undefined) return true;
   return /iPad|iPhone|iPod/.test(н.userAgent ?? '') || (/Macintosh/.test(н.userAgent ?? '') && (н.maxTouchPoints ?? 0) > 1);
+}
+
+/** Fullscreen API есть и разрешён (не iOS). */
+export function полноэкранныйДоступен(): boolean {
+  const д = док();
+  return !!д && !!д.fullscreenEnabled && !!д.documentElement?.requestFullscreen && !этоIOS();
 }
 
 let слушаемЭкран = false;
@@ -53,14 +69,60 @@ function слушатьЭкран(): void {
   const д = док();
   if (слушаемЭкран || !д?.addEventListener) return;
   слушаемЭкран = true;
-  // Браузер вышел из полноэкранного сам («Назад», Esc) — выходим и из режима.
+  // Браузер вышел из полноэкранного сам («Назад», Esc) — хозяева сброшены; режим, если держал, выключен.
   д.addEventListener('fullscreenchange', () => {
     if (док()?.fullscreenElement) return;
-    if (браузерМы) {
-      браузерМы = false;
-      if (текущий()) сохранить(false);
-    }
+    const былРежим = держат.has('режим');
+    const былиМы = входилиМы;
+    держат.clear();
+    входилиМы = false;
+    if (былРежим && былиМы && текущий()) сохранить(false);
+    for (const ф of [...приВыходе]) ф();
   });
+}
+
+/** Подписка на выход браузера из полноэкранного (кнопка поворота сбрасывает состояние). */
+export function приВыходеИзПолноэкранного(ф: () => void): () => void {
+  слушатьЭкран();
+  приВыходе.add(ф);
+  return () => {
+    приВыходе.delete(ф);
+  };
+}
+
+/**
+ * Войти в полноэкранный от имени хозяина — синхронно из нажатия (браузер разрешает полноэкранный только из жеста).
+ * Обещание: true — полноэкранный включён (уже был или вошли), false — нельзя или отказ (молча).
+ */
+export function войтиВПолноэкранный(кто: Хозяин): Promise<boolean> {
+  const д = док();
+  if (!д || !полноэкранныйДоступен()) return Promise.resolve(false);
+  слушатьЭкран();
+  держат.add(кто);
+  if (д.fullscreenElement) return Promise.resolve(true);
+  входилиМы = true;
+  return д.documentElement!.requestFullscreen!({ navigationUI: 'hide' }).then(
+    () => true,
+    () => {
+      держат.delete(кто);
+      if (!держат.size) входилиМы = false;
+      return false;
+    },
+  );
+}
+
+/** Хозяин больше не держит полноэкранный; не держит никто и входили мы — выход. */
+export function отпуститьПолноэкранный(кто: Хозяин): void {
+  держат.delete(кто);
+  const д = док();
+  if (держат.size || !входилиМы) return;
+  входилиМы = false;
+  if (д?.fullscreenElement && д.exitFullscreen) void д.exitFullscreen().catch(() => undefined);
+}
+
+/** Полноэкранный держит кто-то ещё, кроме этого хозяина. */
+export function полноэкранныйДержитЕщё(кто: Хозяин): boolean {
+  return !!док()?.fullscreenElement && [...держат].some((х) => х !== кто);
 }
 
 function сохранить(вкл: boolean): void {
@@ -75,29 +137,14 @@ function сохранить(вкл: boolean): void {
 }
 
 export function установитьВесьЭкранСтраниц(вкл: boolean, браузер = false): void {
-  const д = док();
-  if (вкл && браузер && д && д.fullscreenEnabled && !д.fullscreenElement && д.documentElement?.requestFullscreen && !этоIOS()) {
-    слушатьЭкран();
-    браузерМы = true;
-    // Синхронно из нажатия: браузер разрешает полноэкранный только из жеста.
-    void д.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {
-      браузерМы = false;
-    });
-  }
-  if (!вкл && браузерМы && д?.fullscreenElement && д.exitFullscreen) {
-    браузерМы = false;
-    void д.exitFullscreen().catch(() => undefined);
-  }
+  if (вкл && браузер) void войтиВПолноэкранный('режим');
+  if (!вкл) отпуститьПолноэкранный('режим');
   сохранить(вкл);
 }
 
-/** Уход с экрана суры: выйти из полноэкранного браузера (режим помним). */
+/** Уход с экрана суры: выйти из полноэкранного браузера (режим помним). Поворот отпускает сам (screenRotate). */
 export function выйтиИзПолноэкранного(): void {
-  const д = док();
-  if (браузерМы && д?.fullscreenElement && д.exitFullscreen) {
-    браузерМы = false;
-    void д.exitFullscreen().catch(() => undefined);
-  }
+  отпуститьПолноэкранный('режим');
 }
 
 function подписаться(ф: () => void): () => void {

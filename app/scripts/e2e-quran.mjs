@@ -40,6 +40,11 @@
  *      видах, связность (ширина групп с цветами = без), плашка и легенда, ночь, листание, «Ещё» (подробно — видыЧтения).
  *  10. «Страницами» (владельцы 27–28.11.2026): страница целиком, листание, плеер, альбомная, кнопки ▶/🎤, переворот;
  *      412×915 — текст до низа листа, огласовки внутри, кегль крупнее прежнего, «во весь экран» (страницыКрупноВесьЭкран).
+ *  10б. «Повернуть экран» (владелец 28.11.2026: «Экран не поворачивается… Добавь, чтобы поворачивалось»; страницыПоворот):
+ *      Fullscreen API и screen.orientation подменены в init-скрипте (вызовы записываются); кнопка в шапке и в тонкой
+ *      строке «во весь экран» — fullscreen + lock('landscape'), повторно — unlock + выход (или lock('portrait'), если
+ *      полноэкранный держит «во весь экран»); выход браузера, уход с экрана, отказ lock; альбомная 915×412 — раскладка;
+ *      без API и на iOS кнопки нет (на iOS — строка в листе вида).
  * и всё время: нет ошибок в консоли и исключений, запросов на другие адреса (кроме media с cdn.islamic.network — аудио
  * AlQuran Cloud, в тесте тоны), нарушений CSP, чужих ключей localStorage.
  * Сборка с проверкой голосом (из e2e.mjs, п. 9): коранПроверкаГолосом(браузер, папка) — «Проверить» на экране
@@ -1268,6 +1273,7 @@ export async function коранСквозной(браузер, база, { п�
   await страницыПлеерАльбом(браузер, база, адрес, страницаАятаМусхафа(папка), папкаСнимков);
   await страницыКнопкиЛистание(браузер, база, адрес, страницаАятаМусхафа(папка), папкаСнимков);
   await страницыКрупноВесьЭкран(браузер, база, адрес, страницаАятаМусхафа(папка), папкаСнимков);
+  await страницыПоворот(браузер, база, адрес, страницаАятаМусхафа(папка), папкаСнимков);
   await выборИЧтение(браузер, база, адрес);
   await подсветкаСлов(браузер, база, адрес, папка);
 
@@ -2435,6 +2441,204 @@ async function страницыКрупноВесьЭкран(браузер, б
   п2.проверить(/Amiri/i.test(позже.шрифт) && позже.прокрутка <= 1 && позже.пусто <= позже.строка, `шрифт пришёл через 2,5 с после подбора: страница ${н3} всё равно заполнена (кегль ${позже.кегль} px, под последней строкой ${Math.round(позже.пусто)} px ≤ ${позже.строка}; прежде — 19 px и ~280 px пустоты)`);
   await п2.безПроблем('шрифт позже: без ошибок');
   await м.контекст.close();
+}
+
+/** Подмена Fullscreen API и screen.orientation (init-скрипт): вызовы — в window.__поворот. */
+function подменаПоворота() {
+  const в = (window.__поворот = []);
+  let эл = null;
+  Object.defineProperty(Document.prototype, 'fullscreenElement', { configurable: true, get: () => эл });
+  Object.defineProperty(Document.prototype, 'fullscreenEnabled', { configurable: true, get: () => true });
+  Element.prototype.requestFullscreen = function () {
+    в.push('fullscreen');
+    эл = this;
+    document.dispatchEvent(new Event('fullscreenchange'));
+    return Promise.resolve();
+  };
+  Document.prototype.exitFullscreen = function () {
+    в.push('exit');
+    эл = null;
+    document.dispatchEvent(new Event('fullscreenchange'));
+    return Promise.resolve();
+  };
+  screen.orientation.lock = (о) => {
+    в.push('lock:' + о);
+    return window.__отказLock ? Promise.reject(new DOMException('нет', 'NotSupportedError')) : Promise.resolve();
+  };
+  screen.orientation.unlock = () => {
+    в.push('unlock');
+  };
+}
+
+async function страницыПоворот(браузер, база, адрес, страницаАята, папкаСнимков) {
+  console.log('\n══ «Страницами»: «Повернуть экран» (412×915 ↔ 915×412) ══');
+  const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { высота: 915, снимки: !!папкаСнимков });
+  await контекст.addInitScript(подменаПоворота);
+  await контекст.addInitScript(() => {
+    if (!localStorage.getItem('aiustaz:quran-view.v1')) localStorage.setItem('aiustaz:quran-view.v1', JSON.stringify({ версия: 1, вид: 'мусхаф', ночьЦвета: false, режим: 'страницы' }));
+  });
+  const п = помощники(стр, проблемы, 'страницы: повернуть экран', папкаСнимков);
+  const вызовы = () => стр.evaluate(() => window.__поворот.splice(0));
+  const нажат = (id) => стр.evaluate((id) => document.querySelector(`[data-testid="${id}"]`)?.getAttribute('aria-pressed'), id);
+  const полноэкранный = () => стр.evaluate(() => !!document.fullscreenElement);
+  const ждатьСтраницу = (н) => стр.waitForFunction((н) => document.querySelector('[data-testid="мусхаф-страница"]')?.getAttribute('data-page') === String(н), н, { timeout: 15000 });
+  const ждатьВид = (вид) => стр.waitForFunction((вид) => document.querySelector('[data-testid="мусхаф-страница-текст"]')?.getAttribute('data-orientation') === вид, вид, { timeout: 5000 });
+  const область = () =>
+    стр.evaluate(() => {
+      const э = document.querySelector('[data-testid="мусхаф-страница-текст"]');
+      const р = э.getBoundingClientRect();
+      return { в: э.clientHeight, всё: э.scrollHeight, ш: э.clientWidth, всёШ: э.scrollWidth, верх: э.scrollTop, лево: р.left, право: р.right, кегль: parseFloat(getComputedStyle(э.querySelector('[data-ayah]').parentElement).fontSize) };
+    });
+  const высотаЭ = (id) => стр.evaluate((id) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect().height ?? null, id);
+  const н3 = страницаАята(2, 6);
+
+  await стр.goto(адрес('#/quran/sura?n=2&a=6'));
+  await ждатьСтраницу(н3);
+  await стр.waitForFunction(() => document.querySelector('[data-testid="мусхаф-страница-текст"] [data-ayah="2:16"]'), null, { timeout: 15000 });
+  await стр.evaluate(() => document.fonts.ready);
+  await стр.waitForTimeout(700);
+  п.проверить(await п.есть('сура-повернуть'), 'API есть — в шапке кнопка «Повернуть экран» рядом с ⤢');
+  п.проверить((await п.э('сура-повернуть').getAttribute('aria-label')) === 'Повернуть экран' && (await нажат('сура-повернуть')) === 'false', 'подпись «Повернуть экран», aria-pressed=false');
+  // Шапка в две строки: название и джуз не обрезаны на 412 px.
+  const обрезано = await стр.evaluate(() => ['сура-заголовок', 'мусхаф-страница-шапка'].map((id) => { const е = document.querySelector(`[data-testid="${id}"]`); return е.scrollWidth - е.clientWidth; }));
+  п.проверить(обрезано.every((л) => л <= 1) && (await п.текстЭ('мусхаф-страница-шапка')) === 'Джуз 1', `412 px: «Сура аль-Бакара (2)» и под ним «Джуз 1» — без обрезки (${обрезано.join(', ')} px)`);
+  const книжная = await область();
+  await п.снимок('поворот-книжная');
+
+  // Нажатие: полноэкранный, затем lock('landscape').
+  await п.э('сура-повернуть').click();
+  await стр.waitForFunction(() => window.__поворот.includes('lock:landscape'), null, { timeout: 3000 });
+  п.проверить(JSON.stringify(await вызовы()) === JSON.stringify(['fullscreen', 'lock:landscape']), 'нажатие — requestFullscreen, затем screen.orientation.lock("landscape")');
+  п.проверить((await нажат('сура-повернуть')) === 'true' && (await п.э('сура-повернуть').getAttribute('aria-label')) === 'Повернуть экран обратно', 'кнопка нажата (aria-pressed), подпись «Повернуть экран обратно»');
+  // Телефон повернулся — окно 915×412: альбомная раскладка.
+  await стр.setViewportSize({ width: 915, height: 412 });
+  await ждатьВид('landscape');
+  await стр.waitForTimeout(600);
+  const альбом = await область();
+  п.проверить(альбом.кегль >= книжная.кегль, `915×412: кегль ${альбом.кегль} px ≥ книжного ${книжная.кегль} px (по ширине)`);
+  п.проверить(альбом.всё > альбом.в + 50 && альбом.всёШ <= альбом.ш + 1, `915×412: страница прокручивается по вертикали (${альбом.всё} > ${альбом.в}), по горизонтали — нет`);
+  п.проверить(альбом.лево <= 12 && 915 - альбом.право <= 12, `915×412: лист во всю ширину (${Math.round(альбом.лево)}…${Math.round(альбом.право)} px)`);
+  const [шапкаА, низА] = [await высотаЭ('сура-шапка'), await высотаЭ('мусхаф-страница-низ')];
+  п.проверить(шапкаА <= 48 && низА <= 48 && альбом.в >= 412 - 2 * 48 - 12, `915×412: шапка ${шапкаА} px и нижняя полоса ${низА} px компактны, тексту — ${альбом.в} px`);
+  п.проверить(await п.есть('сура-повернуть'), '915×412: кнопка поворота в шапке — на месте');
+  await п.безГоризонтальнойПрокрутки('915×412, «Страницами»');
+  await п.снимок('поворот-альбом');
+  // Прокрутка и листание в альбомной.
+  await стр.evaluate(() => {
+    const э = document.querySelector('[data-testid="мусхаф-страница-текст"]');
+    э.scrollTop = 200;
+  });
+  await стр.waitForTimeout(200);
+  п.проверить((await область()).верх > 0, '915×412: прокрутка внутри страницы работает');
+  await п.э('мусхаф-страница-след').click();
+  await ждатьСтраницу(н3 + 1);
+  await стр.waitForTimeout(300);
+  п.проверить((await область()).верх === 0, `915×412: «Следующая страница» — ${н3 + 1}, с начала`);
+  await п.э('мусхаф-страница-пред').click();
+  await ждатьСтраницу(н3);
+
+  // Повторное нажатие — unlock и выход из полноэкранного (его включила эта кнопка).
+  await п.э('сура-повернуть').click();
+  await стр.waitForFunction(() => window.__поворот.includes('exit'), null, { timeout: 3000 });
+  п.проверить(JSON.stringify(await вызовы()) === JSON.stringify(['unlock', 'exit']) && !(await полноэкранный()) && (await нажат('сура-повернуть')) === 'false', 'повторное нажатие — unlock() и выход из полноэкранного; кнопка отжата');
+  await стр.setViewportSize({ width: 412, height: 915 });
+  await ждатьВид('portrait');
+
+  // «Во весь экран» (⤢ держит полноэкранный): кнопка — в тонкой строке; повторно — lock('portrait'), без выхода.
+  await п.э('сура-весь-экран').click();
+  await стр.waitForFunction(() => document.querySelector('[data-testid="мусхаф-страница"]')?.getAttribute('data-full') === '1', null, { timeout: 5000 });
+  п.проверить(JSON.stringify(await вызовы()) === JSON.stringify(['fullscreen']) && (await п.есть('мусхаф-повернуть')), '⤢ — полноэкранный; в тонкой строке внизу — «Повернуть экран»');
+  const строка = await стр.evaluate(() => {
+    const к = document.querySelector('[data-testid="мусхаф-повернуть"]').getBoundingClientRect();
+    const н = document.querySelector('[data-testid="мусхаф-страница-номер"]').getBoundingClientRect();
+    const с = document.querySelector('[data-testid="сура-слушать"]')?.getBoundingClientRect();
+    return { к: { л: к.left, п: к.right, в: к.height }, н: { л: н.left, п: н.right }, с: с ? { л: с.left } : null };
+  });
+  п.проверить(строка.к.в <= 32 && строка.к.п < строка.н.л && (!строка.с || строка.н.п < строка.с.л), `тонкая строка: «Повернуть» слева (${строка.к.в} px), номер страницы, ▶ справа — не перекрываются`);
+  await п.э('мусхаф-повернуть').click();
+  await стр.waitForFunction(() => window.__поворот.includes('lock:landscape'), null, { timeout: 3000 });
+  п.проверить(JSON.stringify(await вызовы()) === JSON.stringify(['lock:landscape']) && (await нажат('мусхаф-повернуть')) === 'true', 'во весь экран: нажатие — только lock("landscape") (полноэкранный уже есть)');
+  await п.э('мусхаф-повернуть').click();
+  await стр.waitForFunction(() => window.__поворот.includes('lock:portrait'), null, { timeout: 3000 });
+  п.проверить(JSON.stringify(await вызовы()) === JSON.stringify(['unlock', 'lock:portrait']) && (await полноэкранный()) && (await нажат('мусхаф-повернуть')) === 'false', 'повторно — unlock() и lock("portrait"); полноэкранный остаётся (его держит «во весь экран»)');
+  // Браузер вышел из полноэкранного сам («Назад») — кнопка отжата, ориентация разблокирована, панели вернулись.
+  await п.э('мусхаф-повернуть').click();
+  await стр.waitForFunction(() => window.__поворот.includes('lock:landscape'), null, { timeout: 3000 });
+  await вызовы();
+  await стр.evaluate(() => document.exitFullscreen());
+  await стр.waitForFunction(() => document.querySelector('[data-testid="мусхаф-страница"]')?.getAttribute('data-full') === '0', null, { timeout: 5000 });
+  п.проверить(JSON.stringify(await вызовы()) === JSON.stringify(['exit', 'unlock']) && (await нажат('сура-повернуть')) === 'false', 'выход браузера из полноэкранного — unlock(), кнопка отжата, панели вернулись');
+
+  // Уход с экрана повёрнутым — ориентация разблокирована, полноэкранный закрыт.
+  await п.э('сура-повернуть').click();
+  await стр.waitForFunction(() => window.__поворот.includes('lock:landscape'), null, { timeout: 3000 });
+  await вызовы();
+  await п.э('сура-назад').click();
+  await стр.waitForFunction(() => !document.querySelector('[data-testid="экран-сура"]'), null, { timeout: 5000 });
+  const ушли = await вызовы();
+  п.проверить(ушли.includes('unlock') && ушли.includes('exit') && !(await полноэкранный()), `уход с экрана повёрнутым — ${ушли.join(', ')}`);
+
+  // Отказ lock (NotSupportedError) — молча: полноэкранный закрыт, кнопки больше нет.
+  await стр.goto(адрес('#/quran/sura?n=2&a=6'));
+  await ждатьСтраницу(н3);
+  await п.э('сура-повернуть').waitFor({ timeout: 5000 });
+  await стр.evaluate(() => {
+    window.__отказLock = true;
+  });
+  await вызовы();
+  await п.э('сура-повернуть').click();
+  await стр.waitForFunction(() => !document.querySelector('[data-testid="сура-повернуть"]'), null, { timeout: 3000 });
+  п.проверить(JSON.stringify(await вызовы()) === JSON.stringify(['fullscreen', 'lock:landscape', 'exit']) && !(await полноэкранный()), 'lock отказал (NotSupportedError) — без ошибки: полноэкранный закрыт, кнопка спрятана');
+  await п.безПроблем('«Повернуть экран»: без ошибок, чужих запросов и нарушений CSP');
+  await контекст.close();
+
+  // Без API (lock нет) — кнопки нет ни в шапке, ни во весь экран; в листе вида подсказки iOS нет.
+  {
+    const б = await новаяСтраница(браузер, база, { высота: 915 });
+    await б.контекст.addInitScript(() => {
+      localStorage.setItem('aiustaz:quran-view.v1', JSON.stringify({ версия: 1, вид: 'мусхаф', ночьЦвета: false, режим: 'страницы' }));
+      Object.defineProperty(ScreenOrientation.prototype, 'lock', { configurable: true, value: undefined });
+    });
+    const п2 = помощники(б.стр, б.проблемы, 'страницы: без API поворота', null);
+    await б.стр.goto(адрес('#/quran/sura?n=2&a=6'));
+    await б.стр.waitForFunction((н) => document.querySelector('[data-testid="мусхаф-страница"]')?.getAttribute('data-page') === String(н), н3, { timeout: 15000 });
+    await п2.э('сура-весь-экран').waitFor({ timeout: 5000 });
+    п2.проверить(!(await п2.есть('сура-повернуть')), 'screen.orientation.lock нет — кнопки «Повернуть экран» в шапке нет');
+    await п2.э('сура-вид').click();
+    await п2.э('сура-меню').waitFor({ timeout: 5000 });
+    п2.проверить(!(await п2.есть('поворот-подсказка-ios')), 'Android: в листе вида подсказки iOS нет');
+    await б.стр.keyboard.press('Escape');
+    await п2.э('сура-весь-экран').click();
+    await б.стр.waitForFunction(() => document.querySelector('[data-testid="мусхаф-страница"]')?.getAttribute('data-full') === '1', null, { timeout: 5000 });
+    п2.проверить(!(await п2.есть('мусхаф-повернуть')), 'во весь экран без API — кнопки в тонкой строке нет');
+    await п2.безПроблем('без API поворота: без ошибок');
+    await б.контекст.close();
+  }
+  // iPhone: кнопки нет (lock на iOS нет), в листе вида — одна строка, как повернуть самому.
+  {
+    const к = await браузер.newContext({ ...ТЕЛЕФОН(390, 844, false), userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1', locale: 'ru-RU', timezoneId: 'Asia/Almaty' });
+    await к.addInitScript(
+      ({ прогресс }) => {
+        localStorage.setItem('aiustaz:progress.v1', JSON.stringify(прогресс));
+        localStorage.setItem('aiustaz:quran-reciter-asked.v1', '1');
+        localStorage.setItem('aiustaz:quran-view.v1', JSON.stringify({ версия: 1, вид: 'мусхаф', ночьЦвета: false, режим: 'страницы' }));
+      },
+      { прогресс: ПРОГРЕСС('ru') },
+    );
+    await к.addInitScript(подменаПоворота);
+    const с = await к.newPage();
+    const пр = [];
+    с.on('pageerror', (о) => пр.push('исключение на странице: ' + о.message));
+    const п3 = помощники(с, пр, 'страницы: iPhone', null);
+    await с.goto(адрес('#/quran/sura?n=2&a=6'));
+    await п3.э('сура-весь-экран').waitFor({ timeout: 15000 });
+    п3.проверить(!(await п3.есть('сура-повернуть')), 'iPhone: кнопки «Повернуть экран» нет (даже если API подменён)');
+    await п3.э('сура-вид').click();
+    await п3.э('поворот-подсказка-ios').waitFor({ timeout: 5000 });
+    п3.проверить((await п3.текстЭ('поворот-подсказка-ios')).includes('Пункте управления'), 'iPhone: в листе вида — «…снимите блокировку поворота в Пункте управления…»');
+    п3.проверить(пр.length === 0, 'iPhone: без исключений' + (пр.length ? ': ' + пр.join('; ') : ''));
+    await к.close();
+  }
 }
 
 async function страницыПлеерАльбом(браузер, база, адрес, страницаАята, папкаСнимков) {

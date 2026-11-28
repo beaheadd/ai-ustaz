@@ -1492,6 +1492,11 @@
    "чтение": "Okumaya devam et",
    "начать": "Kur'an okumaya başla",
    "страница": "s. {н}"
+  },
+  "components/quran/RotateButton": {
+   "повернуть": "Ekranı döndür",
+   "обратно": "Ekranı geri döndür",
+   "ios": "Ekranı döndürmek için: Denetim Merkezi'nde dikey yön kilidini kapatın ve telefonu çevirin."
   }
  }
 }
