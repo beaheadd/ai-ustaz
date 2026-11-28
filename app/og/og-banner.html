@@ -3,7 +3,8 @@
      Владелец 19.11.2026: «Баннера нету. Создай. Чтобы там была информация: время намаза, Коран, хадис, ИИ-наставник
      по чтению Корана». Рендер: node app/og/render-og.mjs <выход.jpg> → JPEG.
      Владелец 28.11.2026: «Нужно баннер доработать. У нас новые функции появились!» — пункты по нынешнему приложению;
-     «проверку чтения голосом» не обещаем (её пока нет), без казахской строки (интерфейс нейтральный), цвета дизайна A.
+     без казахской строки (интерфейс нейтральный), цвета дизайна A. «Проверка чтения голосом» — да (владелец 28.11.2026:
+     «Работает — верни на баннер»).
      Правила: без лиц (значок — мечеть, полумесяц и звезда из tools/icons/make-icons.mjs),
      без текста Корана и без арабских слов, без рейтингов и наград. Шрифт — Inter (системный). -->
 <html lang="ru"><head><meta charset="utf-8">
@@ -23,10 +24,10 @@
   h1 span { color: #E3C27A; }
   .под { font-size: 38px; font-weight: 700; margin-top: 14px; line-height: 1.15; }
   .каз { font-size: 24px; margin-top: 8px; color: rgba(247,242,232,.72); }
-  .пункты { margin-top: 26px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; width: 720px; }
-  .пункт { display: flex; align-items: center; gap: 12px; background: #F5EFE2; color: #13574A; border-radius: 16px;
-           padding: 11px 16px; font-size: 25px; font-weight: 700; line-height: 1.1; }
-  .пункт svg { flex: none; width: 34px; height: 34px; }
+  .пункты { margin-top: 22px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; width: 740px; }
+  .пункт { display: flex; align-items: center; gap: 10px; white-space: nowrap; background: #F5EFE2; color: #13574A; border-radius: 16px;
+           padding: 9px 14px; font-size: 23px; font-weight: 700; line-height: 1.1; }
+  .пункт svg { flex: none; width: 32px; height: 32px; }
   .фонарь { position: absolute; right: 60px; top: 110px; width: 380px; height: 380px; }
   .низ { position: absolute; left: 68px; bottom: 36px; font-size: 28px; font-weight: 800; letter-spacing: .01em; }
   .низ span { color: rgba(247,242,232,.7); font-weight: 600; font-size: 22px; margin-left: 14px; }
@@ -56,6 +57,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="#13574A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.6-4.8-2.2-8.5-1.9v11.2c3.7-.3 6.5.3 8.5 1.9 2-1.6 4.8-2.2 8.5-1.9V5.1C16.8 4.8 14 5.4 12 7Z"/><path d="M12 7v11.2"/><path d="M6 21l6-3 6 3"/></svg>Коран и таджвид
       </div>
       <div class="пункт">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#13574A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>Проверка чтения голосом
+      </div>
+      <div class="пункт">
         <svg viewBox="0 0 24 24" fill="none" stroke="#13574A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h11a2 2 0 0 1 2 2v1h-4"/><path d="M16 7v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1h10"/><path d="M7 4a2 2 0 0 0-2 2v11"/><path d="M8.5 9h4.5M8.5 12.5h4.5"/></svg>Хадисы
       </div>
       <div class="пункт">
@@ -66,6 +70,9 @@
       </div>
       <div class="пункт">
         <svg viewBox="0 0 24 24" fill="none" stroke="#13574A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-4 4v-4H4Z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Чат AI Ustaz
+      </div>
+      <div class="пункт">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#13574A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a12 12 0 0 1 16 0"/><path d="M7 12.5a7.5 7.5 0 0 1 10 0"/><circle cx="12" cy="17" r="1.6"/><path d="M3 3l18 18"/></svg>Без интернета
       </div>
     </div>
   </div>
@@ -84,5 +91,5 @@
     <circle cx="109" cy="170" r="5" fill="url(#м-з)"/><circle cx="403" cy="170" r="5" fill="url(#м-з)"/>
     <line x1="256" y1="158" x2="256" y2="134" stroke="url(#м-з)" stroke-width="5" stroke-linecap="round"/><circle cx="256" cy="128" r="7" fill="url(#м-з)"/><path d="M230 422 V372 A26 26 0 0 1 282 372 V422 Z M170 400 V366 A12 12 0 0 1 194 366 V400 Z M318 400 V366 A12 12 0 0 1 342 366 V400 Z" fill="#0E5148"/><path d="M248 372 A8 8 0 0 1 264 372" stroke="url(#м-з)" stroke-width="3" fill="none"/></g></svg>
 
-  <div class="низ">aiustaz.pro<span>8 языков · работает без интернета</span></div>
+  <div class="низ">aiustaz.pro<span>8 языков · Android и iPhone</span></div>
 </body></html>
