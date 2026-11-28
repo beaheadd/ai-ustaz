@@ -2,6 +2,8 @@
 <!-- Баннер превью ссылки AI Ustaz (WhatsApp, Telegram и др.), 1200×630.
      Владелец 19.11.2026: «Баннера нету. Создай. Чтобы там была информация: время намаза, Коран, хадис, ИИ-наставник
      по чтению Корана». Рендер: node app/og/render-og.mjs <выход.jpg> → JPEG.
+     Владелец 28.11.2026: «Нужно баннер доработать. У нас новые функции появились!» — пункты по нынешнему приложению;
+     «проверку чтения голосом» не обещаем (её пока нет), без казахской строки (интерфейс нейтральный), цвета дизайна A.
      Правила: без лиц (значок — мечеть, полумесяц и звезда из tools/icons/make-icons.mjs),
      без текста Корана и без арабских слов, без рейтингов и наград. Шрифт — Inter (системный). -->
 <html lang="ru"><head><meta charset="utf-8">
@@ -9,7 +11,7 @@
   @font-face { font-family: 'AmiriQuran'; src: url('AMIRI_URL'); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1200px; height: 630px; }
-  body { background: #0F4C45; color: #F7F2E8; font-family: Inter, 'DejaVu Sans', sans-serif; position: relative; overflow: hidden; }
+  body { background: #13574A; color: #F7F2E8; font-family: Inter, 'DejaVu Sans', sans-serif; position: relative; overflow: hidden; }
   .фон { position: absolute; inset: 0; background:
       radial-gradient(560px 460px at 960px 300px, rgba(244,195,94,.20), transparent 70%),
       radial-gradient(800px 500px at -10% 115%, rgba(0,0,0,.28), transparent 60%); }
@@ -17,14 +19,14 @@
   .лево { position: absolute; left: 68px; top: 54px; width: 700px; }
   .метка { display: inline-block; padding: 8px 18px; border-radius: 999px; background: rgba(247,242,232,.14);
            font-size: 22px; font-weight: 600; letter-spacing: .02em; }
-  h1 { font-size: 96px; font-weight: 800; letter-spacing: -.02em; margin-top: 22px; line-height: 1; }
+  h1 { font-size: 88px; font-weight: 800; letter-spacing: -.02em; margin-top: 22px; line-height: 1; }
   h1 span { color: #E3C27A; }
-  .под { font-size: 40px; font-weight: 700; margin-top: 18px; line-height: 1.15; }
+  .под { font-size: 38px; font-weight: 700; margin-top: 14px; line-height: 1.15; }
   .каз { font-size: 24px; margin-top: 8px; color: rgba(247,242,232,.72); }
-  .пункты { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 680px; }
-  .пункт { display: flex; align-items: center; gap: 14px; background: #F7F2E8; color: #0F4C45; border-radius: 18px;
-           padding: 14px 18px; font-size: 26px; font-weight: 700; line-height: 1.1; }
-  .пункт svg { flex: none; width: 40px; height: 40px; }
+  .пункты { margin-top: 26px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; width: 720px; }
+  .пункт { display: flex; align-items: center; gap: 12px; background: #F5EFE2; color: #13574A; border-radius: 16px;
+           padding: 11px 16px; font-size: 25px; font-weight: 700; line-height: 1.1; }
+  .пункт svg { flex: none; width: 34px; height: 34px; }
   .фонарь { position: absolute; right: 60px; top: 110px; width: 380px; height: 380px; }
   .низ { position: absolute; left: 68px; bottom: 36px; font-size: 28px; font-weight: 800; letter-spacing: .01em; }
   .низ span { color: rgba(247,242,232,.7); font-weight: 600; font-size: 22px; margin-left: 14px; }
@@ -45,34 +47,25 @@
   <div class="лево">
     <div class="метка">Бесплатно · без рекламы</div>
     <h1>AI <span>Ustaz</span></h1>
-    <div class="под">ИИ-наставник по чтению Корана</div>
-    <div class="каз">Құранды дұрыс оқуды үйренеміз</div>
+    <div class="под">ИИ-наставник по исламу</div>
     <div class="пункты">
       <div class="пункт">
-        <!-- время намаза: часы и полумесяц -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="#0F4C45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M8 3.5 5.5 5.5M16 3.5l2.5 2"/>
-        </svg>Время намаза
+        <svg viewBox="0 0 24 24" fill="none" stroke="#13574A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M8 3.5 5.5 5.5M16 3.5l2.5 2"/></svg>Время намаза · кибла
       </div>
       <div class="пункт">
-        <!-- Коран: раскрытая книга на подставке -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="#0F4C45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 7c-2-1.6-4.8-2.2-8.5-1.9v11.2c3.7-.3 6.5.3 8.5 1.9 2-1.6 4.8-2.2 8.5-1.9V5.1C16.8 4.8 14 5.4 12 7Z"/>
-          <path d="M12 7v11.2"/><path d="M6 21l6-3 6 3"/>
-        </svg>Коран
+        <svg viewBox="0 0 24 24" fill="none" stroke="#13574A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.6-4.8-2.2-8.5-1.9v11.2c3.7-.3 6.5.3 8.5 1.9 2-1.6 4.8-2.2 8.5-1.9V5.1C16.8 4.8 14 5.4 12 7Z"/><path d="M12 7v11.2"/><path d="M6 21l6-3 6 3"/></svg>Коран и таджвид
       </div>
       <div class="пункт">
-        <!-- хадисы: свиток со строками -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="#0F4C45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M7 4h11a2 2 0 0 1 2 2v1h-4"/><path d="M16 7v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1h10"/>
-          <path d="M7 4a2 2 0 0 0-2 2v11"/><path d="M8.5 9h4.5M8.5 12.5h4.5"/>
-        </svg>Хадисы
+        <svg viewBox="0 0 24 24" fill="none" stroke="#13574A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h11a2 2 0 0 1 2 2v1h-4"/><path d="M16 7v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1h10"/><path d="M7 4a2 2 0 0 0-2 2v11"/><path d="M8.5 9h4.5M8.5 12.5h4.5"/></svg>Хадисы
       </div>
       <div class="пункт">
-        <!-- проверка чтения голосом: микрофон -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="#0F4C45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>
-        </svg>Проверка чтения голосом
+        <svg viewBox="0 0 24 24" fill="none" stroke="#13574A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><circle cx="12" cy="4" r="1.2"/><circle cx="18" cy="10" r="1.2"/><circle cx="6" cy="10" r="1.2"/><path d="M12 16v3M10.5 22l1.5-3 1.5 3"/></svg>Зикры и дуа
+      </div>
+      <div class="пункт">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#13574A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1.5 3h-3Z"/><path d="M10.5 7C6 9 4.5 13 5 16.5 5.5 19.5 8 21 12 21s6.5-1.5 7-4.5C19.5 13 18 9 13.5 7"/></svg>Калькулятор закята
+      </div>
+      <div class="пункт">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#13574A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-4 4v-4H4Z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Чат AI Ustaz
       </div>
     </div>
   </div>
@@ -91,5 +84,5 @@
     <circle cx="109" cy="170" r="5" fill="url(#м-з)"/><circle cx="403" cy="170" r="5" fill="url(#м-з)"/>
     <line x1="256" y1="158" x2="256" y2="134" stroke="url(#м-з)" stroke-width="5" stroke-linecap="round"/><circle cx="256" cy="128" r="7" fill="url(#м-з)"/><path d="M230 422 V372 A26 26 0 0 1 282 372 V422 Z M170 400 V366 A12 12 0 0 1 194 366 V400 Z M318 400 V366 A12 12 0 0 1 342 366 V400 Z" fill="#0E5148"/><path d="M248 372 A8 8 0 0 1 264 372" stroke="url(#м-з)" stroke-width="3" fill="none"/></g></svg>
 
-  <div class="низ">aiustaz.pro<span>Таджвид по методике «Муаллим сани»</span></div>
+  <div class="низ">aiustaz.pro<span>8 языков · работает без интернета</span></div>
 </body></html>
