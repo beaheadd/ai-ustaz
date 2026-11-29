@@ -20,7 +20,7 @@ function базаСборки(): string {
   } catch {
     // нет process — ниже значение по умолчанию
   }
-  return '/aiustaz';
+  return ''; // корень aiustaz.pro (владелец 29.11.2026: приложение на https://aiustaz.pro/, без /aiustaz)
 }
 
 export function шрифтKfgqpcГотов(): boolean {

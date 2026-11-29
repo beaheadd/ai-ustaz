@@ -111,7 +111,7 @@ function помощники(стр, проблемы, имя) {
 export async function намазСквозной(браузер, база) {
   const папка = process.env.DIST ? path.resolve(process.env.DIST) : path.join(корень, 'dist');
   const { набор, разделов } = данныеНамаза(папка);
-  const адрес = (хэш) => база + '/aiustaz/index.html' + хэш;
+  const адрес = (хэш) => база + '/index.html' + хэш;
   const номерШагов = набор.разделы.findIndex((р) => р.шаги) + 1;
   const шаги = набор.разделы[номерШагов - 1].шаги;
 

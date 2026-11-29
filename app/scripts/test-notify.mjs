@@ -9,7 +9,7 @@
  *                        (server/push.py), в данных нет координат; сохранённые настройки (кривое — по умолчанию).
  *   notify/support.ts  — где можно включить: aiustaz.pro, batr.kz, iPhone не с экрана «Домой», iOS < 16.4, Instagram.
  *   public/push-sw.js  — service worker в песочнице node:vm: push → showNotification (значки, tag, кнопки, тихое),
- *                        мусор не показывает; нажатие → окно /aiustaz/index.html#/prayer|#/qibla; fetch — только свои файлы (без сети, 27.11.2026).
+ *                        мусор не показывает; нажатие → окно /index.html#/prayer|#/qibla; fetch — только свои файлы (без сети, 27.11.2026).
  *   Тексты примера на экране = формат сервера (server/push.py ТЕКСТЫ).
  */
 import assert from 'node:assert/strict';
@@ -206,24 +206,24 @@ const данные = (объект) => ({ json: () => (typeof объект === '
   assert.ok(!/importScripts|XMLHttpRequest|indexedDB|https?:\/\//.test(кодSW.replace(/\/\*[\s\S]*?\*\//g, '')));
 });
 
-тест('SW fetch: перехватывает только свои GET в /aiustaz/ — index.html и файлы с хэшем; api, media, чужие — мимо', () => {
+тест('SW fetch: перехватывает только свои GET в / — index.html и файлы с хэшем; api, media, чужие — мимо', () => {
   const п = песочница();
   const перехвачен = (url, метод = 'GET') => {
     let да = false;
     п.обработчики.fetch({ request: { url, method: метод, mode: 'cors' }, respondWith: () => (да = true) });
     return да;
   };
-  assert.equal(перехвачен('https://aiustaz.pro/aiustaz/index.html'), true);
-  assert.equal(перехвачен('https://aiustaz.pro/aiustaz/'), true);
-  assert.equal(перехвачен('https://aiustaz.pro/aiustaz/quran/002.8ccaa993c357af391b0d.json'), true);
-  assert.equal(перехвачен('https://aiustaz.pro/aiustaz/_expo/static/js/web/index-0123456789abcdef0123456789abcdef.js'), true);
-  assert.equal(перехвачен('https://aiustaz.pro/aiustaz/hadith/ru/001.0123456789abcdef0123.json'), true);
+  assert.equal(перехвачен('https://aiustaz.pro/index.html'), true);
+  assert.equal(перехвачен('https://aiustaz.pro/'), true);
+  assert.equal(перехвачен('https://aiustaz.pro/quran/002.8ccaa993c357af391b0d.json'), true);
+  assert.equal(перехвачен('https://aiustaz.pro/_expo/static/js/web/index-0123456789abcdef0123456789abcdef.js'), true);
+  assert.equal(перехвачен('https://aiustaz.pro/hadith/ru/001.0123456789abcdef0123.json'), true);
   assert.equal(перехвачен('https://aiustaz.pro/api/push/key'), false);
-  assert.equal(перехвачен('https://aiustaz.pro/aiustaz/media/lesson.mp4'), false);
-  assert.equal(перехвачен('https://aiustaz.pro/aiustaz/privacy.html'), false);
-  assert.equal(перехвачен('https://aiustaz.pro/aiustaz/push-sw.js'), false);
+  assert.equal(перехвачен('https://aiustaz.pro/media/lesson.mp4'), false);
+  assert.equal(перехвачен('https://aiustaz.pro/privacy.html'), false);
+  assert.equal(перехвачен('https://aiustaz.pro/push-sw.js'), false);
   assert.equal(перехвачен('https://batr.kz/aiustaz/quran/002.8ccaa993c357af391b0d.json'), false);
-  assert.equal(перехвачен('https://aiustaz.pro/aiustaz/quran/002.8ccaa993c357af391b0d.json', 'POST'), false);
+  assert.equal(перехвачен('https://aiustaz.pro/quran/002.8ccaa993c357af391b0d.json', 'POST'), false);
 });
 
 const НАГРУЗКА = {
@@ -270,26 +270,26 @@ for (const [имя, ф] of Object.entries({
     assert.equal(п.показано[0].параметры.data.адрес, '#/notifications');
     assert.equal(п.показано[1].параметры.data.адрес, '#/prayer');
   },
-  'SW: нажатие — новое окно /aiustaz/index.html#/prayer; кнопка «Кибла» — #/qibla; открытое окно — фокус и переход': async () => {
+  'SW: нажатие — новое окно /index.html#/prayer; кнопка «Кибла» — #/qibla; открытое окно — фокус и переход': async () => {
     const п = песочница();
     let закрыто = 0;
     const уведомление = { data: { адрес: '#/prayer' }, close: () => (закрыто += 1) };
     let { событие, готово } = await п.ждать({ notification: уведомление, action: '' });
     п.обработчики.notificationclick(событие);
     await готово();
-    assert.deepEqual(п.открыто, ['https://aiustaz.pro/aiustaz/index.html#/prayer']);
+    assert.deepEqual(п.открыто, ['https://aiustaz.pro/index.html#/prayer']);
     ({ событие, готово } = await п.ждать({ notification: уведомление, action: 'qibla' }));
     п.обработчики.notificationclick(событие);
     await готово();
-    assert.equal(п.открыто[1], 'https://aiustaz.pro/aiustaz/index.html#/qibla');
+    assert.equal(п.открыто[1], 'https://aiustaz.pro/index.html#/qibla');
     let фокус = 0;
     const переходы = [];
-    п.окна.push({ url: 'https://aiustaz.pro/aiustaz/index.html#/', focus: async () => (фокус += 1), navigate: async (а) => переходы.push(а) });
+    п.окна.push({ url: 'https://aiustaz.pro/index.html#/', focus: async () => (фокус += 1), navigate: async (а) => переходы.push(а) });
     ({ событие, готово } = await п.ждать({ notification: уведомление, action: 'prayer' }));
     п.обработчики.notificationclick(событие);
     await готово();
     assert.equal(фокус, 1);
-    assert.deepEqual(переходы, ['https://aiustaz.pro/aiustaz/index.html#/prayer']);
+    assert.deepEqual(переходы, ['https://aiustaz.pro/index.html#/prayer']);
     assert.equal(п.открыто.length, 2, 'новое окно не открывали');
     assert.equal(закрыто, 3);
   },

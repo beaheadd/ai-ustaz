@@ -46,7 +46,7 @@ import { данныеРасписания, ключСинхронизации, �
 import { useТема } from '../theme';
 
 /** Адрес экрана на своём домене (ссылка с batr.kz — переход по нажатию, не загрузка; check-dist разрешает aiustaz.pro). */
-const АДРЕС_НА_СВОЁМ = 'https://aiustaz.pro/aiustaz/#/notifications';
+const АДРЕС_НА_СВОЁМ = 'https://aiustaz.pro/#/notifications';
 
 const СЛОВАРЬ = создатьСловарь({
   ru: {

@@ -8,12 +8,13 @@
  *     PNG-значки приложения — только в pwa/, только имена из scripts/pwa.mjs (<вид>.<md5>.png), не больше пяти,
  *     каждый ≤ 128 КБ, вместе ≤ 320 КБ, размер картинки — как в имени. В batr-world для них нужно исключение
  *     `!web/public/aiustaz/pwa/*.png` в .gitignore (без него п. 5 — предупреждение здесь; tools/release-batr.sh
- *     выкладку не пропустит). Манифест pwa/manifest.<md5>.json: ссылка в index.html, scope и start_url в /aiustaz/,
+ *     выкладку не пропустит). Манифест pwa/manifest.<md5>.json: ссылка в index.html, scope «/» и start_url /?… (id —
+ *     прежний «/aiustaz/», 29.11.2026),
  *     standalone, значки 192/512/maskable/monochrome существуют и нужного размера; apple-touch-icon 180×180.
  *  2. У всех файлов, кроме index.html, metadata.json и privacy.html, в имени есть хэш содержимого
  *     (service worker batr.kz кэширует файлы по URL навсегда); у assets/ хэш = md5 содержимого.
  *     Карт исходников (.map) в сборке нет.
- *  3. Пути в index.html (src/href) начинаются с /aiustaz/ (или data:); есть <script> бандла;
+ *  3. Пути в index.html (src/href) начинаются с «/» — корень aiustaz.pro (или data:); есть <script> бандла;
  *     есть Content-Security-Policy (scripts/after-export.mjs); нет неподставленных меток %ИМЯ%,
  *     есть <html lang="ru|kk|uz-Latn|en"> и <title>; <meta charset="utf-8"> — в первых 1024 байтах.
  *  4. Нет внешних URL http(s) в index.html и бандле, кроме разрешённых строк (ниже, с причиной)
@@ -48,8 +49,8 @@
  *     информация сохраняются… пользоваться офлайн»): push-sw.js — единственный файл без хэша кроме
  *     index.html/metadata.json/privacy.html (адрес worker'а должен быть постоянным); обработчики push,
  *     notificationclick, install, activate, fetch, message; Cache API и fetch() — только своих путей (внешних адресов,
- *     importScripts, XMLHttpRequest, indexedDB нет); ≤ 18 КБ; значки — существующие pwa/icon-192 и pwa/icon-mono-512,
- *     меток __ЗНАЧОК/__ОФЛАЙН нет; адрес списка — существующий offline/files.<хэш>.json, в нём только пути /aiustaz/
+ *     importScripts, XMLHttpRequest, indexedDB нет); ≤ 20 КБ; значки — существующие pwa/icon-192 и pwa/icon-mono-512,
+ *     меток __ЗНАЧОК/__ОФЛАЙН нет; адрес списка — существующий offline/files.<хэш>.json, в нём только пути от корня «/»
  *     существующих файлов с хэшем в имени, оболочка = все файлы _expo/, assets/, pwa/, группы покрывают quran/,
  *     fonts/, dhikr/, makharij/, makharij-index/, hadith/, prayer/, namaz/ целиком; CSP worker-src 'self' (не шире); регистрируют его
  *     app/src/offline/offline.ts и app/src/notify/push.ts (scope /aiustaz/) и только на aiustaz.pro — на batr.kz у
@@ -83,8 +84,8 @@
  *     нет; текста переводов нет в JS-чанках (только fetch); перевода на ru, kk, ar нет.
  * 19. Google Play (TWA, владелец 29.11.2026): twa/assetlinks.json — одно утверждение handle_all_urls для pro.aiustaz.app,
  *     отпечатки SHA-256 вида AB:CD:… (пустой список — предупреждение: адресная строка в приложении), других файлов в twa/
- *     нет; delete-account.html — страница «Как удалить аккаунт» для Play Console: без скриптов, CSP default-src 'none',
- *     адреса только aiustaz.pro. Оба файла — без хэша в имени (постоянные адреса для Google).
+ *     нет; privacy.html, account-delete.html, support.html — страницы для магазинов: без скриптов, CSP default-src 'none',
+ *     адреса только aiustaz.pro (и mailto:), без старого /aiustaz/. Все — без хэша в имени (постоянные адреса).
  */
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -96,7 +97,8 @@ import { ИМЯ_ЗНАЧКА, ИМЯ_МАНИФЕСТА, ОТПЕЧАТОК_SHA2
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const папка = path.resolve(корень, process.argv[2] ?? 'dist');
-const БАЗА = '/aiustaz/';
+// Корень aiustaz.pro (владелец 29.11.2026: приложение на https://aiustaz.pro/, без /aiustaz; до этого — '/aiustaz/').
+const БАЗА = '/';
 const ПУТЬ_В_BATR = 'web/public/aiustaz/';
 // Бюджет JS — все чанки вместе (сырые байты; основной чанк ≈ 880 КБ, gzip всей сборки ≈ 320 КБ).
 // 19.11.2026: 1200 → 1250 КБ — задача владельца расширила приложение (время намаза, кибла, дизайн-система,
@@ -402,9 +404,9 @@ const ЧАНК_ЯЗЫКА = /^_expo\/static\/js\/web\/lang-(ar|tr|id|ur)-[0-9a-f
 // байт (+14 092 = 13,8 КБ: JS +12 405, языковые чанки +1 687). Сборка 36105 КБ. 36094 → 36106 КБ.
 // «Повернуть экран» (владелец 28.11.2026): сборки 0827458 и этой ветки — 36 971 076 → 36 978 070 байт (+6 994 = 6,8 КБ:
 // JS +6 004, языковые чанки и список офлайн — остальное). Сборка 36111 КБ. 36106 → 36112 КБ.
-// Google Play (TWA, владелец 29.11.2026): delete-account.html 13 050 байт (ru/kk/en), twa/assetlinks.json 222, страница
-// «Нет связи» в push-sw.js +1 165: сборки dfa41b9 и этой ветки — 36 978 070 → 36 992 507 байт (+14 437 = 14,1 КБ).
-// Сборка 36126 КБ. 36112 → 36130 КБ.
+// Google Play и переезд на корень (владелец 29.11.2026): privacy.html v1.4, account-delete.html, support.html (ru/kk/en),
+// twa/assetlinks.json, страница «Нет связи» и снятие старого worker'а: сборки dfa41b9 и этой ветки — 36 978 070 →
+// 36 986 465 байт (+8 395 = 8,2 КБ). Сборка 36120 КБ. 36112 → 36130 КБ (запас на правки страниц магазинов).
 const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36130);
 
 const РАСТР = /\.(png|jpe?g|webp|gif|ico|bmp|avif|tiff?)$/i;
@@ -418,9 +420,10 @@ const ВСТРАИВАНИЕ = /youtube\.com\/embed|youtube-nocookie\.com|ytimg\
 // постоянным (браузер сверяет его при каждой проверке обновления); кэш SW batr.kz тут не мешает: на batr.kz наш worker
 // не регистрируется, а на aiustaz.pro SW сайта нет и nginx отдаёт /aiustaz/ с no-cache. Что внутри — п. 10 ниже
 // (с 27.11.2026 он же держит приложение без сети: кэширует только свои файлы с хэшем в имени, index.html — сеть, иначе копия).
-// twa/assetlinks.json и delete-account.html (владелец 29.11.2026: «сначала Google Play») — постоянные адреса для Google:
-// nginx aiustaz.pro отдаёт первый как /.well-known/assetlinks.json, второй — ссылка «Удаление аккаунта» в Play Console.
-const БЕЗ_ХЭША = new Set(['index.html', 'metadata.json', 'privacy.html', 'push-sw.js', 'delete-account.html', 'twa/assetlinks.json']);
+// twa/assetlinks.json, account-delete.html, support.html (владелец 29.11.2026: «сначала Google Play») — постоянные адреса
+// для магазинов: nginx aiustaz.pro отдаёт первый как /.well-known/assetlinks.json; страницы — «Удаление аккаунта» и
+// «Поддержка» в Play Console / App Store Connect.
+const БЕЗ_ХЭША = new Set(['index.html', 'metadata.json', 'privacy.html', 'push-sw.js', 'account-delete.html', 'support.html', 'twa/assetlinks.json']);
 const ХЭШ_В_ИМЕНИ = /[.-]([0-9a-f]{20,})\.[a-z0-9]+$/i;
 
 /** Разрешённые URL-строки в коде зависимостей: префикс → почему это не запрос. */
@@ -493,10 +496,10 @@ for (const с of ссылки) {
   if (!с.startsWith(БАЗА)) ошибка(`путь в index.html не от ${БАЗА}: ${с}`);
   else if (!файлы.some((ф) => БАЗА + ф.отн === с.split(/[?#]/)[0])) ошибка(`index.html ссылается на несуществующий файл: ${с}`);
 }
-if (!/<script[^>]+src="\/aiustaz\/_expo\/static\/js\/web\/index-[0-9a-f]+\.js"/i.test(html)) ошибка('в index.html нет <script> основного бандла /aiustaz/_expo/static/js/web/index-<хэш>.js');
+if (!/<script[^>]+src="\/_expo\/static\/js\/web\/index-[0-9a-f]+\.js"/i.test(html)) ошибка('в index.html нет <script> основного бандла /_expo/static/js/web/index-<хэш>.js');
 if (!html.includes('http-equiv="Content-Security-Policy"')) ошибка('в index.html нет CSP (запускать сборку через npm run export:web)');
 // Значок вкладки — только встроенный SVG; PNG — только apple-touch-icon из pwa/ (ниже, п. 1, исключение 19.11.2026).
-if (/<link[^>]+rel="(?:shortcut )?icon"[^>]+href="\/aiustaz\/[^"]+\.(png|ico)"/i.test(html)) ошибка('растровый значок вкладки в index.html');
+if (/<link[^>]+rel="(?:shortcut )?icon"[^>]+href="\/[^"]+\.(png|ico)"/i.test(html)) ошибка('растровый значок вкладки в index.html');
 for (const м of html.matchAll(/%[A-Z_]+%/g)) ошибка(`неподставленная метка шаблона в index.html: ${м[0]}`);
 {
   // Кодировку браузер ищет в первых 1024 байтах (если сервер не прислал charset) — иначе кириллица в чанках «поедет».
@@ -524,7 +527,7 @@ const pwaЗначки = {};
     if (!png || ширина !== нужно || высота !== нужно) ошибка(`значок ${отн}: нужен PNG ${нужно}×${нужно}, а это ${png ? ширина + '×' + высота : 'не PNG'}`);
     if (crypto.createHash('md5').update(байты).digest('hex') !== м[2]) ошибка(`хэш в имени значка не совпадает с md5 содержимого: ${отн}`);
     if (pwaЗначки[м[1]]) ошибка(`два значка ${м[1]} в ${ПАПКА_PWA}/`);
-    pwaЗначки[м[1]] = '/aiustaz/' + отн;
+    pwaЗначки[м[1]] = БАЗА + отн;
   }
   if (сумма > ПРЕДЕЛ_ЗНАЧКОВ) ошибка(`значки PWA вместе ${кбЗначков(сумма)} КБ — больше ${ПРЕДЕЛ_ЗНАЧКОВ / 1024} КБ`);
   for (const з of ЗНАЧКИ_PWA) if (!pwaЗначки[з.вид]) ошибка(`нет значка ${з.вид} в ${ПАПКА_PWA}/ (node tools/icons/make-icons.mjs)`);
@@ -532,7 +535,7 @@ const pwaЗначки = {};
   if (манифесты.length !== 1) ошибка(`в ${ПАПКА_PWA}/ должен быть ровно один manifest.<md5>.json, найдено ${манифесты.length}`);
   else {
     const м = манифесты[0];
-    if (!html.includes(`<link rel="manifest" href="/aiustaz/${м.отн}"`)) ошибка(`index.html не ссылается на манифест /aiustaz/${м.отн}`);
+    if (!html.includes(`<link rel="manifest" href="${БАЗА}${м.отн}"`)) ошибка(`index.html не ссылается на манифест ${БАЗА}${м.отн}`);
     let ман = null;
     try {
       ман = JSON.parse(fs.readFileSync(м.абс, 'utf8'));
@@ -540,7 +543,8 @@ const pwaЗначки = {};
       ошибка(`манифест ${м.отн} — не JSON: ${е.message}`);
     }
     if (ман) {
-      if (ман.scope !== '/aiustaz/' || !String(ман.start_url).startsWith('/aiustaz/') || ман.id !== '/aiustaz/') ошибка('манифест: scope, id и start_url — в /aiustaz/');
+      // id — прежний «/aiustaz/» (то же установленное приложение), scope и start_url — корень (29.11.2026).
+      if (ман.scope !== БАЗА || !String(ман.start_url).startsWith(БАЗА + '?') || ман.id !== '/aiustaz/') ошибка('манифест: scope «/», start_url /?…, id «/aiustaz/» (прежний — то же установленное приложение)');
       if (ман.display !== 'standalone') ошибка('манифест: display standalone');
       if (!ман.name || !ман.short_name) ошибка('манифест: нет name/short_name');
       for (const з of ЗНАЧКИ_PWA.filter((з) => з.purpose)) {
@@ -770,37 +774,37 @@ let строкаSW = 'нет push-sw.js';
   else {
     const текст = fs.readFileSync(путь, 'utf8');
     const код = текст.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-    // 16 → 18 КБ (29.11.2026): встроенная страница «Нет связи» для первого запуска TWA без сети.
-    if (fs.statSync(путь).size > 18 * 1024) ошибка('push-sw.js больше 18 КБ — в нём только уведомления и кэш своих файлов');
+    // 16 → 20 КБ (29.11.2026): страница «Нет связи» для первого запуска TWA без сети и переезд на корень.
+    if (fs.statSync(путь).size > 20 * 1024) ошибка('push-sw.js больше 20 КБ — в нём только уведомления и кэш своих файлов');
     if (/importScripts|XMLHttpRequest|indexedDB|https?:\/\//.test(код)) ошибка('push-sw.js: импорт, XHR, IndexedDB или внешние адреса — нельзя');
     if (/__ЗНАЧОК|__ОФЛАЙН/.test(текст)) ошибка('push-sw.js: не подставлены значки или список офлайн (__ЗНАЧОК__, __ОФЛАЙН__) — запускать сборку через npm run export:web');
-    const значки = [...текст.matchAll(/'\/aiustaz\/(pwa\/[^']+\.png)'/g)].map((м) => м[1]);
+    const значки = [...текст.matchAll(/'\/(pwa\/[^']+\.png)'/g)].map((м) => м[1]);
     if (значки.length !== 2 || !значки.every((з) => файлы.some((ф) => ф.отн === з)) || !значки.some((з) => з.startsWith('pwa/icon-192.')) || !значки.some((з) => з.startsWith('pwa/icon-mono-512.')))
       ошибка(`push-sw.js: значки должны быть существующими pwa/icon-192 и pwa/icon-mono-512 (сейчас: ${значки.join(', ') || 'нет'})`);
     for (const соб of ['push', 'notificationclick', 'install', 'activate', 'fetch', 'message']) if (!new RegExp(`addEventListener\\(\\s*'${соб}'`).test(код)) ошибка(`push-sw.js: нет обработчика ${соб}`);
     // Список файлов без сети (offline/files.<хэш>.json, scripts/after-export.mjs п. 7).
-    const списокSW = текст.match(/'\/aiustaz\/(offline\/files\.[0-9a-f]{20}\.json)'/)?.[1];
+    const списокSW = текст.match(/'\/(offline\/files\.[0-9a-f]{20}\.json)'/)?.[1];
     const списки = файлы.filter((ф) => ф.отн.startsWith('offline/'));
     let строкаОфлайн = 'нет списка';
     if (!списокSW || !файлы.some((ф) => ф.отн === списокSW)) ошибка(`push-sw.js: нет существующего offline/files.<хэш>.json (сейчас: ${списокSW ?? 'нет'})`);
     else if (списки.length !== 1) ошибка(`в offline/ должен быть ровно один список, найдено ${списки.length}`);
     else {
       const список = JSON.parse(fs.readFileSync(path.join(папка, списокSW), 'utf8'));
-      const есть = new Set(файлы.map((ф) => '/aiustaz/' + ф.отн));
+      const есть = new Set(файлы.map((ф) => БАЗА + ф.отн));
       const все = [...(список.оболочка ?? []), ...Object.values(список.группы ?? {}).flatMap((г) => г.файлы ?? [])];
       for (const а of все) {
-        if (typeof а !== 'string' || !а.startsWith('/aiustaz/')) ошибка(`offline: путь не от /aiustaz/: ${а}`);
+        if (typeof а !== 'string' || !а.startsWith(БАЗА)) ошибка(`offline: путь не от ${БАЗА}: ${а}`);
         else if (!есть.has(а)) ошибка(`offline: нет файла ${а}`);
         else if (!ХЭШ_В_ИМЕНИ.test(а)) ошибка(`offline: файл без хэша в имени (нельзя кэшировать навсегда): ${а}`);
       }
       const вСписке = new Set(все);
       for (const ф of файлы) {
-        if (['_expo/', 'assets/', 'pwa/', 'quran/', 'quran-words/', 'quran-trans/', 'fonts/', 'dhikr/', 'makharij/', 'makharij-index/', 'hadith/', 'prayer/', 'namaz/'].some((н) => ф.отн.startsWith(н)) && !вСписке.has('/aiustaz/' + ф.отн))
+        if (['_expo/', 'assets/', 'pwa/', 'quran/', 'quran-words/', 'quran-trans/', 'fonts/', 'dhikr/', 'makharij/', 'makharij-index/', 'hadith/', 'prayer/', 'namaz/'].some((н) => ф.отн.startsWith(н)) && !вСписке.has(БАЗА + ф.отн))
           ошибка(`offline: файл сборки не в списке: ${ф.отн}`);
       }
       for (const г of ['коран', 'зикры', 'махраджи', 'хадисы', 'намаз', 'учимсяНамазу']) if (!список.группы?.[г]?.файлы?.length) ошибка(`offline: пустая группа «${г}»`);
       // Шрифт «Мединский мусхаф» — в группе «коран» (без сети Коран тем же шрифтом), не в оболочке (грузится лениво).
-      if (!(список.группы?.['коран']?.файлы ?? []).some((а) => а.startsWith('/aiustaz/fonts/kfgqpc-hafs-'))) ошибка('offline: шрифт fonts/kfgqpc-hafs-… не в группе «коран»');
+      if (!(список.группы?.['коран']?.файлы ?? []).some((а) => а.startsWith(БАЗА + 'fonts/kfgqpc-hafs-'))) ошибка('offline: шрифт fonts/kfgqpc-hafs-… не в группе «коран»');
       строкаОфлайн = `${списокSW}: оболочка ${список.оболочка.length}, ` + Object.entries(список.группы).map(([и, г]) => `${и} ${г.файлы.length} (${кб(г.байт)} КБ)`).join(', ');
     }
     строкаSW = `${кб(fs.statSync(путь).size)} КБ, уведомления и без сети; значки ${значки.map((з) => path.basename(з)).join(', ')}; ${строкаОфлайн}`;
@@ -1145,14 +1149,19 @@ let строкаTwa = 'нет';
     }
   }
   for (const { отн: о } of файлы) if (о.startsWith(ПАПКА_TWA + '/') && о !== отн) ошибка(`лишний файл в ${ПАПКА_TWA}/: ${о}`);
-  const удаление = path.join(папка, 'delete-account.html');
-  if (!fs.existsSync(удаление)) ошибка('нет delete-account.html (app/public) — ссылка «Удаление аккаунта» для Google Play');
-  else {
-    const html = fs.readFileSync(удаление, 'utf8');
-    if (/<script/i.test(html)) ошибка('delete-account.html: без скриптов');
-    if (!html.includes(`content="default-src 'none'`)) ошибка("delete-account.html: CSP default-src 'none'");
-    const чужие = найтиURL(html).filter((u) => !u.startsWith('https://aiustaz.pro/'));
-    if (чужие.length) ошибка('delete-account.html: только адреса aiustaz.pro: ' + чужие.join(', '));
+  // Страницы для магазинов (без скриптов, CSP default-src 'none', адреса только aiustaz.pro, кроме mailto:).
+  for (const имя of ['privacy.html', 'account-delete.html', 'support.html']) {
+    const абсС = path.join(папка, имя);
+    if (!fs.existsSync(абсС)) {
+      ошибка(`нет ${имя} (app/public) — адрес для Google Play / App Store`);
+      continue;
+    }
+    const htmlС = fs.readFileSync(абсС, 'utf8');
+    if (/<script/i.test(htmlС)) ошибка(`${имя}: без скриптов`);
+    if (!htmlС.includes(`content="default-src 'none'`)) ошибка(`${имя}: CSP default-src 'none'`);
+    const чужие = найтиURL(htmlС).filter((u) => !u.startsWith('https://aiustaz.pro/'));
+    if (чужие.length) ошибка(`${имя}: только адреса aiustaz.pro: ` + чужие.join(', '));
+    if (/aiustaz\.pro\/aiustaz\//.test(htmlС)) ошибка(`${имя}: старый адрес aiustaz.pro/aiustaz/ — с 29.11.2026 корень`);
   }
 }
 console.log(`Google Play (TWA): ${строкаTwa}`);

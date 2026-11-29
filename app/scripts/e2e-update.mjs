@@ -7,7 +7,7 @@
  *
  * Две сборки на одном адресе: A — app/dist (или DIST), B — её копия во временной папке: главный чанк переименован (новый
  * хэш в имени, как у настоящей новой сборки), after-export перезапущен с MUGALIM_COMMIT=B (метка коммита, список офлайн,
- * новые байты push-sw.js). Перед ними — переключатель (свой маленький прокси): «выпуск» = отдавать B; /aiustaz/version.json
+ * новые байты push-sw.js). Перед ними — переключатель (свой маленький прокси): «выпуск» = отдавать B; /version.json
  * отдаёт сам прокси ({ commit } — как tools/release-batr.sh). На 127.0.0.1 проверка — только с флагом «aiustaz:update-test».
  * Время — page.clock (10 минут проматываются, не ждутся).
  *   1. Вкладка без worker'а, 360×780: тот же коммит — полосы нет; запрос version.json без кэша; другой коммит и
@@ -20,6 +20,8 @@
  *   3. Без флага на 127.0.0.1 — ни одного запроса version.json; без сети — запросов нет, полосы и ошибок нет; kk-текст.
  *   4. Как на batr.kz: страницей управляет worker сайта (scope «/», статика cache-first — копия логики batr-world sw.js);
  *      version.json попал в его кэш, но следующая проверка всё равно доходит до сервера, полоса появляется, записи не копятся.
+ *   5. Переезд на корень (29.11.2026): прежняя сборка на /aiustaz/ со своим worker'ом → сервер переехал (301) → старый адрес
+ *      открывает новую сборку в «/», старый worker снят, новый — в «/», прогресс и скачанный аят на месте, без сети — из кэша.
  *   Всё время: ни ошибок в консоли (кроме сетевых без сети), ни запросов на другой адрес.
  * Запуск: node scripts/e2e-update.mjs (после npm run export:web). Из e2e.mjs — обновлениеСквозной(браузер).
  */
@@ -44,7 +46,7 @@ const ПРОГРЕСС = (язык) => ({
   уроки: { 0: { пройден: true, лучший: 1, попыток: 1, последний: '2026-11-20' } },
   дниЗанятий: ['2026-11-20'],
 });
-const ЧАНК = /\/aiustaz\/(_expo\/static\/js\/web\/index-)([0-9a-f]{32})\.js/;
+const ЧАНК = /\/(_expo\/static\/js\/web\/index-)([0-9a-f]{32})\.js/;
 const коммитИз = (html) => /<meta name="aiustaz-commit" content="([0-9a-f]+)"/.exec(html)?.[1] ?? null;
 
 /**
@@ -81,7 +83,7 @@ function собратьВторую(папкаA, коммитB) {
   fs.renameSync(path.join(папкаB, старое), path.join(папкаB, новое));
   fs.writeFileSync(файл, html.split(старое).join(новое));
   execFileSync(process.execPath, [path.join(корень, 'scripts', 'after-export.mjs'), папкаB], { env: { ...process.env, MUGALIM_COMMIT: коммитB }, stdio: 'pipe' });
-  return { папкаB, чанкA: '/aiustaz/' + старое, чанкB: '/aiustaz/' + новое };
+  return { папкаB, чанкA: '/' + старое, чанкB: '/' + новое };
 }
 
 /** Прокси перед двумя тестовыми серверами: какая сборка «на проде» и что в version.json — переключается из теста. */
@@ -91,7 +93,7 @@ async function переключатель(папкаA, папкаB) {
   const с = { сборка: 'A', версия: null, запросыВерсии: [] };
   const сервер = http.createServer((запрос, ответ) => {
     const путь = new URL(запрос.url ?? '/', 'http://локально').pathname;
-    if (путь === '/aiustaz/version.json' && с.версия) {
+    if (путь === '/version.json' && с.версия) {
       с.запросыВерсии.push({ кэш: String(запрос.headers['cache-control'] ?? ''), cookie: запрос.headers.cookie ?? '' });
       ответ.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
       ответ.end(JSON.stringify({ source: 'beaheadd/mugalim', branch: 'main', commit: с.версия, note: 'тест' }));
@@ -102,7 +104,7 @@ async function переключатель(папкаA, папкаB) {
       ответ.end(ЧУЖОЙ_SW);
       return;
     }
-    if (путь === '/aiustaz/version.json') с.запросыВерсии.push({ кэш: String(запрос.headers['cache-control'] ?? '') });
+    if (путь === '/version.json') с.запросыВерсии.push({ кэш: String(запрос.headers['cache-control'] ?? '') });
     const цель = с.сборка === 'A' ? а.порт : б.порт;
     const к = http.request({ host: '127.0.0.1', port: цель, path: запрос.url, method: запрос.method, headers: запрос.headers }, (о) => {
       ответ.writeHead(о.statusCode ?? 502, о.headers);
@@ -137,7 +139,7 @@ export async function обновлениеСквозной(браузер, { п�
   const { папкаB, чанкA, чанкB } = собратьВторую(папкаСборки, коммитB);
   const п = await переключатель(папкаСборки, папкаB);
   const база = п.адрес;
-  const адрес = (хэш) => база + '/aiustaz/index.html' + хэш;
+  const адрес = (хэш) => база + '/index.html' + хэш;
 
   async function открыть({ язык = 'ru', sw = false, свой = true, флаг = true, ширина = 360, высота = 780 } = {}) {
     // sw — разрешить worker'ы в браузере; свой — и наш push-sw.js (флаг aiustaz:sw-test; без него — как на batr.kz).
@@ -223,7 +225,7 @@ export async function обновлениеСквозной(браузер, { п�
       let было = п.с.запросыВерсии.length;
       await стр.goto(адрес('#/'));
       await стр.getByTestId('экран-главная').first().waitFor({ timeout: 20000 });
-      проверить(await ждатьЗапрос(было, стр), 'после запуска приложение спросило /aiustaz/version.json');
+      проверить(await ждатьЗапрос(было, стр), 'после запуска приложение спросило /version.json');
       проверить(/no-cache/.test(п.с.запросыВерсии.at(-1).кэш) && !п.с.запросыВерсии.at(-1).cookie, `запрос без кэша и без cookie (Cache-Control: ${п.с.запросыВерсии.at(-1).кэш})`);
       проверить((await о.метка()) === коммитA && !(await о.есть()), `тот же коммит (${коммитA.slice(0, 7)}) — полосы нет`);
 
@@ -286,7 +288,7 @@ export async function обновлениеСквозной(браузер, { п�
       await стр.goto(адрес('#/'));
       await стр.getByTestId('экран-главная').first().waitFor({ timeout: 20000 });
       await стр.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
-      const оболочка = await пока(стр, async (чанк) => !!(await (await caches.open('aiustaz-файлы-v1')).match(чанк)) && !!(await (await caches.open('aiustaz-страница-v1')).match('/aiustaz/index.html')), чанкA, 30000);
+      const оболочка = await пока(стр, async (чанк) => !!(await (await caches.open('aiustaz-файлы-v1')).match(чанк)) && !!(await (await caches.open('aiustaz-страница-v1')).match('/index.html')), чанкA, 30000);
       проверить(оболочка === true, 'worker A управляет страницей, оболочка и страница в кэше');
       await ждатьЗапрос(было, стр);
       проверить(!(await о.есть()), 'тот же коммит — полосы нет');
@@ -301,12 +303,12 @@ export async function обновлениеСквозной(браузер, { п�
       проверить(true, 'выпуск B — полоса «Вышло обновление»');
       await нажатьИДождаться(стр, 'обновление-обновить');
       проверить((await о.метка()) === коммитB && (await о.чанк()) === чанкB, `«Обновить» → сборка B (коммит ${коммитB.slice(0, 7)}, ${path.basename(чанкB)})`);
-      const списокB = /'(\/aiustaz\/offline\/files\.[0-9a-f]{20}\.json)'/.exec(fs.readFileSync(path.join(папкаB, 'push-sw.js'), 'utf8'))[1];
+      const списокB = /'(\/offline\/files\.[0-9a-f]{20}\.json)'/.exec(fs.readFileSync(path.join(папкаB, 'push-sw.js'), 'utf8'))[1];
       let новый = await пока(
         стр,
         async ([список, старый]) => {
           const ф = await caches.open('aiustaz-файлы-v1');
-          const с = await (await caches.open('aiustaz-страница-v1')).match('/aiustaz/index.html');
+          const с = await (await caches.open('aiustaz-страница-v1')).match('/index.html');
           const м = /aiustaz-commit" content="([0-9a-f]+)"/.exec(с ? await с.text() : '');
           return !!(await ф.match(список)) && !(await ф.match(старый)) && м ? м[1] : false;
         },
@@ -327,7 +329,7 @@ export async function обновлениеСквозной(браузер, { п�
           стр,
           async ([список, старый]) => {
             const ф = await caches.open('aiustaz-файлы-v1');
-            const с = await (await caches.open('aiustaz-страница-v1')).match('/aiustaz/index.html');
+            const с = await (await caches.open('aiustaz-страница-v1')).match('/index.html');
             const м = /aiustaz-commit" content="([0-9a-f]+)"/.exec(с ? await с.text() : '');
             return !!(await ф.match(список)) && !(await ф.match(старый)) && м ? м[1] : false;
           },
@@ -338,7 +340,7 @@ export async function обновлениеСквозной(браузер, { п�
       if (новый !== коммитB) {
         console.log('    отладка: ' + JSON.stringify(await стр.evaluate(async ([список, старый]) => {
           const ф = await caches.open('aiustaz-файлы-v1');
-          const с = await (await caches.open('aiustaz-страница-v1')).match('/aiustaz/index.html');
+          const с = await (await caches.open('aiustaz-страница-v1')).match('/index.html');
           const т = с ? await с.text() : '';
           const рег = await navigator.serviceWorker.getRegistration();
           return { список: !!(await ф.match(список)), старый: !!(await ф.match(старый)), метка: (/aiustaz-commit" content="([0-9a-f]+)"/.exec(т) || [])[1] || null,
@@ -412,7 +414,7 @@ export async function обновлениеСквозной(браузер, { п�
       await стр.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
       await стр.clock.fastForward(61_000);
       await вернутьсяВоВкладку(стр);
-      const вКэше = await пока(стр, async () => !!(await (await caches.open('world-v7')).match('/aiustaz/version.json')), null, 15000);
+      const вКэше = await пока(стр, async () => !!(await (await caches.open('world-v7')).match('/version.json')), null, 15000);
       проверить(вКэше && !(await о.есть()), 'worker «сайта» положил version.json (тот же коммит) в свой кэш, полосы нет');
       п.с.версия = коммитC;
       const было = п.с.запросыВерсии.length;
@@ -430,7 +432,95 @@ export async function обновлениеСквозной(браузер, { п�
     await п.закрыть();
     fs.rmSync(папкаB, { recursive: true, force: true });
   }
+  проверок += await переездСквозной(браузер, папкаСборки, проверить);
   return проверок;
+}
+
+/** Worker прежней сборки (/aiustaz/, до 29.11.2026): навигация — fetch(запрос) с откатом на копию, как старый push-sw.js. */
+const СТАРЫЙ_SW = `
+self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open('aiustaz-страница-v1').then((к) => к.add('/aiustaz/index.html'))); });
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET' || req.mode !== 'navigate') return;
+  e.respondWith(fetch(req).catch(() => caches.match('/aiustaz/index.html')));
+});
+`;
+const СТАРАЯ_СТРАНИЦА = `<!doctype html><html lang="ru"><meta charset="utf-8"><title>AI Ustaz (старая сборка)</title>
+<body><p id="старая">старая сборка /aiustaz/</p><script>
+navigator.serviceWorker.register('/aiustaz/push-sw.js', { scope: '/aiustaz/' }).then(() => navigator.serviceWorker.ready).then(() => { document.body.dataset.готово = '1'; });
+</script></body></html>`;
+
+/**
+ * 5. Переезд на корень (владелец 29.11.2026: приложение на https://aiustaz.pro/, без /aiustaz). Стоит прежняя сборка на
+ * /aiustaz/ со своим worker'ом (scope /aiustaz/), в кэше — скачанный аят, на устройстве — прогресс. Сервер переезжает
+ * (/aiustaz/… → 301 на /…): старый адрес (как ярлык установленного PWA) открывает новую сборку в корне, старый worker
+ * снят, новый — в области «/», прогресс и скачанный аят на месте, без сети приложение открывается из кэша нового worker'а.
+ * Подписка на уведомления при переезде — scripts/e2e-notify.mjs (там PushManager подменён: настоящий push без FCM не работает).
+ */
+async function переездСквозной(браузер, папкаСборки, проверить) {
+  console.log('5. Переезд с /aiustaz/ на корень: старый worker снят, новый на «/», данные на месте');
+  const старая = fs.mkdtempSync(path.join(os.tmpdir(), 'aiustaz-old-'));
+  fs.writeFileSync(path.join(старая, 'index.html'), СТАРАЯ_СТРАНИЦА);
+  fs.writeFileSync(path.join(старая, 'push-sw.js'), СТАРЫЙ_SW);
+  const с = await запуститьСервер({ порт: 0, папка: папкаСборки, стараяПапка: старая });
+  const к = await браузер.newContext({ viewport: { width: 360, height: 780 }, locale: 'ru-RU', timezoneId: 'Asia/Almaty', serviceWorkers: 'allow' });
+  try {
+    await к.addInitScript(
+      ({ прогресс }) => {
+        try {
+          localStorage.setItem('aiustaz:sw-test', '1');
+          localStorage.setItem('aiustaz:quran-reciter-asked.v1', '1');
+          if (!localStorage.getItem('aiustaz:progress.v1')) localStorage.setItem('aiustaz:progress.v1', JSON.stringify(прогресс));
+        } catch {}
+      },
+      { прогресс: ПРОГРЕСС('ru') },
+    );
+    const стр = await к.newPage();
+    const ошибки = [];
+    стр.on('pageerror', (е) => ошибки.push(String(е)));
+    стр.on('console', (м) => {
+      if (м.type() === 'error' && !/Failed to load resource|net::/.test(м.text())) ошибки.push(м.text());
+    });
+    await стр.goto(с.адрес + '/aiustaz/index.html');
+    await стр.waitForFunction(() => document.body.dataset.готово === '1', null, { timeout: 15000 });
+    const аят = '/aiustaz-audio/64/ar.alafasy/1.mp3';
+    await стр.evaluate(async (а) => (await caches.open('aiustaz-аудио-v1')).put(а, new Response('тон', { headers: { 'Content-Type': 'audio/mpeg' } })), аят);
+    const области = () => стр.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).map((р) => new URL(р.scope).pathname).sort());
+    проверить(JSON.stringify(await области()) === JSON.stringify(['/aiustaz/']), 'до переезда: worker прежней сборки в области /aiustaz/');
+
+    с.переехать();
+    await стр.goto(с.адрес + '/aiustaz/?source=pwa#/more'); // ярлык установленного PWA (старый start_url) + экран
+    await стр.getByTestId('экран-ещё').first().waitFor({ timeout: 20000 });
+    проверить((await стр.evaluate(() => location.pathname + location.search + location.hash)) === '/?source=pwa#/more', 'старый адрес /aiustaz/?source=pwa#/more → 301 → /?source=pwa#/more (сквозь старый worker), открыт «Ещё»');
+    let итог = [];
+    for (let т = 0; т < 15000; т += 200) {
+      итог = await области();
+      if (JSON.stringify(итог) === JSON.stringify(['/'])) break;
+      await стр.waitForTimeout(200);
+    }
+    проверить(JSON.stringify(итог) === JSON.stringify(['/']), `после переезда: старый worker снят, новый — в области «/» (${JSON.stringify(итог)})`);
+    const прогресс = await стр.evaluate(() => JSON.parse(localStorage.getItem('aiustaz:progress.v1') ?? 'null'));
+    проверить(прогресс?.уроки?.[0]?.пройден === true, 'прогресс (localStorage того же origin) на месте');
+    await стр.evaluate(() => navigator.serviceWorker.ready);
+    await стр.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(() => null);
+    проверить(await стр.evaluate(async (а) => !!(await (await caches.open('aiustaz-аудио-v1')).match(а)), аят), 'скачанный аят в «aiustaz-аудио-v1» на месте');
+    проверить(!(await стр.evaluate(async () => !!(await (await caches.open('aiustaz-страница-v1')).match('/aiustaz/index.html')))), 'копия старой страницы /aiustaz/index.html убрана из кэша нового worker\'а');
+    // Без сети: страница — из кэша нового worker'а (копию «/index.html» он положил при установке).
+    await стр.reload();
+    await стр.getByTestId('экран-ещё').first().waitFor({ timeout: 20000 });
+    await к.setOffline(true);
+    await стр.goto(с.адрес + '/index.html#/');
+    await стр.getByTestId('нижнее-меню').first().waitFor({ timeout: 20000 });
+    проверить(true, 'без сети новая сборка открывается из кэша worker\'а «/»');
+    await к.setOffline(false);
+    проверить(!ошибки.length, 'переезд: ошибок в консоли нет' + (ошибки.length ? ' — ' + ошибки.join(' | ') : ''));
+  } finally {
+    await к.close();
+    await с.закрыть();
+    fs.rmSync(старая, { recursive: true, force: true });
+  }
+  return 0; // проверки уже посчитаны в проверить()
 }
 
 // Запуск напрямую.

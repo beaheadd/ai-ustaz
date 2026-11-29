@@ -214,10 +214,10 @@ await тест('индекс хадисов с подменённым симво
   let режим = 'подмена';
   const получить = async (адрес) => {
     if (режим === 'нет') throw new Error('offline');
-    const текст = fs.readFileSync(path.join(корень, 'public', адрес.replace(/^\/aiustaz\//, '')), 'utf8');
+    const текст = fs.readFileSync(path.join(корень, 'public', адрес.replace(/^\//, '')), 'utf8');
     return { ok: true, status: 200, text: async () => (режим === 'подмена' ? текст.replace('Сахих', 'Сахиx') : текст), тип: 'application/json' };
   };
-  const з = создатьЗагрузчик({ база: '/aiustaz', манифест: МАНИФЕСТ_КОРАНА, получить, sha256 });
+  const з = создатьЗагрузчик({ база: '', манифест: МАНИФЕСТ_КОРАНА, получить, sha256 });
   const проверка = (с) => Л.проверитьИндекс(с, М);
   let р = await з.загрузитьФайл('хадисы:индекс', М.индекс, М.sha256Индекса, проверка);
   assert.deepEqual(р, { ок: false, причина: 'не-прошло-сверку' });

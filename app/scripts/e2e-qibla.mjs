@@ -79,7 +79,7 @@ export async function киблаСквозной(браузер, база, { с�
     });
     стр.on('pageerror', (о) => проблемы.push('исключение на странице: ' + о.message));
     if (время) await стр.clock.setFixedTime(new Date(время)); // Date — фиксированный, таймеры идут
-    await стр.goto(база + '/aiustaz/index.html#/qibla');
+    await стр.goto(база + '/index.html#/qibla');
     await стр.getByTestId('экран-кибла').first().waitFor({ timeout: 15000 });
     return { контекст, стр, проблемы };
   }

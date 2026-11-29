@@ -308,7 +308,7 @@ export function ЛистСообщения({ запрос, закрыть }: { �
                     <Кнопка
                       надпись={т('наСайт')}
                       значок="внешняя"
-                      приНажатии={() => void Linking.openURL('https://aiustaz.pro/aiustaz/' + экран)}
+                      приНажатии={() => void Linking.openURL('https://aiustaz.pro/' + экран)}
                       testID="ошибка-на-сайт"
                     />
                   </View>

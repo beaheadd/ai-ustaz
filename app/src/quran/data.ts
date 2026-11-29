@@ -2,7 +2,7 @@
  * Полный Коран для показа — загрузка в приложении (веб): индекс сур и суры по одной, с кэшем и сверкой.
  * Чистая логика и типы — src/quran/loader.ts; разбор аята на слова и знаки — src/quran/text.ts.
  *
- * Откуда: статические файлы сборки /aiustaz/quran/… (app/public/quran → dist/quran; tools/quran/build_quran.py).
+ * Откуда: статические файлы сборки /quran/… (корень aiustaz.pro, 29.11.2026) (app/public/quran → dist/quran; tools/quran/build_quran.py).
  * Текста Корана в JS-чанках нет — только манифест (manifest.generated.ts: имя и sha256 индекса). Запросы — только
  * на свой адрес (CSP connect-src 'self'), без cookie; по одной суре, когда экран её попросил.
  *
@@ -36,7 +36,7 @@ export type { АятКорана, ЗаписьСуры, ИндексСур, Пр
 
 export const ТАЙМАУТ_МС = 20000;
 
-/** baseUrl сборки ('/aiustaz' из app.json experiments.baseUrl): Expo подставляет process.env.EXPO_BASE_URL при сборке. */
+/** baseUrl сборки ('' — корень aiustaz.pro с 29.11.2026; было '/aiustaz' из app.json experiments.baseUrl): Expo подставляет process.env.EXPO_BASE_URL при сборке. */
 export function базаСборки(): string {
   try {
     const б = process.env.EXPO_BASE_URL;
@@ -44,7 +44,7 @@ export function базаСборки(): string {
   } catch {
     // нет process в среде — ниже значение по умолчанию
   }
-  return '/aiustaz';
+  return ''; // корень aiustaz.pro (владелец 29.11.2026: приложение на https://aiustaz.pro/, без /aiustaz)
 }
 
 async function получить(адрес: string): Promise<ОтветФайла> {

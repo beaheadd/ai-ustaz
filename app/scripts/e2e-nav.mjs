@@ -188,7 +188,7 @@ export async function навигацияСквозной(браузер, баз�
   {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база);
     const п = помощники(стр, проблемы, 'разделы', null);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.экран('экран-главная', '#/');
     await п.э('нижнее-меню').waitFor();
     const меню = await стр.evaluate(() => {
@@ -303,7 +303,7 @@ export async function навигацияСквозной(браузер, баз�
   {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база);
     const п = помощники(стр, проблемы, 'стек', null);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.экран('экран-главная', '#/');
     await п.э('намаз-подробнее').click();
     await п.экран('экран-намаз', '#/prayer');
@@ -382,7 +382,7 @@ export async function навигацияСквозной(браузер, баз�
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база);
     const п = помощники(стр, проблемы, 'ссылки', null);
     for (const в of ВКЛАДКИ.slice(1)) {
-      await стр.goto(база + '/aiustaz/index.html' + АДРЕСА[в]);
+      await стр.goto(база + '/index.html' + АДРЕСА[в]);
       await п.экран(ЭКРАНЫ[в], АДРЕСА[в]);
       await п.подсвечен(в, `глубокая ссылка ${АДРЕСА[в]}`);
       await стр.reload();
@@ -402,7 +402,7 @@ export async function навигацияСквозной(браузер, баз�
       ['#/prayer-city', 'экран-город', 'главная'],
     ];
     for (const [адрес, экран, вкладка] of СТАРЫЕ) {
-      await стр.goto(база + '/aiustaz/index.html' + адрес);
+      await стр.goto(база + '/index.html' + адрес);
       await п.экран(экран, адрес);
       await п.подсвечен(вкладка, `старый адрес ${адрес}`);
       п.проверить(await п.есть('кнопка-назад'), `${адрес}: подстраница — «Назад» в шапке`);
@@ -416,7 +416,7 @@ export async function навигацияСквозной(браузер, баз�
   {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база);
     const п = помощники(стр, проблемы, 'фокус', null);
-    await стр.goto(база + '/aiustaz/index.html#/course');
+    await стр.goto(база + '/index.html#/course');
     await п.экран('экран-карта', '#/course');
     await п.э('карта-урок-1').click();
     await п.экран('экран-урок', '#/lesson/1');
@@ -424,7 +424,7 @@ export async function навигацияСквозной(браузер, баз�
     await п.э('кнопка-назад').click();
     await п.экран('экран-карта', '#/course');
     п.проверить(await п.есть('нижнее-меню'), 'урок → «Назад» → «Таджвид»: меню снова видно');
-    await стр.goto(база + '/aiustaz/index.html#/lesson0');
+    await стр.goto(база + '/index.html#/lesson0');
     await п.экран('экран-урок0', '#/lesson0');
     п.проверить(!(await п.есть('нижнее-меню')), 'урок 0 (ИИ-предупреждение): меню скрыто');
     await п.безПроблем('фокусные экраны: без ошибок');
@@ -432,7 +432,7 @@ export async function навигацияСквозной(браузер, баз�
 
     const н = await новаяСтраница(браузер, база, { прогресс: null });
     const п2 = помощники(н.стр, н.проблемы, 'онбординг', null);
-    await н.стр.goto(база + '/aiustaz/index.html');
+    await н.стр.goto(база + '/index.html');
     await п2.экран('экран-онбординг', '#/onboarding');
     п2.проверить(!(await п2.есть('нижнее-меню')), 'онбординг (первый вход): меню скрыто');
     for (let n = 1; n <= 4; n++) {
@@ -457,7 +457,7 @@ export async function навигацияСквозной(браузер, баз�
     ]) {
       const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { ширина, высота: 640, язык, схема });
       const п = помощники(стр, проблемы, `${ширина} ${язык} ${схема}`, null);
-      await стр.goto(база + '/aiustaz/index.html#/hadith');
+      await стр.goto(база + '/index.html#/hadith');
       await п.экран('экран-хадисы', '#/hadith');
       const подписи = await стр.evaluate(() =>
         [...document.querySelectorAll('[data-testid^="меню-"]')].map((а) => {
@@ -503,7 +503,7 @@ export async function навигацияСквозной(браузер, баз�
   {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { клавиатура: true, ширина: 1280, высота: 800 });
     const п = помощники(стр, проблемы, 'клавиатура', null);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.экран('экран-главная', '#/');
     let вМеню = null;
     for (let i = 0; i < 80 && !вМеню; i++) {
@@ -531,7 +531,7 @@ export async function навигацияСквозной(браузер, баз�
   {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база);
     let подменено = 0;
-    await контекст.route(/\/aiustaz\/quran\/index\.[0-9a-f]+\.json$/, async (маршрут) => {
+    await контекст.route(/\/quran\/index\.[0-9a-f]+\.json$/, async (маршрут) => {
       const ответ = await маршрут.fetch();
       // Индекс сур (sha256 — в манифесте бандла): меняем одну цифру числа аятов первой суры — сверка не проходит.
       const тело = (await ответ.text()).replace(/("аятов":\s*)(\d)/, (_, н, ц) => {
@@ -541,7 +541,7 @@ export async function навигацияСквозной(браузер, баз�
       await маршрут.fulfill({ response: ответ, body: тело });
     });
     const п = помощники(стр, проблемы, 'сверка', null);
-    await стр.goto(база + '/aiustaz/index.html#/quran');
+    await стр.goto(база + '/index.html#/quran');
     await п.экран('экран-коран', '#/quran');
     await п.э('коран-нет-сверки').waitFor({ timeout: 10000 });
     п.проверить(подменено === 1, 'индекс сур подменён (одна цифра)');
@@ -558,7 +558,7 @@ export async function навигацияСквозной(браузер, баз�
   ]) {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { ширина, высота, схема: 'dark' });
     const п = помощники(стр, проблемы, `главная ${ширина}×${высота}`, null);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.экран('экран-главная', '#/');
     await п.э('карточка-намаза').waitFor();
     await стр.waitForTimeout(300);
@@ -588,9 +588,9 @@ export async function навигацияСквозной(браузер, баз�
     for (const с of случаи) {
       const { контекст, стр, проблемы } = await новаяСтраница(браузер, база);
       const п = помощники(стр, проблемы, 'двойное ' + с.что, null);
-      await стр.goto(база + '/p1');
-      await стр.goto(база + '/p2');
-      await стр.goto(база + '/aiustaz/index.html#/');
+      await стр.goto(база + '/__batr/p1');
+      await стр.goto(база + '/__batr/p2');
+      await стр.goto(база + '/index.html#/');
       await п.экран('экран-главная', '#/');
       for (const id of с.путь) {
         await п.э(id).click();
@@ -600,7 +600,7 @@ export async function навигацияСквозной(браузер, баз�
       await стр.waitForTimeout(1200);
       const итог = await состояние(стр);
       п.проверить(
-        итог.путь === '/aiustaz/index.html' && итог.экран === с.экран && итог.стек === JSON.stringify(с.стек),
+        итог.путь === '/index.html' && итог.экран === с.экран && итог.стек === JSON.stringify(с.стек),
         `двойное нажатие: ${с.что} → ${с.экран}, стек ${итог.стек}, приложение не покинуто (${итог.путь}${итог.хэш})`,
       );
       await п.безПроблем(`двойное ${с.что}: без ошибок`);
@@ -620,7 +620,7 @@ export async function навигацияСквозной(браузер, баз�
     const где = `${ширина}×${высота} ${язык}${k !== 1 ? `, текст ×${k}` : ' (масштаб страницы 200 %)'}`;
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { ширина, высота, язык });
     const п = помощники(стр, проблемы, где, null);
-    await стр.goto(база + '/aiustaz/index.html#/hadith');
+    await стр.goto(база + '/index.html#/hadith');
     await п.экран('экран-хадисы', '#/hadith');
     await стр.evaluate(() => document.fonts.ready);
     if (k !== 1) {
@@ -660,7 +660,7 @@ export async function навигацияСквозной(браузер, баз�
     const п = помощники(стр, проблемы, 'без сети', null);
     // Со «Ещё», не с главной: карточка «Продолжить» на главной (владелец 28.11.2026) сразу грузит индекс сур — тогда
     // «Коран» без сети открылся бы из кэша, а здесь проверяем именно «Нет связи».
-    await стр.goto(база + '/aiustaz/index.html#/more');
+    await стр.goto(база + '/index.html#/more');
     await п.экран('экран-ещё', '#/more');
     await контекст.setOffline(true);
     await п.э('меню-коран').click();
@@ -698,7 +698,7 @@ export async function навигацияСквозной(браузер, баз�
     // Главная успела подгрузить урок 0 и индекс сур в простое — без сети они открываются.
     const н = await новаяСтраница(браузер, база);
     const п2 = помощники(н.стр, н.проблемы, 'подгрузка', null);
-    await н.стр.goto(база + '/aiustaz/index.html#/');
+    await н.стр.goto(база + '/index.html#/');
     await п2.экран('экран-главная', '#/');
     await н.стр.clock.runFor(2500).catch(() => undefined);
     await н.стр.waitForTimeout(2500);
@@ -717,7 +717,7 @@ export async function навигацияСквозной(браузер, баз�
   {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база);
     const п = помощники(стр, проблемы, 'таджвид', null);
-    await стр.goto(база + '/aiustaz/index.html#/course');
+    await стр.goto(база + '/index.html#/course');
     await п.экран('экран-карта', '#/course');
     await п.э('карта-продолжить').waitFor({ timeout: 10000 });
     const г = await стр.evaluate(() => {
@@ -740,7 +740,7 @@ export async function навигацияСквозной(браузер, баз�
   {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { клавиатура: true, ширина: 412, высота: 800 });
     const п = помощники(стр, проблемы, 'доступность', null);
-    await стр.goto(база + '/aiustaz/index.html#/more');
+    await стр.goto(база + '/index.html#/more');
     await п.экран('экран-ещё', '#/more');
     const а = await стр.evaluate(() => {
       const атр = (id, имя) => document.querySelector(`[data-testid="${id}"]`)?.getAttribute(имя);
@@ -795,7 +795,7 @@ export async function навигацияСквозной(браузер, баз�
     ]) {
       const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { схема, снимки: true });
       const п = помощники(стр, проблемы, 'снимки ' + тема, папкаСнимков);
-      await стр.goto(база + '/aiustaz/index.html#/');
+      await стр.goto(база + '/index.html#/');
       await п.экран('экран-главная', '#/');
       await п.э('карточка-намаза').waitFor();
       for (const в of ВКЛАДКИ) {
@@ -813,7 +813,7 @@ export async function навигацияСквозной(браузер, баз�
     {
       const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { ширина: 360, высота: 640, язык: 'kk', схема: 'dark', снимки: true });
       const п = помощники(стр, проблемы, 'снимок 360 kk', папкаСнимков);
-      await стр.goto(база + '/aiustaz/index.html#/more');
+      await стр.goto(база + '/index.html#/more');
       await п.экран('экран-ещё', '#/more');
       await стр.evaluate(() => document.fonts.ready);
       await п.снимок('меню-ещё-360-kk-тёмная');

@@ -28,7 +28,7 @@
  */
 
 export const АДРЕС_САЙТА = 'https://aiustaz.pro/';
-export const АДРЕС_УСТАНОВКИ = 'https://aiustaz.pro/aiustaz/#/install';
+export const АДРЕС_УСТАНОВКИ = 'https://aiustaz.pro/#/install';
 
 export type ВидХоста = 'свой' | 'batr' | 'другой';
 export type ОС = 'android' | 'ios' | 'другая';

@@ -88,7 +88,7 @@ const СТРАНИЦА = `<!doctype html><html lang="ru"><head><meta charset="ut
 <button id="круг-113">113: 1–2 по кругу</button>
 <button id="длинный-2">2: 1–4</button>
 <button id="нет-113">113:3 (нет файла)</button>
-<script type="module" src="/aiustaz/harness.js"></script>
+<script type="module" src="/harness.js"></script>
 </body></html>`;
 
 const СТЕНД = `
@@ -146,9 +146,9 @@ const сервер = http.createServer((з, о) => {
   const адрес = new URL(з.url ?? '/', 'http://x');
   запросы.push({ путь: адрес.pathname, cookie: з.headers.cookie ?? null, range: з.headers.range ?? null, referer: з.headers.referer ?? null });
   const путь = decodeURIComponent(адрес.pathname);
-  if (путь === '/aiustaz/harness.html') return отдать(о, 200, 'text/html; charset=utf-8', СТРАНИЦА, { 'content-security-policy': ПОЛИТИКА });
-  if (путь === '/aiustaz/harness.js') return отдать(о, 200, 'application/javascript; charset=utf-8', СТЕНД);
-  const м = путь.match(/^\/aiustaz\/audio\/(core|web|texts)\.js$/);
+  if (путь === '/harness.html') return отдать(о, 200, 'text/html; charset=utf-8', СТРАНИЦА, { 'content-security-policy': ПОЛИТИКА });
+  if (путь === '/harness.js') return отдать(о, 200, 'application/javascript; charset=utf-8', СТЕНД);
+  const м = путь.match(/^\/audio\/(core|web|texts)\.js$/);
   if (м) return отдать(о, 200, 'application/javascript; charset=utf-8', МОДУЛИ[м[1]]);
   if (путь === '/aiustaz-audio/test/113003.wav' && есть113_3) return медиа(з, о, тон(0.35, 700));
   if (ФАЙЛЫ.has(путь)) return медиа(з, о, ФАЙЛЫ.get(путь));
@@ -236,7 +236,7 @@ try {
     if (!u.startsWith(ИСТОК + '/') && !u.startsWith('blob:') && !u.startsWith('data:')) чужие.push(u);
   });
   await страница.addInitScript(НАБЛЮДАТЕЛЬ);
-  await страница.goto(ИСТОК + '/aiustaz/harness.html');
+  await страница.goto(ИСТОК + '/harness.html');
   await страница.waitForSelector('body[data-готово="1"]');
   const жд = (условие, арг, мс = 20000) => страница.waitForFunction(условие, арг, { timeout: мс, polling: 50 });
 
@@ -340,7 +340,7 @@ try {
 
   await тест('модули плеера не заводят таймеров; запросов на чужие адреса нет; ошибок консоли и CSP нет', async () => {
     const таймеры = await страница.evaluate(() => window.__мс.таймеры);
-    assert.deepEqual(таймеры.filter((с) => /\/aiustaz\/(audio\/|harness)/.test(с)), []);
+    assert.deepEqual(таймеры.filter((с) => /\/(audio\/|harness)/.test(с)), []);
     assert.deepEqual(чужие, []);
     assert.deepEqual(ошибкиКонсоли, []);
   });

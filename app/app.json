@@ -15,9 +15,6 @@
       "themeColor": "#1F5E57",
       "backgroundColor": "#F6F1E7"
     },
-    "experiments": {
-      "baseUrl": "/aiustaz"
-    },
     "plugins": ["expo-font"]
   }
 }

@@ -4,12 +4,12 @@
  *
  * Назначение: перед выкладкой в batr-world/web/public/aiustaz/ пройти весь прототип v0 на двух
  * профилях — телефон (iPhone 13 из Playwright, deviceScaleFactor 1) и десктоп 1280×800:
- *   1. первый вход /aiustaz → редирект «BATR» → онбординг (4 шага: язык, место, расчёт, уведомления; 28.11.2026) → главная;
+ *   1. первый вход по старой ссылке /aiustaz → 301 на корень (29.11.2026) → онбординг (4 шага: язык, место, расчёт, уведомления; 28.11.2026) → главная;
  *   2. урок 0: ИИ-предупреждение (ar, dir=rtl + ru), запись «а — и — у» с фальшивым микрофоном →
  *      «Записали!», прослушивание, вердикта нет; урок 0 отмечен в прогрессе;
  *   3. урок 1 целиком (ответы — по content/lessons/level1/L01.json): все упражнения, итог «Урок пройден»,
  *      прогресс сохранился после перезагрузки (и виден на карте курса);
- *   4. «назад/вперёд» браузера, перезагрузка на внутреннем экране (hash), глубокая ссылка /aiustaz#/how;
+ *   4. «назад/вперёд» браузера, перезагрузка на внутреннем экране (hash), старая глубокая ссылка /aiustaz#/how → /#/how;
  *   4б. урок 2 посреди заданий: неверный ответ → «Посмотрите ещё раз» (верный не раскрыт, «Далее» закрыто),
  *       вторая ошибка → «Сравните» и «Далее»; обратная связь видна над нижней панелью; «назад» браузера →
  *       «Выйти из урока?», адрес на месте; перезагрузка → «Продолжить с задания K»; «Выйти» → карта;
@@ -411,7 +411,7 @@ async function всеУроки(браузер, база) {
   const файлы = fs.readdirSync(папка).filter((ф) => /^[LK]\d+\.json$/.test(ф)).sort((а, б) => (а[0] === б[0] ? а.localeCompare(б, 'en', { numeric: true }) : а[0] === 'L' ? -1 : 1));
   for (const ф of файлы) {
     const урок = JSON.parse(fs.readFileSync(path.join(папка, ф), 'utf8'));
-    await стр.goto(база + '/aiustaz/index.html#/lesson/' + урок.номер);
+    await стр.goto(база + '/index.html#/lesson/' + урок.номер);
     await п.э('урок-вступление').waitFor({ timeout: 15000 });
     await п.безГоризонтальнойПрокрутки(`урок ${урок.номер}, вступление`);
     await п.э('урок-начать').click();
@@ -435,7 +435,7 @@ async function онбордингЯзыкаБраузера(браузер, ба
   const стр = await контекст.newPage();
   наблюдать(стр, база, проблемы);
   const п = помощники(стр, код, проблемы);
-  await стр.goto(база + '/aiustaz');
+  await стр.goto(база + '');
   await п.э('онбординг-шаг-1').waitFor({ timeout: 20000 });
   п.проверить((await стр.evaluate(() => navigator.language)) === locale, 'navigator.language = ' + locale);
   п.проверить((await стр.evaluate(() => document.documentElement.lang)) === lang, `интерфейс сразу на языке телефона (lang=${lang})`);
@@ -452,7 +452,7 @@ async function онбордингЯзыкаБраузера(браузер, ба
   п.проверить((await п.э('намаз-блок-fajr').innerText()).includes(фаджр), `главная на языке телефона: ${фаджр}`);
   const пр = await п.прогресс();
   п.проверить(пр?.язык == null && пр?.онбордингПройден === true, 'язык не закреплён (следует за телефоном), онбординг пройден');
-  await стр.goto(база + '/aiustaz/index.html#/more');
+  await стр.goto(база + '/index.html#/more');
   await п.э('экран-ещё').waitFor();
   await стр.getByTestId('ещё-предупреждение').first().click().catch(() => {});
   await стр.waitForTimeout(300);
@@ -479,10 +479,10 @@ async function сценарийПрофиля(браузер, база, проф
   const { э, проверить, снимок } = п;
 
   // ── 1. Первый вход ──
-  console.log('1. Первый вход: /aiustaz (как из меню batr.kz) → онбординг → главная');
+  console.log('1. Первый вход: старая ссылка /aiustaz → 301 на корень (29.11.2026) → онбординг → главная');
   await стр.goto(база + '/aiustaz');
   await э('экран-онбординг').waitFor({ timeout: 20000 });
-  проверить((await стр.evaluate(() => location.pathname)) === '/aiustaz/index.html', 'редирект «BATR» → /aiustaz/index.html');
+  проверить((await стр.evaluate(() => location.pathname)) === '/', 'старая ссылка /aiustaz → 301 → корень «/»');
   проверить((await п.хэш()) === '#/onboarding', 'первый вход открывает онбординг');
   await стр.evaluate(() => document.fonts.ready);
   проверить(
@@ -566,7 +566,7 @@ async function сценарийПрофиля(браузер, база, проф
 
   // ── 3. Урок 1 целиком ──
   console.log('3. Урок 1 целиком: все упражнения → итог → прогресс после перезагрузки');
-  await стр.goto(база + '/aiustaz/index.html#/');
+  await стр.goto(база + '/index.html#/');
   await э('экран-главная').waitFor();
   await э('меню-главная').click(); // «Таджвид» — плитка главной (в центре меню с 27.11.2026 — AI Ustaz)
   await э('главная-раздел-таджвид').click();
@@ -599,7 +599,7 @@ async function сценарийПрофиля(браузер, база, проф
 
   // ── 4. Карта курса, назад/вперёд, перезагрузка внутри ──
   console.log('4. Карта курса, «назад/вперёд» браузера, перезагрузка на внутреннем экране');
-  await стр.goto(база + '/aiustaz/index.html#/');
+  await стр.goto(база + '/index.html#/');
   await э('экран-главная').waitFor();
   await э('меню-главная').click(); // «Таджвид» — плитка главной (в центре меню с 27.11.2026 — AI Ustaz)
   await э('главная-раздел-таджвид').click();
@@ -629,7 +629,7 @@ async function сценарийПрофиля(браузер, база, проф
   проверить((await п.хэш()) === '#/', '«назад» браузера → главная');
   await стр.goto(база + '/aiustaz#/how');
   await э('экран-как').waitFor({ timeout: 15000 });
-  проверить((await стр.evaluate(() => location.pathname + location.hash)) === '/aiustaz/index.html#/how', 'глубокая ссылка /aiustaz#/how через редирект «BATR»');
+  проверить((await стр.evaluate(() => location.pathname + location.hash)) === '/#/how', 'старая глубокая ссылка /aiustaz#/how → 301 → /#/how (hash сохранён)');
   await стр.goBack();
   await э('экран-главная').waitFor();
   проверить(true, '«назад» после глубокой ссылки → главная');
@@ -638,7 +638,7 @@ async function сценарийПрофиля(браузер, база, проф
   console.log('4б. Урок 2: две попытки, обратная связь видна, «назад» браузера и перезагрузка посреди урока');
   if (профиль === 'десктоп') {
     // Главная с 26.11.2026 короткая (влезает в 1280×800) — колесо проверяем на длинном экране «Таджвид».
-    await стр.goto(база + '/aiustaz/index.html#/course');
+    await стр.goto(база + '/index.html#/course');
     await э('экран-карта').waitFor();
     await стр.mouse.move(150, 500);
     await стр.mouse.wheel(0, 600);
@@ -649,7 +649,7 @@ async function сценарийПрофиля(браузер, база, проф
   const урок2 = JSON.parse(fs.readFileSync(path.resolve(корень, '..', 'content', 'lessons', 'level1', 'L02.json'), 'utf8'));
   const первыйВыбор = урок2.задания.findIndex((з) => з.тип === 'выбор' && з.вид !== 'собери' && з.варианты.length >= 3);
   проверить(первыйВыбор > 0, `в уроке 2 есть задание с выбором из 3+ вариантов (№ ${первыйВыбор + 1})`);
-  await стр.goto(база + '/aiustaz/index.html#/course');
+  await стр.goto(база + '/index.html#/course');
   await э('экран-карта').waitFor();
   await э('карта-урок-2').click();
   await э('урок-начать').click();
@@ -697,7 +697,7 @@ async function сценарийПрофиля(браузер, база, проф
   await э('экран-карта').waitFor({ timeout: 5000 });
   проверить((await п.хэш()) === '#/course', '«Выйти из урока» → карта курса');
   проверить((await стр.evaluate(() => sessionStorage.getItem('aiustaz:прохождение'))) === null, 'после выхода место урока забыто');
-  await стр.goto(база + '/aiustaz/index.html#/');
+  await стр.goto(база + '/index.html#/');
   await э('экран-главная').waitFor();
 
   // ── 5. Как объясняем, О проекте, Лицензии (раздел «Ещё» нижнего меню) ──
@@ -775,7 +775,7 @@ async function сценарийПрофиля(браузер, база, проф
   await э('урок-вступление').waitFor();
   проверить((await э('урок-начать').innerText()).includes('Сабақты бастау'), 'урок на казахском');
   await снимок('урок1-вступление-kk');
-  await стр.goto(база + '/aiustaz/index.html#/more');
+  await стр.goto(база + '/index.html#/more');
   await э('экран-ещё').waitFor();
 
   // ── 6б. Узбекский (латиница; владелец 20.11.2026) — тот же переключатель в «Ещё» ──
@@ -785,7 +785,7 @@ async function сценарийПрофиля(браузер, база, проф
   проверить((await п.текст()).includes('Sozlamalar') && (await э('меню-ещё').innerText()).includes('Yana'), 'узбекский интерфейс («Yana», «Sozlamalar», lang="uz-Latn")');
   await п.безГоризонтальнойПрокрутки('«Ещё» uz');
   // «Ещё» открыт адресом (goto) поверх урока — вкладка «Главная» вернула бы назад по истории; идём адресом.
-  await стр.goto(база + '/aiustaz/index.html#/');
+  await стр.goto(база + '/index.html#/');
   await э('экран-главная').waitFor();
   проверить((await э('намаз-блок-fajr').innerText()).includes('Bomdod'), 'главная на узбекском: Bomdod');
   await п.безГоризонтальнойПрокрутки('главная uz');
@@ -801,7 +801,7 @@ async function сценарийПрофиля(браузер, база, проф
   проверить((await э('плашка-прототипа').innerText()).includes('Dars qoralamasi'), 'урок на uz — с плашкой «черновик» (Prototip. Dars qoralamasi)');
   проверить(/Oʻngdan chapga oʻqish/.test(await п.текст()), 'цель урока 1 из контента — на узбекском (content/course.json uz)');
   await снимок('урок1-uz');
-  await стр.goto(база + '/aiustaz/index.html#/more');
+  await стр.goto(база + '/index.html#/more');
   await э('экран-ещё').waitFor();
 
   // ── 6в. Английский (владелец 20.11.2026) — тот же переключатель в «Ещё» ──
@@ -811,7 +811,7 @@ async function сценарийПрофиля(браузер, база, проф
   проверить((await п.текст()).includes('Settings') && (await э('меню-ещё').innerText()).includes('More'), 'английский интерфейс («More», «Settings», lang="en")');
   await п.безГоризонтальнойПрокрутки('«Ещё» en');
   await снимок('ещё-en');
-  await стр.goto(база + '/aiustaz/index.html#/');
+  await стр.goto(база + '/index.html#/');
   await э('экран-главная').waitFor();
   проверить((await э('намаз-блок-fajr').innerText()).includes('Fajr'), 'главная на английском: Fajr');
   проверить(!/[а-яё]/i.test(await э('намаз-блок-fajr').innerText()), 'блок фаджра — без кириллицы');
@@ -828,7 +828,7 @@ async function сценарийПрофиля(браузер, база, проф
   проверить((await э('плашка-прототипа').innerText()).includes('Draft lesson'), 'урок на en — с плашкой «черновик» (Prototype. Draft lesson)');
   проверить(/Reading right to left/.test(await п.текст()), 'цель урока 1 из контента — на английском (content/course.json en)');
   await снимок('урок1-en');
-  await стр.goto(база + '/aiustaz/index.html#/more');
+  await стр.goto(база + '/index.html#/more');
   await э('экран-ещё').waitFor();
   await э('язык-ru').click();
   await стр.waitForFunction(() => document.documentElement.lang === 'ru');
@@ -844,7 +844,7 @@ async function сценарийПрофиля(браузер, база, проф
   const с2 = await к2.newPage();
   наблюдать(с2, база, проблемы2);
   const п2 = помощники(с2, профиль, проблемы2);
-  await с2.goto(база + '/aiustaz/index.html#/lesson0');
+  await с2.goto(база + '/index.html#/lesson0');
   await п2.э('экран-урок0').waitFor({ timeout: 20000 });
   for (let i = 0; i < 12 && !(await п2.есть('урок0-слоги')); i++) {
     if (await п2.есть('урок0-шаг-маршрут')) await с2.locator('[data-testid^="урок0-маршрут-"]').first().click();
@@ -955,7 +955,7 @@ async function конкретнаяПодсказка(браузерОбычны
     const п = помощники(стр, 'подсказка-' + язык, проблемы);
     let текстЭталона = '';
     await стр.route('**/api/speech/v1/proverka', (маршрут) => маршрут.fulfill(ответКонкретный(текстЭталона)));
-    await стр.goto(база + '/aiustaz/index.html#/lesson0');
+    await стр.goto(база + '/index.html#/lesson0');
     await дойтиДоЗаписиУрока0(стр, п);
     текстЭталона = (await п.э('урок0-слоги').innerText()).trim().split(/\s+/).join(' ');
     // Запись — без проверок русских строк записатьСебя (здесь и kk).
@@ -1032,7 +1032,7 @@ async function проверкаГолосом(браузерОбычный, па
       запросы.push({ url: з.url(), метод: з.method(), поля: разобратьMultipart(з.postDataBuffer() ?? Buffer.alloc(0), з.headers()['content-type'] ?? '') });
       await маршрут.fulfill(ответСервиса);
     });
-    await стр.goto(база + '/aiustaz/index.html#/lesson0');
+    await стр.goto(база + '/index.html#/lesson0');
     await дойтиДоЗаписиУрока0(стр, п);
     const учебный = (await п.э('урок0-слоги').innerText()).trim();
     await записатьСебя(стр, п, 'проверка, урок 0', { проверкаЕсть: true });
@@ -1113,7 +1113,7 @@ async function проверкаГолосом(браузерОбычный, па
     await конкретнаяПодсказка(браузерОбычный, база);
 
     // ── 9б. Эмуляция https://batr.kz: та же сборка с флагом — проверки нет ──
-    // Страницы https://batr.kz/aiustaz/… отдаёт page.route прямо из папки сборки (как nginx batr: файл или
+    // Страницы https://batr.kz/… отдаёт page.route прямо из папки сборки (как nginx batr: файл или
     // заглушка BATR) — без сети и сертификатов; адрес https, значит, микрофон доступен, как на настоящем batr.kz.
     console.log('9б. https://batr.kz (эмуляция), та же сборка с флагом: «Проверить» нет');
     const адресBatr = 'https://batr.kz';
@@ -1128,7 +1128,7 @@ async function проверкаГолосом(браузерОбычный, па
           кСервису.push(путь);
           return маршрут.abort();
         }
-        const файл = путь.startsWith('/aiustaz/') ? path.resolve(папка, '.' + путь.slice('/aiustaz'.length)) : null;
+        const файл = путь.startsWith('/') ? path.resolve(папка, '.' + путь.slice(''.length)) : null;
         if (файл && файл.startsWith(path.resolve(папка) + path.sep) && fs.existsSync(файл) && fs.statSync(файл).isFile()) {
           const типы = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.css': 'text/css' };
           return маршрут.fulfill({ status: 200, contentType: типы[path.extname(файл)] ?? 'application/octet-stream', body: fs.readFileSync(файл) });
@@ -1141,7 +1141,7 @@ async function проверкаГолосом(браузерОбычный, па
       с2.on('request', (з) => {
         if (з.url().includes('/api/speech')) кСервису.push(з.url());
       });
-      await с2.goto(адресBatr + '/aiustaz/index.html#/lesson0');
+      await с2.goto(адресBatr + '/index.html#/lesson0');
       п2.проверить((await с2.evaluate(() => location.hostname)) === 'batr.kz', 'страница открыта как batr.kz');
       await дойтиДоЗаписиУрока0(с2, п2);
       await записатьСебя(с2, п2, 'batr.kz, урок 0');
@@ -1201,7 +1201,7 @@ async function подменитьМедиа(контекст, { клип = null,
     }
     await маршрут.fulfill({ response: ответ, body: тело });
   });
-  await контекст.route('**/aiustaz/media/test/**', async (маршрут) => {
+  await контекст.route('**/media/test/**', async (маршрут) => {
     счёт.звуков += 1;
     await маршрут.fulfill({ status: 200, contentType: 'audio/wav', body: тихийWav() });
   });
@@ -1225,7 +1225,7 @@ async function контекстМедиа(браузер) {
 /** Открыть вступление урока 2 и дождаться чанка данных медиа. */
 async function открытьУрок2(стр, п, база) {
   const чанк = стр.waitForResponse((о) => /\/media-[0-9a-f]+\.js$/.test(о.url()), { timeout: 20000 });
-  await стр.goto(база + '/aiustaz/index.html#/lesson/2');
+  await стр.goto(база + '/index.html#/lesson/2');
   await п.э('урок-вступление').waitFor({ timeout: 20000 });
   await чанк;
   await стр.waitForTimeout(400);
@@ -1297,7 +1297,7 @@ async function медиаОбычнаяСборка(браузер, база) {
   п2.проверить(!(await п2.есть('нет-голоса-кари')), 'упражнение «ز»: строки «голос кари появится…» нет');
   await п2.э('послушать-кари').click();
   await с2.waitForTimeout(600);
-  п2.проверить(счёт2.звуков >= 1, 'клип кари запрошен со своего адреса (/aiustaz/media/…)');
+  п2.проверить(счёт2.звуков >= 1, 'клип кари запрошен со своего адреса (/media/…)');
   await п2.снимок('упражнение-послушать-кари');
   await п2.безПроблем('с разрешением: нет ошибок, чужих запросов и нарушений CSP (YouTube не открывался)');
   await к2.close();

@@ -63,7 +63,7 @@ export async function загрузкаСквозной(браузер, { пап�
     проверок += 1;
     console.log('  ✓ ' + что);
   };
-  const адрес = (хэш) => база + '/aiustaz/index.html' + хэш;
+  const адрес = (хэш) => база + '/index.html' + хэш;
   const снимок = async (стр, имя) => {
     if (!папкаСнимков) return;
     await стр.evaluate(() => document.fonts.ready);

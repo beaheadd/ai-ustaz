@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Как удалить аккаунт AI Ustaz и все связанные с ним данные: в приложении, на сайте или письмом." />
+    <title>AI Ustaz — удаление аккаунта</title>
+    <!--
+      Страница удаления аккаунта AI Ustaz — постоянный адрес для Google Play (Безопасность данных → «Ссылка для удаления
+      аккаунта»): https://aiustaz.pro/account-delete.html. Статический файл, без скриптов (как privacy.html).
+      Основание — server/account.py (POST /api/account/delete: пользователь, сеансы и документы удаляются сразу),
+      privacy.html п. 7. [оператор] и ящик support@aiustaz.pro — заполнить/создать владельцу. Казахский — черновик.
+      Версия 1.0 от 29.11.2026.
+    -->
+    <style>
+      :root { --фон: #f7f2e8; --текст: #1b2623; --второй: #55625e; --акцент: #0f4c45; --граница: #e2d9c8; --плашка: #f3e6c9; }
+      @media (prefers-color-scheme: dark) {
+        :root { --фон: #0c1715; --текст: #ede6d6; --второй: #a7b4af; --акцент: #7cc4b6; --граница: #2e423d; --плашка: #3a3120; }
+      }
+      html { background: var(--фон); color: var(--текст); }
+      body { margin: 0 auto; max-width: 720px; padding: 16px 16px 48px; font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      h1 { font-size: 26px; line-height: 1.25; margin: 8px 0 4px; }
+      h2 { font-size: 19px; margin: 28px 0 6px; }
+      p, li { margin: 6px 0; }
+      ul { padding-left: 22px; }
+      a { color: var(--акцент); }
+      nav { display: flex; gap: 16px; flex-wrap: wrap; padding: 8px 0 12px; border-bottom: 1px solid var(--граница); }
+      .мелко { color: var(--второй); font-size: 14px; }
+      .черновик { background: var(--плашка); padding: 8px 12px; border-radius: 8px; font-size: 14px; }
+      section { border-bottom: 1px solid var(--граница); padding-bottom: 16px; }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Язык / Тіл / Language"><a href="#ru" hreflang="ru">Русский</a><a href="#kk" hreflang="kk">Қазақша</a><a href="#en" hreflang="en">English</a></nav>
+
+    <section id="ru" lang="ru">
+      <h1>Удаление аккаунта AI Ustaz</h1>
+      <p class="мелко">Приложение AI Ustaz (Android: pro.aiustaz.app; сайт aiustaz.pro). Разработчик: [оператор]. Версия 1.0 от 29.11.2026.</p>
+      <p>Аккаунт в AI Ustaz — по желанию: приложение работает и без входа. Если вы входили, аккаунт и все связанные с ним данные можно удалить в любой момент одним из трёх способов.</p>
+      <h2>1. В приложении</h2>
+      <p>«Ещё» → «Аккаунт» → «Удалить аккаунт» → подтвердите. Данные удаляются с сервера сразу.</p>
+      <h2>2. На сайте, без приложения</h2>
+      <ul>
+        <li>Откройте <a href="https://aiustaz.pro/#/account">https://aiustaz.pro/#/account</a>.</li>
+        <li>Войдите той же почтой (код из письма).</li>
+        <li>Нажмите «Удалить аккаунт» и подтвердите.</li>
+      </ul>
+      <h2>3. Письмом</h2>
+      <p>Напишите на <a href="mailto:support@aiustaz.pro">support@aiustaz.pro</a> с той почты, на которую зарегистрирован аккаунт, тема — «Удалить аккаунт». Мы удалим аккаунт и ответим в течение 30 дней (обычно быстрее).</p>
+      <h2>Что удаляется</h2>
+      <ul>
+        <li>почта и идентификатор Google (если входили через Google);</li>
+        <li>отметка «16+» и дата согласия;</li>
+        <li>все входы (сеансы) на всех устройствах;</li>
+        <li>сохранённый прогресс: уроки и дни занятий, счёт зикров и избранное, место чтения и закладка Корана, настройки, суммы калькулятора закята (если вы их сохраняли).</li>
+      </ul>
+      <p>Всё это удаляется сразу и полностью; мы не храним эти данные после удаления аккаунта.</p>
+      <h2>Что не связано с аккаунтом</h2>
+      <ul>
+        <li>Записи голоса и фото для вопросов не хранятся вовсе — удаляются сразу после разбора.</li>
+        <li>История чата, прогресс без входа и настройки хранятся только на вашем устройстве: удалите данные приложения (или сайта aiustaz.pro в браузере) либо само приложение.</li>
+        <li>Анонимная статистика не связана с аккаунтом и с вами (случайный номер устройства); сырые события удаляются через 90 дней. Её можно выключить: «Ещё» → «Анонимная статистика».</li>
+        <li>Подписка на уведомления о намазе удаляется, когда вы выключаете уведомления: «Ещё» → «Уведомления о намазе».</li>
+        <li>Сообщения об ошибках, которые вы отправили, не связаны с аккаунтом; контакт для ответа (если вы его оставили) удаляется через 90 дней после закрытия сообщения. Удалить раньше — письмом на <a href="mailto:support@aiustaz.pro">support@aiustaz.pro</a>.</li>
+      </ul>
+      <p>Подробнее — <a href="https://aiustaz.pro/privacy.html">политика конфиденциальности</a>.</p>
+    </section>
+
+    <section id="kk" lang="kk">
+      <h1>AI Ustaz аккаунтын жою</h1>
+      <p class="черновик">Қазақша мәтін — редактордың тексеруіне арналған жоба. Даулы жағдайда орысша мәтін басым.</p>
+      <p>AI Ustaz-та аккаунт — қалау бойынша. Кірген болсаңыз, аккаунтты және оған байланысты барлық деректі кез келген уақытта жоюға болады.</p>
+      <h2>1. Қолданбада</h2>
+      <p>«Тағы» → «Аккаунт» → «Аккаунтты жою» → растаңыз. Деректер серверден бірден жойылады.</p>
+      <h2>2. Сайтта, қолданбасыз</h2>
+      <p><a href="https://aiustaz.pro/#/account">https://aiustaz.pro/#/account</a> ашыңыз, сол поштамен (хаттағы код) кіріңіз, «Аккаунтты жою» басыңыз.</p>
+      <h2>3. Хатпен</h2>
+      <p>Аккаунт тіркелген поштадан <a href="mailto:support@aiustaz.pro">support@aiustaz.pro</a> мекенжайына «Аккаунтты жою» тақырыбымен жазыңыз. 30 күн ішінде жоямыз және жауап береміз.</p>
+      <h2>Не жойылады</h2>
+      <p>Пошта, Google идентификаторы, «16+» белгісі мен келісім күні, барлық кірулер, сақталған прогресс (сабақтар, зікір санағы, Құран оқу орны мен бетбелгі, баптаулар, зекет сомалары). Бәрі бірден және толық жойылады.</p>
+      <p>Толығырақ — <a href="https://aiustaz.pro/privacy.html#kk">құпиялылық саясаты</a>.</p>
+    </section>
+
+    <section id="en" lang="en">
+      <h1>Delete your AI Ustaz account</h1>
+      <p class="мелко">App: AI Ustaz (Android: pro.aiustaz.app; website aiustaz.pro). Developer: [operator]. Version 1.0, 29 November 2026.</p>
+      <p>An AI Ustaz account is optional — the app works without signing in. If you signed in, you can delete the account and all data linked to it at any time in one of three ways.</p>
+      <h2>1. In the app</h2>
+      <p>“More” → “Account” → “Delete account” → confirm. The data is deleted from our server immediately.</p>
+      <h2>2. On the website, without the app</h2>
+      <ul>
+        <li>Open <a href="https://aiustaz.pro/#/account">https://aiustaz.pro/#/account</a>.</li>
+        <li>Sign in with the same email (code from the email).</li>
+        <li>Tap “Delete account” and confirm.</li>
+      </ul>
+      <h2>3. By email</h2>
+      <p>Write to <a href="mailto:support@aiustaz.pro">support@aiustaz.pro</a> from the email address of your account with the subject “Delete account”. We will delete the account and reply within 30 days (usually sooner).</p>
+      <h2>What is deleted</h2>
+      <ul>
+        <li>your email and Google identifier (if you used Google);</li>
+        <li>the “16+” mark and consent date;</li>
+        <li>all sign-ins (sessions) on all devices;</li>
+        <li>saved progress: lessons and study days, dhikr counts and favourites, Quran reading position and bookmark, settings, zakat calculator amounts (if you chose to save them).</li>
+      </ul>
+      <p>All of this is deleted immediately and completely; we do not keep it after the account is deleted.</p>
+      <h2>Not linked to the account</h2>
+      <ul>
+        <li>Voice recordings and photos for questions are never stored — they are deleted right after processing.</li>
+        <li>Chat history, progress without an account and settings live only on your device: clear the app’s data (or the aiustaz.pro site data in your browser) or uninstall the app.</li>
+        <li>Anonymous statistics are not linked to your account or to you (a random device number); raw events are deleted after 90 days. You can switch them off: “More” → “Anonymous statistics”.</li>
+        <li>The prayer notification subscription is deleted when you turn notifications off: “More” → “Prayer notifications”.</li>
+        <li>Mistake reports you sent are not linked to your account; a contact for a reply (if you left one) is deleted 90 days after the report is closed. To delete earlier, write to <a href="mailto:support@aiustaz.pro">support@aiustaz.pro</a>.</li>
+      </ul>
+      <p>More — <a href="https://aiustaz.pro/privacy.html#en">privacy policy</a>.</p>
+    </section>
+  </body>
+</html>

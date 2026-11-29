@@ -6,7 +6,7 @@
  *
  * Свой домен aiustaz.pro (и www) — включена ВСЕГДА, без флага сборки (владелец 19.11.2026: «купил домен aiustaz.pro»,
  * «Сразу сажай проверку голоса ИИ, для которой нужен был домен»): batr.kz/aiustaz и aiustaz.pro отдают одну и ту же
- * сборку (nginx aiustaz.pro → /opt/world/web/dist/aiustaz/), поэтому решает адрес страницы.
+ * сборку (nginx aiustaz.pro → корень из /opt/world/web/dist/aiustaz/; с 29.11.2026 batr.kz/aiustaz → 301 на aiustaz.pro), поэтому решает адрес страницы.
  *
  * На других адресах включена, только если ОДНОВРЕМЕННО:
  *   (а) сборка с флагом: EXPO_PUBLIC_SPEECH_CHECK=1 в окружении `expo export` (Expo вшивает переменные

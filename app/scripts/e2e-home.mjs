@@ -297,7 +297,7 @@ export async function главнаяСквозной(браузер, база, {
     const сейчас = сегодня.dhuhr + 35 * М;
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { время: new Date(сейчас).toISOString(), снимки: !!папкаСнимков });
     const п = помощники(стр, проблемы, 'день', папкаСнимков);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('экран-главная').waitFor({ timeout: 20000 });
     await п.э('намаз-ряд').waitFor();
     await п.э('главная-продолжить').waitFor({ timeout: 10000 });
@@ -438,7 +438,7 @@ export async function главнаяСквозной(браузер, база, {
       снимки: !!папкаСнимков,
     });
     const п = помощники(стр, проблемы, 'гео-кибла', папкаСнимков);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('намаз-ряд').waitFor({ timeout: 20000 });
     await п.э('главная-город').click();
     await п.э('город-гео').click();
@@ -496,7 +496,7 @@ export async function главнаяСквозной(браузер, база, {
     const новый = { версия: 1, язык: 'ru', предупреждениеПоказано: false, пояснениеМикрофонаПоказано: false, согласиеПроверкиГолосом: false, уроки: {}, дниЗанятий: [] };
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { время: вРК(ДЕНЬ, '12:40'), схема: 'dark', темаЯвно: false, прогресс: новый });
     const п = помощники(стр, проблемы, 'новый', null);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('намаз-ряд').waitFor({ timeout: 20000 });
     await п.э('главная-разделы').waitFor({ timeout: 20000 });
     await стр.waitForTimeout(400);
@@ -526,7 +526,7 @@ export async function главнаяСквозной(браузер, база, {
       снимки: !!папкаСнимков,
     });
     const п = помощники(стр, проблемы, 'kk-ночь', папкаСнимков);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('намаз-ряд').waitFor({ timeout: 20000 });
     const фон = await стр.evaluate(() => getComputedStyle(document.querySelector('[data-testid="экран-главная"]')).backgroundColor);
     п.проверить(яркость(фон) < 0.3, `тёмная тема, выбранная явно, сохраняется (${фон})`);
@@ -567,7 +567,7 @@ export async function главнаяСквозной(браузер, база, {
     const место = { 'aiustaz:quran-reading.v1': { версия: 1, сура: 2, аят: 5 }, 'aiustaz:progress.v1': { ...новый, онбордингПройден: true } };
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { время: вРК(ДЕНЬ, '12:40'), прогресс: новый, ключи: место });
     const п = помощники(стр, проблемы, 'чтение', null);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('главная-чтение').waitFor({ timeout: 20000 });
     await стр.waitForFunction(() => document.querySelector('[data-testid="главная-чтение-имя"]'), null, { timeout: 10000 });
     п.проверить(!(await п.есть('главная-продолжить')) && !(await п.есть('главная-прогресс')), 'курс не начат — верха с уроком нет, только чтение');
@@ -585,7 +585,7 @@ export async function главнаяСквозной(браузер, база, {
       localStorage.setItem('aiustaz:quran-reading.v1', JSON.stringify({ версия: 1, сура: 2, аят: 5 }));
     });
     // Смена только #-части — та же страница (выбор вида в памяти модуля): перезагружаем, как новый запуск.
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await стр.reload();
     await п.э('главная-чтение').waitFor({ timeout: 20000 });
     await стр.waitForFunction(() => /\s·\sстр\.\s\d+$/.test(document.querySelector('[data-testid="главная-чтение-где"]')?.textContent ?? ''), null, { timeout: 10000 });
@@ -612,7 +612,7 @@ export async function главнаяСквозной(браузер, база, {
     // Всё «Пропустить»: умолчания (язык телефона, Астана, ханафитский), больше не открывается.
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { профиль: { viewport: { width: 412, height: 860 }, isMobile: true, hasTouch: true }, время: вРК(ДЕНЬ, '12:40'), прогресс: ПЕРВЫЙ });
     const п = помощники(стр, проблемы, 'первый-пропустить', null);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('экран-онбординг').waitFor({ timeout: 20000 });
     п.проверить((await п.хэш()) === '#/onboarding', 'первый вход открывает онбординг');
     const текст = await стр.evaluate(() => document.querySelector('[data-testid="экран-онбординг"]').innerText);
@@ -655,7 +655,7 @@ export async function главнаяСквозной(браузер, база, {
         return исходный(...а);
       };
     });
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await шагОнбординга(стр, п, 1);
     п.проверить((await стр.evaluate(() => document.documentElement.lang)) === 'kk', 'телефон на kk-KZ — интерфейс сразу казахский (lang=kk)');
     const языки = await стр.locator('[data-testid^="онбординг-язык-"]').evaluateAll((э) => э.map((х) => [х.getAttribute('data-testid').slice(-2), х.getAttribute('aria-checked')]));
@@ -708,7 +708,7 @@ export async function главнаяСквозной(браузер, база, {
     // Отказ в геолокации → строка «не дан» и поиск города.
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { профиль: { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }, время: вРК(ДЕНЬ, '12:40'), прогресс: ПЕРВЫЙ });
     const п = помощники(стр, проблемы, 'первый-отказ', null);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('онбординг-далее').waitFor({ timeout: 20000 });
     await п.э('онбординг-далее').click();
     await п.э('онбординг-определить').click();
@@ -732,7 +732,7 @@ export async function главнаяСквозной(браузер, база, {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { время: вРК(ДЕНЬ, '12:40'), прогресс: ПЕРВЫЙ });
     await контекст.addInitScript((м) => { if (!localStorage.getItem('aiustaz:prayer-place.v1')) localStorage.setItem('aiustaz:prayer-place.v1', JSON.stringify({ версия: 1, место: м })); }, { ...алматы, вид: 'место', страна: 'KZ', пояс: 'Asia/Almaty' });
     const п = помощники(стр, проблемы, 'город-выбран', null);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('намаз-ряд').waitFor({ timeout: 20000 });
     await стр.waitForTimeout(400);
     п.проверить((await п.хэш()) === '#/' && !(await п.есть('экран-онбординг')), 'город уже выбран — онбординг не открывается');
@@ -745,7 +745,7 @@ export async function главнаяСквозной(браузер, база, {
   {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { профиль: { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }, язык: 'kk', время: вРК(ДЕНЬ, '06:30') });
     const п = помощники(стр, проблемы, 'kk-320', папкаСнимков);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('намаз-полоса').waitFor({ timeout: 20000 });
     const влезает = await стр.evaluate(() => {
       const п = document.querySelector('[data-testid="намаз-следующий"]').getBoundingClientRect();
@@ -767,7 +767,7 @@ export async function главнаяСквозной(браузер, база, {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { профиль: { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }, время: вРК(ДЕНЬ, '06:30') });
     const п = помощники(стр, проблемы, 'длинный-город', папкаСнимков);
     await стр.addInitScript((к) => localStorage.setItem(к, JSON.stringify({ версия: 1, место: { вид: 'место', id: 'ust-kamenogorsk', ru: 'Усть-Каменогорск', kk: 'Өскемен', тип: 'город', область: { ru: 'Восточно-Казахстанская область', kk: 'Шығыс Қазақстан облысы' }, широта: 49.97143, долгота: 82.60586, склонение: 6.1 } })), КЛЮЧ_МЕСТА);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('главная-город-имя').waitFor({ timeout: 20000 });
     п.проверить((await п.текстЭ('главная-город-имя')) === 'Усть-Каменогорск', 'в шапке — «Усть-Каменогорск»');
     const видноЦеликом = await стр.evaluate(() => {
@@ -788,7 +788,7 @@ export async function главнаяСквозной(браузер, база, {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { профиль: { viewport: { width: ш, height: 740 }, isMobile: true, hasTouch: true }, язык, время: вРК(ДЕНЬ, '06:30') });
     const п = помощники(стр, проблемы, 'город-петропавловск', null);
     await стр.addInitScript((к) => localStorage.setItem(к, JSON.stringify({ версия: 1, место: { вид: 'место', id: 'petropavl', ru: 'Петропавловск', kk: 'Петропавл', тип: 'город', область: { ru: 'Северо-Казахстанская область', kk: 'Солтүстік Қазақстан облысы' }, широта: 54.8667, долгота: 69.15, склонение: 11 } })), КЛЮЧ_МЕСТА);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('главная-город-имя').waitFor({ timeout: 20000 });
     const имя = язык === 'kk' ? 'Петропавл' : 'Петропавловск';
     п.проверить((await п.текстЭ('главная-город-имя')) === имя, `${ш} px ${язык}: в шапке «${имя}»`);
@@ -808,7 +808,7 @@ export async function главнаяСквозной(браузер, база, {
   {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { профиль: { viewport: { width: 1280, height: 800 } }, время: вРК(ДЕНЬ, '16:40'), снимки: !!папкаСнимков });
     const п = помощники(стр, проблемы, 'десктоп', папкаСнимков);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('карточка-намаза').waitFor({ timeout: 20000 });
     const к = await п.э('карточка-намаза').boundingBox();
     п.проверить(к != null && к.width <= 480 && к.x > 300 && к.y < 160, `колонка ≤ 480 px по центру, карточка вверху (${к?.width.toFixed(0)} px, x=${к?.x.toFixed(0)})`);
@@ -902,7 +902,7 @@ export async function главнаяСквозной(браузер, база, {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { время: вРК(ДЕНЬ, '12:40') });
     const п = помощники(стр, проблемы, 'разделы', папкаСнимков);
     const главная = async () => {
-      await стр.goto(база + '/aiustaz/index.html#/');
+      await стр.goto(база + '/index.html#/');
       await п.э('главная-разделы').waitFor({ timeout: 20000 });
     };
     await главная();
@@ -965,7 +965,7 @@ export async function главнаяСквозной(браузер, база, {
   for (const [ш, язык, масштаб] of [[320, 'kk', 1], [360, 'kk', 1.15], [412, 'ru', 1.15], [360, 'uz', 1], [360, 'en', 1]]) {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { профиль: { viewport: { width: ш, height: 800 }, isMobile: true, hasTouch: true }, язык, время: вРК(ДЕНЬ, '12:40') });
     const п = помощники(стр, проблемы, `разделы ${ш} ${язык}`, null);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('главная-разделы').waitFor({ timeout: 20000 });
     if (масштаб !== 1) await стр.evaluate((к) => (document.documentElement.style.fontSize = `${к * 100}%`), масштаб);
     await стр.evaluate(() => document.fonts.ready);
@@ -1000,7 +1000,7 @@ export async function главнаяСквозной(браузер, база, {
       { к: КЛЮЧ_МЕСТА, а: АВТО, место: астанаМесто, точка: { широта: астана.широта, долгота: астана.долгота } },
     );
     const п = помощники(стр, проблемы, 'авто-место', папкаСнимков);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('карточка-намаза').waitFor({ timeout: 20000 });
     if (разрешено) {
       await стр.waitForFunction(() => document.querySelector('[data-testid="главная-город-имя"]')?.textContent === 'Алматы', null, { timeout: 15000 });
@@ -1029,7 +1029,7 @@ const АЛМАТЫ = { вид: 'место', id: 'almaty', ru: 'Алматы', k
 async function страницаАлматы(браузер, база, { ш, в, схема, язык, чм }, снимки) {
   const р = await новаяСтраница(браузер, база, { профиль: { viewport: { width: ш, height: в }, isMobile: true, hasTouch: true }, язык, схема, время: вРК(ДЕНЬ, чм), снимки });
   await р.стр.addInitScript(({ к, место }) => localStorage.setItem(к, JSON.stringify({ версия: 1, место })), { к: КЛЮЧ_МЕСТА, место: АЛМАТЫ });
-  await р.стр.goto(база + '/aiustaz/index.html#/');
+  await р.стр.goto(база + '/index.html#/');
   await р.стр.getByTestId('карточка-намаза').first().waitFor({ timeout: 20000 });
   await р.стр.getByTestId('главная-разделы').first().waitFor({ timeout: 10000 });
   await р.стр.evaluate(() => document.fonts.ready);

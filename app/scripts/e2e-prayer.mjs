@@ -158,7 +158,7 @@ export async function времяНамаза(браузер, база, { пап�
     const сейчас = сегодня.dhuhr + 35 * М;
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { время: new Date(сейчас).toISOString(), снимки: !!папкаСнимков });
     const п = помощники(стр, проблемы, 'день', папкаСнимков);
-    await стр.goto(база + '/aiustaz/index.html#/prayer');
+    await стр.goto(база + '/index.html#/prayer');
     await п.э('карточка-намаза').waitFor();
     await стр.waitForTimeout(300);
     п.проверить(await п.есть('экран-намаз'), 'экран #/prayer открыт');
@@ -253,7 +253,7 @@ export async function времяНамаза(браузер, база, { пап�
       снимки: !!папкаСнимков,
     });
     const п = помощники(стр, проблемы, 'гео', папкаСнимков);
-    await стр.goto(база + '/aiustaz/index.html#/prayer-city');
+    await стр.goto(база + '/index.html#/prayer-city');
     await п.э('выбор-города').waitFor();
     await п.э('город-гео').click();
     await п.э('город-гео-пояснение').waitFor();
@@ -279,7 +279,7 @@ export async function времяНамаза(браузер, база, { пап�
       снимки: !!папкаСнимков,
     });
     const п = помощники(стр, проблемы, 'гео-далеко', папкаСнимков);
-    await стр.goto(база + '/aiustaz/index.html#/prayer-city');
+    await стр.goto(база + '/index.html#/prayer-city');
     await п.э('выбор-города').waitFor();
     await п.э('город-гео').click();
     await п.э('город-гео-разрешить').click();
@@ -291,7 +291,7 @@ export async function времяНамаза(браузер, база, { пап�
     const точка = await стр.evaluate((к) => JSON.parse(localStorage.getItem(к) || 'null'), КЛЮЧ_МЕСТА);
     п.проверить(точка?.место?.вид === 'точка' && точка.место.широта === 48.83 && точка.место.долгота === 72.99, 'своя точка сохранена с точностью ≈ 1 км (48.83, 72.99)');
 
-    await стр.goto(база + '/aiustaz/index.html#/prayer');
+    await стр.goto(база + '/index.html#/prayer');
     await п.э('карточка-намаза').waitFor();
     п.проверить((await п.текстЭ('намаз-город')).startsWith('≈ '), `на карточке — «${(await п.текстЭ('намаз-город')).split('\n')[0]}»`);
     п.проверить((await п.текстЭ('намаз-время-dhuhr')) === чч_мм(временаДня({ широта: 48.83, долгота: 72.99 }, ДЕНЬ).dhuhr), 'время — для своей точки (48.83, 72.99)');
@@ -306,15 +306,15 @@ export async function времяНамаза(браузер, база, { пап�
     стр.on('request', (з) => {
       if (з.url().includes('/prayer/')) адреса.push(з.url());
     });
-    await стр.goto(база + '/aiustaz/index.html#/prayer-city');
+    await стр.goto(база + '/index.html#/prayer-city');
     await п.э('выбор-города').waitFor();
     await п.э('город-гео').click();
     await п.э('город-гео-разрешить').click();
     await стр.waitForFunction(() => location.hash !== '#/prayer-city' || document.querySelector('[data-testid="город-гео-итог"]'));
     const сохр = await стр.evaluate((к) => JSON.parse(localStorage.getItem(к) || 'null'), КЛЮЧ_МЕСТА);
     п.проверить(сохр?.место?.страна === 'RU' && сохр.место.пояс === 'Europe/Moscow', `Москва (≤ 5 км) — выбран город мира: ${сохр?.место?.ru}, ${сохр?.место?.пояс}`);
-    п.проверить(адреса.length > 0 && адреса.every((u) => /\/aiustaz\/prayer\/[\w/.-]+\.json$/.test(u) && !/55\.7|37\.6/.test(u)), `места — только свои файлы prayer/ без координат в адресе (${адреса.length} запросов)`);
-    await стр.goto(база + '/aiustaz/index.html#/prayer');
+    п.проверить(адреса.length > 0 && адреса.every((u) => /\/prayer\/[\w/.-]+\.json$/.test(u) && !/55\.7|37\.6/.test(u)), `места — только свои файлы prayer/ без координат в адресе (${адреса.length} запросов)`);
+    await стр.goto(база + '/index.html#/prayer');
     await п.э('карточка-намаза').waitFor();
     п.проверить((await п.текстЭ('намаз-подпись')).startsWith('Расчёт по методу ДУМ РФ'), `подпись: «${await п.текстЭ('намаз-подпись')}»`);
     await п.безПроблем('гео Москва: без ошибок, чужих запросов, нарушений CSP');
@@ -323,7 +323,7 @@ export async function времяНамаза(браузер, база, { пап�
   {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { время: вРК(ДЕНЬ, '12:40'), гео: { latitude: 51.1, longitude: 71.4 }, разрешитьГео: false });
     const п = помощники(стр, проблемы, 'гео-отказ');
-    await стр.goto(база + '/aiustaz/index.html#/prayer-city');
+    await стр.goto(база + '/index.html#/prayer-city');
     await п.э('выбор-города').waitFor();
     await п.э('город-гео').click();
     await п.э('город-гео-разрешить').click();
@@ -340,7 +340,7 @@ export async function времяНамаза(браузер, база, { пап�
     const сейчас = сегодня.isha + 31 * М;
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { язык: 'kk', схема: 'dark', время: new Date(сейчас).toISOString(), снимки: !!папкаСнимков });
     const п = помощники(стр, проблемы, 'kk-ночь', папкаСнимков);
-    await стр.goto(база + '/aiustaz/index.html#/prayer');
+    await стр.goto(база + '/index.html#/prayer');
     await п.э('карточка-намаза').waitFor();
     await стр.waitForTimeout(300);
     const имена = [];
@@ -363,7 +363,7 @@ export async function времяНамаза(браузер, база, { пап�
     const сейчас = сегодня.fajr + 20 * М;
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { схема: 'dark', время: new Date(сейчас).toISOString(), снимки: !!папкаСнимков });
     const п = помощники(стр, проблемы, 'таң', папкаСнимков);
-    await стр.goto(база + '/aiustaz/index.html#/prayer');
+    await стр.goto(база + '/index.html#/prayer');
     await п.э('карточка-намаза').waitFor();
     const до = await п.текстЭ('намаз-до-восхода');
     п.проверить(до === `Восход в ${чч_мм(сегодня.sunrise)} — ${обратныйОтсчёт(сегодня.sunrise - сейчас, 'ru')}`, `«${до}»`);
@@ -379,7 +379,7 @@ export async function времяНамаза(браузер, база, { пап�
   {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { пояс: 'Europe/Moscow', время: вРК(ДЕНЬ, '12:40') });
     const п = помощники(стр, проблемы, 'пояс');
-    await стр.goto(база + '/aiustaz/index.html#/prayer');
+    await стр.goto(база + '/index.html#/prayer');
     await п.э('карточка-намаза').waitFor();
     п.проверить((await п.текстЭ('намаз-время-dhuhr')) === чч_мм(сегодня.dhuhr), 'время то же (UTC+5), а не по часам телефона');
     п.проверить(/UTC\+5/.test(await п.текстЭ('намаз-пояс')) && !/Казахстан/.test(await п.текстЭ('намаз-пояс')), 'пометка «Время места (UTC+5)» — без «по Казахстану»');
@@ -392,7 +392,7 @@ export async function времяНамаза(браузер, база, { пап�
     console.log(`\n══ Время намаза: таблица недели, 320 px, ${язык} ══`);
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { язык, ширина: 320, время: вРК(ДЕНЬ, '12:40') });
     const п = помощники(стр, проблемы, 'таблица-' + язык);
-    await стр.goto(база + '/aiustaz/index.html#/prayer');
+    await стр.goto(база + '/index.html#/prayer');
     await п.э('намаз-неделя').waitFor();
     await стр.evaluate(() => document.fonts.ready);
     await стр.waitForTimeout(200);
@@ -428,7 +428,7 @@ export async function времяНамаза(браузер, база, { пап�
   {
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { время: вРК(ДЕНЬ, '12:40') });
     const п = помощники(стр, проблемы, 'без-сети');
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('карточка-намаза').waitFor();
     await контекст.setOffline(true);
     await п.э('главная-город').click();
@@ -462,7 +462,7 @@ export async function времяНамаза(браузер, база, { пап�
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { время: вРК(ДЕНЬ, '12:40'), ширина: 412, снимки: !!папкаМира });
     await стр.setViewportSize({ width: 412, height: 800 });
     const п = помощники(стр, проблемы, 'мир', папкаМира);
-    await стр.goto(база + '/aiustaz/index.html#/prayer-city');
+    await стр.goto(база + '/index.html#/prayer-city');
     await п.э('город-крупные').waitFor();
     п.проверить((await п.есть('город-страна-KZ')) && (await п.есть('город-страна-UZ')), 'крупные города — Казахстан и Узбекистан, переключателя страны нет');
     п.проверить(!(await стр.getByText(/Выберите страну|Ўзбекистон \(Oʻzbekiston\)/).count()), 'переключателя страны нет (владелец 20.11.2026)');
@@ -477,7 +477,7 @@ export async function времяНамаза(браузер, база, { пап�
     await п.снимок('02-поиск-самарканд');
     await п.э('город-samarqand').click();
     await стр.waitForFunction(() => location.hash !== '#/prayer-city');
-    await стр.goto(база + '/aiustaz/index.html#/prayer');
+    await стр.goto(база + '/index.html#/prayer');
     await п.э('карточка-намаза').waitFor();
     const сам = местоУз('samarqand');
     const вСам = временаДня({ широта: сам.широта, долгота: сам.долгота }, ДЕНЬ, { страна: 'UZ', мазхаб: 'hanafi' });
@@ -491,7 +491,7 @@ export async function времяНамаза(браузер, база, { пап�
     await п.безГоризонтальнойПрокрутки('#/prayer Самарканд');
 
     // Стамбул: поиск по миру, время по Стамбулу.
-    await стр.goto(база + '/aiustaz/index.html#/prayer-city');
+    await стр.goto(база + '/index.html#/prayer-city');
     await п.э('город-поиск').fill('Стамбул');
     await п.э('город-мир').waitFor();
     const первый = стр.getByTestId('город-мир').locator('[data-testid^="город-w:"]').first();
@@ -499,7 +499,7 @@ export async function времяНамаза(браузер, база, { пап�
     await п.снимок('03-поиск-стамбул');
     await первый.click();
     await стр.waitForFunction(() => location.hash !== '#/prayer-city');
-    await стр.goto(база + '/aiustaz/index.html#/prayer');
+    await стр.goto(база + '/index.html#/prayer');
     await п.э('карточка-намаза').waitFor();
     const вСт = временаДня({ широта: 41.01, долгота: 28.95 }, ДЕНЬ, { страна: 'TR', мазхаб: 'hanafi' });
     п.проверить((await п.текстЭ('намаз-время-maghrib')) === чч_мм(вСт.maghrib, 'Europe/Istanbul'), `Стамбул: магриб ${чч_мм(вСт.maghrib, 'Europe/Istanbul')} — по времени Стамбула`);
@@ -530,7 +530,7 @@ export async function времяНамаза(браузер, база, { пап�
     const сейчас = сегодня.dhuhr + 35 * М;
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { время: new Date(сейчас).toISOString(), снимки: !!папкаСнимков, ширина: 412 });
     const п = помощники(стр, проблемы, 'аср-главная', папкаСнимков);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('намаз-ряд').waitFor();
     const шафии = временаДня(астана, ДЕНЬ, { страна: 'KZ', мазхаб: 'shafi' });
     п.проверить((await п.текстЭ('намаз-время-asr')) === чч_мм(сегодня.asr, 'Asia/Almaty'), `главная: ханафитский аср ${чч_мм(сегодня.asr, 'Asia/Almaty')} по умолчанию`);
@@ -551,11 +551,11 @@ export async function времяНамаза(браузер, база, { пап�
     const сохр = await стр.evaluate(() => JSON.parse(localStorage.getItem('aiustaz:prayer-asr.v1') || 'null'));
     п.проверить(сохр?.мазхаб === 'shafi', 'выбор сохранён (aiustaz:prayer-asr.v1)');
     await п.снимок('09-главная-шафиитский');
-    await стр.goto(база + '/aiustaz/index.html#/prayer');
+    await стр.goto(база + '/index.html#/prayer');
     await п.э('намаз-подпись-аср').waitFor();
     п.проверить((await п.текстЭ('намаз-подпись-аср')) === '· аср: шафиитский' && (await п.текстЭ('намаз-время-asr')) === асрШ, '«Время намаза»: тот же аср и подпись «аср: шафиитский»');
     п.проверить((await п.э('намаз-аср-shafi').getAttribute('aria-pressed')) === 'true', '«Время намаза»: в «Время асра» отмечен шафиитский');
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('арка-аср').click();
     await п.э('арка-аср-hanafi').click();
     await стр.waitForFunction((б) => document.querySelector('[data-testid="намаз-время-asr"]')?.textContent?.trim() === б, чч_мм(сегодня.asr, 'Asia/Almaty'));
@@ -575,17 +575,17 @@ export async function времяНамаза(браузер, база, { пап�
     });
     await стр.setViewportSize({ width: 412, height: 800 });
     const п = помощники(стр, проблемы, 'гео-ташкент', папкаМира);
-    await стр.goto(база + '/aiustaz/index.html#/prayer-city');
+    await стр.goto(база + '/index.html#/prayer-city');
     await п.э('город-гео').click();
     await п.э('город-гео-разрешить').click();
     await стр.waitForFunction(() => location.hash !== '#/prayer-city' || document.querySelector('[data-testid="город-гео-итог"]'));
     const сохр = await стр.evaluate((к) => JSON.parse(localStorage.getItem(к) || 'null'), КЛЮЧ_МЕСТА);
     п.проверить(сохр?.место?.id === 'toshkent' && сохр.место.страна === 'UZ', `геолокация в Ташкенте → ${сохр?.место?.ru} (UZ)`);
-    await стр.goto(база + '/aiustaz/index.html#/');
+    await стр.goto(база + '/index.html#/');
     await п.э('карточка-намаза').waitFor();
     await стр.evaluate(() => document.fonts.ready);
     await п.снимок('06-главная-ташкент');
-    await стр.goto(база + '/aiustaz/index.html#/prayer');
+    await стр.goto(база + '/index.html#/prayer');
     await п.э('карточка-намаза').waitFor();
     п.проверить((await п.текстЭ('намаз-подпись')).includes('по официальному ведомству вашей страны'), 'Ташкент — метод УМУз (на карточке без имени ведомства, владелец 28.11.2026)');
     await п.снимок('07-время-намаза-ташкент');

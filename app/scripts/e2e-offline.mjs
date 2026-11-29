@@ -38,7 +38,7 @@ export async function офлайнСквозной(браузер, база, п�
     проверок += 1;
     console.log('  ✓ ' + что);
   };
-  const адрес = (хэш) => база + '/aiustaz/index.html' + хэш;
+  const адрес = (хэш) => база + '/index.html' + хэш;
   const контекст = await браузер.newContext({ viewport: { width: 412, height: 800 }, locale: 'ru-RU', timezoneId: 'Asia/Almaty', serviceWorkers: 'allow' });
   await контекст.addInitScript((прогресс) => {
     try {
@@ -71,10 +71,10 @@ export async function офлайнСквозной(браузер, база, п�
     await ждать('экран-главная');
     await стр.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
     const рег = await стр.evaluate(async () => {
-      const р = await navigator.serviceWorker.getRegistration('/aiustaz/');
+      const р = await navigator.serviceWorker.getRegistration('/');
       return { область: р?.scope, адрес: р?.active?.scriptURL };
     });
-    проверить(рег.адрес?.endsWith('/aiustaz/push-sw.js') && рег.область?.endsWith('/aiustaz/'), `worker /aiustaz/push-sw.js управляет страницей (${рег.область})`);
+    проверить(рег.адрес?.endsWith('/push-sw.js') && рег.область?.endsWith('/'), `worker /push-sw.js управляет страницей (${рег.область})`);
     let с = null;
     for (let i = 0; i < 120; i++) {
       с = await состояние();

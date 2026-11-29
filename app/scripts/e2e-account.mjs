@@ -115,7 +115,7 @@ export async function аккаунтСквозной(браузер, { папк�
             return undefined; // контекст закрыт, пока шёл запрос (уход со страницы шлёт синхронизацию) — не важно
           }
         }
-        const ф = п.startsWith('/aiustaz/') ? path.resolve(папка, '.' + п.slice('/aiustaz'.length)) : null;
+        const ф = п.startsWith('/') ? path.resolve(папка, '.' + п.slice(''.length)) : null;
         if (ф && ф.startsWith(path.resolve(папка) + path.sep) && fs.existsSync(ф) && fs.statSync(ф).isFile())
           return маршрут.fulfill({ status: 200, contentType: ТИПЫ[path.extname(ф)] ?? 'application/octet-stream', body: fs.readFileSync(ф) });
         return маршрут.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: ЗАГЛУШКА_BATR });
@@ -132,7 +132,7 @@ export async function аккаунтСквозной(браузер, { папк�
       стр.on('console', (с) => {
         if (с.type() === 'error' && /Content Security Policy|Refused to/i.test(с.text())) проблемы.push('CSP: ' + с.text());
       });
-      await стр.goto(сайт + '/aiustaz/index.html' + путь);
+      await стр.goto(сайт + '/index.html' + путь);
       return { контекст, стр, журнал, проблемы };
     }
     const э = (стр, id) => стр.getByTestId(id).first();
@@ -242,7 +242,7 @@ export async function аккаунтСквозной(браузер, { папк�
       проверить(п.уроки['2'] && п.уроки['1'], 'урок 2 самого Б тоже на месте (объединение)');
       проверить((await ls(стр, 'quran-bookmark.v1'))?.аят === 255, 'закладка 2:255 — на Б');
       проверить((await ls(стр, 'theme.v1'))?.режим === 'тёмная', 'тёмная тема — на Б');
-      await стр.goto('https://aiustaz.pro/aiustaz/index.html#/dhikr/item?n=1');
+      await стр.goto('https://aiustaz.pro/index.html#/dhikr/item?n=1');
       await э(стр, 'зикр-текущий').waitFor({ timeout: 15000 });
       проверить((await э(стр, 'зикр-текущий').innerText()).trim() === '5', 'счётчик зикра на Б — 5 (с телефона А)');
       for (let и = 0; и < 3; и += 1) await э(стр, 'зикр-нажать').click();
@@ -252,12 +252,12 @@ export async function аккаунтСквозной(браузер, { папк�
     {
       // А: +2, потом синхронизация на обоих — 10 и там и там.
       const { стр } = А;
-      await стр.goto('https://aiustaz.pro/aiustaz/index.html#/dhikr/item?n=1');
+      await стр.goto('https://aiustaz.pro/index.html#/dhikr/item?n=1');
       await э(стр, 'зикр-текущий').waitFor({ timeout: 15000 });
       for (let и = 0; и < 2; и += 1) await э(стр, 'зикр-нажать').click();
-      await стр.goto('https://aiustaz.pro/aiustaz/index.html#/account');
+      await стр.goto('https://aiustaz.pro/index.html#/account');
       await э(стр, 'аккаунт-синхронизировать').waitFor({ timeout: 15000 });
-      await Б.стр.goto('https://aiustaz.pro/aiustaz/index.html#/account');
+      await Б.стр.goto('https://aiustaz.pro/index.html#/account');
       await э(Б.стр, 'аккаунт-синхронизировать').waitFor({ timeout: 15000 });
       for (const у of [Б, А, Б, А]) {
         await э(у.стр, 'аккаунт-синхронизировать').click();
@@ -266,7 +266,7 @@ export async function аккаунтСквозной(браузер, { папк�
       const счёт = async (у) => (await ls(у.стр, 'dhikr.v1'))?.счёт?.tahlil?.текущий;
       проверить(await ждать(А.стр, async () => (await счёт(А)) === 10 && (await счёт(Б)) === 10), `зикр: 5 + 3 на Б + 2 на А = 10 на обоих (А ${await счёт(А)}, Б ${await счёт(Б)})`);
       проверить(!!(await ls(А.стр, 'progress.v1'))?.уроки?.['2'], 'урок 2 с телефона Б — на А');
-      await А.стр.goto('https://aiustaz.pro/aiustaz/index.html#/dhikr/item?n=1');
+      await А.стр.goto('https://aiustaz.pro/index.html#/dhikr/item?n=1');
       await э(А.стр, 'зикр-текущий').waitFor({ timeout: 15000 });
       проверить((await э(А.стр, 'зикр-текущий').innerText()).trim() === '10', 'экран счётчика на А — 10');
     }
@@ -277,7 +277,7 @@ export async function аккаунтСквозной(браузер, { папк�
       const { контекст, стр, проблемы } = await открыть();
       await э(стр, 'экран-ещё').waitFor({ timeout: 20000 });
       await войти(стр, 'owner@example.org');
-      await стр.goto('https://aiustaz.pro/aiustaz/index.html#/more');
+      await стр.goto('https://aiustaz.pro/index.html#/more');
       await э(стр, 'ещё-админка').waitFor({ timeout: 8000 });
       проверить((await э(стр, 'ещё-аккаунт').innerText()).includes('owner@example.org'), '«Ещё»: строка «Аккаунт» с почтой');
       проверить((await э(стр, 'ещё-админка').innerText()).includes('Админ-панель'), '«Ещё»: «Админ-панель» для почты владельца');
@@ -292,7 +292,7 @@ export async function аккаунтСквозной(браузер, { папк�
     }
     {
       // Обычный человек: «Админ-панели» нет.
-      проверить((await Б.стр.goto('https://aiustaz.pro/aiustaz/index.html#/more'), await э(Б.стр, 'ещё-аккаунт').waitFor({ timeout: 8000 }), (await Б.стр.getByTestId('ещё-админка').count()) === 0), 'у обычного аккаунта «Админ-панели» нет');
+      проверить((await Б.стр.goto('https://aiustaz.pro/index.html#/more'), await э(Б.стр, 'ещё-аккаунт').waitFor({ timeout: 8000 }), (await Б.стр.getByTestId('ещё-админка').count()) === 0), 'у обычного аккаунта «Админ-панели» нет');
     }
 
     // ── 4. Google ──
@@ -326,7 +326,7 @@ export async function аккаунтСквозной(браузер, { папк�
     console.log('\n══ Аккаунт: «Скачать мои данные», выход, удаление ══');
     {
       const { стр, проблемы } = А;
-      await стр.goto('https://aiustaz.pro/aiustaz/index.html#/account');
+      await стр.goto('https://aiustaz.pro/index.html#/account');
       await э(стр, 'аккаунт-скачать').waitFor({ timeout: 15000 });
       const [загрузка] = await Promise.all([стр.waitForEvent('download', { timeout: 8000 }), э(стр, 'аккаунт-скачать').click()]);
       const данные = JSON.parse(fs.readFileSync(await загрузка.path(), 'utf8'));
@@ -339,10 +339,10 @@ export async function аккаунтСквозной(браузер, { папк�
       проверить((await ls(стр, 'account.v1')) === null && (await ls(стр, 'account-sync.v1')) === null, 'отметки входа и синхронизации на устройстве убраны');
       await безПроблем(стр, проблемы, 'удаление на А');
       // На Б вход закончился сам при следующей синхронизации.
-      await Б.стр.goto('https://aiustaz.pro/aiustaz/index.html#/account');
+      await Б.стр.goto('https://aiustaz.pro/index.html#/account');
       await э(Б.стр, 'аккаунт-синхронизировать').click();
       await э(Б.стр, 'аккаунт-почта').waitFor({ timeout: 8000 });
-      await Б.стр.goto('https://aiustaz.pro/aiustaz/index.html#/more');
+      await Б.стр.goto('https://aiustaz.pro/index.html#/more');
       await э(Б.стр, 'ещё-вход').waitFor({ timeout: 8000 });
       проверить(true, 'на Б после удаления — снова «Войти и сохранить прогресс»');
       // «Выйти на всех устройствах»: два входа одной почты, выход везде — оба вышли.

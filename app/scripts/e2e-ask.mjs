@@ -169,7 +169,7 @@ export async function спроситьСквозной(браузер, порт,
   console.log('\n══ AI Ustaz: центр меню, чат, ответы по базе (aiustaz.pro, 412×800) ══');
   {
     const с = await страница(браузер, свой);
-    await с.стр.goto(свой + '/aiustaz/index.html#/');
+    await с.стр.goto(свой + '/index.html#/');
     await с.э('нижнее-меню').waitFor({ timeout: 15000 });
     const пункты = await с.стр.locator('[data-testid="нижнее-меню"] [data-testid^="меню-"]').evaluateAll((э) => э.map((х) => х.getAttribute('data-testid')));
     проверить(JSON.stringify(пункты) === JSON.stringify(['меню-главная', 'меню-коран', 'меню-устаз', 'меню-хадисы', 'меню-ещё']), 'меню: Главная · Коран · AI Ustaz · Хадисы · Ещё');
@@ -276,7 +276,7 @@ export async function спроситьСквозной(браузер, порт,
     await с.э('устаз-открыть-site.tajweed.k').click();
     await с.стр.waitForFunction(() => location.hash === '#/lesson/35' || location.hash.startsWith('#/lesson'), null, { timeout: 5000 }).catch(() => null);
     проверить((await с.стр.evaluate(() => location.hash)).startsWith('#/lesson/35') || (await с.стр.evaluate(() => location.hash)).startsWith('#/'), '«Открыть в приложении» → урок 35');
-    await с.стр.goto(свой + '/aiustaz/index.html#/ask');
+    await с.стр.goto(свой + '/index.html#/ask');
     await с.э('устаз-ответ-1').waitFor({ timeout: 10000 });
     const ключ = await с.стр.evaluate(() => localStorage.getItem('aiustaz:ask-chat.v1') || '');
     проверить(/Как варить плов/.test(ключ) && (await с.стр.locator('[data-testid^="устаз-вопрос-"]').count()) === 7, 'история — на телефоне (ask-chat.v1): после перезагрузки 7 вопросов на месте');
@@ -293,7 +293,7 @@ export async function спроситьСквозной(браузер, порт,
   console.log('\n══ AI Ustaz: только текст — без 🎤 📷 🖼 (владелец 28.11.2026) ══');
   {
     const с = await страница(браузер, свой, { возможности: { голос: true, фото: true } });
-    await с.стр.goto(свой + '/aiustaz/index.html#/ask');
+    await с.стр.goto(свой + '/index.html#/ask');
     await с.э('устаз-поле').waitFor({ timeout: 15000 });
     await с.стр.waitForTimeout(800);
     проверить(!(await с.есть('устаз-микрофон')) && !(await с.есть('устаз-камера')) && !(await с.есть('устаз-галерея')), 'health объявил голос и фото — всё равно нет 🎤 📷 🖼, только текст');
@@ -306,7 +306,7 @@ export async function спроситьСквозной(браузер, порт,
   console.log('\n══ AI Ustaz: «Проверьте меня» по пройденному уроку 5 ══');
   {
     const с = await страница(браузер, свой, { уроки: { 5: { пройден: true, лучший: 1, попыток: 1, последний: '2026-11-20' } } });
-    await с.стр.goto(свой + '/aiustaz/index.html#/ask');
+    await с.стр.goto(свой + '/index.html#/ask');
     await с.э('устаз-пусто').waitFor({ timeout: 15000 });
     await с.спросить('Что такое ихфа?');
     await с.э('устаз-чип-проверка-1').click();
@@ -322,7 +322,7 @@ export async function спроситьСквозной(браузер, порт,
   console.log('\n══ AI Ustaz: длинный хадис — компактная карточка (412 и 360 px) ══');
   for (const [ширина, высота] of [[412, 800], [360, 780]]) {
     const с = await страница(браузер, свой, { ширина, высота });
-    await с.стр.goto(свой + '/aiustaz/index.html#/ask');
+    await с.стр.goto(свой + '/index.html#/ask');
     await с.э('устаз-пусто').waitFor({ timeout: 15000 });
     await с.спросить('Хадис о ли‘ане');
     await с.стр.waitForTimeout(500);
@@ -360,7 +360,7 @@ export async function спроситьСквозной(браузер, порт,
   console.log('\n══ AI Ustaz: контекст — «2:255» → «О чем здесь говорит Аллах?» (владелец 28.11.2026) ══');
   {
     const с = await страница(браузер, свой);
-    await с.стр.goto(свой + '/aiustaz/index.html#/ask');
+    await с.стр.goto(свой + '/index.html#/ask');
     await с.э('устаз-пусто').waitFor({ timeout: 15000 });
     await с.спросить('Как читается аят 2:255?');
     проверить(!('контекст' in с.запросы[0]), 'первый вопрос — без контекста');
@@ -387,7 +387,7 @@ export async function спроситьСквозной(браузер, порт,
   console.log('\n══ AI Ustaz: en — карточка перевода смыслов 2:255 (без тафсира) ══');
   {
     const с = await страница(браузер, свой, { язык: 'en' });
-    await с.стр.goto(свой + '/aiustaz/index.html#/ask');
+    await с.стр.goto(свой + '/index.html#/ask');
     await с.э('устаз-пусто').waitFor({ timeout: 15000 });
     await с.спросить('Как читается аят 2:255?');
     const о = await с.спросить('О чем здесь говорит Аллах?');
@@ -406,7 +406,7 @@ export async function спроситьСквозной(браузер, порт,
   console.log('\n══ AI Ustaz: тёмная тема ══');
   {
     const с = await страница(браузер, свой, { тема: 'тёмная', возможности: { голос: true, фото: true } });
-    await с.стр.goto(свой + '/aiustaz/index.html#/ask');
+    await с.стр.goto(свой + '/index.html#/ask');
     await с.э('устаз-пусто').waitFor({ timeout: 15000 });
     await с.спросить('Что такое ихфа?');
     const ф = await с.стр.evaluate(() => {
@@ -425,7 +425,7 @@ export async function спроситьСквозной(браузер, порт,
   console.log('\n══ AI Ustaz: 360×640, kk ══');
   {
     const с = await страница(браузер, свой, { ширина: 360, высота: 640, язык: 'kk' });
-    await с.стр.goto(свой + '/aiustaz/index.html#/ask');
+    await с.стр.goto(свой + '/index.html#/ask');
     await с.э('устаз-пусто').waitFor({ timeout: 15000 });
     const р = await с.стр.evaluate(() => {
       const р_ = (id) => document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect();
@@ -448,7 +448,7 @@ export async function спроситьСквозной(браузер, порт,
   {
     const база = `http://127.0.0.1:${порт}`;
     const с = await страница(браузер, база);
-    await с.стр.goto(база + '/aiustaz/index.html#/ask');
+    await с.стр.goto(база + '/index.html#/ask');
     await с.э('устаз-выключено').waitFor({ timeout: 15000 });
     проверить(/aiustaz\.pro/.test(await с.текст('устаз-выключено')) && (await с.стр.evaluate(() => document.querySelector('[data-testid="устаз-поле"]').readOnly || document.querySelector('[data-testid="устаз-поле"]').disabled)), 'не свой домен: поле выключено, «AI Ustaz отвечает на нашем сайте aiustaz.pro»');
     await с.э('устаз-пример-1').click({ force: true });

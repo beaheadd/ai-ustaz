@@ -4,7 +4,7 @@
  * (src/quran/data.ts: загрузитьФайл, useЗагрузка; ключи кэша с префиксом «хадисы:»).
  *
  * Решение владельца 21.11.2026: «Добавь хадисы Аль-Бухари ещё перевод!». Откуда: статические файлы сборки
- * /aiustaz/hadith/… (app/public/hadith → dist/hadith; tools/hadith/build_hadith.py). Текста хадисов в JS-чанках нет —
+ * /hadith/… (app/public/hadith → dist/hadith; tools/hadith/build_hadith.py). Текста хадисов в JS-чанках нет —
  * только манифест (manifest.generated.ts). Запросы — только на свой адрес (CSP connect-src 'self'), без cookie.
  *
  * Контракт:

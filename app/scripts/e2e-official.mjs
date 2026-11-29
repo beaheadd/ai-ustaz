@@ -88,7 +88,7 @@ export async function официальноеСквозной(браузер, { �
         if (!есть) return маршрут.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ ошибка: 'not_ready' }) });
         return маршрут.fulfill({ status: 200, contentType: 'application/json', headers: { ETag: '"' + 'b'.repeat(32) + '"', 'Cache-Control': 'public, max-age=86400' }, body: JSON.stringify(ответСервера(src, place)) });
       }
-      const ф = п.startsWith('/aiustaz/') ? path.resolve(папка, '.' + п.slice('/aiustaz'.length)) : null;
+      const ф = п.startsWith('/') ? path.resolve(папка, '.' + п.slice(''.length)) : null;
       if (ф && ф.startsWith(path.resolve(папка) + path.sep) && fs.existsSync(ф) && fs.statSync(ф).isFile())
         return маршрут.fulfill({ status: 200, contentType: ТИПЫ[path.extname(ф)] ?? 'application/octet-stream', body: fs.readFileSync(ф) });
       return маршрут.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: ЗАГЛУШКА_BATR });
@@ -105,7 +105,7 @@ export async function официальноеСквозной(браузер, { �
       if (с.type() === 'error' && !/Failed to load resource/.test(с.text())) проблемы.push('ошибка в консоли: ' + с.text());
     });
     стр.on('pageerror', (о) => проблемы.push('исключение на странице: ' + о.message));
-    await стр.goto(сайт + '/aiustaz/index.html' + путь);
+    await стр.goto(сайт + '/index.html' + путь);
     await стр.getByTestId('карточка-намаза').first().waitFor({ state: 'visible', timeout: 20000 });
     return { контекст, стр, проблемы, api };
   }
@@ -170,7 +170,7 @@ export async function официальноеСквозной(браузер, { �
     проверить(запросы(api).length === 1, 'второго запроса нет — таблица на год не качается повторно');
     const хранится = await стр.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('aiustaz:prayer-official.v1') || '{}').таблицы || {}));
     проверить(JSON.stringify(хранится) === '["dumk:almaty:2026"]', `в памяти телефона: ${хранится.join(', ')}`);
-    await стр.goto('https://aiustaz.pro/aiustaz/index.html#/');
+    await стр.goto('https://aiustaz.pro/index.html#/');
     await стр.getByTestId('карточка-намаза').first().waitFor();
     // На главной с 26.11.2026 — только ряд времён и отсчёт (подпись источника — на экране «Время намаза»).
     await стр.waitForFunction((ф) => document.querySelector('[data-testid="намаз-время-fajr"]')?.textContent === ф, строкаДня('dumk', 'almaty', ДЕНЬ)[0], { timeout: 5000 });

@@ -160,7 +160,7 @@ export function useМазхаб(): { мазхаб: Мазхаб; выбрать:
 // ───────────── загрузка списков мест (статические файлы public/prayer) ─────────────
 const ТАЙМАУТ_МС = 20000;
 
-/** baseUrl сборки ('/aiustaz'): Expo подставляет process.env.EXPO_BASE_URL при сборке (как quran/data.ts). */
+/** baseUrl сборки ('' — корень, 29.11.2026): Expo подставляет process.env.EXPO_BASE_URL при сборке (как quran/data.ts). */
 function базаСборки(): string {
   try {
     const б = process.env.EXPO_BASE_URL;
@@ -168,7 +168,7 @@ function базаСборки(): string {
   } catch {
     // нет process — ниже значение по умолчанию
   }
-  return '/aiustaz';
+  return ''; // корень aiustaz.pro (владелец 29.11.2026: приложение на https://aiustaz.pro/, без /aiustaz)
 }
 
 async function получитьJSON(файл: string): Promise<unknown> {

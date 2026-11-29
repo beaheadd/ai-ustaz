@@ -2,7 +2,7 @@
 /**
  * Сквозной тест установки AI Ustaz на экран «Домой» (Playwright, Chromium, подмена userAgent).
  *   0. index.html: <link rel="manifest">, apple-touch-icon 180, apple-mobile-web-app-*, два theme-color; манифест —
- *      валидный JSON (scope/start_url/id в /aiustaz/, standalone), значки отдаются сервером и нужных размеров (PNG);
+ *      валидный JSON (scope/start_url/id в /, standalone), значки отдаются сервером и нужных размеров (PNG);
  *   1. Android Chrome на https://aiustaz.pro (страницы отдаёт page.route из папки сборки — без сети): на главной над
  *      временем намаза — баннер «Установите AI Ustaz на телефон» (владелец 26.11.2026); Chrome прислал
  *      beforeinstallprompt (событие подставляет тест) → в баннере «Установить» → системное окно → баннер уходит и не
@@ -11,9 +11,9 @@
  *      без ссылки; iPhone Safari на aiustaz.pro — в баннере три шага со значками (kk);
  *   2. iPhone Safari: «Поделиться» → «На экран „Домой“» → «Добавить» — три шага, у каждого SVG-значок, растров нет;
  *      про отдельную память приложения на iPhone; баннера на главной нет на 127.0.0.1 (только aiustaz.pro и batr.kz);
- *   3. Instagram (Android): «Откройте ссылку в браузере», «Скопировать ссылку» → в буфере https://aiustaz.pro/aiustaz/#/install;
+ *   3. Instagram (Android): «Откройте ссылку в браузере», «Скопировать ссылку» → в буфере https://aiustaz.pro/#/install;
  *   4. компьютер 1280×800: «Откройте на телефоне», адрес aiustaz.pro; на главной баннера нет;
- *   5. https://batr.kz (эмуляция): «Ставьте с aiustaz.pro», ссылка на https://aiustaz.pro/aiustaz/#/install; в DOM нет
+ *   5. https://batr.kz (эмуляция): «Ставьте с aiustaz.pro», ссылка на https://aiustaz.pro/#/install; в DOM нет
  *      <link rel="manifest"> (Chrome не предлагает ставить с batr.kz);
  *   6. запуск как приложение (?source=pwa) — «Приложение уже установлено», в «Ещё» — «Уже установлено»;
  *   7. казахский (черновик): заголовок «Қолданбаны орнату», шаги на казахском;
@@ -35,7 +35,7 @@ const { chromium } = require('playwright');
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const КЛЮЧ = 'aiustaz:progress.v1';
-const АДРЕС = 'https://aiustaz.pro/aiustaz/#/install';
+const АДРЕС = 'https://aiustaz.pro/#/install';
 const прогресс = (язык) => ({ версия: 1, язык, предупреждениеПоказано: true, пояснениеМикрофонаПоказано: false, согласиеПроверкиГолосом: false, уроки: {}, дниЗанятий: [] });
 const ТИПЫ = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.css': 'text/css', '.png': 'image/png' };
 
@@ -92,7 +92,7 @@ export async function установкаСквозной(браузер, баз�
     if (сайт !== база) {
       await контекст.route(сайт + '/**', async (маршрут) => {
         const п = decodeURIComponent(new URL(маршрут.request().url()).pathname);
-        const ф = п.startsWith('/aiustaz/') ? path.resolve(папка, '.' + п.slice('/aiustaz'.length)) : null;
+        const ф = п.startsWith('/') ? path.resolve(папка, '.' + п.slice(''.length)) : null;
         if (ф && ф.startsWith(path.resolve(папка) + path.sep) && fs.existsSync(ф) && fs.statSync(ф).isFile())
           return маршрут.fulfill({ status: 200, contentType: ТИПЫ[path.extname(ф)] ?? 'application/octet-stream', body: fs.readFileSync(ф) });
         return маршрут.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: ЗАГЛУШКА_BATR });
@@ -108,7 +108,7 @@ export async function установкаСквозной(браузер, баз�
       if (с.type() === 'error') проблемы.push('ошибка в консоли: ' + с.text());
     });
     стр.on('pageerror', (о) => проблемы.push('исключение на странице: ' + о.message));
-    await стр.goto(сайт + '/aiustaz/index.html' + путь);
+    await стр.goto(сайт + '/index.html' + путь);
     return { контекст, стр, проблемы };
   }
   const ждать = (стр, id, мс = 15000) => стр.getByTestId(id).first().waitFor({ state: 'visible', timeout: мс });
@@ -136,15 +136,15 @@ export async function установкаСквозной(браузер, баз�
   // ── 0. index.html, манифест, значки ──
   console.log('0. index.html: manifest, apple-touch-icon; манифест и значки');
   {
-    const html = await (await fetch(база + '/aiustaz/index.html')).text();
+    const html = await (await fetch(база + '/index.html')).text();
     const манифестАдрес = html.match(/<link rel="manifest" href="([^"]+)"/)?.[1];
     const apple = html.match(/<link rel="apple-touch-icon" sizes="180x180" href="([^"]+)"/)?.[1];
-    проверить(!!манифестАдрес && /^\/aiustaz\/pwa\/manifest\.[0-9a-f]{32}\.json$/.test(манифестАдрес), `index.html: <link rel="manifest" href="${манифестАдрес}">`);
-    проверить(!!apple && /^\/aiustaz\/pwa\/apple-touch-icon-180\.[0-9a-f]{32}\.png$/.test(apple), 'index.html: apple-touch-icon 180×180 из pwa/');
+    проверить(!!манифестАдрес && /^\/pwa\/manifest\.[0-9a-f]{32}\.json$/.test(манифестАдрес), `index.html: <link rel="manifest" href="${манифестАдрес}">`);
+    проверить(!!apple && /^\/pwa\/apple-touch-icon-180\.[0-9a-f]{32}\.png$/.test(apple), 'index.html: apple-touch-icon 180×180 из pwa/');
     for (const м of ['<meta name="apple-mobile-web-app-capable" content="yes"', '<meta name="apple-mobile-web-app-title" content="AI Ustaz"', '<meta name="apple-mobile-web-app-status-bar-style" content="default"', '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5EFE2"', '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121715"'])
       проверить(html.includes(м), 'index.html: ' + м.replace('<meta ', ''));
     const ман = await (await fetch(база + манифестАдрес)).json();
-    проверить(ман.scope === '/aiustaz/' && ман.id === '/aiustaz/' && ман.start_url === '/aiustaz/?source=pwa' && ман.display === 'standalone' && ман.name === 'AI Ustaz', 'манифест: scope/id /aiustaz/, start_url ?source=pwa, standalone, «AI Ustaz»');
+    проверить(ман.scope === '/' && ман.id === '/aiustaz/' && ман.start_url === '/?source=pwa' && ман.display === 'standalone' && ман.name === 'AI Ustaz', 'манифест: scope «/», id прежний /aiustaz/ (то же установленное PWA), start_url /?source=pwa, standalone, «AI Ustaz»');
     const размерPNG = async (адрес) => {
       const о = await fetch(база + адрес);
       const б = Buffer.from(await о.arrayBuffer());
@@ -157,8 +157,8 @@ export async function установкаСквозной(браузер, баз�
     проверить(['any', 'maskable', 'monochrome'].every((п) => ман.icons.some((и) => и.purpose === п)) && ман.icons.some((и) => и.sizes === '192x192'), 'манифест: значки 192 и 512, any + maskable + monochrome');
     const а = await размерPNG(apple);
     проверить(а.png && а.ш === 180 && а.в === 180, 'apple-touch-icon: PNG 180×180');
-    const политика = await fetch(база + '/aiustaz/privacy.html');
-    проверить(политика.status === 200 && (await политика.text()).includes('Политика конфиденциальности AI Ustaz'), 'политика конфиденциальности: /aiustaz/privacy.html (постоянный адрес для Google Play)');
+    const политика = await fetch(база + '/privacy.html');
+    проверить(политика.status === 200 && (await политика.text()).includes('Политика конфиденциальности AI Ustaz'), 'политика конфиденциальности: /privacy.html (постоянный адрес для Google Play)');
   }
 
   // ── 1. Android Chrome на aiustaz.pro ──
@@ -225,7 +225,7 @@ export async function установкаСквозной(браузер, баз�
     проверить(!(await есть(стр, 'главная-установка')), 'закрытый баннер не возвращается после перезагрузки');
     await вЕщё(стр);
     проверить(await есть(стр, 'ещё-установка'), 'после «×» установка остаётся в «Ещё»');
-    await стр.goto(сайт + '/aiustaz/index.html#/install');
+    await стр.goto(сайт + '/index.html#/install');
     await ждать(стр, 'установка-android');
     проверить(await есть(стр, 'установка-сценарий-android-меню'), 'Android без beforeinstallprompt → шаги меню');
     проверить((await текст(стр, 'установка-шаги')).includes('⋮') && (await текст(стр, 'установка-шаги')).includes('Установить приложение'), 'шаги: ⋮ → «Установить приложение»');
@@ -260,7 +260,7 @@ export async function установкаСквозной(браузер, баз�
     await снимок(стр, 'iphone-' + язык);
     await безПроблем(стр, проблемы, 'iPhone Safari ' + язык);
     if (язык === 'ru') {
-      await стр.goto(база + '/aiustaz/index.html#/');
+      await стр.goto(база + '/index.html#/');
       await ждать(стр, 'экран-главная');
       await стр.waitForTimeout(400);
       проверить(!(await есть(стр, 'главная-установка')), 'на 127.0.0.1 (не aiustaz.pro) баннера на главной нет');
@@ -301,7 +301,7 @@ export async function установкаСквозной(браузер, баз�
     const { контекст, стр, проблемы } = await открыть({ профиль: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }, сайт: 'https://aiustaz.pro', путь: '#/install' });
     await ждать(стр, 'установка-компьютер');
     проверить((await текст(стр, 'установка-компьютер')).includes('на телефоне') && (await текст(стр, 'установка-адрес')).includes('aiustaz.pro'), 'компьютер: «Откройте на телефоне» и адрес aiustaz.pro');
-    await стр.goto('https://aiustaz.pro/aiustaz/index.html#/');
+    await стр.goto('https://aiustaz.pro/index.html#/');
     await ждать(стр, 'экран-главная');
     await стр.waitForTimeout(400);
     проверить(!(await есть(стр, 'главная-установка')), 'на компьютере баннера на главной нет');

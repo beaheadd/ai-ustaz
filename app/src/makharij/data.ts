@@ -16,7 +16,7 @@
  *   проверитьИндекс(сырые) → ИндексМахраджей | null — строгая проверка формы (имена схем — только *.svg из папки);
  *   загрузитьМахраджи(), useМахраджи() → состояние как у Корана;
  *   номерБуквы(id) → номер для #/makharij/letter?n= (по манифесту, без загрузки) | null;
- *   адресСхемы(файл) → '/aiustaz/makharij/<файл>';
+ *   адресСхемы(файл) → '/makharij/<файл>';
  *   текстМахраджа(т, язык) → kk — казахский, остальные — русский; поРусски(язык) — показан ли русский вместо языка.
  */
 import type { Язык } from '../i18n';
@@ -203,7 +203,7 @@ export function номерБуквы(id: string): number | null {
   return i < 0 ? null : i + 1;
 }
 
-/** baseUrl сборки ('/aiustaz'), как в src/quran/data.ts. */
+/** baseUrl сборки ('' — корень, 29.11.2026), как в src/quran/data.ts. */
 function базаСборки(): string {
   try {
     const б = process.env.EXPO_BASE_URL;
@@ -211,7 +211,7 @@ function базаСборки(): string {
   } catch {
     // нет process в среде — значение по умолчанию
   }
-  return '/aiustaz';
+  return ''; // корень aiustaz.pro (владелец 29.11.2026: приложение на https://aiustaz.pro/, без /aiustaz)
 }
 
 /** Адрес схемы — свой сервер (CSP img-src 'self'). */

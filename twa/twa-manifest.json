@@ -12,10 +12,10 @@
   "navigationDividerColorDark": "#2E423D",
   "backgroundColor": "#F7F2E8",
   "enableNotifications": true,
-  "startUrl": "/aiustaz/?source=twa",
-  "iconUrl": "https://aiustaz.pro/aiustaz/pwa/icon-512.8b67da689b0df8a059a6562f5be4518f.png",
-  "maskableIconUrl": "https://aiustaz.pro/aiustaz/pwa/icon-maskable-512.d2cc79135fce116d16cef6eb16bc3f01.png",
-  "monochromeIconUrl": "https://aiustaz.pro/aiustaz/pwa/icon-mono-512.525d816309347a384a949ddfde7490f7.png",
+  "startUrl": "/?source=twa",
+  "iconUrl": "https://aiustaz.pro/pwa/icon-512.8b67da689b0df8a059a6562f5be4518f.png",
+  "maskableIconUrl": "https://aiustaz.pro/pwa/icon-maskable-512.d2cc79135fce116d16cef6eb16bc3f01.png",
+  "monochromeIconUrl": "https://aiustaz.pro/pwa/icon-mono-512.525d816309347a384a949ddfde7490f7.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "C:/aiustaz-build/twa/signing.keystore",
@@ -27,12 +27,12 @@
     {
       "name": "Таджвид",
       "shortName": "Таджвид",
-      "url": "/aiustaz/?source=twa#/course",
-      "chosenIconUrl": "https://aiustaz.pro/aiustaz/pwa/icon-192.f5a3e2b7ef00a9a92c4becec3f2a3353.png"
+      "url": "/?source=twa#/course",
+      "chosenIconUrl": "https://aiustaz.pro/pwa/icon-192.f5a3e2b7ef00a9a92c4becec3f2a3353.png"
     }
   ],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://aiustaz.pro/aiustaz/pwa/manifest.3ed4e6340d7697223da47ddda5217e45.json",
+  "webManifestUrl": "https://aiustaz.pro/pwa/manifest.b1eaa8710c1698e722849d34f74fa462.json",
   "fallbackType": "customtabs",
   "features": {
     "playBilling": {
@@ -45,7 +45,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://aiustaz.pro/aiustaz/",
+  "fullScopeUrl": "https://aiustaz.pro/",
   "minSdkVersion": 23,
   "orientation": "default",
   "fingerprints": [],

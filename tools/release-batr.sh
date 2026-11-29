@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Назначение: выпуск новой версии веб-прототипа AI Ustaz на batr.kz/aiustaz.
+# Назначение: выпуск новой версии AI Ustaz на https://aiustaz.pro/ (корень, владелец 29.11.2026; раньше batr.kz/aiustaz).
+# Папка на сервере та же — batr-world web/public/aiustaz/ → /opt/world/web/dist/aiustaz/; nginx aiustaz.pro отдаёт её
+# от корня (version.json → https://aiustaz.pro/version.json), batr.kz/aiustaz… → 301 на aiustaz.pro.
 # Контракт: собирает app/ (export → CSP → check-dist), прогоняет e2e, кладёт сборку
 #   в ветку batr-world/claude/aiustaz-<метка> (web/public/aiustaz/ + version.json), коммитит и пушит.
 #   PR и слияние — вручную/агентом по правилам batr-world/CLAUDE.md (агент сам сливает свой PR,

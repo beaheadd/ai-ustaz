@@ -1,5 +1,8 @@
 /*
- * AI Ustaz — service worker: уведомления о времени намаза и работа без сети. Область — только /aiustaz/, регистрируется
+ * AI Ustaz — service worker: уведомления о времени намаза и работа без сети. Область — корень «/» aiustaz.pro (владелец
+ * 29.11.2026: приложение на https://aiustaz.pro/, без /aiustaz; прежний worker /aiustaz/ снимает страница —
+ * снятьСтарыйWorker() в app/src/notify/push.ts). Перехватывает ТОЛЬКО свою страницу (/, /index.html), свои файлы с хэшем
+ * (С_ХЭШЕМ) и скачанные аяты /aiustaz-audio/…; /api/, /admin/, /.well-known/, privacy.html и прочее — мимо. Регистрируется
  * только на aiustaz.pro (app/src/offline/offline.ts и app/src/notify/push.ts; на batr.kz у сайта свой service worker со
  * scope «/» — там наш не ставим).
  *
@@ -24,7 +27,7 @@
 
 const ЗНАЧОК = '__ЗНАЧОК__';
 const ЗНАЧОК_МОНО = '__ЗНАЧОК_МОНО__';
-const ОБЛАСТЬ = '/aiustaz/';
+const ОБЛАСТЬ = '/';
 const АДРЕСА = { prayer: '#/prayer', qibla: '#/qibla', notifications: '#/notifications' };
 const КНОПКИ = new Set(['prayer', 'qibla']);
 const ОФЛАЙН = '__ОФЛАЙН__';
@@ -32,10 +35,10 @@ const СТРАНИЦА = ОБЛАСТЬ + 'index.html';
 const НЕТ_СВЯЗИ =
   '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Ustaz</title>' +
   '<body style="margin:0;padding:48px 24px;font:17px/1.5 system-ui,sans-serif;background:#F5EFE2;color:#1B2623;text-align:center">' +
-  '<h1 style="font-size:22px">Нет связи</h1><p>Байланыс жоқ · No connection</p><p><a href="/aiustaz/" style="color:#0F4C45">Повторить · Қайталау · Retry</a></p>';
+  '<h1 style="font-size:22px">Нет связи</h1><p>Байланыс жоқ · No connection</p><p><a href="/" style="color:#0F4C45">Повторить · Қайталау · Retry</a></p>';
 const КЭШ_ФАЙЛОВ = 'aiustaz-файлы-v1';
 const КЭШ_СТРАНИЦЫ = 'aiustaz-страница-v1';
-const С_ХЭШЕМ = /^\/aiustaz\/(?:_expo|assets|pwa|quran|quran-words|quran-trans|fonts|hadith|dhikr|makharij|makharij-index|prayer|offline)\/[^?#]*[.-][0-9a-f]{16,}\.[a-z0-9]+$/i;
+const С_ХЭШЕМ = /^\/(?:_expo|assets|pwa|quran|quran-words|quran-trans|fonts|hadith|dhikr|makharij|makharij-index|prayer|offline)\/[^?#]*[.-][0-9a-f]{16,}\.[a-z0-9]+$/i;
 const ПОТОКОВ = 4;
 const КЭШ_АУДИО = 'aiustaz-аудио-v1';
 const АУДИО = /^\/aiustaz-audio\/\d+\/[a-z]{2}\.[a-z0-9-]+\/\d+\.mp3$/;
@@ -153,6 +156,8 @@ self.addEventListener('activate', (событие) => {
     (async () => {
       // Старые кэши и файлы прежних сборок (имена с другим хэшем) — удалить.
       for (const имя of await caches.keys()) if (имя.startsWith('aiustaz-') && имя !== КЭШ_ФАЙЛОВ && имя !== КЭШ_СТРАНИЦЫ && имя !== КЭШ_АУДИО) await caches.delete(имя);
+      // Копия страницы сборок до переезда на корень (29.11.2026) — больше не нужна.
+      await (await caches.open(КЭШ_СТРАНИЦЫ)).delete('/aiustaz/index.html').catch(() => false);
       try {
         const с = await список();
         const нужны = new Set([ОФЛАЙН, ...с.оболочка, ...Object.values(с.группы).flatMap((г) => г.файлы)]);
@@ -220,7 +225,7 @@ self.addEventListener('fetch', (событие) => {
     событие.respondWith(аудио(запрос, адрес.pathname));
     return;
   }
-  if (адрес.origin !== self.location.origin || !адрес.pathname.startsWith(ОБЛАСТЬ)) return;
+  if (адрес.origin !== self.location.origin) return;
   if (адрес.pathname === СТРАНИЦА || адрес.pathname === ОБЛАСТЬ) событие.respondWith(страница(запрос));
   else if (С_ХЭШЕМ.test(адрес.pathname)) событие.respondWith(файл(запрос, адрес.pathname));
 });
@@ -291,7 +296,8 @@ self.addEventListener('notificationclick', (событие) => {
     (async () => {
       const окна = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       for (const окно of окна) {
-        if (new URL(окно.url).pathname.startsWith(ОБЛАСТЬ) && 'focus' in окно) {
+        const путь = new URL(окно.url).pathname;
+        if ((путь === ОБЛАСТЬ || путь === СТРАНИЦА) && 'focus' in окно) {
           await окно.focus();
           try {
             await окно.navigate(цель);

@@ -24,16 +24,16 @@
  *    mobile-web-app-capable, два <meta name="theme-color"> (светлая и тёмная — фон экрана) вместо одного от Expo.
  *    Помечены data-aiustaz-pwa — повторный запуск заменяет их. Манифест — того же сайта (CSP default-src 'self').
  * 6) Уведомления о времени намаза (владелец 20.11.2026): в dist/push-sw.js (service worker из app/public, только push и
- *    notificationclick, без кэша) подставляет адреса значков: __ЗНАЧОК__ → /aiustaz/pwa/icon-192.<md5>.png,
- *    __ЗНАЧОК_МОНО__ → /aiustaz/pwa/icon-mono-512.<md5>.png. CSP worker-src 'self' — только этот worker своего сайта
+ *    notificationclick, без кэша) подставляет адреса значков: __ЗНАЧОК__ → /pwa/icon-192.<md5>.png,
+ *    __ЗНАЧОК_МОНО__ → /pwa/icon-mono-512.<md5>.png. CSP worker-src 'self' — только этот worker своего сайта
  *    (регистрирует его app/src/notify/push.ts и только на aiustaz.pro).
  * 7) Без сети (владелец 27.11.2026: «пусть все суры и другая информация сохраняются… пользоваться офлайн»): пишет список
  *    файлов сборки dist/offline/files.<sha256[:20]>.json — { версия, оболочка: [JS, шрифты, значки], группы: { коран,
- *    зикры, махраджи, хадисы, намаз: { файлы, байт } } } (адреса от /aiustaz/) — и подставляет его адрес в push-sw.js
+ *    зикры, махраджи, хадисы, намаз: { файлы, байт } } } (адреса от корня /) — и подставляет его адрес в push-sw.js
  *    (__ОФЛАЙН__). Worker кэширует оболочку при установке, группы — по просьбе страницы (src/offline/offline.ts).
  * 8) Метка коммита сборки <meta name="aiustaz-commit" content="<sha>"> (владелец 28.11.2026: «как на batr.kz выводи кнопку
  *    „Обновить“»): MUGALIM_COMMIT или git rev-parse HEAD дерева mugalim. Приложение (src/update/update.ts) сравнивает её с
- *    /aiustaz/version.json, который пишет tools/release-batr.sh из того же чистого коммита, и показывает «Обновить».
+ *    /version.json, который пишет tools/release-batr.sh из того же чистого коммита, и показывает «Обновить».
  *    Нет git и переменной — метки нет, полоса не показывается (дев-сервер и сборки без git).
  * media-src 'self' blob: https://cdn.islamic.network — видео и аудио партнёров только со своего сервера (относительные
  * пути media/…); чтение Корана — аудио AlQuran Cloud (владелец 27.11.2026, условия: учебное использование, стриминг)
@@ -71,7 +71,7 @@ export const ПОЛИТИКА = [
   // Cloud (владелец 27.11.2026; их условия: стриминг для учебного использования; src/audio/sources.ts РАЗРЕШЁННЫЕ_CDN).
   "media-src 'self' blob: https://cdn.islamic.network",
   `connect-src 'self' ${GIS}`,
-  "worker-src 'self'", // только /aiustaz/push-sw.js (уведомления о времени намаза, 20.11.2026; регистрируется лишь на aiustaz.pro)
+  "worker-src 'self'", // только /push-sw.js (уведомления о времени намаза, 20.11.2026; регистрируется лишь на aiustaz.pro)
   `frame-src ${GIS}`, // только окно кнопки Google; YouTube и прочее не встраиваются
   "object-src 'none'",
   "base-uri 'self'",
@@ -119,7 +119,7 @@ export const МЕТКА_ПРЕДЗАГРУЗКИ = 'aiustaz-preload';
   const ресурсы = path.join(папка, 'assets');
   const шрифты = fs.existsSync(ресурсы) ? fs.readdirSync(ресурсы).filter((и) => /^inter-(400|600)\.[0-9a-f]+\.woff2$/.test(и)).sort() : [];
   if (шрифты.length !== 2) throw new Error(`ожидались 2 файла Inter woff2 в dist/assets, найдено: ${шрифты.join(', ') || 'ни одного'}`);
-  const ссылки = шрифты.map((и) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/aiustaz/assets/${и}" data-${МЕТКА_ПРЕДЗАГРУЗКИ} />`).join('\n    ');
+  const ссылки = шрифты.map((и) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${и}" data-${МЕТКА_ПРЕДЗАГРУЗКИ} />`).join('\n    ');
   const без = текущий.replace(new RegExp(`\\s*<link rel="preload"[^>]*data-${МЕТКА_ПРЕДЗАГРУЗКИ}[^>]*>`, 'g'), '');
   const новый = без.replace(/(<meta name="aiustaz-media-preview"[^>]*>)/i, `$1\n    ${ссылки}`);
   if (!шрифты.every((и) => новый.includes(и))) throw new Error('не удалось поставить preload шрифтов в index.html');
@@ -138,8 +138,8 @@ export const МЕТКА_PWA = 'aiustaz-pwa';
   fs.writeFileSync(path.join(папкаPwa, имяМанифеста), json);
   const д = `data-${МЕТКА_PWA}`;
   const теги = [
-    `<link rel="manifest" href="/aiustaz/${ПАПКА_PWA}/${имяМанифеста}" ${д} />`,
-    `<link rel="apple-touch-icon" sizes="180x180" href="/aiustaz/${ПАПКА_PWA}/${значки['apple-touch-icon-180']}" ${д} />`,
+    `<link rel="manifest" href="/${ПАПКА_PWA}/${имяМанифеста}" ${д} />`,
+    `<link rel="apple-touch-icon" sizes="180x180" href="/${ПАПКА_PWA}/${значки['apple-touch-icon-180']}" ${д} />`,
     `<meta name="apple-mobile-web-app-capable" content="yes" ${д} />`,
     `<meta name="mobile-web-app-capable" content="yes" ${д} />`,
     `<meta name="apple-mobile-web-app-title" content="AI Ustaz" ${д} />`,
@@ -165,8 +165,8 @@ export const ФАЙЛ_SW = 'push-sw.js';
   const значки = найтиЗначки(fs.readdirSync(path.join(папка, ПАПКА_PWA)));
   const текст = fs.readFileSync(путь, 'utf8');
   const новый = текст
-    .replace(/'(__ЗНАЧОК__|\/aiustaz\/pwa\/icon-192\.[0-9a-f]{32}\.png)'/, `'/aiustaz/${ПАПКА_PWA}/${значки['icon-192']}'`)
-    .replace(/'(__ЗНАЧОК_МОНО__|\/aiustaz\/pwa\/icon-mono-512\.[0-9a-f]{32}\.png)'/, `'/aiustaz/${ПАПКА_PWA}/${значки['icon-mono-512']}'`);
+    .replace(/'(__ЗНАЧОК__|\/pwa\/icon-192\.[0-9a-f]{32}\.png)'/, `'/${ПАПКА_PWA}/${значки['icon-192']}'`)
+    .replace(/'(__ЗНАЧОК_МОНО__|\/pwa\/icon-mono-512\.[0-9a-f]{32}\.png)'/, `'/${ПАПКА_PWA}/${значки['icon-mono-512']}'`);
   if (новый.includes('__ЗНАЧОК')) throw new Error(`не удалось подставить значки в ${ФАЙЛ_SW}`);
   fs.writeFileSync(путь, новый);
   console.log(`Service worker уведомлений: ${ФАЙЛ_SW} — значки ${значки['icon-192']}, ${значки['icon-mono-512']}`);
@@ -218,7 +218,7 @@ export const ОБОЛОЧКА_ОФЛАЙН = ['_expo/', 'assets/', 'pwa/'];
       else все.push({ отн: path.relative(папка, полный).split(path.sep).join('/'), байт: fs.statSync(полный).size });
     }
   })(папка);
-  const адрес = (отн) => '/aiustaz/' + отн;
+  const адрес = (отн) => '/' + отн;
   const оболочка = все.filter((ф) => ОБОЛОЧКА_ОФЛАЙН.some((н) => ф.отн.startsWith(н))).map((ф) => адрес(ф.отн)).sort();
   const группы = {};
   for (const [имя, начала] of Object.entries(ГРУППЫ_ОФЛАЙН)) {
@@ -239,7 +239,7 @@ export const ОБОЛОЧКА_ОФЛАЙН = ['_expo/', 'assets/', 'pwa/'];
   fs.writeFileSync(path.join(папкаОфлайн, имя), текст);
   const путьSW = path.join(папка, ФАЙЛ_SW);
   const sw = fs.readFileSync(путьSW, 'utf8');
-  const новый = sw.replace(/'(__ОФЛАЙН__|\/aiustaz\/offline\/files\.[0-9a-f]{20}\.json)'/, `'/aiustaz/${ПАПКА_ОФЛАЙН}/${имя}'`);
+  const новый = sw.replace(/'(__ОФЛАЙН__|\/offline\/files\.[0-9a-f]{20}\.json)'/, `'/${ПАПКА_ОФЛАЙН}/${имя}'`);
   if (новый.includes('__ОФЛАЙН__')) throw new Error(`не удалось подставить список офлайн в ${ФАЙЛ_SW}`);
   fs.writeFileSync(путьSW, новый);
   const мб = (б) => (б / 1048576).toFixed(1) + ' МБ';

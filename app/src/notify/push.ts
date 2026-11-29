@@ -7,7 +7,7 @@
  *   естьВБраузере() → { sw, push, уведомления } — для notify/support.ts.
  *   разрешение() → 'granted' | 'denied' | 'default' | 'нет' — Notification.permission.
  *   включить(данные) → ИтогВключения — вызывать ТОЛЬКО из нажатия (системный запрос разрешения), после пояснения:
- *     запрос разрешения → service worker /aiustaz/push-sw.js (scope /aiustaz/) → публичный ключ GET /api/push/key →
+ *     запрос разрешения → service worker /push-sw.js (scope «/») → публичный ключ GET /api/push/key →
  *     PushManager.subscribe (userVisibleOnly) → POST /api/push/subscribe { subscription, lang, city, items } (у пункта —
  *     off: смещение пояса места в минутах, владелец 20.11.2026: время намаза для любой страны).
  *   обновить(данные) → ИтогВключения — то же без запроса разрешения (уже 'granted'): при открытии приложения и смене
@@ -16,6 +16,12 @@
  *     расписание сразу); service worker остаётся — он же работает без сети (offline/offline.ts, 27.11.2026).
  *   проверить() → 'отправлено' | 'нет-подписки' | 'часто' | 'нет-сети' | 'ошибка' — POST /api/push/test.
  *   данные = { язык, город, пункты } — пункты из notify/schedule.ts; КООРДИНАТ НЕТ.
+ *   снятьСтарыйWorker() → число снятых — переезд на корень (владелец 29.11.2026: приложение на https://aiustaz.pro/, без
+ *     /aiustaz): регистрации worker'а со scope …/aiustaz/ (прежние сборки) снимаются; если у такой была push-подписка —
+ *     отписка в браузере и POST /api/push/unsubscribe (иначе сервер слал бы каждое уведомление дважды). Новую подписку
+ *     на worker'е «/» делает обычная синхронизация (<СинхронизацияУведомлений> → обновить(), разрешение уже есть).
+ *     Кэш (CacheStorage — общий у origin) не трогаем: старые файлы уберёт activate нового worker'а, скачанные аяты
+ *     «aiustaz-аудио-v1» остаются. localStorage — тот же origin, на месте.
  * Адреса относительные (/api/push/…, CSP connect-src 'self'): только свой домен aiustaz.pro; без cookie и Referer.
  * Service worker — только на своём домене (на batr.kz у сайта свой SW со scope «/»: наш там не регистрируем — экран и
  * синхронизация вызывают эти функции только при поддержкаУведомлений() === 'можно').
@@ -23,8 +29,10 @@
 import type { ПунктРасписания } from './schedule';
 import type { ЕстьВБраузере } from './support';
 
-export const АДРЕС_SW = '/aiustaz/push-sw.js';
-export const ОБЛАСТЬ_SW = '/aiustaz/';
+export const АДРЕС_SW = '/push-sw.js';
+export const ОБЛАСТЬ_SW = '/';
+/** Область worker'а сборок до переезда на корень (до 29.11.2026). */
+export const СТАРАЯ_ОБЛАСТЬ_SW = '/aiustaz/';
 const API = '/api/push/';
 const ТАЙМАУТ_МС = 15_000;
 
@@ -205,4 +213,33 @@ export async function проверить(): Promise<'отправлено' | 'н
   } catch {
     return 'нет-сети';
   }
+}
+
+/** Переезд с /aiustaz/ на корень (29.11.2026): снять прежние регистрации worker'а и их push-подписки (см. шапку). */
+export async function снятьСтарыйWorker(): Promise<number> {
+  if (!естьВБраузере().sw) return 0;
+  let снято = 0;
+  try {
+    const все = await navigator.serviceWorker.getRegistrations();
+    for (const рег of все) {
+      let область: string;
+      try {
+        область = new URL(рег.scope).pathname;
+      } catch {
+        continue;
+      }
+      if (область !== СТАРАЯ_ОБЛАСТЬ_SW) continue;
+      const п = await рег.pushManager?.getSubscription().catch(() => null);
+      if (п) {
+        const endpoint = п.endpoint;
+        await п.unsubscribe().catch(() => false);
+        // Нет сети — не страшно: push-сервис ответит серверу 410 на старый адрес, и сервер удалит его сам.
+        await запрос('unsubscribe', { endpoint }).catch(() => null);
+      }
+      if (await рег.unregister().catch(() => false)) снято += 1;
+    }
+  } catch {
+    // getRegistrations недоступен (приватный режим и т. п.) — нечего снимать
+  }
+  return снято;
 }

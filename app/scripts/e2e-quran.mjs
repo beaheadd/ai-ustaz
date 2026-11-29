@@ -371,7 +371,7 @@ export async function коранСквозной(браузер, база, { п�
   проверок = 0;
   if (папкаСнимков) fs.mkdirSync(папкаСнимков, { recursive: true });
   const данные = данныеКорана(папка);
-  const адрес = (х) => база + '/aiustaz/index.html' + х;
+  const адрес = (х) => база + '/index.html' + х;
 
   // ── 1. Список сур ──
   console.log('\n══ «Коран»: список 114 сур, поиск, переход «2:255» (412×800) ══');
@@ -568,7 +568,7 @@ export async function коранСквозной(браузер, база, { п�
     // Файл суры недоступен: 503 → «Нет связи / Повторить» (после «Повторить» открывается); HTML вместо JSON (старая
     // вкладка после выпуска, nginx отдаёт index.html) → «Файл не найден, обновите страницу», не «не прошёл сверку».
     let режим = 503;
-    await стр.route(/\/aiustaz\/quran\/003\.[0-9a-f]{20}\.json$/, async (м) => {
+    await стр.route(/\/quran\/003\.[0-9a-f]{20}\.json$/, async (м) => {
       if (режим === 503) await м.fulfill({ status: 503, body: '' });
       else if (режим === 'html') await м.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><html></html>' });
       else await м.continue();
@@ -585,7 +585,7 @@ export async function коранСквозной(браузер, база, { п�
     await стр.reload();
     await п.э('коран-нет-файла').waitFor({ timeout: 10000 });
     п.проверить(/Обновите страницу/.test(await п.текстЭ('коран-нет-файла')) && !(await п.есть('коран-нет-сверки')), 'HTML вместо файла суры — «Файл… не найден… Обновите страницу», а не «не прошёл сверку»');
-    await стр.unroute(/\/aiustaz\/quran\/003\.[0-9a-f]{20}\.json$/);
+    await стр.unroute(/\/quran\/003\.[0-9a-f]{20}\.json$/);
     // Ответ 503 — сделан этим тестом: браузер пишет его в консоль, это не ошибка приложения.
     const свои = проблемы.filter((т) => !/status of 503/.test(т));
     проблемы.splice(0, проблемы.length, ...свои);
@@ -1171,7 +1171,7 @@ export async function коранСквозной(браузер, база, { п�
         const б = `http://${хост}:${порт}`;
         const { контекст, стр, проблемы } = await новаяСтраница(сХостами, б);
         const п = помощники(стр, проблемы, хост, null);
-        await стр.goto(б + '/aiustaz/index.html#/quran/check?n=1&a=2');
+        await стр.goto(б + '/index.html#/quran/check?n=1&a=2');
         await п.э('панель-записи').waitFor({ timeout: 15000 });
         const плашка = await п.текстЭ('плашка-прототипа');
         const инфо = await п.текстЭ('запись-инфо');
@@ -1310,7 +1310,7 @@ export async function коранПроверкаГолосом(браузер, �
       запросы.push(поля);
       await маршрут.fulfill(ответ);
     });
-    await стр.goto(база + '/aiustaz/index.html#/quran/check?n=2&a=255&p=2');
+    await стр.goto(база + '/index.html#/quran/check?n=2&a=255&p=2');
     await п.э('часть-аята').waitFor({ timeout: 10000 });
     const [, с, по] = /слова (\d+)–(\d+)/.exec(await п.текстЭ('часть-аята')).map(Number);
     await п.э('запись-начать').click();

@@ -112,7 +112,7 @@ export async function языкиСквозной(браузер, база, { п�
   if (папкаСнимков) fs.mkdirSync(папкаСнимков, { recursive: true });
   const данные = данныеХадисов(папка);
   const { индекс } = данные;
-  const адрес = (х) => база + '/aiustaz/index.html' + х;
+  const адрес = (х) => база + '/index.html' + х;
   const хадисСПереводом = (я) => индекс.хадисы.find((х) => х.языки.includes(я));
   const хадисБезПеревода = (я) => индекс.хадисы.find((х) => !х.языки.includes(я) && х.языки.includes('en'));
 
@@ -235,7 +235,7 @@ export async function языкиСквозной(браузер, база, { п�
       запросы.push(JSON.parse(м.request().postData() ?? '{}'));
       await м.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ вид: 'нет-в-базе', режим: 'поиск', текст: 'Our base has no answer to this question yet.', источники: [], черновик: false }) });
     });
-    await стр.goto(свой + '/aiustaz/index.html#/ask');
+    await стр.goto(свой + '/index.html#/ask');
     await п.э('устаз-пусто').waitFor({ timeout: 20000 });
     const лента = await стр.evaluate(() => document.querySelector('[data-testid="устаз-пусто"]')?.innerText ?? '');
     п.проверить(/السلام عليكم/.test(лента), `приветствие чата по-арабски: «${лента.split('\n')[0]}»`);

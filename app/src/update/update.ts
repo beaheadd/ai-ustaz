@@ -6,7 +6,7 @@
  *
  * Как приложение знает свой коммит: scripts/after-export.mjs ставит в index.html <meta name="aiustaz-commit"
  * content="<git rev-parse HEAD>"> (или MUGALIM_COMMIT). Выпуск (tools/release-batr.sh) собирает из того же чистого
- * коммита и кладёт рядом /aiustaz/version.json { source, branch, commit, note }. Старая открытая вкладка держит старый
+ * коммита и кладёт рядом version.json (с 29.11.2026 — /version.json в корне aiustaz.pro) { source, branch, commit, note }. Старая открытая вкладка держит старый
  * index.html — значит и старую метку; сервер отвечает новым коммитом → полоса.
  *
  * Когда спрашиваем version.json (cache: 'no-store', только свой адрес, без cookie): через ПАУЗА_СТАРТА_МС после запуска,
@@ -14,7 +14,7 @@
  * Без сети (navigator.onLine = false) не спрашиваем; ошибка сети или не-JSON — тихо, без сообщений.
  * На batr.kz страницей управляет worker сайта BATR (scope «/», web/public/sw.js): всё, кроме навигации и /api/, он отдаёт
  * cache-first — version.json застрял бы в его кэше навсегда. Поэтому перед запросом, если страницей управляет чужой
- * worker, убираем из CacheStorage только свою запись /aiustaz/version.json (убратьЧужуюКопию) — его кэш не растёт.
+ * worker, убираем из CacheStorage только свою запись /version.json (убратьЧужуюКопию) — его кэш не растёт.
  *
  * «Обновить» (обновитьПриложение): registration.update() у нашего service worker'а (public/push-sw.js: новая сборка —
  * новые байты; install — skipWaiting и докачка новой оболочки, activate — clients.claim и чистка старых файлов) и

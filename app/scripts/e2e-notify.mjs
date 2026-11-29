@@ -9,18 +9,19 @@
  *      Notification и service worker подменены — без сети и FCM), Android 412×800, ru:
  *      «Ещё» → «Уведомления о намазе» → переключатель → СНАЧАЛА наше пояснение (координаты не уходят, где хранится,
  *      как отключить), системного запроса и запросов к /api/push/ до «Разрешить» нет → «Разрешить» → один запрос
- *      разрешения → worker /aiustaz/push-sw.js в области /aiustaz/ → ключ GET /api/push/key → subscribe с этим ключом
+ *      разрешения → worker /push-sw.js в области / → ключ GET /api/push/key → subscribe с этим ключом
  *      (userVisibleOnly) → POST /api/push/subscribe: только subscription, lang, city, items; город строкой, координат
  *      нет; 30 дней, восхода нет, время = момент по UTC+5; «Проверить уведомление» → POST /api/push/test;
  *      выключили Аср / «за 10 мин» — новое расписание; колокольчик на главной (включено) не меняет высоту карточки;
- *      открытие приложения заново — расписание отправляется снова; выключение — отписка в браузере,
+ *      открытие приложения заново — расписание отправляется снова; переезд на корень (29.11.2026): worker прежней
+ *      сборки /aiustaz/ снят, его подписка отписана (браузер + POST /api/push/unsubscribe), новая — на «/»; выключение — отписка в браузере,
  *      POST /api/push/unsubscribe, worker остаётся (без сети, 27.11.2026);
  *   2. отказ в разрешении — инструкция, как включить в настройках; подписки и запросов на сервер нет;
  *   3. https://batr.kz — в «Ещё» вместо строки пояснение «уведомления — на aiustaz.pro», экран — ссылка на aiustaz.pro,
  *      колокольчика нет, worker не регистрируется, запросов к /api/push/ нет;
  *   4. iPhone Safari не с экрана «Домой» — объяснение и кнопка «Как добавить на экран „Домой“» → #/install;
  *   5. казахский (черновик): заголовок «Намаз хабарландырулары»;
- *   6. настоящий service worker (полный Chromium, если есть): регистрация /aiustaz/push-sw.js под CSP сборки,
+ *   6. настоящий service worker (полный Chromium, если есть): регистрация /push-sw.js под CSP сборки,
  *      push через DevTools → уведомление «Аср · 14:39» с эмблемой, монохромным значком, тегом и двумя кнопками.
  * И всё время: ни ошибок в консоли, ни запросов на другой адрес, ни нарушений CSP, ни горизонтальной прокрутки.
  * Снимки 412×800 (ru и kk) — SHOTS_NOTIFY=папка (или SCREENSHOTS).
@@ -60,7 +61,7 @@ function подменаPush({ ответ }) {
     }
   };
   const писать = (к, з) => ss.setItem('__e2e_' + к, JSON.stringify(з));
-  window.__push = { запросов: 0, регистраций: [], подписок: 0, отписок: 0, снятий: 0, ключ: null, userVisibleOnly: null };
+  window.__push = { запросов: 0, регистраций: [], подписок: 0, отписок: 0, снятий: 0, снятоСтарых: 0, отписокСтарых: 0, ключ: null, userVisibleOnly: null };
   class Уведомление {
     static get permission() {
       return читать('разрешение', 'default');
@@ -103,8 +104,8 @@ function подменаPush({ ответ }) {
   const регистрация = () =>
     читать('рег', null)
       ? {
-          scope: location.origin + '/aiustaz/',
-          active: { scriptURL: location.origin + '/aiustaz/push-sw.js' },
+          scope: location.origin + '/',
+          active: { scriptURL: location.origin + '/push-sw.js' },
           pushManager,
           async unregister() {
             window.__push.снятий += 1;
@@ -113,7 +114,34 @@ function подменаPush({ ответ }) {
           },
         }
       : undefined;
+  // Worker прежней сборки (/aiustaz/, до переезда на корень 29.11.2026) со своей подпиской — если тест его «поставил».
+  const старая = () =>
+    читать('старая', null)
+      ? {
+          scope: location.origin + '/aiustaz/',
+          active: { scriptURL: location.origin + '/aiustaz/push-sw.js' },
+          pushManager: {
+            async getSubscription() {
+              return {
+                endpoint: 'https://fcm.googleapis.com/fcm/send/e2e-старая',
+                async unsubscribe() {
+                  window.__push.отписокСтарых += 1;
+                  return true;
+                },
+              };
+            },
+          },
+          async unregister() {
+            window.__push.снятоСтарых += 1;
+            писать('старая', null);
+            return true;
+          },
+        }
+      : undefined;
   const sw = {
+    async getRegistrations() {
+      return [регистрация(), старая()].filter(Boolean);
+    },
     async register(адрес, о) {
       window.__push.регистраций.push([адрес, о?.scope ?? null]);
       писать('рег', true);
@@ -180,7 +208,7 @@ export async function уведомленияСквозной(браузер, { �
         if (п === '/api/push/key') return маршрут.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ key: КЛЮЧ_VAPID }) });
         return маршрут.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ок: true }) });
       }
-      const ф = п.startsWith('/aiustaz/') ? path.resolve(папка, '.' + п.slice('/aiustaz'.length)) : null;
+      const ф = п.startsWith('/') ? path.resolve(папка, '.' + п.slice(''.length)) : null;
       if (ф && ф.startsWith(path.resolve(папка) + path.sep) && fs.existsSync(ф) && fs.statSync(ф).isFile())
         return маршрут.fulfill({ status: 200, contentType: ТИПЫ[path.extname(ф)] ?? 'application/octet-stream', body: fs.readFileSync(ф) });
       return маршрут.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: ЗАГЛУШКА_BATR });
@@ -195,7 +223,7 @@ export async function уведомленияСквозной(браузер, { �
       if (с.type() === 'error') проблемы.push('ошибка в консоли: ' + с.text());
     });
     стр.on('pageerror', (о) => проблемы.push('исключение на странице: ' + о.message));
-    await стр.goto(сайт + '/aiustaz/index.html' + путь);
+    await стр.goto(сайт + '/index.html' + путь);
     return { контекст, стр, проблемы, api };
   }
   const ждать = (стр, id, мс = 15000) => стр.getByTestId(id).first().waitFor({ state: 'visible', timeout: мс });
@@ -300,7 +328,7 @@ export async function уведомленияСквозной(браузер, { �
     проверить((await текст(стр, 'уведомления-итог')).includes('Уведомления включены'), 'итог: «Уведомления включены. Расписание на 30 дней отправлено.»');
     const п1 = await push(стр);
     проверить(п1.запросов === 1, 'системный запрос разрешения — ровно один, по нажатию');
-    проверить(JSON.stringify(п1.регистраций) === JSON.stringify([['/aiustaz/push-sw.js', '/aiustaz/']]), `service worker: /aiustaz/push-sw.js, область /aiustaz/ (${JSON.stringify(п1.регистраций)})`);
+    проверить(JSON.stringify(п1.регистраций) === JSON.stringify([['/push-sw.js', '/']]), `service worker: /push-sw.js, область / (${JSON.stringify(п1.регистраций)})`);
     проверить(api[0]?.путь === '/api/push/key' && api[0].метод === 'GET', 'публичный ключ — GET /api/push/key (свой домен)');
     проверить(Buffer.from(п1.ключ).toString('base64url') === КЛЮЧ_VAPID && п1.userVisibleOnly === true, 'PushManager.subscribe: ключ сервера, userVisibleOnly');
     const с1 = подписки(api);
@@ -331,11 +359,22 @@ export async function уведомленияСквозной(браузер, { �
     await безПроблем(стр, проблемы, 'aiustaz.pro, включение');
 
     // Главная: колокольчик у следующего намаза (включено) — высоту карточки не меняет.
-    await стр.goto(сайт + '/aiustaz/index.html#/');
+    await стр.goto(сайт + '/index.html#/');
     await стр.reload(); // новое открытие приложения (смена только hash — не перезагрузка)
     await ждать(стр, 'карточка-намаза');
     проверить(await ждатьЗапросов(стр, api, '/api/push/subscribe', 6), 'открытие приложения заново — расписание отправлено снова (обновление при каждом открытии)');
     проверитьТело(подписки(api)[5].тело, { город: 'Астана', язык: 'ru' }, 'при открытии');
+    // Переезд на корень (владелец 29.11.2026): у человека ещё стоит worker прежней сборки /aiustaz/ со своей подпиской.
+    await стр.evaluate(() => sessionStorage.setItem('__e2e_старая', 'true'));
+    await стр.reload();
+    await ждать(стр, 'карточка-намаза');
+    await стр.waitForFunction(() => window.__push.снятоСтарых === 1, null, { timeout: 15000 });
+    const пС = await push(стр);
+    const старыеОтписки = api.filter((з) => з.путь === '/api/push/unsubscribe' && з.тело?.endpoint === 'https://fcm.googleapis.com/fcm/send/e2e-старая');
+    проверить(пС.снятоСтарых === 1 && пС.отписокСтарых === 1 && старыеОтписки.length === 1 && Object.keys(старыеОтписки[0].тело).length === 1,
+      'переезд на корень: worker /aiustaz/ снят, его подписка отписана в браузере и POST /api/push/unsubscribe — без двойных уведомлений');
+    проверить(await ждатьЗапросов(стр, api, '/api/push/subscribe', 7), 'переезд: подписка на worker\'е «/» отправлена сама (разрешение уже есть, окна нет)');
+    проверить((await push(стр)).запросов === 0 && (await стр.evaluate(() => JSON.parse(localStorage.getItem('aiustaz:notify.v1') ?? 'null')?.включено)) === true, 'переезд: системного запроса нет, настройки уведомлений на месте (localStorage)');
     await ждать(стр, 'намаз-колокол');
     const колокол = стр.getByTestId('намаз-колокол').first();
     проверить(/включены/.test((await колокол.getAttribute('aria-label')) ?? ''), `колокольчик: «${await колокол.getAttribute('aria-label')}»`);
@@ -361,7 +400,7 @@ export async function уведомленияСквозной(браузер, { �
     await ждать(стр, 'уведомления-итог');
     await стр.waitForFunction(() => document.querySelector('[data-testid="уведомления-итог"]')?.textContent.includes('выключены'));
     const п2 = await push(стр);
-    const отписка = api.filter((з) => з.путь === '/api/push/unsubscribe');
+    const отписка = api.filter((з) => з.путь === '/api/push/unsubscribe' && з.тело?.endpoint !== 'https://fcm.googleapis.com/fcm/send/e2e-старая');
     проверить(п2.отписок === 1 && п2.снятий === 0, 'выключение: отписка в браузере; worker остаётся — он же работает без сети (27.11.2026)');
     проверить(отписка.length === 1 && отписка[0].тело.endpoint?.startsWith('https://fcm.googleapis.com/') && Object.keys(отписка[0].тело).length === 1, 'POST /api/push/unsubscribe — сервер удаляет подписку и расписание сразу');
     проверить((await текст(стр, 'уведомления-итог')).includes('Подписка и расписание удалены с сервера'), 'итог: «Подписка и расписание удалены с сервера»');
@@ -387,7 +426,7 @@ export async function уведомленияСквозной(браузер, { �
     const т = await текст(стр, 'уведомления-отказ');
     проверить(/Браузер запретил уведомления/.test(т) && /Android, Chrome/.test(т) && /iPhone/.test(т) && /Компьютер/.test(т), 'отказ: инструкция для Android/Chrome, приложения, iPhone и компьютера');
     const п = await push(стр);
-    проверить(п.подписок === 0 && api.length === 0 && п.регистраций.every(([а, о]) => а === '/aiustaz/push-sw.js' && о === '/aiustaz/'), 'при отказе — ни подписки, ни запросов к серверу (worker — только свой, для работы без сети, 27.11.2026)');
+    проверить(п.подписок === 0 && api.length === 0 && п.регистраций.every(([а, о]) => а === '/push-sw.js' && о === '/'), 'при отказе — ни подписки, ни запросов к серверу (worker — только свой, для работы без сети, 27.11.2026)');
     await снимок(стр, 'отказ-ru');
     await стр.reload();
     await ждать(стр, 'уведомления-переключатель');
@@ -405,11 +444,11 @@ export async function уведомленияСквозной(браузер, { �
     await ждать(стр, 'экран-ещё');
     await ждать(стр, 'ещё-уведомления-batr');
     проверить((await текст(стр, 'ещё-уведомления-batr')).includes('на aiustaz.pro') && !(await есть(стр, 'ещё-уведомления')), 'batr.kz: в «Ещё» пояснение «… — на aiustaz.pro», строки нет');
-    await стр.goto('https://batr.kz/aiustaz/index.html#/notifications');
+    await стр.goto('https://batr.kz/index.html#/notifications');
     await ждать(стр, 'уведомления-batr');
-    проверить((await стр.getByTestId('уведомления-открыть-сайт').first().getAttribute('href')) === 'https://aiustaz.pro/aiustaz/#/notifications', 'экран на batr.kz: ссылка на aiustaz.pro');
+    проверить((await стр.getByTestId('уведомления-открыть-сайт').first().getAttribute('href')) === 'https://aiustaz.pro/#/notifications', 'экран на batr.kz: ссылка на aiustaz.pro');
     проверить(!(await есть(стр, 'уведомления-переключатель')), 'batr.kz: переключателя нет');
-    await стр.goto('https://batr.kz/aiustaz/index.html#/');
+    await стр.goto('https://batr.kz/index.html#/');
     await ждать(стр, 'карточка-намаза');
     await стр.waitForTimeout(400);
     проверить(!(await есть(стр, 'намаз-колокол')), 'batr.kz: колокольчика на главной нет');
@@ -465,7 +504,7 @@ export async function уведомленияСквозной(браузер, { �
       await контекст.grantPermissions(['notifications'], { origin: 'https://aiustaz.pro' });
       await контекст.route('https://aiustaz.pro/**', async (маршрут) => {
         const п = decodeURIComponent(new URL(маршрут.request().url()).pathname);
-        const ф = п.startsWith('/aiustaz/') ? path.resolve(папка, '.' + п.slice('/aiustaz'.length)) : null;
+        const ф = п.startsWith('/') ? path.resolve(папка, '.' + п.slice(''.length)) : null;
         if (ф && ф.startsWith(path.resolve(папка) + path.sep) && fs.existsSync(ф) && fs.statSync(ф).isFile())
           return маршрут.fulfill({ status: 200, contentType: ТИПЫ[path.extname(ф)] ?? 'application/octet-stream', body: fs.readFileSync(ф) });
         return маршрут.fulfill({ status: 404, body: '' });
@@ -477,17 +516,17 @@ export async function уведомленияСквозной(браузер, { �
         window.__csp = [];
         document.addEventListener('securitypolicyviolation', (е) => window.__csp.push(е.blockedURI + ' ' + е.violatedDirective));
       });
-      await стр.goto('https://aiustaz.pro/aiustaz/index.html#/');
+      await стр.goto('https://aiustaz.pro/index.html#/');
       const рег = await стр.evaluate(async () => {
-        const р = await navigator.serviceWorker.register('/aiustaz/push-sw.js', { scope: '/aiustaz/', updateViaCache: 'none' });
+        const р = await navigator.serviceWorker.register('/push-sw.js', { scope: '/', updateViaCache: 'none' });
         await navigator.serviceWorker.ready;
         return { область: р.scope, активен: !!р.active };
       });
-      проверить(рег.активен && рег.область === 'https://aiustaz.pro/aiustaz/', 'настоящий worker /aiustaz/push-sw.js активен в области /aiustaz/ под CSP сборки (worker-src self)');
+      проверить(рег.активен && рег.область === 'https://aiustaz.pro/', 'настоящий worker /push-sw.js активен в области / под CSP сборки (worker-src self)');
       const cdp = await контекст.newCDPSession(стр);
       let ид = null;
       cdp.on('ServiceWorker.workerRegistrationUpdated', (е) => {
-        for (const р of е.registrations) if (р.scopeURL === 'https://aiustaz.pro/aiustaz/' && !р.isDeleted) ид = р.registrationId;
+        for (const р of е.registrations) if (р.scopeURL === 'https://aiustaz.pro/' && !р.isDeleted) ид = р.registrationId;
       });
       await cdp.send('ServiceWorker.enable');
       for (let i = 0; i < 50 && ид === null; i++) await стр.waitForTimeout(50);
@@ -497,13 +536,13 @@ export async function уведомленияСквозной(браузер, { �
       for (let i = 0; i < 40 && !показано.length; i++) {
         await стр.waitForTimeout(100);
         показано = await стр.evaluate(async () => {
-          const р = await navigator.serviceWorker.getRegistration('/aiustaz/');
+          const р = await navigator.serviceWorker.getRegistration('/');
           return (await р.getNotifications()).map((н) => ({ title: н.title, body: н.body, icon: н.icon, badge: н.badge, tag: н.tag, actions: н.actions.map((а) => а.title), silent: н.silent }));
         });
       }
       const н = показано[0];
       проверить(показано.length === 1 && н.title === 'Аср · 14:39' && н.body === нагрузка.body && н.tag === нагрузка.tag, `push → уведомление «${н?.title}» — «${н?.body}»`);
-      проверить(/\/aiustaz\/pwa\/icon-192\.[0-9a-f]{32}\.png$/.test(н.icon) && /\/aiustaz\/pwa\/icon-mono-512\.[0-9a-f]{32}\.png$/.test(н.badge), 'значок — эмблема-фонарь (icon-192), badge — монохромный (icon-mono-512)');
+      проверить(/\/pwa\/icon-192\.[0-9a-f]{32}\.png$/.test(н.icon) && /\/pwa\/icon-mono-512\.[0-9a-f]{32}\.png$/.test(н.badge), 'значок — эмблема-фонарь (icon-192), badge — монохромный (icon-mono-512)');
       проверить(JSON.stringify(н.actions) === JSON.stringify(['Время намаза', 'Кибла']) && н.silent === false, 'кнопки «Время намаза» и «Кибла», звук — системный');
       const csp = await стр.evaluate(() => window.__csp);
       проверить(csp.length === 0 && ошибки.length === 0, 'настоящий worker: без нарушений CSP и ошибок');

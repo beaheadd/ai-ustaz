@@ -65,7 +65,7 @@ export async function сообщитьСквозной(браузер, { пап�
         return маршрут.fulfill({ status: код, contentType: 'application/json', body: JSON.stringify(код === 200 ? { ок: true } : { ошибка: 'rate' }) });
       }
       if (п.startsWith('/api/')) return маршрут.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
-      const ф = п.startsWith('/aiustaz/') ? path.resolve(папка, '.' + п.slice('/aiustaz'.length)) : null;
+      const ф = п.startsWith('/') ? path.resolve(папка, '.' + п.slice(''.length)) : null;
       if (ф && ф.startsWith(path.resolve(папка) + path.sep) && fs.existsSync(ф) && fs.statSync(ф).isFile())
         return маршрут.fulfill({ status: 200, contentType: ТИПЫ[path.extname(ф)] ?? 'application/octet-stream', body: fs.readFileSync(ф) });
       return маршрут.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: ЗАГЛУШКА_BATR });
@@ -78,7 +78,7 @@ export async function сообщитьСквозной(браузер, { пап�
       if (!u.startsWith(сайт + '/') && !u.startsWith('data:') && !u.startsWith('blob:')) проблемы.push('запрос на другой адрес: ' + u);
     });
     стр.on('pageerror', (о) => проблемы.push('исключение: ' + о.message));
-    await стр.goto(сайт + '/aiustaz/index.html' + путь);
+    await стр.goto(сайт + '/index.html' + путь);
     return { контекст, стр, журнал, проблемы };
   }
   const э = (стр, id) => стр.getByTestId(id).first();
@@ -321,13 +321,15 @@ export async function сообщитьСквозной(браузер, { пап�
     await э(стр, 'ошибка-не-свой').waitFor({ timeout: 10000 });
     проверить((await текст(стр, 'ошибка-не-свой')).includes('aiustaz.pro'), 'batr.kz: «Отправить можно на aiustaz.pro»');
     проверить((await стр.getByTestId('ошибка-текст').count()) === 0 && (await стр.getByTestId('ошибка-отправить').count()) === 0, 'batr.kz: формы нет');
+    // Новая вкладка aiustaz.pro — без настоящей сети (иначе прод-nginx ответил бы своим редиректом).
+    await контекст.route('https://aiustaz.pro/**', (м) => м.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<p>aiustaz.pro</p>' }));
     const [открыто] = await Promise.all([
       контекст.waitForEvent('page', { timeout: 5000 }).catch(() => null),
       э(стр, 'ошибка-на-сайт').click(),
     ]);
     const адрес = открыто ? открыто.url() : '';
     if (открыто) await открыто.close();
-    проверить(адрес === 'https://aiustaz.pro/aiustaz/#/hadith/item?n=' + хадис, 'batr.kz: «Открыть на aiustaz.pro» — это же место: ' + адрес);
+    проверить(адрес === 'https://aiustaz.pro/#/hadith/item?n=' + хадис, 'batr.kz: «Открыть на aiustaz.pro» — это же место: ' + адрес);
     await стр.evaluate(() => { location.hash = '#/more'; });
     await стр.waitForTimeout(300);
     проверить((await стр.getByTestId('ошибка-лист').count()) === 0, 'сменили экран — лист закрылся');

@@ -156,7 +156,7 @@ export async function хадисыСквозной(браузер, база, { �
   if (папкаСнимков) fs.mkdirSync(папкаСнимков, { recursive: true });
   const данные = данныеХадисов(папка);
   const { индекс } = данные;
-  const адрес = (х) => база + '/aiustaz/index.html' + х;
+  const адрес = (х) => база + '/index.html' + х;
   const наПроверку = JSON.parse(fs.readFileSync(path.join(репозиторий, 'content', 'hadith', 'на-проверку-устаза.json'), 'utf8'));
   const опубликованы = new Set(индекс.хадисы.map((х) => х.id));
   const ждут = наПроверку.хадисы.map((з) => з.id).filter((id) => !опубликованы.has(id));

@@ -65,7 +65,7 @@ export async function статистикаСквозной(браузер, { п�
         журнал.настройки.push(await запрос.allHeaders());
         return маршрут.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(НАСТРОЙКИ) });
       }
-      const ф = п.startsWith('/aiustaz/') ? path.resolve(папка, '.' + п.slice('/aiustaz'.length)) : null;
+      const ф = п.startsWith('/') ? path.resolve(папка, '.' + п.slice(''.length)) : null;
       if (ф && ф.startsWith(path.resolve(папка) + path.sep) && fs.existsSync(ф) && fs.statSync(ф).isFile())
         return маршрут.fulfill({ status: 200, contentType: ТИПЫ[path.extname(ф)] ?? 'application/octet-stream', body: fs.readFileSync(ф) });
       return маршрут.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: ЗАГЛУШКА_BATR });
@@ -78,7 +78,7 @@ export async function статистикаСквозной(браузер, { п�
     });
     стр.on('pageerror', (о) => проблемы.push('исключение: ' + о.message));
     await стр.clock.install({ time: new Date('2026-11-27T10:00:00+05:00') });
-    await стр.goto(сайт + '/aiustaz/index.html' + путь);
+    await стр.goto(сайт + '/index.html' + путь);
     await стр.getByTestId('экран-главная').first().waitFor({ state: 'visible', timeout: 20000 }).catch(() => undefined);
     return { контекст, стр, журнал, проблемы };
   }

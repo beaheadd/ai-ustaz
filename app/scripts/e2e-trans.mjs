@@ -66,7 +66,7 @@ export async function переводСквозной(браузер, база, {
   let проверок = 0;
   if (снимки) fs.mkdirSync(снимки, { recursive: true });
   const д = данныеПереводов(папка);
-  const адрес = (хэш) => база + '/aiustaz/index.html' + хэш;
+  const адрес = (хэш) => база + '/index.html' + хэш;
 
   async function открыть({ язык = 'ru', вид = null } = {}) {
     const контекст = await браузер.newContext({ ...ТЕЛЕФОН, locale: 'ru-RU', timezoneId: 'Asia/Almaty' });
