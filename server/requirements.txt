@@ -10,3 +10,4 @@ cryptography==50.0.1      # Apache-2.0 OR BSD-3-Clause
 requests==2.34.2          # Apache-2.0
 adhanpy==1.0.5            # MIT — своя проверка официального времени намаза КЗ/УЗ и правило УМУз (server/prayer.py; владелец 20.11.2026)
 anthropic==2.11.0         # Apache-2.0 (с 2.0.0; до — MIT) — «Спросить AI Ustaz», режим «ии» только при MUGALIM_ASK_LLM=1 (server/ask.py; владелец 20.11.2026)
+maxminddb==2.8.2         # Apache-2.0 — страна и город по IP из своей базы DB-IP City Lite (server/geo.py; владелец 30.11.2026)

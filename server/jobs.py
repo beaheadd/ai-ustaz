@@ -21,6 +21,11 @@ MUGALIM_PRAYER_FETCH=0 — не скачивать (API отдаёт то, чт�
 раз в сутки по Алматы (с MUGALIM_METALS_HOUR, 11:00) и сразу при запуске, если цен нет или они старше 2 суток; после
 неудачи — не чаще раза в час. MUGALIM_METALS_FETCH=0 — не скачивать. В том же потоке, сразу после цен, — курсы валют
 мира к тенге (server/rates.py; владелец 28.11.2026: «Должен быть выбор валюты всего мира»), то же расписание.
+База стран и городов по IP для статистики (server/geo.py; владелец 30.11.2026: «из каких городов, стран люди заходят.
+GeoIP — поставить») — четвёртый поток geo: раз в MUGALIM_GEO_TICK_SEC (6 ч) — вышла ли база DB-IP City Lite нового
+месяца; скачать (download.db-ip.com, без ключа), распаковать, проверить и атомарно заменить в MUGALIM_GEO_DIR
+(/opt/mugalim/geo; mugalim-jobs.service пишет только туда). После неудачи — не чаще раза в 6 ч. MUGALIM_GEO_FETCH=0 — не
+скачивать (тогда статистика без страны и города).
 Контракт для тестов: шаг(хранилище, отправить, сейчас) -> dict; отправить(подписка, данные, ttl, срочность) -> код HTTP
 (0 — нет ответа). Запуск: python jobs.py (WorkingDirectory=/opt/mugalim/server). В журнал — только хэш адреса подписки.
 """
@@ -42,6 +47,7 @@ import boot
 import metals
 import rates
 import feedback
+import geo
 import push
 import stats
 from envnum import строка_из_окружения, целое_из_окружения, число_из_окружения
@@ -195,6 +201,26 @@ def поток_цен(хранилище, стоп: threading.Event) -> threadin
     return поток
 
 
+def поток_гео(стоп: threading.Event) -> threading.Thread:
+    тик = число_из_окружения('MUGALIM_GEO_TICK_SEC', 21600.0, 600.0, 86400.0)
+    папка = строка_из_окружения('MUGALIM_GEO_DIR', geo.ПАПКА_ПО_УМОЛЧАНИЮ)
+
+    def цикл() -> None:
+        стоп.wait(30.0)  # сначала — уведомления и цены; база мест не срочная
+        while not стоп.is_set():
+            try:
+                итог = geo.обновить_если_нужно(папка, int(time.time() * 1000))
+                if итог.get('итог') in ('обновлено', 'ошибка'):
+                    журнал.info('база мест по IP: %s', итог)
+            except Exception as е:  # noqa: BLE001 — поток не должен умирать (сеть, диск)
+                журнал.warning('база мест по IP: шаг не удался: %s', type(е).__name__)
+            стоп.wait(тик)
+
+    поток = threading.Thread(target=цикл, name='geo', daemon=True)
+    поток.start()
+    return поток
+
+
 def главный() -> None:
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(name)s %(levelname)s %(message)s')
     logging.getLogger('urllib3').setLevel(logging.WARNING)  # адреса подписок в журнал не пишем
@@ -225,6 +251,8 @@ def главный() -> None:
         поток_намаза(хранилище, стоп)
     if целое_из_окружения('MUGALIM_METALS_FETCH', 1, 0, 1):
         поток_цен(хранилище, стоп)
+    if целое_из_окружения('MUGALIM_GEO_FETCH', 1, 0, 1):
+        поток_гео(стоп)
     while not стоп.is_set():
         сейчас = int(time.time() * 1000)
         try:

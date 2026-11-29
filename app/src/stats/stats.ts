@@ -4,33 +4,42 @@
  * Владелец 27.11.2026: «Сколько человек зашло, сколько человек пользовались, какие страницы смотрели, сколько времени
  * находились на сайте… начнем уже фиксировать людей». Сервер и админка — server/stats.py, admin/;
  * docs/дизайн/12-админка-и-статистика.md. CLAUDE.md: без рекламы, рекламного трекинга и сторонней аналитики.
+ * Владелец 30.11.2026 (закрытое тестирование Google Play): «сколько скачали приложение с сайта, сколько пользуются, что
+ * смотрят… из каких городов, стран» → как открыли (src: web / pwa — с сайта / twa — Google Play, source.ts), событие
+ * «установлено» (appinstalled), действия (actions.ts: проверка голосом, «Страницами»), коммит сборки (ver). Страну и
+ * город определяет сервер по IP (server/geo.py) — с устройства ни места, ни координат не уходит.
  *
  * Что уходит (POST /api/stats/e, свой домен, без cookie): случайный анонимный id устройства (localStorage
  * aiustaz:sid.v1) и сеанса, язык, класс устройства (phone/tablet/desktop, семейство ОС — без строки браузера),
- * открыто ли как установленное приложение, откуда пришли (только домен, в начале сеанса), путь экрана латиницей
- * (quran/sura) и номер (сура, хадис, урок), пульс раз в 30 с, пока страница видна. Ни города, ни координат, ни
- * текста поиска, ни записей голоса.
+ * открыто ли как установленное приложение и как (src), откуда пришли (только домен, в начале сеанса), коммит сборки,
+ * путь экрана латиницей (quran/sura) и номер (сура, хадис, урок), пульс раз в 30 с, пока страница видна, действия.
+ * Ни координат, ни текста поиска, ни записей голоса.
  * Не отправляем: не веб; не aiustaz.pro (batr.kz, тесты) — кроме флага localStorage «aiustaz:stats-test» = «1» для
  * e2e; при «Не отслеживать» (doNotTrack / globalPrivacyControl); когда человек выключил в «Ещё» → «Статистика».
  *
  * Контракт:
  *   статистикаВключена() / задатьСтатистику(вкл) — переключатель (localStorage aiustaz:stats-off.v1 = «1» — выключено)
  *   можноСчитать() — все условия выше
- *   запуститьСтатистику(язык: () => string) → стоп()  — из App.tsx один раз: пульс, отправка при скрытии
+ *   запуститьСтатистику(язык: () => string) → стоп()  — из App.tsx один раз: пульс, отправка при скрытии,
+ *     appinstalled → {t:'i'}, событие окна «aiustaz:действие» (actions.ts) → {t:'a', s}
  *   отметитьЭкран(хэш) — при смене верхнего экрана ('#/quran/sura?n=2&a=5' → экран quran/sura, номер 2)
  *   ключЭкрана(хэш) → { s, n? } — чистая
  */
 import { Platform } from 'react-native';
 import { видХоста } from '../install/platform';
+import { СОБЫТИЕ_ДЕЙСТВИЯ } from './actions';
+import { источникЗапуска, type ИсточникЗапуска } from './source';
 
 const КЛЮЧ_ID = 'aiustaz:sid.v1';
 const КЛЮЧ_ВЫКЛ = 'aiustaz:stats-off.v1';
 const КЛЮЧ_ТЕСТА = 'aiustaz:stats-test';
+const КЛЮЧ_ИСТОЧНИКА = 'aiustaz:source.v1';
+const ДЕЙСТВИЯ = new Set(['check', 'pages']);
 const АДРЕС = '/api/stats/e';
 const ПУЛЬС_МС = 30_000;
 const ТИШИНА_МС = 30 * 60_000;
 
-type Событие = { t: 'o' | 'v' | 'b'; s?: string; n?: number; d?: number };
+type Событие = { t: 'o' | 'v' | 'b' | 'i' | 'a'; s?: string; n?: number; d?: number };
 
 let очередь: Событие[] = [];
 let сеанс = '';
@@ -39,6 +48,7 @@ let экран = '';
 let отсчёт = 0;
 let язык: () => string = () => '-';
 let откуда = '';
+let источник: ИсточникЗапуска | null = null;
 
 function хранилище(): Storage | null {
   try {
@@ -106,6 +116,50 @@ function установлено(): boolean {
   }
 }
 
+/** Как открыли — один раз за запуск страницы; явную метку (?source=, реферер TWA) запоминаем на устройстве и во вкладке. */
+function какОткрыли(): ИсточникЗапуска {
+  if (источник) return источник;
+  const х = хранилище();
+  let вкладка: Storage | null = null;
+  try {
+    вкладка = window.sessionStorage ?? null;
+  } catch {
+    вкладка = null;
+  }
+  let р = { источник: 'web' as ИсточникЗапуска, явный: null as 'pwa' | 'twa' | null };
+  try {
+    р = источникЗапуска({
+      поиск: window.location?.search ?? '',
+      реферер: document.referrer ?? '',
+      автономно: установлено(),
+      запомнено: х?.getItem(КЛЮЧ_ИСТОЧНИКА) ?? null,
+      вкладка: вкладка?.getItem(КЛЮЧ_ИСТОЧНИКА) ?? null,
+    });
+  } catch {
+    // нет хранилища — как вкладка браузера
+  }
+  if (р.явный) {
+    try {
+      х?.setItem(КЛЮЧ_ИСТОЧНИКА, р.явный);
+      вкладка?.setItem(КЛЮЧ_ИСТОЧНИКА, р.явный);
+    } catch {
+      // не запомнили — определим заново при следующем запуске
+    }
+  }
+  источник = р.источник;
+  return источник;
+}
+
+/** Коммит сборки из <meta name="aiustaz-commit"> (ставит after-export) — 7 знаков; нет метки — ''. */
+function версияСборки(): string {
+  try {
+    const з = document.querySelector('meta[name="aiustaz-commit"]')?.getAttribute('content')?.trim().toLowerCase() ?? '';
+    return /^[0-9a-f]{7,40}$/.test(з) ? з.slice(0, 7) : '';
+  } catch {
+    return '';
+  }
+}
+
 function sid(): string {
   const х = хранилище();
   let з = х?.getItem(КЛЮЧ_ID) ?? '';
@@ -144,7 +198,7 @@ function отправить(при_уходе: boolean): void {
   }
   const { dev, os } = устройство();
   const тело = JSON.stringify({
-    v: 1, sid: sid(), sess: сеанс, lang: язык(), dev, os, st: установлено() ? 1 : 0, ref: откуда, ver: '',
+    v: 1, sid: sid(), sess: сеанс, lang: язык(), dev, os, st: установлено() ? 1 : 0, src: какОткрыли(), ref: откуда, ver: версияСборки(),
     ev: очередь.splice(0, 60),
   });
   откуда = '';
@@ -205,11 +259,27 @@ export function запуститьСтатистику(получитьЯзык:
     }
   };
   const уход = () => можноСчитать() && пульс(true);
+  // Отдельные события: браузер поставил приложение (appinstalled) и действия без экрана (actions.ts).
+  const отдельно = (е: Событие) => {
+    if (!можноСчитать()) return;
+    продлить(Date.now());
+    очередь.push(е);
+    отправить(false);
+  };
+  const установили = () => отдельно({ t: 'i' });
+  const действие = (е: Event) => {
+    const имя = (е as CustomEvent<unknown>).detail;
+    if (typeof имя === 'string' && ДЕЙСТВИЯ.has(имя)) отдельно({ t: 'a', s: имя });
+  };
   document.addEventListener('visibilitychange', видимость);
   window.addEventListener('pagehide', уход);
+  window.addEventListener('appinstalled', установили);
+  window.addEventListener(СОБЫТИЕ_ДЕЙСТВИЯ, действие);
   return () => {
     clearInterval(таймер);
     document.removeEventListener('visibilitychange', видимость);
     window.removeEventListener('pagehide', уход);
+    window.removeEventListener('appinstalled', установили);
+    window.removeEventListener(СОБЫТИЕ_ДЕЙСТВИЯ, действие);
   };
 }

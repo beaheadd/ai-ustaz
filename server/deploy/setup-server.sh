@@ -37,6 +37,9 @@ fi
 if [ ! -x "$APP/.venv/bin/python" ]; then python3 -m venv "$APP/.venv"; fi
 "$APP/.venv/bin/pip" install -q --upgrade pip
 "$APP/.venv/bin/pip" install -q -r "$APP/requirements.txt"
+# База стран и городов по IP для статистики (владелец 30.11.2026: «GeoIP — поставить»; server/geo.py): папка, куда пишет
+# только mugalim-jobs (ReadWritePaths); дальше база обновляется там раз в месяц.
+mkdir -p /opt/mugalim/geo
 chown -R mugalim:mugalim /opt/mugalim
 
 # Настройки: файл общий с речевым сервисом. Создаём с правами 600, если его нет; VAPID-ключи — только здесь, на
@@ -110,6 +113,14 @@ fi
 if ! flag_on MUGALIM_ASK_VOICE && systemctl list-unit-files mugalim-asr.service >/dev/null 2>&1; then
   systemctl disable --now mugalim-asr >/dev/null 2>&1 || true
 fi
+
+# Первая база мест по IP — сейчас, до перезапуска служб (DB-IP City Lite ≈ 60 МБ, проверка и атомарная замена в geo.py).
+# Не скачалась (сеть) — выкладку не роняем: статистика работает без страны и города, mugalim-jobs попробует снова.
+GEO="/opt/mugalim/geo/dbip-city-lite.mmdb"
+if [ ! -s "$GEO" ]; then
+  ( cd "$APP" && sudo -u mugalim timeout 600 .venv/bin/python -I geo.py --update /opt/mugalim/geo ) || echo "ВНИМАНИЕ: база мест по IP не скачана — повторит mugalim-jobs"
+fi
+if [ -s "$GEO" ]; then echo "OK: база мест по IP: $(head -c 300 /opt/mugalim/geo/dbip-city-lite.json 2>/dev/null | tr -d '\n')"; else echo "ВНИМАНИЕ: базы мест по IP нет — страна и город в статистике не определяются"; fi
 
 for s in mugalim-api mugalim-jobs; do
   install -m 644 "$APP/deploy/$s.service" "/etc/systemd/system/$s.service"

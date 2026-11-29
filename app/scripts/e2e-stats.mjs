@@ -8,6 +8,9 @@
  *   1. https://aiustaz.pro: при запуске GET /api/content/config (без cookie); POST /api/stats/e — только разрешённые поля
  *      (v, sid, sess, lang, dev, os, st, ref, ver, ev), без cookie, без строки браузера; sid — случайный, тот же после
  *      перезагрузки; события: открытие, экраны '' → quran → quran/sura n=2; через 30 с — пульс с секундами.
+ *   1б. Как открыли (владелец 30.11.2026: «сколько скачали приложение с сайта, сколько пользуются»): вкладка — src web;
+ *      Google Play (?source=twa) — twa, и после перезагрузки без метки тоже; установлено с сайта (display-mode standalone,
+ *      ?source=pwa) — pwa; appinstalled → событие i; действие «aiustaz:действие» check → событие a; ver — коммит сборки.
  *   2. Настройки из админки: скрытый хадис — «Такого хадиса в разделе нет»; проверенный устазом — «Проверил устаз: …»
  *      без плашки «Черновик».
  *   3. «Ещё» → «Анонимная статистика» — выключить: дальше запросов /api/stats/ нет (и после перезагрузки).
@@ -27,7 +30,7 @@ const require = createRequire(import.meta.url);
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ТИПЫ = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.css': 'text/css', '.png': 'image/png' };
 const ПРОГРЕСС = { версия: 1, язык: 'ru', предупреждениеПоказано: true, пояснениеМикрофонаПоказано: false, согласиеПроверкиГолосом: false, уроки: {}, дниЗанятий: [], онбордингПройден: true };
-const ПОЛЯ = ['v', 'sid', 'sess', 'lang', 'dev', 'os', 'st', 'ref', 'ver', 'ev'];
+const ПОЛЯ = ['v', 'sid', 'sess', 'lang', 'dev', 'os', 'st', 'src', 'ref', 'ver', 'ev'];
 
 export async function статистикаСквозной(браузер, { папка = process.env.DIST ?? path.join(корень, 'dist') } = {}) {
   let проверок = 0;
@@ -42,16 +45,20 @@ export async function статистикаСквозной(браузер, { п�
   const проверенный = свободные[1].id;
   const НАСТРОЙКИ = { формат: 1, версия: 3, sha256: 'c'.repeat(64), чтецы: { включены: null, поУмолчанию: null }, хадисы: { скрыты: [скрытый], проверены: { [String(проверенный)]: ['Устаз Тест', '2026-11-27'] } } };
 
-  async function открыть({ сайт = 'https://aiustaz.pro', путь = '', gpc = false, контекст: готовый = null } = {}) {
+  async function открыть({ сайт = 'https://aiustaz.pro', путь = '', gpc = false, автономно = false, контекст: готовый = null } = {}) {
     const контекст = готовый ?? (await браузер.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ru-RU', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36' }));
     const журнал = { статистика: [], настройки: [] };
     if (!готовый) {
-      await контекст.addInitScript(({ прогресс, gpc }) => {
+      await контекст.addInitScript(({ прогресс, gpc, автономно }) => {
         try {
           if (!localStorage.getItem('aiustaz:progress.v1')) localStorage.setItem('aiustaz:progress.v1', JSON.stringify(прогресс));
         } catch {}
         if (gpc) Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true });
-      }, { прогресс: ПРОГРЕСС, gpc });
+        if (автономно) {
+          const исходная = window.matchMedia.bind(window);
+          window.matchMedia = (з) => (/display-mode:\s*standalone/.test(з) ? { matches: true, media: з, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : исходная(з));
+        }
+      }, { прогресс: ПРОГРЕСС, gpc, автономно });
     }
     await контекст.unroute('**/*').catch(() => undefined);
     await контекст.route(сайт + '/**', async (маршрут) => {
@@ -110,6 +117,15 @@ export async function статистикаСквозной(браузер, { п�
     проверить(первый.тело.lang === 'ru' && первый.тело.dev === 'phone' && первый.тело.os === 'android', 'язык ru, телефон, android — без строки браузера');
     проверить(!JSON.stringify(первый.тело).includes('Mozilla') && !JSON.stringify(первый.тело).includes('Pixel'), 'строки браузера в событиях нет');
     проверить(первый.тело.ev[0].t === 'o', 'первое событие — открытие');
+    проверить(первый.тело.src === 'web' && первый.тело.st === 0, 'вкладка браузера — src web');
+    const коммит = (await стр.evaluate(() => document.querySelector('meta[name="aiustaz-commit"]')?.getAttribute('content') ?? '')).slice(0, 7);
+    проверить(первый.тело.ver === коммит, 'ver — коммит сборки: ' + (первый.тело.ver || '—'));
+    await стр.evaluate(() => window.dispatchEvent(new CustomEvent('aiustaz:действие', { detail: 'check' })));
+    await стр.evaluate(() => window.dispatchEvent(new CustomEvent('aiustaz:действие', { detail: 'чужое' })));
+    await стр.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+    проверить(await подождать(стр, () => события(журнал).some((е) => е.t === 'a' && е.s === 'check')), 'действие check (проверка голосом) — событие a');
+    проверить(!события(журнал).some((е) => е.t === 'a' && е.s !== 'check' && е.s !== 'pages'), 'чужие действия не уходят');
+    проверить(await подождать(стр, () => события(журнал).some((е) => е.t === 'i')), 'appinstalled — событие i');
     await стр.evaluate(() => { location.hash = '#/quran'; });
     await стр.evaluate(() => { location.hash = '#/quran/sura?n=2'; });
     проверить(await подождать(стр, () => события(журнал).some((е) => е.t === 'v' && е.s === 'quran/sura' && е.n === 2)), 'экран quran/sura с номером 2');
@@ -155,6 +171,30 @@ export async function статистикаСквозной(браузер, { п�
     await стр.evaluate(() => { location.hash = '#/dhikr'; });
     await стр.waitForTimeout(800);
     проверить(журнал.статистика.length === после, 'после выключения (и перезагрузки) — запросов статистики нет');
+    await контекст.close();
+  }
+
+  // 1б. Google Play (TWA) и установленное с сайта (PWA).
+  {
+    const { контекст, стр, журнал, проблемы } = await открыть({ путь: '?source=twa' });
+    проверить(await подождать(стр, () => журнал.статистика.length > 0), 'TWA: статистика отправлена');
+    проверить(журнал.статистика.every((з) => з.тело.src === 'twa'), 'Google Play (?source=twa) — src twa');
+    await стр.goto('https://aiustaz.pro/index.html#/quran');
+    await подождать(стр, () => журнал.статистика.some((з) => з.тело.ev.some((е) => е.s === 'quran')));
+    проверить(журнал.статистика.at(-1).тело.src === 'twa', 'TWA: после перезагрузки без метки — всё ещё twa');
+    await безПроблем(стр, проблемы, 'TWA');
+    await контекст.close();
+  }
+  {
+    const { контекст, стр, журнал } = await открыть({ путь: '?source=pwa', автономно: true });
+    проверить(await подождать(стр, () => журнал.статистика.length > 0), 'PWA: статистика отправлена');
+    проверить(журнал.статистика[0].тело.src === 'pwa' && журнал.статистика[0].тело.st === 1, 'установлено с сайта (standalone, ?source=pwa) — src pwa, st 1');
+    await контекст.close();
+  }
+  {
+    const { контекст, стр, журнал } = await открыть({ путь: '?source=pwa' });
+    await подождать(стр, () => журнал.статистика.length > 0);
+    проверить(журнал.статистика[0]?.тело.src === 'web', 'ссылка с ?source=pwa во вкладке браузера — всё равно web');
     await контекст.close();
   }
 

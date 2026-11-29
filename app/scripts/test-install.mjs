@@ -24,6 +24,7 @@ import { ИМЯ_ЗНАЧКА, ЗНАЧКИ_PWA, найтиЗначки, пост
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { определитьСреду, сценарий, видХоста, этоТелефон, АДРЕС_УСТАНОВКИ } = await import('../src/install/platform.ts');
+const { источникЗапуска } = await import('../src/stats/source.ts');
 
 let проверок = 0;
 function тест(имя, ф) {
@@ -271,6 +272,28 @@ console.log('установка: политика конфиденциально
   // Надписи кнопок — те же, что в приложении (экран «Аккаунт»).
   const аккаунт = fs.readFileSync(path.join(корень, 'src', 'screens', 'AccountScreen.tsx'), 'utf8');
   for (const н of ["удалить: 'Удалить аккаунт'", "удалить: 'Аккаунтты жою'", "удалить: 'Delete account'"]) assert.ok(аккаунт.includes(н), н);
+});
+
+// Своя статистика: как открыли (владелец 30.11.2026: «сколько скачали приложение с сайта, сколько пользуются»).
+тест('статистика: как открыли — вкладка web, Google Play twa, с сайта pwa; метка запоминается', () => {
+  const и = (в) => источникЗапуска({ поиск: '', реферер: '', автономно: false, запомнено: null, вкладка: null, ...в });
+  assert.deepEqual(и({}), { источник: 'web', явный: null });
+  assert.deepEqual(и({ поиск: '?source=twa' }), { источник: 'twa', явный: 'twa' });
+  assert.deepEqual(и({ реферер: 'android-app://pro.aiustaz.app/' }), { источник: 'twa', явный: 'twa' });
+  assert.deepEqual(и({ реферер: 'android-app://com.other.app/' }), { источник: 'web', явный: null });
+  assert.deepEqual(и({ поиск: '?source=twa', автономно: true }), { источник: 'twa', явный: 'twa' });
+  assert.deepEqual(и({ вкладка: 'twa' }), { источник: 'twa', явный: 'twa' }); // перезагрузка в TWA без метки
+  assert.deepEqual(и({ поиск: '?source=pwa', автономно: true }), { источник: 'pwa', явный: 'pwa' });
+  assert.deepEqual(и({ поиск: '?source=pwa' }), { источник: 'web', явный: null }); // ссылка с меткой во вкладке
+  assert.deepEqual(и({ автономно: true }), { источник: 'pwa', явный: null });
+  assert.deepEqual(и({ автономно: true, запомнено: 'twa' }), { источник: 'twa', явный: null });
+  assert.deepEqual(и({ запомнено: 'twa' }), { источник: 'web', явный: null }); // та же память у Chrome — но это вкладка
+  assert.deepEqual(и({ поиск: '?source=%E2%80%A2&x' }), { источник: 'web', явный: null });
+  // Метки совпадают с манифестами: TWA — twa/twa-manifest.json, PWA — scripts/pwa.mjs.
+  const twa = JSON.parse(fs.readFileSync(path.join(корень, '..', 'twa', 'twa-manifest.json'), 'utf8'));
+  assert.equal(new URL(twa.startUrl, 'https://aiustaz.pro').searchParams.get('source'), 'twa');
+  assert.equal(twa.packageId, 'pro.aiustaz.app');
+  assert.equal(new URL(построитьМанифест({}).start_url, 'https://aiustaz.pro').searchParams.get('source'), 'pwa');
 });
 
 console.log(`OK: установка — ${проверок} проверок`);

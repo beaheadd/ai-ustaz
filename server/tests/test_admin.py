@@ -271,7 +271,8 @@ def test_статистика(среда):
         # Ничего лишнего в базе: ни IP, ни строки браузера.
         колонки = {р[0] for р in с.execute(
             "SELECT column_name FROM information_schema.columns WHERE table_name LIKE 'stats_%'").fetchall()}
-        assert not колонки & {'ip', 'user_agent', 'ua', 'city', 'lat', 'lon'}
+        # С 30.11.2026 (028) — страна и город по IP (country, city, city_ru), но сам IP и координаты — нет.
+        assert not колонки & {'ip', 'ip_hash', 'user_agent', 'ua', 'lat', 'lon', 'latitude', 'longitude'}
     войти(клиент, письма)
     с_ = клиент.get('/api/admin/stats?days=7').json()
     assert с_['карточки']['сегодня']['посетители'] == 2 and с_['карточки']['7']['посетители'] == 2
@@ -280,7 +281,7 @@ def test_статистика(среда):
     assert len(вчера) == 1
     экраны = {э['экран']: э for э in с_['экраны']}
     assert экраны['quran/sura']['просмотры'] == 1 and экраны['quran/sura']['секунд'] == 60
-    assert с_['номера']['quran/sura'] == [{'номер': 2, 'просмотры': 1}]
+    assert с_['номера']['quran/sura'] == [{'номер': 2, 'просмотры': 1, 'посетители': 1}]
     assert {з['ключ'] for з in с_['языки']} == {'kk', 'ru'}
     assert с_['установлено'] == 1
     assert {з['ключ'] for з in с_['откуда']} == {'instagram.com', ''}

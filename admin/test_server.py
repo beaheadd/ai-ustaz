@@ -28,6 +28,7 @@ from psycopg.conninfo import conninfo_to_dict, make_conninfo  # noqa: E402
 import admin  # noqa: E402
 import content_admin  # noqa: E402
 import feedback  # noqa: E402
+import geo  # noqa: E402
 import stats  # noqa: E402
 from db import Хранилище  # noqa: E402
 
@@ -54,13 +55,29 @@ def временная_база() -> str:
     return make_conninfo(**ч)
 
 
+# Выдуманные места (как из базы DB-IP; владелец 30.11.2026: «из каких городов, стран люди заходят»): вес — доля устройств.
+МЕСТА = [(geo.Место('KZ', 'Almaty', 'Алматы'), 30), (geo.Место('KZ', 'Astana', 'Астана'), 18), (geo.Место('KZ', 'Shymkent', 'Шымкент'), 10),
+         (geo.Место('KZ', 'Karaganda', 'Караганда'), 4), (geo.Место('KZ', 'Aktobe', 'Актобе'), 3), (geo.Место('UZ', 'Tashkent', 'Ташкент'), 8),
+         (geo.Место('UZ', 'Samarkand', 'Самарканд'), 3), (geo.Место('RU', 'Moscow', 'Москва'), 5), (geo.Место('KG', 'Bishkek', 'Бишкек'), 3),
+         (geo.Место('TR', 'Istanbul', 'Стамбул'), 3), (geo.Место('AE', 'Dubai', 'Дубай'), 2), (geo.Место('DE', 'Berlin', 'Берлин'), 1),
+         (geo.Место('ID', 'Jakarta', 'Джакарта'), 1), (geo.НЕТ_МЕСТА, 4)]
+
+
+class ТестовоеГео:
+    def состояние(self) -> dict:
+        return {'есть': True, 'месяц': '2026-11', 'тип': 'DBIP-City-Lite'}
+
+
 def заполнить(х: Хранилище, статистика: stats.ХранилищеСтатистики, сейчас: int) -> None:
-    """30 дней выдуманных посещений: рост, вечерние часы, разные экраны, языки и источники."""
+    """30 дней выдуманных посещений: рост, вечерние часы, разные экраны, языки, источники, места и установки."""
     с = random.Random(7)
     экраны = [('', None), ('quran', None), ('quran/sura', 1), ('quran/sura', 36), ('quran/sura', 67), ('quran/sura', 2),
               ('dhikr', None), ('dhikr/item', 3), ('prayer', None), ('hadith', None), ('hadith/item', 1751), ('qibla', None),
-              ('namaz', None), ('namaz/section', 2), ('dua', None), ('more', None), ('lesson', 1), ('makharij', None)]
+              ('namaz', None), ('namaz/section', 2), ('dua', None), ('more', None), ('lesson', 1), ('makharij', None),
+              ('zakat', None), ('ask', None), ('course', None)]
     устройства = [secrets.token_urlsafe(15) for _ in range(140)]
+    место_устройства = {sid: с.choices([м for м, _ in МЕСТА], [в for _, в in МЕСТА])[0] for sid in устройства}
+    источник_устройства = {sid: с.choice(['web'] * 6 + ['pwa'] * 2 + ['twa'] * 2) for sid in устройства}
     полночь = сейчас - (сейчас + 5 * 3_600_000) % 86_400_000  # начало сегодняшнего дня по Алматы
     for день in range(29, -1, -1):
         активных = int(6 + (29 - день) * 1.6 + с.randint(0, 6))
@@ -70,17 +87,30 @@ def заполнить(х: Хранилище, статистика: stats.Хр�
                 момент = полночь - день * 86_400_000 + час * 3_600_000 + с.randint(0, 3_000_000)
                 if момент > сейчас:
                     continue
-                пакет = stats.Пакет(sid, secrets.token_urlsafe(15), с.choice(['kk', 'kk', 'ru', 'ru', 'ru', 'uz', 'en']),
+                src = источник_устройства[sid] if день < 12 else 'web'   # Google Play и PWA — последние дни
+                действия = [stats.Событие('a', 'check')] * с.choice([0, 0, 0, 1, 2]) + [stats.Событие('a', 'pages')] * с.choice([0, 0, 1])
+                пакет = stats.Пакет(sid, secrets.token_urlsafe(15), с.choice(['kk', 'kk', 'ru', 'ru', 'ru', 'uz', 'en', 'ar', 'tr', 'id', 'ur']),
                                     с.choice(['phone'] * 8 + ['desktop', 'tablet']), с.choice(['android'] * 6 + ['ios'] * 3 + ['windows']),
-                                    с.random() < 0.3, с.choice(['', '', '', 'instagram.com', 'wa.me', 'l.facebook.com', 'google.com', 't.me']),
-                                    'db95110',
+                                    src != 'web', с.choice(['', '', '', 'instagram.com', 'wa.me', 'l.facebook.com', 'google.com', 't.me']),
+                                    с.choice(['db95110', 'e3d79e2', 'fb8cceb']) if день < 10 else 'db95110',
                                     [stats.Событие('o')] + [stats.Событие('v', *с.choice(экраны)) for _ in range(с.randint(1, 5))]
-                                    + [stats.Событие('b', с.choice(экраны)[0], секунд=30)])
-                статистика.принять(пакет, момент)
+                                    + [stats.Событие('b', с.choice(экраны)[0], секунд=30)] + действия, src)
+                статистика.принять(пакет, момент, место_устройства[sid])
                 for _ in range(с.randint(0, 8)):
                     момент += 30_000
+                    if момент > сейчас:
+                        break
                     статистика.принять(stats.Пакет(sid, пакет.сеанс, пакет.язык, пакет.устройство, пакет.система, пакет.установлено, '',
-                                                   'db95110', [stats.Событие('b', с.choice(экраны)[0], секунд=30)]), момент)
+                                                   пакет.версия, [stats.Событие('b', с.choice(экраны)[0], секунд=30)], src), момент,
+                                       место_устройства[sid])
+    # Сейчас онлайн: несколько устройств за последние минуты.
+    for sid in устройства[:4]:
+        статистика.принять(stats.Пакет(sid, secrets.token_urlsafe(15), 'kk', 'phone', 'android', True, '', 'fb8cceb',
+                                       [stats.Событие('o'), stats.Событие('v', 'quran/sura', 18)], 'twa'),
+                           сейчас - с.randint(10_000, 200_000), место_устройства[sid])
+    # Чат AI Ustaz: журнал ответов без текста вопроса (server/ask.py).
+    for вид in ['ответ'] * 23 + ['нет-в-базе'] * 6 + ['к-имаму'] * 3 + ['вне-темы'] * 2:
+        х.ask_записать(вид, 'поиск', None, 2 if вид == 'ответ' else 0)
     админы = admin.ХранилищеАдминов(х)
     админы.обеспечить_владельцев([ВЛАДЕЛЕЦ])
     админы.добавить('brat@example.org', 'admin', 'Брат Ахмад', 1)
@@ -108,7 +138,7 @@ def main() -> None:
     х = Хранилище(временная_база())
     х.применить_миграции()
     сейчас = int(time.time() * 1000)
-    статистика = stats.ХранилищеСтатистики(х)
+    статистика = stats.ХранилищеСтатистики(х, гео=ТестовоеГео())
     заполнить(х, статистика, сейчас)
     коды: list[str] = []
     app = FastAPI()

@@ -15,7 +15,8 @@ aiustaz.pro (/api/push/, /api/prayer/).
 unsubscribe — 20 в минуту с IP; test — 3 за 10 минут на подписку и 10 в минуту с IP. Превышение — 429.
 Тело — не больше 64 КБ (413). Origin, если есть, — только свой домен (MUGALIM_PUSH_ORIGINS), иначе 403.
 Координаты на сервер не приходят: клиент сам считает время намаза (app/src/notify/schedule.ts).
-  POST /api/stats/e — события своей статистики (server/stats.py); /api/admin/… — админка (server/admin.py,
+  POST /api/stats/e — события своей статистики (server/stats.py; страна и город по IP — server/geo.py, владелец 30.11.2026,
+                              IP не храним); /api/admin/… — админка (server/admin.py,
                               server/content_admin.py); GET /api/content/config — настройки содержимого для приложения
                               (владелец 27.11.2026: «Создай админ панель… статистика… Коран… хадисы»).
   GET  /api/prayer/official?src=dumk|umuz&place=<id>&year=<год> — годовая таблица ведомства по id пункта из нашего списка
@@ -62,6 +63,7 @@ import content_admin
 import metals
 import rates
 import feedback
+import geo
 import prayer
 import push
 import stats
@@ -81,10 +83,16 @@ def _ок(данные: dict) -> JSONResponse:
     return JSONResponse(данные, headers={'Cache-Control': 'no-store'})
 
 
+def ip_клиента(запрос: Request) -> str:
+    """IP клиента: X-Real-IP ставит СВОЙ nginx aiustaz.pro ($remote_addr — перезаписывает присланный снаружи заголовок;
+    batr-world deploy/aiustaz-app.nginx.conf), API слушает только 127.0.0.1. X-Forwarded-For не читаем (его можно
+    подделать). Не сохраняем и не пишем в журнал: только хэш для лимитов и страна/город для статистики (geo.py)."""
+    return (запрос.headers.get('x-real-ip') or (запрос.client.host if запрос.client else '') or '-').strip()
+
+
 def хэш_ip(запрос: Request) -> str:
     """IP — только для лимитов и только хэшем (окно — минута, чистится через час)."""
-    ip = (запрос.headers.get('x-real-ip') or (запрос.client.host if запрос.client else '') or '-').strip()
-    return 'ip:' + hashlib.sha256(ip.encode('utf-8')).hexdigest()[:24]
+    return 'ip:' + hashlib.sha256(ip_клиента(запрос).encode('utf-8')).hexdigest()[:24]
 
 
 def register(
@@ -220,8 +228,13 @@ def создать_приложение() -> FastAPI:
     # Статистика и админка (владелец 27.11.2026: «Создай админ панель… первая страница — статистика»;
     # docs/дизайн/12-админка-и-статистика.md). Первый владелец — MUGALIM_ADMIN_OWNER_EMAILS (не в git).
     источники = строка_из_окружения('MUGALIM_PUSH_ORIGINS', СВОИ_ИСТОЧНИКИ)
-    статистика = stats.ХранилищеСтатистики(хранилище)
-    stats.register(app, статистика=статистика, хранилище=хранилище, ключ_лимита=хэш_ip, источники=источники)
+    # Страна и город по IP (владелец 30.11.2026: «из каких городов, стран люди заходят. GeoIP — поставить»): своя база
+    # DB-IP City Lite на этом сервере (server/geo.py; скачивает mugalim-jobs), без внешних API; IP не сохраняем.
+    # Нет файла базы — страна и город «не определены», статистика работает.
+    гео = geo.ЧитательГео(строка_из_окружения('MUGALIM_GEO_DB', geo.ПАПКА_ПО_УМОЛЧАНИЮ + '/' + geo.ИМЯ_БАЗЫ))
+    статистика = stats.ХранилищеСтатистики(хранилище, гео=гео)
+    stats.register(app, статистика=статистика, хранилище=хранилище, ключ_лимита=хэш_ip,
+                   место_запроса=lambda запрос: гео.найти(ip_клиента(запрос)), источники=источники)
     админы = admin.ХранилищеАдминов(хранилище)
     владельцы = frozenset(п for п in (admin.норм_почта(с) for с in строка_из_окружения('MUGALIM_ADMIN_OWNER_EMAILS', '').split(','))
                           if п)

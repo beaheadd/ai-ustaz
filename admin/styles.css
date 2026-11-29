@@ -155,6 +155,24 @@ select { width: auto; }
 .таблица th, .таблица td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--граница); white-space: nowrap; }
 .прокрутка { overflow-x: auto; }
 .таблица-дней summary { cursor: pointer; color: var(--акцент); margin-top: 8px; min-height: 32px; }
+/* Статистика (владелец 30.11.2026: «полная информация… всё это — в админ панели») */
+.справа { display: inline-flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.строка-заголовка { flex-wrap: wrap; gap: 8px; }
+.строка-заголовка h1 { margin: 0.4rem 0; }
+.плитка[data-testid='стат-онлайн'] { border-color: var(--акцент); background: var(--акцент-мягкий); }
+.плитка[data-testid='стат-онлайн'] .значение { color: var(--акцент); }
+@media (min-width: 700px) { .плитки .плитка .значение { font-size: 1.9rem; } }
+.таблица-периодов th[scope='row'] { font-weight: 500; color: var(--второй); position: sticky; left: 0; background: var(--поверхность); }
+.таблица-периодов td { font-size: 1rem; text-align: right; }
+.таблица-периодов thead th { text-align: right; }
+@media (max-width: 520px) {
+  .таблица-периодов th, .таблица-периодов td { padding: 6px 3px; font-size: 0.84rem; white-space: normal; }
+  .таблица-периодов th[scope='row'] { min-width: 84px; }
+}
+.карта h3 { margin: 14px 0 8px; font-size: 1rem; }
+a.кнопка { display: inline-flex; align-items: center; text-decoration: none; color: var(--текст); }
+.кнопка.тихая { background: transparent; }
+
 .список-номеров { margin: 0; padding-left: 1.2rem; }
 .список-номеров li span { float: right; color: var(--второй); }
 

@@ -32,6 +32,8 @@
   POST /api/admin/users/remove {id}    (owner)    -> {ок}
   GET  /api/admin/audit?limit=        (admin+)    -> {записи: [...]}
   GET  /api/admin/stats?days=30       (viewer+)   -> сводка stats.ХранилищеСтатистики.сводка
+  GET  /api/admin/stats.csv?days=30&what=days|full (viewer+) -> text/csv (суточные итоги; владелец 30.11.2026: «полная
+                                      информация… всё это — в админ панели»), days 1–3650
   Содержимое (чтецы, хадисы) — content_admin.py, через доступ() отсюда.
 
 Контракт модуля:
@@ -59,7 +61,7 @@ from typing import Awaitable, Callable
 
 from fastapi import Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 журнал = logging.getLogger('mugalim.admin')
 
@@ -594,5 +596,23 @@ def register(app, *, админы: ХранилищеАдминов, храни�
         if статистика is None:
             return ошибка(503, 'stats')
         return ок(await run_in_threadpool(статистика.сводка, дней, сейчас()))
+
+    @app.get('/api/admin/stats.csv')
+    async def выгрузка(запрос: Request):
+        я, отказ = await доступ(запрос, 'viewer')
+        if отказ:
+            return отказ
+        дни = запрос.query_params.get('days', '30')
+        вид = запрос.query_params.get('what', 'days')
+        if not дни.isdigit() or not 1 <= int(дни) <= 3650 or вид not in ('days', 'full'):
+            return ошибка(400, 'days')
+        if статистика is None:
+            return ошибка(503, 'stats')
+        текст = await run_in_threadpool(статистика.csv, int(дни), сейчас(), вид)
+        день = datetime.fromtimestamp(сейчас() / 1000, tz=timezone(timedelta(hours=5))).strftime('%Y-%m-%d')
+        имя = f'aiustaz-stats-{вид}-{день}.csv'
+        return Response(текст.encode('utf-8'), media_type='text/csv; charset=utf-8',
+                        headers={'Cache-Control': 'no-store', 'Content-Disposition': f'attachment; filename="{имя}"',
+                                 'X-Content-Type-Options': 'nosniff'})
 
     return доступ

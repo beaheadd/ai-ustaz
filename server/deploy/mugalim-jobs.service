@@ -4,6 +4,8 @@
 # (fcm.googleapis.com, updates.push.services.mozilla.com, web.push.apple.com, *.notify.windows.com) и к источникам
 # официального времени намаза (отдельный поток: api.muftyat.kz — ДУМК, new.islom.uz — список регионов УМУз; server/prayer.py).
 # «Сообщить об ошибке» (владелец 28.11.2026): раз в сутки — письмо админам через локальный Postfix 127.0.0.1:25 (feedback.py).
+# База стран и городов по IP (владелец 30.11.2026, server/geo.py): раз в месяц — download.db-ip.com (DB-IP City Lite,
+# CC BY 4.0, без ключа) в /opt/mugalim/geo — единственное место, куда служба пишет (ReadWritePaths ниже).
 [Unit]
 Description=AI Ustaz background jobs (prayer time notifications)
 After=network-online.target postgresql.service
@@ -28,6 +30,7 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadOnlyPaths=/opt/mugalim
+ReadWritePaths=-/opt/mugalim/geo
 ProtectKernelTunables=true
 ProtectControlGroups=true
 

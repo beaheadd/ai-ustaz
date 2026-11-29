@@ -7,6 +7,10 @@
  * статистике, список новыми сверху, фильтры, сообщение со ссылкой в приложение, статус и заметка → журнал; просмотр —
  * только читает и не видит контакт); админы (добавить, роль); журнал; мои входы; выход.
  * Снимки «Ошибок» 360×780 — SHOTS_FEEDBACK=папка (feedback-admin-list.png, feedback-admin-report.png).
+ * Полная статистика (владелец 30.11.2026: «сколько людей зашли, сколько скачали приложение с сайта, сколько пользуются,
+ * что смотрят… из каких городов, стран»): онлайн, сегодня/вчера, установки PWA и Google Play, как открывают, страны и
+ * города с атрибуцией DB-IP, разделы, чат, проверки голосом, 8 языков, версии, D30, график по показателям, CSV.
+ * Снимки статистики 1280×900 и 412×915 (светлая и тёмная) — SHOTS_STATS=папка (stats-*.png).
  * И всё время: ни исключений, ни нарушений CSP, ни горизонтальной прокрутки на 390 px.
  * Снимки 390×844 — SHOTS_ADMIN=папка. Запуск (из корня mugalim, после node admin/build.mjs и сборки app/dist):
  *   MUGALIM_TEST_PG=postgresql://postgres@127.0.0.1:55432/postgres node admin/e2e-admin.mjs
@@ -105,6 +109,59 @@ try {
   await стр.waitForTimeout(200);
   if (снимки) await стр.screenshot({ path: path.join(снимки, 'admin-статистика-низ.png') });
   await безПроблем('статистика');
+
+  // Полная статистика (30.11.2026).
+  await стр.getByRole('button', { name: '30 дней' }).first().click();
+  await стр.getByTestId('стат-онлайн').waitFor();
+  проверить(Number((await стр.getByTestId('стат-онлайн').locator('.значение').innerText()).replace(/\s/g, '')) >= 1, 'сейчас онлайн — за 5 минут');
+  проверить(Number((await стр.getByTestId('стат-вчера').locator('.значение').innerText()).replace(/\s/g, '')) > 0, 'плитка «Вчера»');
+  проверить((await стр.getByTestId('стат-периоды').locator('tbody tr').count()) === 6, 'таблица периодов: устройства, новые, вернувшиеся, сеансы, время, просмотры');
+  проверить(Number((await стр.getByTestId('стат-twa').locator('.значение').innerText()).replace(/\s/g, '')) > 0, 'установки из Google Play');
+  проверить(Number((await стр.getByTestId('стат-pwa').locator('.значение').innerText()).replace(/\s/g, '')) > 0, 'установки с сайта (PWA)');
+  for (const т of ['Сайт в браузере', 'Установлено с сайта (PWA)', 'Приложение из Google Play']) проверить(await стр.getByText(т, { exact: true }).first().isVisible(), 'как открывают: ' + т);
+  проверить(await стр.getByText('🇰🇿 Казахстан').first().isVisible(), 'страны — по-русски, с флагом (Казахстан)');
+  проверить(await стр.getByTestId('стат-города').getByText('Алматы').isVisible(), 'города: Алматы');
+  проверить((await стр.getByTestId('атрибуция-dbip').locator('a').getAttribute('href')) === 'https://db-ip.com', 'атрибуция «IP Geolocation by DB-IP» со ссылкой (CC BY 4.0)');
+  проверить((await стр.getByTestId('гео-нет').count()) === 0, 'база мест есть — без предупреждения');
+  проверить(Number((await стр.getByTestId('стат-чат').locator('.значение').innerText()).replace(/\s/g, '')) === 34, 'вопросов чату — из журнала ответов (34)');
+  проверить(Number((await стр.getByTestId('стат-проверки').locator('.значение').innerText()).replace(/\s/g, '')) > 0, 'проверки чтения голосом');
+  проверить(await стр.getByText('Таджвид: уроки и махраджи').first().isVisible(), 'разделы: таджвид');
+  for (const я_ of ['Арабский', 'Турецкий', 'Индонезийский', 'Урду']) проверить(await стр.getByText(я_, { exact: true }).first().isVisible(), 'язык ' + я_);
+  проверить(await стр.getByText('fb8cceb', { exact: true }).first().isVisible(), 'версии приложения');
+  проверить(await стр.getByTestId('стат-d1').isVisible() && await стр.getByText('В течение месяца (D30)').isVisible(), 'удержание D1/D7/D30');
+  await стр.getByRole('button', { name: 'Из Google Play' }).click();
+  проверить((await стр.getByRole('button', { name: 'Из Google Play' }).getAttribute('aria-pressed')) === 'true', 'график по дням: показатель «Из Google Play»');
+  проверить((await стр.locator('.график').first().getAttribute('aria-label')).startsWith('Из Google Play по дням'), 'график подписан показателем');
+  // fetch().text() сам снимает BOM — проверяем байты (BOM нужен Excel для кириллицы).
+  const csv = await стр.evaluate(async () => {
+    const б = new Uint8Array(await (await fetch('/api/admin/stats.csv?days=30&what=days', { credentials: 'same-origin' })).arrayBuffer());
+    return { bom: б[0] === 0xef && б[1] === 0xbb && б[2] === 0xbf, текст: new TextDecoder().decode(б) };
+  });
+  проверить(csv.bom && csv.текст.startsWith('День;Устройств;') && csv.текст.trim().split('\r\n').length === 31, 'CSV по дням: BOM, 30 строк, по-русски');
+  проверить((await стр.getByTestId('csv-все').getAttribute('href')).includes('what=full'), 'ссылка «CSV: все разрезы»');
+  await стр.getByRole('button', { name: 'Устройства' }).click();
+  await безПроблем('полная статистика');
+  const снимкиСтат = process.env.SHOTS_STATS;
+  if (снимкиСтат) {
+    fs.mkdirSync(снимкиСтат, { recursive: true });
+    for (const [ш, в, схема] of [[1280, 900, 'light'], [412, 915, 'light'], [412, 915, 'dark'], [1280, 900, 'dark']]) {
+      const к = await браузер.newContext({ viewport: { width: ш, height: в }, deviceScaleFactor: ш > 1000 ? 1 : 2, isMobile: ш < 1000, hasTouch: ш < 1000, locale: 'ru-RU', colorScheme: схема });
+      await к.addCookies((await контекст.cookies()).map((c) => ({ ...c })));
+      const п = await к.newPage();
+      await п.goto(АДРЕС + '/admin/');
+      await п.getByTestId('стат-онлайн').waitFor({ timeout: 20000 });
+      await п.getByTestId('плитка-ошибок').waitFor({ timeout: 5000 }).catch(() => undefined);
+      await п.waitForTimeout(400);
+      const имя = `stats-${ш}x${в}${схема === 'dark' ? '-тёмная' : ''}`;
+      await п.screenshot({ path: path.join(снимкиСтат, имя + '.png') });
+      if (схема === 'light') {
+        await п.screenshot({ path: path.join(снимкиСтат, имя + '-вся.png'), fullPage: true });
+        const лишнее = await п.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        проверить(лишнее <= 1, `снимок ${ш}×${в}: без горизонтальной прокрутки`);
+      }
+      await к.close();
+    }
+  }
 
   // Коран.
   await стр.click('a.пункт[href="#/quran"]');
