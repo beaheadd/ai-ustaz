@@ -8,10 +8,14 @@
  * смотрят… из каких городов, стран» → как открыли (src: web / pwa — с сайта / twa — Google Play, source.ts), событие
  * «установлено» (appinstalled), действия (actions.ts: проверка голосом, «Страницами»), коммит сборки (ver). Страну и
  * город определяет сервер по IP (server/geo.py) — с устройства ни места, ни координат не уходит.
+ * Владелец 29.11.2026 (Google Analytics не ставим — «Ок делай 3 пункта»): откуда пришли — только ГРУППА источника
+ * (google, instagram, … или домен второго уровня, stats/referrer.ts) и метки ссылки utm_source / utm_medium / utm_campaign
+ * (снимок при загрузке — stats/landing.ts, метки сразу убираются из адреса); iPhone-приложение — src ios.
  *
  * Что уходит (POST /api/stats/e, свой домен, без cookie): случайный анонимный id устройства (localStorage
  * aiustaz:sid.v1) и сеанса, язык, класс устройства (phone/tablet/desktop, семейство ОС — без строки браузера),
- * открыто ли как установленное приложение и как (src), откуда пришли (только домен, в начале сеанса), коммит сборки,
+ * открыто ли как установленное приложение и как (src), откуда пришли (только группа источника и UTM-метки, один раз за
+ * загрузку страницы — в первом пакете), коммит сборки,
  * путь экрана латиницей (quran/sura) и номер (сура, хадис, урок), пульс раз в 30 с, пока страница видна, действия.
  * Ни координат, ни текста поиска, ни записей голоса.
  * Не отправляем: не веб; не aiustaz.pro (batr.kz, тесты) — кроме флага localStorage «aiustaz:stats-test» = «1» для
@@ -26,8 +30,10 @@
  *   ключЭкрана(хэш) → { s, n? } — чистая
  */
 import { Platform } from 'react-native';
-import { видХоста } from '../install/platform';
+import { МЕТКА_UA_IOS, видХоста } from '../install/platform';
 import { СОБЫТИЕ_ДЕЙСТВИЯ } from './actions';
+import { взятьСнимокВхода } from './landing';
+import type { МеткиUTM } from './referrer';
 import { источникЗапуска, type ИсточникЗапуска } from './source';
 
 const КЛЮЧ_ID = 'aiustaz:sid.v1';
@@ -48,6 +54,7 @@ let экран = '';
 let отсчёт = 0;
 let язык: () => string = () => '-';
 let откуда = '';
+let метки: МеткиUTM | null = null;
 let источник: ИсточникЗапуска | null = null;
 
 function хранилище(): Storage | null {
@@ -132,6 +139,7 @@ function какОткрыли(): ИсточникЗапуска {
       поиск: window.location?.search ?? '',
       реферер: document.referrer ?? '',
       автономно: установлено(),
+      оболочкаIOS: (navigator.userAgent || '').includes(МЕТКА_UA_IOS),
       запомнено: х?.getItem(КЛЮЧ_ИСТОЧНИКА) ?? null,
       вкладка: вкладка?.getItem(КЛЮЧ_ИСТОЧНИКА) ?? null,
     });
@@ -179,14 +187,10 @@ function продлить(сейчас: number): void {
   if (!сеанс || сейчас - последняя > ТИШИНА_МС) {
     сеанс = случайный();
     очередь.push({ t: 'o' });
-    if (!откуда) {
-      try {
-        const х = document.referrer ? new URL(document.referrer).hostname : '';
-        откуда = видХоста(х) === 'другой' ? х.replace(/^www\./, '').slice(0, 40) : '';
-      } catch {
-        откуда = '';
-      }
-    }
+    // Откуда пришли — один раз за загрузку страницы (следующий сеанс в той же вкладке — уже не «с Google»).
+    const вход = взятьСнимокВхода();
+    if (вход.группа !== 'direct') откуда = вход.группа;
+    if (Object.keys(вход.utm).length) метки = вход.utm;
   }
   последняя = сейчас;
 }
@@ -199,9 +203,11 @@ function отправить(при_уходе: boolean): void {
   const { dev, os } = устройство();
   const тело = JSON.stringify({
     v: 1, sid: sid(), sess: сеанс, lang: язык(), dev, os, st: установлено() ? 1 : 0, src: какОткрыли(), ref: откуда, ver: версияСборки(),
+    ...(метки ? { utm: метки } : {}),
     ev: очередь.splice(0, 60),
   });
   откуда = '';
+  метки = null;
   try {
     if (при_уходе && typeof navigator.sendBeacon === 'function') {
       navigator.sendBeacon(АДРЕС, new Blob([тело], { type: 'application/json' }));

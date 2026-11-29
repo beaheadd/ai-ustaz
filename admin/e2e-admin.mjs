@@ -12,6 +12,12 @@
  * что смотрят… из каких городов, стран»): онлайн, сегодня/вчера, установки PWA и Google Play, как открывают, страны и
  * города с атрибуцией DB-IP, разделы, чат, проверки голосом, 8 языков, версии, D30, график по показателям, CSV.
  * Снимки статистики 1280×900 и 412×915 (светлая и тёмная) — SHOTS_STATS=папка (stats-*.png).
+ * Владелец 29.11.2026 (вместо Google Analytics — «Ок делай 3 пункта»; «вчера, этот месяц и выбор периода»; «Важно сколько
+ * зашло и сколько людей потом пользуются постоянно!»): периоды Сегодня · Вчера · 7 · 30 · Этот месяц · 90 · «Период…» (в
+ * адресе, ссылка открывает тот же период), «вернувшихся» за 7 дней > 0, «Пришли и остались» (D1/D7/D30, «ещё рано»),
+ * постоянные, DAU/WAU/MAU, когорты по неделям, «Откуда пришли», «Кампании (UTM)», iPhone в «как открывают»; «Интеграции»
+ * (коды Google / Яндекс / Bing → файлы подтверждения, «Проверить», журнал). Снимки — SHOTS_INTEGR=папка
+ * (admin-интеграции.png, admin-откуда-пришли.png, admin-пришли-остались.png, admin-период.png).
  * И всё время: ни исключений, ни нарушений CSP, ни горизонтальной прокрутки на 390 px.
  * Снимки 390×844 — SHOTS_ADMIN=папка. Запуск (из корня mugalim, после node admin/build.mjs и сборки app/dist):
  *   MUGALIM_TEST_PG=postgresql://postgres@127.0.0.1:55432/postgres node admin/e2e-admin.mjs
@@ -92,7 +98,7 @@ try {
   проверить(true, 'вход по коду из письма');
 
   // Статистика.
-  await стр.locator('.график .линия').waitFor();
+  await стр.locator('.график-по-дням .график .линия').waitFor();
   const плитки = await стр.locator('.плитка .значение').allInnerTexts();
   проверить(плитки.length >= 8 && Number(плитки[2].replace(/\s/g, '')) > 0, `плитки статистики: ${плитки.slice(0, 4).join(' / ')}`);
   проверить((await стр.locator('.полосы li').count()) > 10, 'страницы, языки, устройства, источники — полосами');
@@ -101,8 +107,8 @@ try {
   проверить(await стр.getByTestId('плитка-ошибок').waitFor({ timeout: 5000 }).then(() => true, () => false), 'статистика: плитка «Сообщений об ошибках за 7 дней»');
   проверить(/^4$/.test((await стр.getByTestId('плитка-ошибок').locator('.значение').innerText()).trim()), 'плитка ошибок: 4 за неделю');
   проверить((await стр.locator('a.пункт[href="#/feedback"] .число-новых').innerText()) === '4', 'пункт «Ошибки»: значок 4 новых');
-  await стр.locator('.график').hover({ position: { x: 200, y: 80 } });
-  проверить(await стр.locator('.подсказка-графика').isVisible(), 'наведение на график — подсказка с числами');
+  await стр.locator('.график-по-дням .график').hover({ position: { x: 200, y: 80 } });
+  проверить(await стр.locator('.график-по-дням .подсказка-графика').isVisible(), 'наведение на график — подсказка с числами');
   await стр.getByRole('button', { name: '7 дней' }).click();
   await стр.waitForTimeout(500);
   проверить((await стр.getByRole('button', { name: '7 дней' }).getAttribute('aria-pressed')) === 'true', 'период 7 дней');
@@ -129,10 +135,10 @@ try {
   проверить(await стр.getByText('Таджвид: уроки и махраджи').first().isVisible(), 'разделы: таджвид');
   for (const я_ of ['Арабский', 'Турецкий', 'Индонезийский', 'Урду']) проверить(await стр.getByText(я_, { exact: true }).first().isVisible(), 'язык ' + я_);
   проверить(await стр.getByText('fb8cceb', { exact: true }).first().isVisible(), 'версии приложения');
-  проверить(await стр.getByTestId('стат-d1').isVisible() && await стр.getByText('В течение месяца (D30)').isVisible(), 'удержание D1/D7/D30');
+  проверить(await стр.getByTestId('стат-d1').isVisible() && await стр.getByText('Вернулись через месяц').isVisible(), 'удержание D1/D7/D30 — в «Пришли и остались»');
   await стр.getByRole('button', { name: 'Из Google Play' }).click();
   проверить((await стр.getByRole('button', { name: 'Из Google Play' }).getAttribute('aria-pressed')) === 'true', 'график по дням: показатель «Из Google Play»');
-  проверить((await стр.locator('.график').first().getAttribute('aria-label')).startsWith('Из Google Play по дням'), 'график подписан показателем');
+  проверить((await стр.locator('.график-по-дням .график').getAttribute('aria-label')).startsWith('Из Google Play по дням'), 'график подписан показателем');
   // fetch().text() сам снимает BOM — проверяем байты (BOM нужен Excel для кириллицы).
   const csv = await стр.evaluate(async () => {
     const б = new Uint8Array(await (await fetch('/api/admin/stats.csv?days=30&what=days', { credentials: 'same-origin' })).arrayBuffer());
@@ -163,6 +169,126 @@ try {
       await к.close();
     }
   }
+
+  // Периоды, «Пришли и остались», «Откуда пришли», кампании (владелец 29.11.2026).
+  const снимкиИнт = process.env.SHOTS_INTEGR ?? null;
+  if (снимкиИнт) fs.mkdirSync(снимкиИнт, { recursive: true });
+  const снимокИнт = async (имя, где = null) => {
+    if (!снимкиИнт) return;
+    await стр.waitForTimeout(300);
+    if (где) await где.screenshot({ path: path.join(снимкиИнт, `admin-${имя}.png`) });
+    else await стр.screenshot({ path: path.join(снимкиИнт, `admin-${имя}.png`) });
+  };
+  const кнопкиПериода = await стр.getByTestId('стат-периоды-кнопки').locator('button').allInnerTexts();
+  проверить(JSON.stringify(кнопкиПериода) === JSON.stringify(['Сегодня', 'Вчера', '7 дней', '30 дней', 'Этот месяц', '90 дней', 'Период…']),
+    'периоды: Сегодня · Вчера · 7 дней · 30 дней · Этот месяц · 90 дней · Период…');
+  const ячейка = async (строка, столбец) => Number((await стр.getByTestId('стат-периоды').locator('tbody tr').nth(строка).locator('td').nth(столбец).innerText()).replace(/\s/g, ''));
+  проверить(await ячейка(2, 2) > 0 && await ячейка(2, 3) > 0, `«Вернувшихся» за 7 и 30 дней — не 0 (${await ячейка(2, 2)} / ${await ячейка(2, 3)}; было 0)`);
+  проверить(await стр.getByTestId('подсказка-вернувшихся').isVisible(), 'подсказка: кто такой «вернувшийся»');
+  const ждатьСводку = (фильтр) => стр.waitForResponse((о) => о.url().includes('/api/admin/stats?') && фильтр(о.url()), { timeout: 15000 });
+  let ответ = ждатьСводку((u) => /from=\d{4}-\d{2}-\d{2}&to=/.test(u));
+  await стр.getByRole('button', { name: 'Вчера' }).click();
+  const вчераАдрес = (await ответ).url();
+  проверить(/from=(\d{4}-\d{2}-\d{2})&to=\1/.test(вчераАдрес) && (await стр.evaluate(() => location.hash)) === '#/?period=yesterday', 'Вчера: from = to = вчера; в адресе #/?period=yesterday');
+  ответ = ждатьСводку((u) => /from=\d{4}-\d{2}-01&to=/.test(u));
+  await стр.getByRole('button', { name: 'Этот месяц' }).click();
+  проверить(/from=\d{4}-\d{2}-01&/.test((await ответ).url()) && (await стр.getByRole('button', { name: 'Этот месяц' }).getAttribute('aria-pressed')) === 'true', 'Этот месяц: с 1-го числа по сегодня');
+  await стр.getByRole('button', { name: 'Период…' }).click();
+  await стр.getByTestId('стат-свой-период').waitFor();
+  const пределы = await стр.locator('#стат-с').evaluate((э) => [э.min, э.max]);
+  проверить(/^\d{4}-\d{2}-\d{2}$/.test(пределы[0]) && пределы[0] < пределы[1], `«Период…»: даты от начала сбора (${пределы[0]}) до сегодня (${пределы[1]})`);
+  const сДня = await стр.evaluate((сегодня) => new Date(Date.parse(сегодня + 'T00:00:00Z') - 13 * 86_400_000).toISOString().slice(0, 10), пределы[1]);
+  const поДня = await стр.evaluate((сегодня) => new Date(Date.parse(сегодня + 'T00:00:00Z') - 3 * 86_400_000).toISOString().slice(0, 10), пределы[1]);
+  await стр.fill('#стат-с', поДня);
+  await стр.fill('#стат-по', сДня);
+  await стр.getByTestId('стат-свой-период').getByRole('button', { name: 'Показать' }).click();
+  проверить(await стр.getByText('«С» должно быть не позже «по».').isVisible(), '«Период…»: с > по — понятная ошибка, без запроса');
+  await стр.fill('#стат-с', сДня);
+  await стр.fill('#стат-по', поДня);
+  ответ = ждатьСводку((u) => u.includes(`from=${сДня}&to=${поДня}`));
+  await стр.getByTestId('стат-свой-период').getByRole('button', { name: 'Показать' }).click();
+  const свой = await (await ответ).json();
+  проверить(свой.дней === 11 && свой.ряд.length === 11, '«Период…»: 11 дней — ряд по дням за эти даты');
+  проверить((await стр.evaluate(() => location.hash)) === `#/?from=${сДня}&to=${поДня}`, 'период — в адресе (#/?from=…&to=…)');
+  проверить((await стр.getByTestId('стат-периоды').locator('thead th').count()) === 6, 'таблица «Сколько людей»: колонка выбранного периода');
+  await снимокИнт('период');
+  // Ссылка открывает тот же период.
+  const п2 = await контекст.newPage();
+  const первыйОтвет = п2.waitForResponse((о) => о.url().includes('/api/admin/stats?'), { timeout: 20000 });
+  await п2.goto(АДРЕС + `/admin/#/?from=${сДня}&to=${поДня}`);
+  проверить((await первыйОтвет).url().includes(`from=${сДня}&to=${поДня}`), 'ссылка с периодом открывает тот же период');
+  await п2.close();
+  await стр.getByRole('button', { name: '30 дней' }).first().click();
+  await стр.getByTestId('стат-пришли-остались').waitFor();
+  const главное = стр.getByTestId('стат-пришли-остались');
+  проверить(await главное.evaluate((э) => э.previousElementSibling?.getAttribute('aria-label') === 'Главное'), '«Пришли и остались» — сразу под главными плитками');
+  проверить(Number((await стр.getByTestId('стат-пришло').locator('.значение').innerText()).replace(/\s/g, '')) > 0, 'пришло новых за период');
+  проверить(/%$/.test(await стр.getByTestId('стат-d1').locator('.значение').innerText()), 'D1 — в процентах');
+  проверить((await стр.getByTestId('стат-d30').locator('.значение').innerText()) === 'ещё рано', 'D30 за 30 дней данных — «ещё рано», а не 0');
+  проверить(Number((await стр.getByTestId('стат-постоянные').locator('.значение').innerText()).replace(/\s/g, '')) > 0, 'постоянные пользователи (≥ 4 дня из 30)');
+  for (const ид of ['стат-dau', 'стат-wau', 'стат-mau', 'стат-регулярность']) проверить(await стр.getByTestId(ид).isVisible(), 'плитка ' + ид);
+  проверить((await стр.getByTestId('стат-когорты').locator('tbody tr').count()) === 8, 'когорты: 8 недель');
+  проверить((await стр.getByTestId('стат-когорты').locator('td.тепло:not(.рано)').count()) > 0, 'когорты: тепловые ячейки с долей');
+  проверить((await главное.locator('.график .линия').count()) === 1, '«Активные в день» — график');
+  await снимокИнт('пришли-остались', главное);
+  const откуда = стр.getByTestId('стат-откуда');
+  проверить(await откуда.getByText('Instagram', { exact: true }).isVisible() && await откуда.getByText('Google', { exact: true }).isVisible()
+    && await откуда.getByText('Прямой заход', { exact: true }).isVisible() && await откуда.getByText('nur.kz').isVisible(),
+    '«Откуда пришли»: группы (Instagram, Google, прямой заход, домен другого сайта)');
+  проверить((await откуда.locator('thead th').allInnerTexts()).join('|') === 'Источник|Посетители|Новые|Вернулись|Доля', '«Откуда пришли»: посетители / новые / вернулись');
+  const кампании = стр.getByTestId('стат-кампании');
+  проверить(await кампании.getByText('ramadan').isVisible() && await кампании.getByText('quiz').isVisible(), '«Кампании (UTM)»: ramadan, quiz');
+  проверить(await стр.getByText('iPhone-приложение', { exact: true }).first().isVisible(), 'как открывают: iPhone-приложение');
+  await откуда.evaluate((э) => { const к = э.closest('.карта'); window.scrollTo(0, window.scrollY + к.getBoundingClientRect().top - 130); });
+  await снимокИнт('откуда-пришли');
+  if (снимкиИнт) {
+    const к = await браузер.newContext({ viewport: { width: 1280, height: 900 }, locale: 'ru-RU' });
+    await к.addCookies(await контекст.cookies());
+    const ш = await к.newPage();
+    await ш.goto(АДРЕС + '/admin/#/?period=30');
+    const ш_откуда = ш.getByTestId('стат-откуда');
+    await ш_откуда.waitFor({ timeout: 20000 });
+    await ш_откуда.evaluate((э) => { const к_ = э.closest('.колонки'); window.scrollTo(0, window.scrollY + к_.getBoundingClientRect().top - 20); });
+    await ш.waitForTimeout(300);
+    await ш.screenshot({ path: path.join(снимкиИнт, 'admin-откуда-пришли-1280.png') });
+    await ш.getByTestId('стат-пришли-остались').evaluate((э) => window.scrollTo(0, window.scrollY + э.getBoundingClientRect().top - 20));
+    await ш.waitForTimeout(300);
+    await ш.screenshot({ path: path.join(снимкиИнт, 'admin-пришли-остались-1280.png') });
+    await к.close();
+  }
+  await безПроблем('периоды и «Пришли и остались»');
+
+  // Интеграции (владелец 29.11.2026): коды подтверждения сайта — файлы без скриптов.
+  await стр.click('a.пункт[href="#/integrations"]');
+  await стр.getByTestId('интеграция-google').waitFor();
+  проверить((await стр.request.get(АДРЕС + '/google1a2b3c4d5e6f7a8b.html')).status() === 404, 'пока кода нет — файл Google 404');
+  проверить(await стр.getByTestId('проверить-google').isHidden(), 'без кода — кнопки «Проверить» нет');
+  await стр.fill('#код-google', '<meta name="google-site-verification" content="AbCdEf_123">');
+  await стр.getByTestId('форма-google').getByRole('button', { name: 'Сохранить' }).click();
+  проверить(await стр.getByText(/Не похоже на код Google/).waitFor({ timeout: 5000 }).then(() => true, () => false), 'мета-тег вместо файла — подсказка «способ HTML-файл»');
+  await стр.fill('#код-google', 'google1a2b3c4d5e6f7a8b.html');
+  await стр.getByTestId('форма-google').getByRole('button', { name: 'Сохранить' }).click();
+  await стр.getByText(/Google Search Console: код сохранён/).waitFor();
+  проверить((await стр.getByTestId('проверить-google').getAttribute('href')) === '/google1a2b3c4d5e6f7a8b.html', '«Проверить» → /google1a2b3c4d5e6f7a8b.html');
+  const файлGoogle = await стр.request.get(АДРЕС + '/google1a2b3c4d5e6f7a8b.html');
+  проверить(файлGoogle.status() === 200 && (await файлGoogle.text()) === 'google-site-verification: google1a2b3c4d5e6f7a8b.html', 'файл Google отдаётся с телом google-site-verification');
+  await стр.fill('#код-yandex', 'yandex_0123456789abcdef.html');
+  await стр.getByTestId('форма-yandex').getByRole('button', { name: 'Сохранить' }).click();
+  await стр.getByText(/Яндекс Вебмастер: код сохранён/).waitFor();
+  проверить((await (await стр.request.get(АДРЕС + '/yandex_0123456789abcdef.html')).text()).includes('Verification: 0123456789abcdef'), 'файл Яндекса: Verification: <код>');
+  await стр.fill('#код-bing', '<?xml version="1.0"?><users><user>0123456789ABCDEF0123456789ABCDEF</user></users>');
+  await стр.getByTestId('форма-bing').getByRole('button', { name: 'Сохранить' }).click();
+  await стр.getByText(/Bing Webmaster: код сохранён/).waitFor();
+  проверить((await (await стр.request.get(АДРЕС + '/BingSiteAuth.xml')).text()).includes('<user>0123456789ABCDEF0123456789ABCDEF</user>'), 'BingSiteAuth.xml с кодом');
+  const [окно] = await Promise.all([стр.context().waitForEvent('page'), стр.getByTestId('проверить-google').click()]);
+  await окно.waitForLoadState();
+  проверить((await окно.content()).includes('google-site-verification: google1a2b3c4d5e6f7a8b.html'), '«Проверить» открывает файл подтверждения');
+  await окно.close();
+  проверить(await стр.getByTestId('интеграция-sitemap').getByText('sitemap.xml', { exact: true }).isVisible(), 'подсказка: «Файлы Sitemap» → sitemap.xml');
+  await стр.evaluate(() => window.scrollTo(0, 0));
+  await снимокИнт('интеграции');
+  if (снимкиИнт) await стр.screenshot({ path: path.join(снимкиИнт, 'admin-интеграции-вся.png'), fullPage: true });
+  await безПроблем('интеграции');
 
   // Коран.
   await стр.click('a.пункт[href="#/quran"]');
@@ -293,6 +419,7 @@ try {
   проверить(await стр.getByText('админ добавлен').first().isVisible(), 'журнал: «админ добавлен»');
   проверить(await стр.getByText('ошибка: статус').first().isVisible() && await стр.getByText('ошибка: заметка').first().isVisible(), 'журнал: «ошибка: статус», «ошибка: заметка»');
   проверить(await стр.getByText('игры: модерация').first().isVisible() && await стр.getByText('игры: конкурс').first().isVisible(), 'журнал: «игры: модерация», «игры: конкурс»');
+  проверить(await стр.getByText('интеграции: коды подтверждения').first().isVisible(), 'журнал: «интеграции: коды подтверждения»');
   await снимок('журнал');
   await стр.click('a.пункт[href="#/sessions"]');
   await стр.getByText('Этот вход').waitFor();
@@ -303,7 +430,7 @@ try {
   if (снимки) {
     await стр.emulateMedia({ colorScheme: 'dark' });
     await стр.click('a.пункт[href="#/"]');
-    await стр.locator('.график .линия').waitFor();
+    await стр.locator('.график-по-дням .график .линия').waitFor();
     await снимок('статистика-тёмная');
     await стр.emulateMedia({ colorScheme: 'light' });
   }

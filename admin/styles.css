@@ -221,3 +221,25 @@ a.кнопка { display: inline-flex; align-items: center; text-decoration: non
 .ссылка-плитки { color: inherit; text-decoration: none; border-color: var(--акцент); }
 textarea { font: inherit; color: var(--текст); background: var(--поверхность); border: 1px solid var(--граница); border-radius: 10px; padding: 10px 12px; width: 100%; resize: vertical; }
 .свойства dd { overflow-wrap: anywhere; }
+
+/* Главное — «Пришли и остались» (владелец 29.11.2026: «Важно сколько зашло и сколько людей потом пользуются постоянно!») */
+.главное-удержание { border-color: var(--акцент); }
+.главное-удержание h3 { margin-top: 14px; }
+.таблица-когорт td { text-align: right; }
+.таблица-когорт th, .таблица-когорт td { padding: 6px 5px; font-size: 0.86rem; }
+.таблица-когорт thead th:not(:first-child) { text-align: right; }
+.таблица-когорт th[scope='row'] { font-weight: 500; color: var(--второй); }
+/* Тепловые ячейки: одна серия (--серия), насыщенность = доля вернувшихся (до 60% цвета — текст читается в обеих темах). */
+.таблица-когорт td.тепло { background: color-mix(in srgb, var(--серия) calc(var(--доля, 0) * 0.6%), var(--поверхность)); }
+.таблица-когорт td.рано { color: var(--второй); font-size: 0.82rem; background: none; }
+.свой-период { margin: -4px 0 12px; }
+.свой-период input[type='date'] { font: inherit; min-height: 40px; padding: 4px 8px; border: 1px solid var(--граница); border-radius: 10px; background: var(--поверхность); color: var(--текст); }
+.мелко.плохо, span.плохо { color: var(--плохо); }
+/* «Интеграции» — коды подтверждения сайта для поисковиков (владелец 29.11.2026) */
+.интеграция ol { padding-left: 1.2rem; margin: 0.3rem 0 0.6rem; }
+.интеграция ol li { margin: 0.2rem 0; }
+.интеграция input[type='text'] { width: 100%; font: inherit; min-height: 44px; padding: 8px 10px; border: 1px solid var(--граница); border-radius: 10px; background: var(--поверхность); color: var(--текст); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.таблица.компактная th, .таблица.компактная td { padding: 6px 5px; font-size: 0.86rem; }
+.таблица.компактная td:not(:first-child) { text-align: right; }
+@media (max-width: 520px) { .таблица.компактная th { white-space: normal; } }
+.плитка.рано .значение { font-size: 1.2rem; color: var(--второй); }

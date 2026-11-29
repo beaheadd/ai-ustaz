@@ -31,9 +31,11 @@
   POST /api/admin/users/update {id, role?, name?, disabled?} (owner) -> {ок}
   POST /api/admin/users/remove {id}    (owner)    -> {ок}
   GET  /api/admin/audit?limit=        (admin+)    -> {записи: [...]}
-  GET  /api/admin/stats?days=30       (viewer+)   -> сводка stats.ХранилищеСтатистики.сводка
-  GET  /api/admin/stats.csv?days=30&what=days|full (viewer+) -> text/csv (суточные итоги; владелец 30.11.2026: «полная
-                                      информация… всё это — в админ панели»), days 1–3650
+  GET  /api/admin/stats?days=1|7|30|90 или ?from=ГГГГ-ММ-ДД&to=ГГГГ-ММ-ДД (viewer+) -> сводка stats.ХранилищеСтатистики.сводка
+                                      (владелец 29.11.2026: «нужно добавить вчера, этот месяц и выбор периода»: даты по
+                                      Алматы, from ≤ to ≤ сегодня, не больше 366 дней; иначе 400 period)
+  GET  /api/admin/stats.csv?days=30&what=days|full (или from/to) (viewer+) -> text/csv (суточные итоги; владелец 30.11.2026:
+                                      «полная информация… всё это — в админ панели»), days 1–3650
   Содержимое (чтецы, хадисы) — content_admin.py, через доступ() отсюда.
 
 Контракт модуля:
@@ -54,7 +56,7 @@ import re
 import secrets
 import smtplib
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 from typing import Awaitable, Callable
@@ -79,6 +81,8 @@ from fastapi.responses import JSONResponse, Response
 ОТПРАВИТЕЛЬ = 'no-reply@aiustaz.pro'
 ПОЧТА = re.compile(r'^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$')
 ЗАГОЛОВОК_ИЗМЕНЕНИЯ = 'x-aiustaz-admin'
+ПОЯС = timezone(timedelta(hours=5))   # сутки — по Алматы (CLAUDE.md)
+ДАТА = re.compile(r'\d{4}-\d{2}-\d{2}')
 
 
 def норм_почта(з: object) -> str | None:
@@ -582,20 +586,41 @@ def register(app, *, админы: ХранилищеАдминов, храни�
         return ок({'записи': await run_in_threadpool(админы.журнал, предел)})
 
     # ───────────── статистика ─────────────
+    def период(запрос: Request, макс_дней: int = 366) -> tuple[date, date] | None | JSONResponse:
+        """?from=&to= (даты по Алматы) → (с, по); нет обоих — None; неверно — 400 period."""
+        с_, по_ = запрос.query_params.get('from'), запрос.query_params.get('to')
+        if с_ is None and по_ is None:
+            return None
+        if not (с_ and по_ and ДАТА.fullmatch(с_) and ДАТА.fullmatch(по_)):
+            return ошибка(400, 'period')
+        try:
+            с, по = date.fromisoformat(с_), date.fromisoformat(по_)
+        except ValueError:
+            return ошибка(400, 'period')
+        сегодня = datetime.fromtimestamp(сейчас() / 1000, tz=ПОЯС).date()
+        if с > по or по > сегодня or (по - с).days + 1 > макс_дней:
+            return ошибка(400, 'period')
+        return с, по
+
     @app.get('/api/admin/stats')
     async def сводка(запрос: Request):
         я, отказ = await доступ(запрос, 'viewer')
         if отказ:
             return отказ
+        п = период(запрос)
+        if isinstance(п, JSONResponse):
+            return п
         try:
             дней = int(запрос.query_params.get('days', '30'))
         except ValueError:
             return ошибка(400, 'days')
-        if дней not in (1, 7, 30, 90):
+        if п is None and дней not in (1, 7, 30, 90):
             return ошибка(400, 'days')
         if статистика is None:
             return ошибка(503, 'stats')
-        return ок(await run_in_threadpool(статистика.сводка, дней, сейчас()))
+        if п is None:
+            return ок(await run_in_threadpool(статистика.сводка, дней, сейчас()))
+        return ок(await run_in_threadpool(статистика.сводка, дней, сейчас(), п[0], п[1]))
 
     @app.get('/api/admin/stats.csv')
     async def выгрузка(запрос: Request):
@@ -606,9 +631,12 @@ def register(app, *, админы: ХранилищеАдминов, храни�
         вид = запрос.query_params.get('what', 'days')
         if not дни.isdigit() or not 1 <= int(дни) <= 3650 or вид not in ('days', 'full'):
             return ошибка(400, 'days')
+        п = период(запрос, 3650)
+        if isinstance(п, JSONResponse):
+            return п
         if статистика is None:
             return ошибка(503, 'stats')
-        текст = await run_in_threadpool(статистика.csv, int(дни), сейчас(), вид)
+        текст = await run_in_threadpool(статистика.csv, int(дни), сейчас(), вид, *(п or (None, None)))
         день = datetime.fromtimestamp(сейчас() / 1000, tz=timezone(timedelta(hours=5))).strftime('%Y-%m-%d')
         имя = f'aiustaz-stats-{вид}-{день}.csv'
         return Response(текст.encode('utf-8'), media_type='text/csv; charset=utf-8',

@@ -7,17 +7,28 @@
 панели. Потом определение по IP… чтобы мы знали, из каких городов, стран люди заходят» → страна и город по IP
 (server/geo.py, своя база DB-IP на сервере), источник открытия (сайт / с сайта (PWA) / Google Play (TWA)), установки,
 действия (проверка голосом, «Страницами»), 8 языков, онлайн, вчера, удержание D30, разделы, чат, CSV (миграция 028).
+Владелец 29.11.2026 (вместо тега Google Analytics — его НЕ ставим: правила проекта, QML, «трекинга нет» в анкетах
+магазинов): «Ок делай 3 пункта» → «Откуда пришли» (группа источника: google, instagram, … или домен второго уровня
+другого сайта; прямой заход) и «Кампании (UTM)» (utm_source / utm_medium / utm_campaign) за период; iPhone-приложение
+в «как открыли» (миграция 030). Добавка владельца 29.11.2026: «нужно добавить вчера, этот месяц и выбор периода» →
+сводка за любые даты с … по … (≤ 366 дней); «вернувшиеся» за период — устройства, которые в периоде открывали AI Ustaz
+не в свой первый день (раньше за 7/30 дней выходил 0: считалось «посетители − новые»).
 Дизайн и приватность — docs/дизайн/12-админка-и-статистика.md. CLAUDE.md: без рекламы и рекламного трекинга, без
 сторонней аналитики, данные пользователей не продаём и не передаём; база — на сервере в РК.
 
 Что приходит (POST /api/stats/e, только с aiustaz.pro; клиент — app/src/stats/stats.ts):
-  {v: 1, sid, sess, lang, dev, os, st: 0|1, src?: 'web'|'pwa'|'twa', ref, ver,
+  {v: 1, sid, sess, lang, dev, os, st: 0|1, src?: 'web'|'pwa'|'twa'|'ios', ref, ver, utm?: {s?, m?, c?},
    ev: [{t: 'o'|'v'|'b'|'i'|'a', s?: 'quran/sura', n?: 2, d?: 30}]}
   sid — случайный анонимный id устройства (localStorage), sess — id сеанса (новый после 30 мин тишины);
   t: 'o' — открытие, 'v' — просмотр экрана s (путь экрана латиницей из routes.ts, n — номер суры/хадиса/урока),
   'b' — пульс раз в 30 с, пока страница видна: d секунд (≤ 60) на экране s; 'i' — браузер сообщил «установлено»
   (appinstalled); 'a' — действие s из ДЕЙСТВИЯ (check — проверка чтения голосом, pages — сура «Страницами»).
-  src — как открыли: web (вкладка браузера), pwa (с экрана телефона, start_url ?source=pwa), twa (Google Play).
+  src — как открыли: web (вкладка браузера), pwa (с экрана телефона, start_url ?source=pwa), twa (Google Play),
+  ios (iPhone-приложение, оболочка ios-app/ — в базе source 'web' + app_shell 'ios', ограничение 028 не меняем).
+  ref — откуда пришли: ГРУППА источника (группа_источника; клиент app/src/stats/referrer.ts сводит document.referrer к
+  группе на устройстве; старые клиенты присылали домен — сервер сводит его сам). Полного адреса и параметров поиска нет.
+  utm — метки ссылки (s — utm_source, m — utm_medium, c — utm_campaign): метка_utm — нижний регистр, [a-z0-9_.-], ≤ 64.
+  ref и utm приходят только в первом пакете после загрузки страницы.
 Место: страна (ISO) и город — по IP на нашем сервере (geo.ЧитательГео; IP от своего nginx в X-Real-IP), сохраняем
 ТОЛЬКО страну и город сеанса. Чего НЕ храним: IP (только хэш на минуту для лимита — как у push), cookie, строку
 User-Agent, координаты, содержимое экранов, текст поиска. Ответ — 204 без тела. Лимиты: 60 запросов в минуту с IP,
@@ -30,8 +41,12 @@ User-Agent, координаты, содержимое экранов, текс�
     .принять(пакет, сейчас_мс, место=geo.НЕТ_МЕСТА) — всё одной транзакцией
     .подвести_день(день) — суточные итоги stats_daily из сырых событий (повторный вызов перезаписывает день)
     .подвести_недостающие(сейчас_мс) -> int — вчера, сегодня и дни с событиями без итогов
-    .сводка(дней, сейчас_мс) -> dict — для первой страницы админки (admin.py)
-    .csv(дней, сейчас_мс, вид='days'|'full') -> str — выгрузка суточных итогов (admin.py, /api/admin/stats.csv)
+    .сводка(дней, сейчас_мс, с_дня=None, по_дня=None) -> dict — для первой страницы админки (admin.py); период — последние
+      дней по сегодня или даты с_дня … по_дня (по Алматы, ≤ 366 дней; сырые разрезы — только за последние 90 дней)
+    .csv(дней, сейчас_мс, вид='days'|'full', с_дня=None, по_дня=None) -> str — выгрузка суточных итогов (/api/admin/stats.csv)
+    .дозаполнить_группы() -> int — группа источника для сеансов до миграции 030 (из прежнего столбца ref)
+  группа_источника(строка) -> str — домен или группа → группа (ГРУППЫ_ИСТОЧНИКОВ или домен второго уровня)
+  метка_utm(строка) -> str — UTM-метка в нашем виде ('' — нет)
     .убрать_старое(сейчас_мс) -> dict — сырые события старше 90 дней (итоги остаются)
   register(app, *, статистика, хранилище, ключ_лимита, место_запроса=None, часы, источники) — маршрут POST /api/stats/e;
     место_запроса(запрос) -> geo.Место (app.py: IP из X-Real-IP своего nginx → geo.ЧитательГео.найти)
@@ -65,6 +80,38 @@ ID = re.compile(r'^[A-Za-z0-9_-]{16,32}$')
 ЯЗЫКИ = ('ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur')
 ЯЗЫКИ_007 = ('ru', 'kk', 'uz', 'en')
 ИСТОЧНИКИ = ('web', 'pwa', 'twa')
+# Источник в отчётах: iPhone-приложение — отдельно (app_shell 030), остальное — source (028).
+_ИСТОЧНИК_SQL = "CASE WHEN app_shell = 'ios' THEN 'ios' ELSE source END"
+МАКС_ПЕРИОД_ДНЕЙ = 366
+# «Откуда пришли» (владелец 29.11.2026): группы источника. Порядок проверки хостов важен только для читаемости — шаблоны
+# не пересекаются. 'app' — другое приложение Android (реферер android-app://…), 'other' — адрес без домена (IP и т. п.).
+ГРУППЫ_ИСТОЧНИКОВ = ('direct', 'google', 'yandex', 'bing', 'instagram', 'facebook', 'whatsapp', 'telegram', 'tiktok',
+                     'youtube', 'vk', 'batr.kz', 'app', 'other')
+_ХОСТЫ_ГРУПП: tuple[tuple[str, re.Pattern], ...] = (
+    ('google', re.compile(r'(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$')),
+    ('yandex', re.compile(r'(^|\.)(yandex\.[a-z]{2,3}(\.[a-z]{2})?|ya\.ru|dzen\.ru)$')),
+    ('bing', re.compile(r'(^|\.)bing\.com$')),
+    ('instagram', re.compile(r'(^|\.)(instagram\.com|ig\.me)$')),
+    ('facebook', re.compile(r'(^|\.)(facebook\.com|fb\.com|fb\.me|messenger\.com)$')),
+    ('whatsapp', re.compile(r'(^|\.)(whatsapp\.com|whatsapp\.net|wa\.me)$')),
+    ('telegram', re.compile(r'(^|\.)(t\.me|telegram\.org|telegram\.me)$')),
+    ('tiktok', re.compile(r'(^|\.)tiktok\.com$')),
+    ('youtube', re.compile(r'(^|\.)(youtube\.com|youtu\.be)$')),
+    ('vk', re.compile(r'(^|\.)(vk\.com|vk\.ru|vk\.me|vkontakte\.ru)$')),
+    ('batr.kz', re.compile(r'(^|\.)batr\.kz$')),
+)
+_СВОЙ_ХОСТ = re.compile(r'(^|\.)aiustaz\.pro$')
+_ХОСТ = re.compile(r'^[a-z0-9-]+(\.[a-z0-9-]+)+$')
+# Домены второго уровня у национальных зон (bbc.co.uk, kaspi.com.kz → берём три части).
+_ВТОРОЙ_УРОВЕНЬ = frozenset({'com', 'co', 'org', 'net', 'gov', 'edu', 'ac', 'or', 'ne', 'go', 'mil', 'nic'})
+МАКС_UTM = 64
+# «Пришли и остались» (владелец 29.11.2026: «Важно сколько зашло и сколько людей потом пользуются постоянно!»): окна
+# возврата в днях после первого дня устройства (день 0, по Алматы). D1 — на следующий день; D7 — хотя бы раз на второй
+# неделе (дни 7–13); D30 — хотя бы раз в неделю после 30 дней (дни 30–36). Устройство учитывается, только когда его окно
+# целиком прошло (последний день окна < сегодня), иначе — «ещё рано».
+ОКНА_ВОЗВРАТА = {'d1': (1, 1), 'd7': (7, 13), 'd30': (30, 36)}
+ПОСТОЯННЫЙ_ДНЕЙ = 4          # постоянный пользователь — активен за последние 30 дней в ≥ 4 разных дня
+НЕДЕЛЬ_КОГОРТ = 8
 ДЕЙСТВИЯ = ('check', 'pages')
 ОНЛАЙН_МС = 5 * 60_000
 # Разделы приложения для «Что смотрят» (пути экранов — app/src/engine/routes.ts ПУТИ); остальное — 'other'.
@@ -86,6 +133,7 @@ ID = re.compile(r'^[A-Za-z0-9_-]{16,32}$')
 _РАЗДЕЛ_SQL = 'CASE ' + ' '.join(f"WHEN screen IN ({', '.join(repr(э) for э in экраны)}) THEN '{к}'" for к, экраны in РАЗДЕЛЫ) \
     + " ELSE 'other' END"
 _ЯЗЫК_SQL = 'COALESCE(lang_tag, lang)'
+_ГРУППА_SQL = "COALESCE(ref_group, 'direct')"
 УСТРОЙСТВА = ('phone', 'tablet', 'desktop')
 СИСТЕМЫ = ('android', 'ios', 'windows', 'mac', 'linux', 'other')
 
@@ -116,6 +164,9 @@ class Пакет:
     версия: str
     события: list[Событие] = field(default_factory=list)
     источник: str = ''    # 'web' | 'pwa' | 'twa' | '' (старый клиент)
+    группа: str = 'direct'                 # группа источника (группа_источника)
+    utm: tuple[str, str, str] = ('', '', '')  # utm_source, utm_medium, utm_campaign
+    оболочка: str = ''    # 'ios' — iPhone-приложение (src 'ios'), иначе ''
 
     @property
     def просмотров(self) -> int:
@@ -138,21 +189,57 @@ def _строка(данные: dict, ключ: str, шаблон: re.Pattern, �
 
 
 def _откуда(з: object) -> str:
-    """Источник перехода — только метка домена (instagram.com → instagram.com, свой домен и пусто → '')."""
+    """Источник перехода в прежнем столбце ref (007): метка как пришла (группа или домен), свой домен и пусто → ''."""
     if not isinstance(з, str):
         return ''
     з = з.strip().lower()[:40]
     if з.startswith('www.'):
         з = з[4:]
-    if з in ('aiustaz.pro', 'batr.kz') or not ИСТОЧНИК_ПЕРЕХОДА.match(з):
+    if з in ('aiustaz.pro', 'direct') or not ИСТОЧНИК_ПЕРЕХОДА.match(з):
         return ''
     return з
+
+
+def группа_источника(з: object) -> str:
+    """Группа источника (как app/src/stats/referrer.ts группаХоста): instagram.com, l.instagram.com → 'instagram';
+    www.google.kz → 'google'; свой домен и пусто → 'direct'; другой сайт → домен второго уровня (news.example.com →
+    example.com, kaspi.com.kz → kaspi.com.kz); готовая группа ('google', 'app', …) — как есть."""
+    if not isinstance(з, str):
+        return 'direct'
+    х = з.strip().lower().rstrip('.')
+    if х.startswith('www.'):
+        х = х[4:]
+    if not х:
+        return 'direct'
+    if х in ГРУППЫ_ИСТОЧНИКОВ:
+        return х
+    if len(х) > 253 or not _ХОСТ.match(х):
+        return 'other'
+    if _СВОЙ_ХОСТ.search(х):
+        return 'direct'
+    for группа, шаблон in _ХОСТЫ_ГРУПП:
+        if шаблон.search(х):
+            return группа
+    части = х.split('.')
+    if all(ч.isdigit() for ч in части):
+        return 'other'          # IP-адрес: не домен
+    if len(части) >= 3 and len(части[-1]) == 2 and части[-2] in _ВТОРОЙ_УРОВЕНЬ:
+        return '.'.join(части[-3:])[:40]
+    return '.'.join(части[-2:])[:40]
+
+
+def метка_utm(з: object) -> str:
+    """UTM-метка: нижний регистр, пробелы → «_», только [a-z0-9_.-], не длиннее 64 (как app/src/stats/referrer.ts)."""
+    if not isinstance(з, str):
+        return ''
+    т = re.sub(r'\s+', '_', з.strip().lower())
+    return re.sub(r'[^a-z0-9_.-]', '', т)[:МАКС_UTM]
 
 
 def разобрать(данные: object) -> Пакет:
     if not isinstance(данные, dict) or данные.get('v') != 1:
         raise ОшибкаСтатистики('body')
-    лишние = set(данные) - {'v', 'sid', 'sess', 'lang', 'dev', 'os', 'st', 'src', 'ref', 'ver', 'ev'}
+    лишние = set(данные) - {'v', 'sid', 'sess', 'lang', 'dev', 'os', 'st', 'src', 'ref', 'ver', 'ev', 'utm'}
     if лишние:
         raise ОшибкаСтатистики('extra')
     sid = _строка(данные, 'sid', ID)
@@ -189,13 +276,45 @@ def разобрать(данные: object) -> Пакет:
             raise ОшибкаСтатистики('d')
         события.append(Событие(вид, экран, номер if вид == 'v' else None, секунд if вид == 'b' else 0))
     источник = данные.get('src', '')
+    оболочка = ''
+    if источник == 'ios':
+        источник, оболочка = 'web', 'ios'
     источник = источник if источник in ИСТОЧНИКИ else ''
-    return Пакет(sid, сеанс, язык, устройство, система, данные.get('st') in (1, True), _откуда(данные.get('ref')),
-                 версия, события, источник)
+    метки = данные.get('utm', {})
+    if not isinstance(метки, dict) or set(метки) - {'s', 'm', 'c'} or any(
+            not isinstance(з, str) or len(з) > 200 for з in метки.values()):
+        raise ОшибкаСтатистики('utm')
+    utm = (метка_utm(метки.get('s', '')), метка_utm(метки.get('m', '')), метка_utm(метки.get('c', '')))
+    сырое_ref = данные.get('ref')
+    return Пакет(sid, сеанс, язык, устройство, система, данные.get('st') in (1, True), _откуда(сырое_ref),
+                 версия, события, источник, группа_источника(сырое_ref if isinstance(сырое_ref, str) else ''), utm, оболочка)
 
 
 def _вр(мс: int) -> datetime:
     return datetime.fromtimestamp(мс / 1000, tz=timezone.utc)
+
+
+def когорты_возврата(с, сегодня: date, группа_sql: str, от: date, до: date) -> dict[str, dict]:
+    """Новые устройства с первым днём от … до (по Алматы), сгруппированные группа_sql ('TRUE' — одной группой «всё»):
+    {ключ: {пришло, d1|d7|d30: {срокПрошёл, вернулись}}}. срокПрошёл — у кого окно возврата целиком позади (последний
+    день окна < сегодня); вернулись — из них были активны хотя бы в один день окна. Сырые дни (stats_active) — 90 дней."""
+    поля = []
+    for к, (а, б) in ОКНА_ВОЗВРАТА.items():
+        поля.append(f'count(*) FILTER (WHERE d.first_day + {б} < %(сегодня)s)')
+        поля.append(f"""count(*) FILTER (WHERE d.first_day + {б} < %(сегодня)s AND EXISTS (SELECT 1 FROM stats_active a
+                         WHERE a.sid = d.sid AND a.day >= d.first_day + {а} AND a.day <= d.first_day + {б}))""")
+    строки = с.execute(
+        f"""SELECT {группа_sql}, count(*), {', '.join(поля)} FROM stats_devices d
+            WHERE d.first_day >= %(от)s AND d.first_day <= %(до)s GROUP BY 1""",
+        {'сегодня': сегодня, 'от': от, 'до': до}).fetchall()
+    итог: dict[str, dict] = {}
+    for р in строки:
+        ключ = 'всё' if р[0] is True else (р[0].isoformat() if isinstance(р[0], date) else str(р[0]))
+        з: dict = {'пришло': int(р[1])}
+        for i, к in enumerate(ОКНА_ВОЗВРАТА):
+            з[к] = {'срокПрошёл': int(р[2 + 2 * i]), 'вернулись': int(р[3 + 2 * i])}
+        итог[ключ] = з
+    return итог
 
 
 def медиана(числа: list[int]) -> int:
@@ -233,8 +352,9 @@ class ХранилищеСтатистики:
             # Место и источник — первые непустые за сеанс (IP мог смениться: Wi-Fi → мобильная сеть).
             с.execute(
                 """INSERT INTO stats_sessions (id, sid, day, started_at, last_at, seconds, views, lang, device, os, standalone, ref, ver,
-                                               lang_tag, source, country, city, city_ru)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                               lang_tag, source, country, city, city_ru,
+                                               ref_group, utm_source, utm_medium, utm_campaign, app_shell)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                    ON CONFLICT (id) DO UPDATE SET
                      last_at = EXCLUDED.last_at,
                      seconds = LEAST(stats_sessions.seconds + EXCLUDED.seconds,
@@ -247,10 +367,20 @@ class ХранилищеСтатистики:
                      ver = CASE WHEN stats_sessions.ver = '' THEN EXCLUDED.ver ELSE stats_sessions.ver END,
                      city = CASE WHEN stats_sessions.country = '' THEN EXCLUDED.city ELSE stats_sessions.city END,
                      city_ru = CASE WHEN stats_sessions.country = '' THEN EXCLUDED.city_ru ELSE stats_sessions.city_ru END,
-                     country = CASE WHEN stats_sessions.country = '' THEN EXCLUDED.country ELSE stats_sessions.country END
+                     country = CASE WHEN stats_sessions.country = '' THEN EXCLUDED.country ELSE stats_sessions.country END,
+                     ref_group = CASE WHEN COALESCE(stats_sessions.ref_group, 'direct') = 'direct' THEN EXCLUDED.ref_group
+                                      ELSE stats_sessions.ref_group END,
+                     utm_medium = CASE WHEN stats_sessions.utm_source || stats_sessions.utm_medium || stats_sessions.utm_campaign = ''
+                                       THEN EXCLUDED.utm_medium ELSE stats_sessions.utm_medium END,
+                     utm_campaign = CASE WHEN stats_sessions.utm_source || stats_sessions.utm_medium || stats_sessions.utm_campaign = ''
+                                         THEN EXCLUDED.utm_campaign ELSE stats_sessions.utm_campaign END,
+                     utm_source = CASE WHEN stats_sessions.utm_source || stats_sessions.utm_medium || stats_sessions.utm_campaign = ''
+                                       THEN EXCLUDED.utm_source ELSE stats_sessions.utm_source END,
+                     app_shell = CASE WHEN stats_sessions.app_shell = '' THEN EXCLUDED.app_shell ELSE stats_sessions.app_shell END
                    WHERE stats_sessions.sid = EXCLUDED.sid""",
                 (п.сеанс, п.sid, день, момент, момент, п.секунд, п.просмотров, язык_007, п.устройство, п.система,
-                 п.установлено, п.откуда, п.версия, язык_тег, п.источник, место.страна, место.город, место.город_ru),
+                 п.установлено, п.откуда, п.версия, язык_тег, п.источник, место.страна, место.город, место.город_ru,
+                 п.группа, *п.utm, п.оболочка),
             )
             просмотры = [(момент, день, п.sid, п.сеанс, с_.экран, с_.номер) for с_ in п.события if с_.вид == 'v']
             if просмотры:
@@ -308,15 +438,21 @@ class ХранилищеСтатистики:
                 строки.append(('screen_views', экран, int(раз)))
             for экран, сек in с.execute('SELECT screen, seconds FROM stats_screen_time WHERE day = %s', (день,)).fetchall():
                 строки.append(('screen_seconds', экран, int(сек)))
-            for поле, метрика in ((_ЯЗЫК_SQL, 'lang'), ('device', 'device'), ('os', 'os'), ('ref', 'ref'), ('source', 'source'),
-                                  ('ver', 'ver'), ('country', 'country')):
+            for поле, метрика in ((_ЯЗЫК_SQL, 'lang'), ('device', 'device'), ('os', 'os'), ('ref', 'ref'), (_ИСТОЧНИК_SQL, 'source'),
+                                  ('ver', 'ver'), ('country', 'country'), (_ГРУППА_SQL, 'ref_group')):
                 for ключ, раз in с.execute(
                     f'SELECT {поле}, count(DISTINCT sid) FROM stats_sessions WHERE day = %s GROUP BY 1', (день,)
                 ).fetchall():
                     строки.append((метрика, ключ, int(раз)))
             for ключ, раз in с.execute(
-                'SELECT source, count(*) FROM stats_sessions WHERE day = %s GROUP BY 1', (день,)).fetchall():
+                f'SELECT {_ИСТОЧНИК_SQL}, count(*) FROM stats_sessions WHERE day = %s GROUP BY 1', (день,)).fetchall():
                 строки.append(('source_sessions', ключ, int(раз)))
+            # Кампании (UTM): «источник|канал|кампания», не больше 100 в день.
+            for и_, к_, км, раз in с.execute(
+                """SELECT utm_source, utm_medium, utm_campaign, count(DISTINCT sid) FROM stats_sessions
+                   WHERE day = %s AND utm_source || utm_medium || utm_campaign <> ''
+                   GROUP BY 1, 2, 3 ORDER BY 4 DESC, 1, 2, 3 LIMIT 100""", (день,)).fetchall():
+                строки.append(('utm', f'{и_}|{к_}|{км}', int(раз)))
             # Города: «KZ|Almaty» — не больше 300 в день (длинный хвост в итоги не тащим; сырые сеансы — 90 дней).
             for страна, город, раз in с.execute(
                 """SELECT country, city, count(DISTINCT sid) FROM stats_sessions WHERE day = %s AND country <> ''
@@ -337,8 +473,18 @@ class ХранилищеСтатистики:
                               [(день, м, к_, з) for м, к_, з in строки])
         return len(строки)
 
+    def дозаполнить_группы(self) -> int:
+        """Сеансы до миграции 030: группа источника из прежнего столбца ref (домен) — тем же группа_источника."""
+        всего = 0
+        with self._с() as с:
+            for (ref,) in с.execute('SELECT DISTINCT ref FROM stats_sessions WHERE ref_group IS NULL').fetchall():
+                всего += с.execute('UPDATE stats_sessions SET ref_group = %s WHERE ref_group IS NULL AND ref = %s',
+                                   (группа_источника(ref), ref)).rowcount
+        return всего
+
     def подвести_недостающие(self, сейчас: int) -> int:
         сегодня = день_алматы(сейчас)
+        self.дозаполнить_группы()
         with self._с() as с:
             дни = {р[0] for р in с.execute(
                 """SELECT DISTINCT a.day FROM stats_active a
@@ -360,13 +506,21 @@ class ХранилищеСтатистики:
         return {'просмотры': просмотры, 'сеансы': сеансы, 'активность': активность, 'время': время}
 
     # ───────────── сводка для админки ─────────────
-    def сводка(self, дней: int, сейчас: int) -> dict:
-        дней = max(1, min(int(дней), ХРАНИТЬ_ДНЕЙ))
+    def сводка(self, дней: int, сейчас: int, с_дня: date | None = None, по_дня: date | None = None) -> dict:
+        """Период — последние дней (по сегодня) или даты с_дня … по_дня (по Алматы; admin.py проверяет ≤ 366 дней и «не
+        позже сегодня»). Карточки «сегодня / вчера / 7 / 30» и удержание — всегда от сегодня; остальное — за период."""
         сегодня = день_алматы(сейчас)
         вчера = сегодня - timedelta(days=1)
+        if с_дня is None or по_дня is None:
+            дней = max(1, min(int(дней), ХРАНИТЬ_ДНЕЙ))
+            по_дня = сегодня
+            с_дня = сегодня - timedelta(days=дней - 1)
+        по_дня = min(по_дня, сегодня)
+        с_дня = max(min(с_дня, по_дня), по_дня - timedelta(days=МАКС_ПЕРИОД_ДНЕЙ - 1))
+        дней = (по_дня - с_дня).days + 1
         self.подвести_недостающие(сейчас)
-        с_дня = сегодня - timedelta(days=дней - 1)
         начало_периода = datetime(с_дня.year, с_дня.month, с_дня.day, tzinfo=ПОЯС)
+        после_периода = начало_периода + timedelta(days=дней)
         with self._с() as с:
             def одно(sql: str, *п) -> int:
                 return int(с.execute(sql, п).fetchone()[0] or 0)
@@ -377,28 +531,54 @@ class ХранилищеСтатистики:
                 сеансы, секунд = с.execute(
                     'SELECT count(*), COALESCE(sum(seconds), 0) FROM stats_sessions WHERE day >= %s AND day <= %s', (от, до)).fetchone()
                 return {
-                    'посетители': посетители, 'новые': новые, 'вернувшиеся': max(0, посетители - новые),
+                    'посетители': посетители, 'новые': новые, 'вернувшиеся': вернувшиеся(от, до),
                     'сеансы': int(сеансы), 'среднее': (int(секунд) // int(сеансы)) if сеансы else 0,
                     'просмотры': одно('SELECT count(*) FROM stats_views WHERE day >= %s AND day <= %s', от, до),
                 }
 
+            def вернувшиеся(от: date, до: date) -> int:
+                # Вернувшееся за период — устройство, которое в периоде открывало AI Ustaz не в свой первый день (по
+                # Алматы): пришло раньше периода или вернулось на другой день. Новое, вернувшееся на другой день, — и
+                # новое, и вернувшееся. Для одного дня это «посетители − новые» (как в суточных итогах).
+                return одно("""SELECT count(DISTINCT a.sid) FROM stats_active a JOIN stats_devices d ON d.sid = a.sid
+                               WHERE a.day >= %s AND a.day <= %s AND a.day > d.first_day""", от, до)
+
             карточки = {
                 'сегодня': карточка(сегодня, сегодня), 'вчера': карточка(вчера, вчера),
                 '7': карточка(сегодня - timedelta(days=6), сегодня), '30': карточка(сегодня - timedelta(days=29), сегодня),
+                'период': карточка(с_дня, по_дня),
             }
+            начало_сбора = с.execute('SELECT min(first_day) FROM stats_devices').fetchone()[0] or сегодня
             онлайн = одно('SELECT count(DISTINCT sid) FROM stats_sessions WHERE day >= %s AND last_at >= %s',
                           вчера, _вр(сейчас - ОНЛАЙН_МС))
+            # «Откуда пришли» и «Кампании (UTM)» (владелец 29.11.2026, вместо Google Analytics): уникальные устройства по
+            # сырым сеансам периода; новые — сеанс в первый день устройства, вернулись — сеанс не в первый день.
+            def по_источникам(поле: str, столбцов: int = 1, где: str = 'TRUE', предел: int = 50) -> list[tuple]:
+                return с.execute(
+                    f"""SELECT {поле}, count(DISTINCT s.sid), count(DISTINCT s.sid) FILTER (WHERE s.day = d.first_day),
+                               count(DISTINCT s.sid) FILTER (WHERE s.day > d.first_day), count(*)
+                        FROM stats_sessions s JOIN stats_devices d ON d.sid = s.sid
+                        WHERE s.day >= %s AND s.day <= %s AND {где}
+                        GROUP BY {', '.join(str(i + 1) for i in range(столбцов))}
+                        ORDER BY {столбцов + 1} DESC, 1 LIMIT {int(предел)}""", (с_дня, по_дня)).fetchall()
+
+            откуда_группы = [{'ключ': р[0], 'посетители': int(р[1]), 'новые': int(р[2]), 'вернулись': int(р[3]), 'сеансы': int(р[4])}
+                             for р in по_источникам("COALESCE(s.ref_group, 'direct')")]
+            кампании = [{'источник': р[0], 'канал': р[1], 'кампания': р[2], 'посетители': int(р[3]), 'новые': int(р[4]),
+                         'вернулись': int(р[5]), 'сеансы': int(р[6])}
+                        for р in по_источникам('s.utm_source, s.utm_medium, s.utm_campaign', 3,
+                                               "s.utm_source || s.utm_medium || s.utm_campaign <> ''")]
             секунды = [int(р[0]) for р in с.execute(
-                'SELECT seconds FROM stats_sessions WHERE day >= %s AND day <= %s', (с_дня, сегодня)).fetchall()]
+                'SELECT seconds FROM stats_sessions WHERE day >= %s AND day <= %s', (с_дня, по_дня)).fetchall()]
             по_устройствам_дням = [int(р[0]) for р in с.execute(
-                'SELECT sum(seconds) FROM stats_sessions WHERE day >= %s AND day <= %s GROUP BY sid, day', (с_дня, сегодня)).fetchall()]
+                'SELECT sum(seconds) FROM stats_sessions WHERE day >= %s AND day <= %s GROUP BY sid, day', (с_дня, по_дня)).fetchall()]
             # Ряд по дням — из суточных итогов (лёгкий запрос).
             итоги: dict[str, dict[str, int]] = {}
             for день, метрика, ключ, значение in с.execute(
                 """SELECT day, metric, key, value FROM stats_daily WHERE day >= %s AND day <= %s
                    AND ((metric IN ('visitors', 'new', 'returning', 'sessions', 'seconds', 'views', 'installed') AND key = '')
                         OR metric IN ('install', 'source_sessions', 'action'))""",
-                (с_дня, сегодня),
+                (с_дня, по_дня),
             ).fetchall():
                 итоги.setdefault(день.isoformat(), {})[метрика if not ключ else f'{метрика}:{ключ}'] = int(значение)
             ряд = []
@@ -411,7 +591,8 @@ class ХранилищеСтатистики:
                             'секунд': з.get('seconds', 0), 'установлено': з.get('installed', 0),
                             'pwa': з.get('install:pwa', 0), 'twa': з.get('install:twa', 0),
                             'сайт': з.get('source_sessions:web', 0), 'сСайта': з.get('source_sessions:pwa', 0),
-                            'play': з.get('source_sessions:twa', 0), 'проверок': з.get('action:check', 0)})
+                            'play': з.get('source_sessions:twa', 0), 'iphone': з.get('source_sessions:ios', 0),
+                            'проверок': з.get('action:check', 0)})
             экраны = [
                 {'экран': р[0], 'просмотры': int(р[1]), 'посетители': int(р[2]), 'секунд': int(р[3] or 0),
                  'среднее': int(р[3] or 0) // int(р[1]) if р[1] else 0}
@@ -419,17 +600,17 @@ class ХранилищеСтатистики:
                     """SELECT v.screen, count(*), count(DISTINCT v.sid),
                               (SELECT sum(t.seconds) FROM stats_screen_time t WHERE t.screen = v.screen AND t.day >= %s AND t.day <= %s)
                        FROM stats_views v WHERE v.day >= %s AND v.day <= %s GROUP BY v.screen ORDER BY count(*) DESC LIMIT 40""",
-                    (с_дня, сегодня, с_дня, сегодня),
+                    (с_дня, по_дня, с_дня, по_дня),
                 ).fetchall()
             ]
             время_разделов = {р[0]: int(р[1] or 0) for р in с.execute(
                 f'SELECT {_РАЗДЕЛ_SQL}, sum(seconds) FROM stats_screen_time WHERE day >= %s AND day <= %s GROUP BY 1',
-                (с_дня, сегодня)).fetchall()}
+                (с_дня, по_дня)).fetchall()}
             разделы = [
                 {'ключ': р[0], 'просмотры': int(р[1]), 'посетители': int(р[2]), 'секунд': время_разделов.get(р[0], 0)}
                 for р in с.execute(
                     f"""SELECT {_РАЗДЕЛ_SQL}, count(*), count(DISTINCT sid) FROM stats_views
-                        WHERE day >= %s AND day <= %s GROUP BY 1 ORDER BY 2 DESC""", (с_дня, сегодня)).fetchall()
+                        WHERE day >= %s AND day <= %s GROUP BY 1 ORDER BY 2 DESC""", (с_дня, по_дня)).fetchall()
             ]
             номера = {}
             for экран in ('quran/sura', 'hadith/item', 'lesson', 'dhikr/item', 'namaz/section', 'makharij/letter'):
@@ -439,7 +620,7 @@ class ХранилищеСтатистики:
                         """SELECT num, count(*), count(DISTINCT sid) FROM stats_views
                            WHERE screen = %s AND num IS NOT NULL AND day >= %s AND day <= %s
                            GROUP BY num ORDER BY count(*) DESC, num LIMIT 15""",
-                        (экран, с_дня, сегодня),
+                        (экран, с_дня, по_дня),
                     ).fetchall()
                 ]
 
@@ -447,43 +628,44 @@ class ХранилищеСтатистики:
                 return [{'ключ': р[0], 'посетители': int(р[1]), 'сеансы': int(р[2])} for р in с.execute(
                     f"""SELECT {поле}, count(DISTINCT sid), count(*) FROM stats_sessions WHERE day >= %s AND day <= %s
                         GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT {int(предел)}""",
-                    (с_дня, сегодня)).fetchall()]
+                    (с_дня, по_дня)).fetchall()]
 
             установлено = одно('SELECT count(DISTINCT sid) FROM stats_sessions WHERE standalone AND day >= %s AND day <= %s',
-                               с_дня, сегодня)
+                               с_дня, по_дня)
             установки = {к: 0 for к in ('pwa', 'twa')}
             for вид, раз in с.execute('SELECT kind, count(*) FROM stats_installs WHERE day >= %s AND day <= %s GROUP BY 1',
-                                      (с_дня, сегодня)).fetchall():
+                                      (с_дня, по_дня)).fetchall():
                 установки[вид] = int(раз)
             установки_всего = {к: 0 for к in ('pwa', 'twa')}
             for вид, раз in с.execute('SELECT kind, count(*) FROM stats_installs GROUP BY 1').fetchall():
                 установки_всего[вид] = int(раз)
             часы = {f'{int(р[0]):02d}': int(р[1]) for р in с.execute(
                 """SELECT EXTRACT(HOUR FROM started_at AT TIME ZONE INTERVAL '+05:00')::int, count(*) FROM stats_sessions
-                   WHERE day >= %s AND day <= %s GROUP BY 1""", (с_дня, сегодня)).fetchall()}
+                   WHERE day >= %s AND day <= %s GROUP BY 1""", (с_дня, по_дня)).fetchall()}
             # Страны и города — по сырым сеансам периода (≤ 90 дней): уникальные устройства, без двойного счёта по дням.
             всего_сеансов, с_местом = с.execute(
                 "SELECT count(*), count(*) FILTER (WHERE country <> '') FROM stats_sessions WHERE day >= %s AND day <= %s",
-                (с_дня, сегодня)).fetchone()
+                (с_дня, по_дня)).fetchone()
             страны = [{'код': р[0], 'посетители': int(р[1]), 'сеансы': int(р[2])} for р in с.execute(
                 """SELECT country, count(DISTINCT sid), count(*) FROM stats_sessions WHERE day >= %s AND day <= %s
-                   GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 80""", (с_дня, сегодня)).fetchall()]
+                   GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 80""", (с_дня, по_дня)).fetchall()]
             города = [{'страна': р[0], 'город': р[1], 'городRu': р[2], 'посетители': int(р[3]), 'сеансы': int(р[4])}
                       for р in с.execute(
                 """SELECT country, city, max(city_ru), count(DISTINCT sid), count(*) FROM stats_sessions
                    WHERE day >= %s AND day <= %s AND country <> '' GROUP BY 1, 2 ORDER BY 4 DESC, 1, 2 LIMIT 100""",
-                (с_дня, сегодня)).fetchall()]
+                (с_дня, по_дня)).fetchall()]
             действия = {к: 0 for к in ДЕЙСТВИЯ}
             for действие, раз in с.execute(
-                    'SELECT action, sum(hits) FROM stats_actions WHERE day >= %s AND day <= %s GROUP BY 1', (с_дня, сегодня)).fetchall():
+                    'SELECT action, sum(hits) FROM stats_actions WHERE day >= %s AND day <= %s GROUP BY 1', (с_дня, по_дня)).fetchall():
                 действия[действие] = int(раз)
             # Чат AI Ustaz — из журнала ответов server/ask.py (ask_log: дата и вид ответа, без текста вопроса; 90 дней).
             чат = {'вопросов': 0, 'ответ': 0, 'нет-в-базе': 0, 'к-имаму': 0, 'вне-темы': 0, 'жалоб': 0}
-            for вид, раз in с.execute('SELECT kind, count(*) FROM ask_log WHERE at >= %s GROUP BY 1', (начало_периода,)).fetchall():
+            for вид, раз in с.execute('SELECT kind, count(*) FROM ask_log WHERE at >= %s AND at < %s GROUP BY 1',
+                                      (начало_периода, после_периода)).fetchall():
                 чат['вопросов'] += int(раз)
                 if вид in чат:
                     чат[вид] = int(раз)
-            чат['жалоб'] = одно('SELECT count(*) FROM ask_reports WHERE at >= %s', начало_периода)
+            чат['жалоб'] = одно('SELECT count(*) FROM ask_reports WHERE at >= %s AND at < %s', начало_периода, после_периода)
 
             # Удержание: устройства, впервые пришедшие за последние 90 дней (пока сырые дни есть), у которых прошло N дней;
             # вернулись — был хотя бы один день активности в следующие N дней.
@@ -499,17 +681,49 @@ class ХранилищеСтатистики:
                     от, до, через)
                 return {'когорта': когорта, 'вернулись': вернулись}
 
+            def пришли_остались(от: date, до: date) -> dict:
+                return когорты_возврата(с, сегодня, 'TRUE', от, до).get('всё', {'пришло': 0, **{к: {'срокПрошёл': 0, 'вернулись': 0}
+                                                                                                   for к in ОКНА_ВОЗВРАТА}})
+
+            пришли = пришли_остались(с_дня, по_дня)
+            понедельник = сегодня - timedelta(days=сегодня.weekday())
+            с_недели = понедельник - timedelta(weeks=НЕДЕЛЬ_КОГОРТ - 1)
+            по_неделям = когорты_возврата(с, сегодня, "date_trunc('week', d.first_day)::date", с_недели, сегодня)
+            когорты = []
+            for i in range(НЕДЕЛЬ_КОГОРТ):
+                пн = с_недели + timedelta(weeks=i)
+                з = по_неделям.get(пн.isoformat(), {'пришло': 0, **{к: {'срокПрошёл': 0, 'вернулись': 0} for к in ОКНА_ВОЗВРАТА}})
+                когорты.append({'неделя': пн.isoformat(), 'по': min(пн + timedelta(days=6), сегодня).isoformat(), **з})
+            активные = {
+                'день': одно('SELECT count(*) FROM stats_active WHERE day = %s', сегодня),
+                'вчера': одно('SELECT count(*) FROM stats_active WHERE day = %s', вчера),
+                'неделя': одно('SELECT count(DISTINCT sid) FROM stats_active WHERE day >= %s AND day <= %s', сегодня - timedelta(days=6), сегодня),
+                'месяц': одно('SELECT count(DISTINCT sid) FROM stats_active WHERE day >= %s AND day <= %s', сегодня - timedelta(days=29), сегодня),
+                'постоянные': одно("""SELECT count(*) FROM (SELECT sid FROM stats_active WHERE day >= %s AND day <= %s
+                                       GROUP BY sid HAVING count(*) >= %s) п""", сегодня - timedelta(days=29), сегодня, ПОСТОЯННЫЙ_ДНЕЙ),
+                'постоянныйДней': ПОСТОЯННЫЙ_ДНЕЙ,
+            }
+            # Регулярность (DAU/MAU) — среднее число активных в день за последние 30 дней (или с начала сбора) / MAU.
+            дней_месяца = max(1, min(30, (сегодня - min(начало_сбора, сегодня)).days + 1))
+            сумма_дней = одно('SELECT count(*) FROM stats_active WHERE day >= %s AND day <= %s', сегодня - timedelta(days=дней_месяца - 1), сегодня)
+            активные['среднееЗаДень'] = round(сумма_дней / дней_месяца, 1)
+            активные['регулярность'] = round(100 * сумма_дней / дней_месяца / активные['месяц']) if активные['месяц'] else 0
             уведомления = одно('SELECT count(*) FROM push_subscriptions WHERE schedule_end > %s', _вр(сейчас))
             гео = self._гео.состояние() if self._гео is not None else {'есть': False, 'месяц': '', 'тип': ''}
             return {
-                'дней': дней, 'с': с_дня.isoformat(), 'по': сегодня.isoformat(), 'сейчас': сейчас,
+                'дней': дней, 'с': с_дня.isoformat(), 'по': по_дня.isoformat(), 'сейчас': сейчас,
+                'сегодня': сегодня.isoformat(), 'началоСбора': min(начало_сбора, сегодня).isoformat(),
+                'сырыеС': (сегодня - timedelta(days=ХРАНИТЬ_ДНЕЙ - 1)).isoformat(),
+                'откудаГруппы': откуда_группы, 'кампании': кампании,
+                'пришлиОстались': пришли, 'когорты': когорты, 'активные': активные,
+                'окнаВозврата': {к: list(з) for к, з in ОКНА_ВОЗВРАТА.items()},
                 'онлайн': онлайн, 'карточки': карточки,
                 'время': {'сеансов': len(секунды), 'среднее': (sum(секунды) // len(секунды)) if секунды else 0,
                           'медиана': медиана(секунды),
                           'наПосетителяВДень': (sum(по_устройствам_дням) // len(по_устройствам_дням)) if по_устройствам_дням else 0},
                 'ряд': ряд, 'экраны': экраны, 'разделы': разделы, 'номера': номера,
                 'языки': разрез(_ЯЗЫК_SQL), 'устройства': разрез('device'), 'системы': разрез('os'), 'откуда': разрез('ref'),
-                'версии': разрез('ver', 15), 'источники': разрез('source'),
+                'версии': разрез('ver', 15), 'источники': разрез(_ИСТОЧНИК_SQL),
                 'установлено': установлено, 'установки': установки, 'установкиВсего': установки_всего,
                 'страны': страны, 'города': города,
                 'гео': {'есть': bool(гео.get('есть')), 'месяц': гео.get('месяц', ''),
@@ -520,16 +734,23 @@ class ХранилищеСтатистики:
             }
 
     # ───────────── выгрузка CSV ─────────────
-    def csv(self, дней: int, сейчас: int, вид: str = 'days') -> str:
-        """Суточные итоги за дней (1–3650; итоги хранятся без срока). days — таблица по дням (по-русски), full — все разрезы
-        строками «день, метрика, ключ, значение». Разделитель «;» и BOM — чтобы Excel открыл кириллицу и столбцы."""
-        дней = max(1, min(int(дней), 3650))
+    def csv(self, дней: int, сейчас: int, вид: str = 'days', с_дня: date | None = None, по_дня: date | None = None) -> str:
+        """Суточные итоги за дней (1–3650; итоги хранятся без срока) или за даты с_дня … по_дня. days — таблица по дням
+        (по-русски), full — все разрезы строками «день, метрика, ключ, значение». Разделитель «;» и BOM — чтобы Excel
+        открыл кириллицу и столбцы."""
         сегодня = день_алматы(сейчас)
         self.подвести_недостающие(сейчас)
-        с_дня = сегодня - timedelta(days=дней - 1)
+        if с_дня is None or по_дня is None:
+            дней = max(1, min(int(дней), 3650))
+            по_дня = сегодня
+            с_дня = сегодня - timedelta(days=дней - 1)
+        else:
+            по_дня = min(по_дня, сегодня)
+            с_дня = min(с_дня, по_дня)
+            дней = (по_дня - с_дня).days + 1
         with self._с() as с:
             строки = с.execute('SELECT day, metric, key, value FROM stats_daily WHERE day >= %s AND day <= %s ORDER BY 1, 2, 3',
-                               (с_дня, сегодня)).fetchall()
+                               (с_дня, по_дня)).fetchall()
 
         def ячейка(з: object) -> str:
             т = str(з)
@@ -543,7 +764,8 @@ class ХранилищеСтатистики:
         столбцы = (('visitors', '', 'Устройств'), ('new', '', 'Новых'), ('returning', '', 'Вернувшихся'),
                    ('sessions', '', 'Сеансов'), ('seconds', '', 'Время, с'), ('views', '', 'Просмотров'),
                    ('source_sessions', 'web', 'Сеансов: сайт'), ('source_sessions', 'pwa', 'Сеансов: с сайта (PWA)'),
-                   ('source_sessions', 'twa', 'Сеансов: Google Play'), ('install', 'pwa', 'Установок с сайта (PWA)'),
+                   ('source_sessions', 'twa', 'Сеансов: Google Play'), ('source_sessions', 'ios', 'Сеансов: iPhone'),
+                   ('install', 'pwa', 'Установок с сайта (PWA)'),
                    ('install', 'twa', 'Установок из Google Play'), ('installed', '', 'Открывали как приложение'),
                    ('action', 'check', 'Проверок голосом'), ('action', 'pages', 'Открытий «Страницами»'))
         по_дням: dict[date, dict[tuple[str, str], int]] = {}

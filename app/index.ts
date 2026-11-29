@@ -8,6 +8,9 @@ import { registerRootComponent } from 'expo';
 // Первым — снимок «открыли по ссылке-приглашению на новом устройстве» до того, как приложение запишет своё
 // (конкурс приглашений, владелец 29.11.2026; src/game/firstRun.ts).
 import './src/game/firstRun';
+// Затем — «откуда пришли»: группа источника и UTM-метки, метки сразу убираются из адреса (своя статистика вместо Google
+// Analytics, владелец 29.11.2026; src/stats/landing.ts). ?r= к этому моменту firstRun уже прочитал и снял.
+import './src/stats/landing';
 import App from './App';
 
 registerRootComponent(App);

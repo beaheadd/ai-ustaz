@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Карта сайта aiustaz.pro для поисковиков (владелец 29.11.2026: домен подтверждён в Google Search Console, /sitemap.xml
+  был 404). Только адреса, которые реально отдаются как страницы: корень (приложение) и статические страницы для
+  магазинов; без hash-маршрутов (#/… поисковики не индексируют). lastmod подставляет scripts/after-export.mjs (п. 10) —
+  день сборки по Алматы. Отправить в Search Console: «Файлы Sitemap» → sitemap.xml.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://aiustaz.pro/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://aiustaz.pro/privacy.html</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://aiustaz.pro/support.html</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://aiustaz.pro/account-delete.html</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://aiustaz.pro/contest.html</loc><lastmod>2026-11-29</lastmod></url>
+</urlset>

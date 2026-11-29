@@ -382,7 +382,9 @@ const ПУТЬ_В_BATR = 'web/public/aiustaz/';
 // ссылке ?r=, маршруты), чанк account +9 217 («Ник для списков лидеров» на 8 языках). 2515 → 2590 КБ.
 // Вместе (умра + викторина, 29.11.2026): замер общей сборки bd67bc6 — 2643 КБ (две широкие плитки главной, строки «Ещё»
 // и предзагрузка обоих чанков сверх раздельных замеров). 2635 → 2645 КБ.
-const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2645);
+// «Откуда пришли» и UTM (владелец 29.11.2026, вместо Google Analytics): stats/referrer.ts, stats/landing.ts, iPhone в
+// source.ts — замер JS +4 250 байт (2647 КБ против 2643 КБ у d2555fe). 2645 → 2650 КБ.
+const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2650);
 // Один языковой чанк (ur — самый большой: 100 147 байт = 97,8 КБ; арабское письмо — 2 байта на букву). 110 КБ — запас
 // на правки текста; больше — делить словари или ждать решения владельца.
 // Перевод смыслов (владелец 28.11.2026): словари перевода на ar/tr/id/ur — ur 110 797 → 112 836 байт (+2 039;
@@ -486,7 +488,9 @@ const ЧАНК_ЯЗЫКА = /^_expo\/static\/js\/web\/lang-(ar|tr|id|ur)-[0-9a-f
 // (+119 915 = 117,1 КБ: JS +87 819 выше, contest.html 22 898 — условия конкурса ru/kk/en, privacy.html 1.6 +9 134 —
 // п. 10а ru/kk/en). Сборка 36437 КБ. 36335 → 36440 КБ.
 // Вместе (умра + викторина, 29.11.2026): замер общей сборки bd67bc6 — 36537 КБ. 36530 → 36540 КБ.
-const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36540);
+// «Откуда пришли», sitemap.xml и robots.txt, privacy.html 1.7 (29.11.2026): замер +8 761 байт (36546 КБ против 36537 КБ).
+// 36540 → 36550 КБ.
+const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36550);
 
 const РАСТР = /\.(png|jpe?g|webp|gif|ico|bmp|avif|tiff?)$/i;
 /** Свои видео и аудио партнёров (content/media.json → файл_видео, аудио.файл) — только в media/. */
@@ -503,7 +507,8 @@ const ВСТРАИВАНИЕ = /youtube\.com\/embed|youtube-nocookie\.com|ytimg\
 // для магазинов: nginx aiustaz.pro отдаёт первый как /.well-known/assetlinks.json; страницы — «Удаление аккаунта» и
 // «Поддержка» в Play Console / App Store Connect.
 // contest.html — условия конкурса приглашений (владелец 29.11.2026: «у каждого будет своя ссылка»), постоянный адрес.
-const БЕЗ_ХЭША = new Set(['index.html', 'metadata.json', 'privacy.html', 'push-sw.js', 'account-delete.html', 'support.html', 'contest.html', 'twa/assetlinks.json']);
+// sitemap.xml, robots.txt (владелец 29.11.2026: Search Console) — поисковики читают их только по этим адресам (п. 13в).
+const БЕЗ_ХЭША = new Set(['index.html', 'metadata.json', 'privacy.html', 'push-sw.js', 'account-delete.html', 'support.html', 'contest.html', 'twa/assetlinks.json', 'sitemap.xml', 'robots.txt']);
 const ХЭШ_В_ИМЕНИ = /[.-]([0-9a-f]{20,})\.[a-z0-9]+$/i;
 
 /** Разрешённые URL-строки в коде зависимостей: префикс → почему это не запрос. */
@@ -1313,6 +1318,34 @@ let строкаTwa = 'нет';
   }
 }
 console.log(`Google Play (TWA): ${строкаTwa}`);
+
+// 13в. Карта сайта и robots.txt (владелец 29.11.2026: aiustaz.pro подтверждён в Search Console, /sitemap.xml был 404).
+let строкаКарты = 'нет';
+{
+  const карта = path.join(папка, 'sitemap.xml');
+  const роботы = path.join(папка, 'robots.txt');
+  if (!fs.existsSync(карта)) ошибка('нет sitemap.xml (app/public) — карта сайта для Search Console');
+  else {
+    const xml = fs.readFileSync(карта, 'utf8');
+    const адреса = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((м) => м[1]);
+    if (!xml.startsWith('<?xml') || !xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')) ошибка('sitemap.xml: не карта сайта (urlset 0.9)');
+    if (!адреса.includes('https://aiustaz.pro/')) ошибка('sitemap.xml: нет корня https://aiustaz.pro/');
+    for (const а of адреса) {
+      if (!а.startsWith('https://aiustaz.pro/') || а.includes('#') || а.includes('?')) ошибка(`sitemap.xml: только адреса https://aiustaz.pro/ без # и ?: ${а}`);
+      else if (а !== 'https://aiustaz.pro/' && !fs.existsSync(path.join(папка, а.slice('https://aiustaz.pro/'.length)))) ошибка(`sitemap.xml: страницы нет в сборке: ${а}`);
+    }
+    const дни = [...xml.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map((м) => м[1]);
+    if (дни.length !== адреса.length || !дни.every((д) => /^\d{4}-\d{2}-\d{2}$/.test(д))) ошибка('sitemap.xml: у каждого адреса — lastmod ГГГГ-ММ-ДД');
+    строкаКарты = `${адреса.length} адресов, lastmod ${дни[0] ?? '—'}`;
+  }
+  if (!fs.existsSync(роботы)) ошибка('нет robots.txt (app/public)');
+  else {
+    const т = fs.readFileSync(роботы, 'utf8');
+    for (const строка of ['Disallow: /api/', 'Disallow: /admin/', 'Sitemap: https://aiustaz.pro/sitemap.xml'])
+      if (!т.split('\n').some((с) => с.trim() === строка)) ошибка(`robots.txt: нет строки «${строка}»`);
+  }
+}
+console.log(`Карта сайта: ${строкаКарты}`);
 
 console.log(`Зикры (dhikr/): ${строкаЗикров}`);
 console.log(`99 имён Аллаха (names/): ${строкаИмён}`);

@@ -35,6 +35,7 @@
 | `rates.py` | курсы валют мира к тенге для закята: `GET /api/zakat/rates`, НБ РК → ЦБ РФ → ЕЦБ → открытый набор CC0, проверка; миграция 026 (раздел «Цены золота и серебра…») |
 | `metals.py` | цены золота и серебра за 1 г в тенге для калькулятора закята: `GET /api/zakat/prices`, выгрузка НБ РК + ЦБ РФ раз в сутки (поток `metals` в jobs), проверка; миграция 021 (раздел ниже) |
 | `stats.py` | своя анонимная статистика: `POST /api/stats/e` (только aiustaz.pro; без cookie, IP, строки браузера, мест), суточные итоги, сводка для админки; сырые события 90 дней (владелец 27.11.2026) |
+| `site_verify.py` | «Интеграции»: коды подтверждения сайта (Google Search Console, Яндекс Вебмастер, Bing) и файлы `/google<код>.html`, `/yandex_<код>.html`, `/BingSiteAuth.xml` без скриптов (владелец 29.11.2026, миграция 030) |
 | `admin.py` | админка: вход по 4-значному коду из письма (SMTP 127.0.0.1:25, HMAC кода, `MUGALIM_ADMIN_SECRET`), роли owner/admin/viewer, сеансы (cookie HttpOnly, SameSite=Strict), админы, журнал действий, `GET /api/admin/stats` |
 | `account.py` | аккаунты приложения по желанию (владелец 28.11.2026): вход по 4-значному коду из письма или Google (ID token — подпись по ключам Google, aud, iss, exp, email_verified), 16+, сеансы (cookie `aiustaz_account`, SameSite=Lax, Path=/api/account), документы синхронизации с версиями, «Скачать мои данные», «Удалить аккаунт», мост в админку; миграция 027 (раздел ниже) |
 | `content_admin.py` | настройки содержимого: чтецы (включены, по умолчанию), хадисы (скрыть, проверено устазом) — только отметки, без текста; `GET /api/content/config` для приложения; версии с sha256 |
@@ -48,14 +49,20 @@
 
 | Метод | Путь | Кто | Что |
 |---|---|---|---|
-| POST | `/api/stats/e` | приложение (aiustaz.pro) | события `{v:1, sid, sess, lang, dev, os, st, ref, ver, ev:[{t:'o'\|'v'\|'b', s?, n?, d?}]}` → 204; 60/мин с IP, 30/мин на устройство |
+| POST | `/api/stats/e` | приложение (aiustaz.pro) | события `{v:1, sid, sess, lang, dev, os, st, src?, ref, ver, utm?:{s?,m?,c?}, ev:[{t:'o'\|'v'\|'b'\|'i'\|'a', s?, n?, d?}]}` → 204; ref — группа источника (google, instagram, … или домен второго уровня), utm — метки ссылки (030); 60/мин с IP, 30/мин на устройство |
 | GET | `/api/content/config` | приложение | `{формат, версия, sha256, чтецы:{включены, поУмолчанию}, хадисы:{скрыты, проверены}}`, ETag, 5 мин |
 | POST | `/api/admin/login/code`, `/login/verify`, `/logout` | все | вход по 4-значному коду из письма (5 попыток, 10 минут, 5 кодов в час на почту, 20 с IP); ответ «код отправлен» одинаков для любой почты |
 | GET | `/api/admin/me`, `/sessions`; POST `/sessions/revoke` | вошедший | кто я, мои входы |
 | GET/POST | `/api/admin/users`, `/users/update`, `/users/remove` | владелец | админы; владельца из `MUGALIM_ADMIN_OWNER_EMAILS` не изменить |
-| GET | `/api/admin/stats?days=1\|7\|30\|90` | просмотр+ | сводка для первой страницы |
+| GET | `/api/admin/stats?days=1\|7\|30\|90` или `?from=ГГГГ-ММ-ДД&to=ГГГГ-ММ-ДД` | просмотр+ | сводка для первой страницы за период (≤ 366 дней, по Алматы): «Пришли и остались» (D1 / D7 — дни 7–13 / D30 — дни 30–36, «ещё рано»), постоянные (≥ 4 дня из 30), DAU/WAU/MAU, когорты по неделям, «Откуда пришли», «Кампании (UTM)» |
+| GET/POST | `/api/admin/integrations` | просмотр+ / админ+ | коды подтверждения Google Search Console, Яндекс Вебмастера, Bing (`site_verify.py`, `site_settings` 030; журнал) |
+| GET | `/google<код>.html`, `/yandex_<код>.html`, `/BingSiteAuth.xml` | поисковики | файл подтверждения — только если код сохранён, иначе 404 (nginx: regex-локация → 8031) |
 | GET | `/api/admin/audit` | админ+ | журнал действий |
 | GET | `/api/admin/content`; POST `/content/reciters`, `/content/hadith`; GET `/content/hadith/approved` | просмотр+ / админ+ | чтецы и отметки хадисов, выгрузка для `content/hadith/одобрено.json` |
+
+Владелец 29.11.2026: Google Analytics / gtag не ставим — «Ок делай 3 пункта»: своя «Откуда пришли» и «Кампании (UTM)»
+(клиент шлёт только группу источника и utm_source/medium/campaign), Search Console — DNS (сам владелец), раздел
+«Интеграции» (файлы подтверждения без скриптов). Тесты — `server/tests/test_stats_referrer.py`.
 
 Изменения в админке — только POST с `X-Aiustaz-Admin: 1` и своим Origin. Окружение: `MUGALIM_ADMIN_SECRET` (создаёт
 setup-server.sh), `MUGALIM_ADMIN_OWNER_EMAILS` (через запятую; ставит workflow batr-world «AI Ustaz admin: set owner» из

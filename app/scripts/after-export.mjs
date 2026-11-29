@@ -43,6 +43,8 @@
  *    Digital Asset Links для pro.aiustaz.app из поля fingerprints файла twa/twa-manifest.json (scripts/pwa.mjs
  *    построитьAssetLinks; неверный отпечаток — сборка падает). nginx aiustaz.pro отдаёт его как /.well-known/assetlinks.json.
  *
+ * 10) sitemap.xml (владелец 29.11.2026: Search Console) — <lastmod> = день сборки по Алматы; robots.txt — как в app/public.
+ *
  * Контракт: node scripts/after-export.mjs [папка-сборки=dist]; повторный запуск ничего не меняет.
  */
 import fs from 'node:fs';
@@ -257,6 +259,19 @@ export const ОБОЛОЧКА_ОФЛАЙН = ['_expo/', 'assets/', 'pwa/'];
   fs.writeFileSync(path.join(папкаTwa, ФАЙЛ_ASSETLINKS), JSON.stringify(ссылки, null, 2) + '\n');
   const число = ссылки[0].target.sha256_cert_fingerprints.length;
   console.log(`TWA: ${ПАПКА_TWA}/${ФАЙЛ_ASSETLINKS} — ${ссылки[0].target.package_name}, отпечатков: ${число}` + (число ? '' : ' (пока нет — адресная строка в приложении видна)'));
+}
+
+// 10. Карта сайта для поисковиков (владелец 29.11.2026: Search Console, /sitemap.xml был 404): lastmod — день сборки по
+// Алматы (UTC+5). Адреса — в app/public/sitemap.xml; check-dist (п. 13в) сверяет их со страницами сборки.
+{
+  const файлКарты = path.join(папка, 'sitemap.xml');
+  if (fs.existsSync(файлКарты)) {
+    const день = new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10);
+    const было = fs.readFileSync(файлКарты, 'utf8');
+    const стало = было.replace(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g, `<lastmod>${день}</lastmod>`);
+    if (стало !== было) fs.writeFileSync(файлКарты, стало);
+    console.log(`sitemap.xml: ${(стало.match(/<loc>/g) ?? []).length} адресов, lastmod ${день}`);
+  }
 }
 
 // 8. Коммит сборки — для полосы «Вышло обновление» (владелец 28.11.2026).

@@ -11,6 +11,10 @@
  *   1б. Как открыли (владелец 30.11.2026: «сколько скачали приложение с сайта, сколько пользуются»): вкладка — src web;
  *      Google Play (?source=twa) — twa, и после перезагрузки без метки тоже; установлено с сайта (display-mode standalone,
  *      ?source=pwa) — pwa; appinstalled → событие i; действие «aiustaz:действие» check → событие a; ver — коммит сборки.
+ *   1в. Откуда пришли (владелец 29.11.2026: вместо Google Analytics — «Ок делай 3 пункта»): ссылка
+ *      ?source=twa&utm_source=instagram&utm_campaign=test#/quran с реферером https://www.google.com/search?q=… — в первом
+ *      событии только группа ref=google и метки utm {s, c}; ни адреса реферера, ни запроса; адрес очищен от utm_*, ?source=
+ *      и #/quran на месте; в следующих событиях ref и utm уже нет; без реферера и меток — ref пустой, utm нет.
  *   2. Настройки из админки: скрытый хадис — «Такого хадиса в разделе нет»; проверенный устазом — «Проверил устаз: …»
  *      без плашки «Черновик».
  *   3. «Ещё» → «Анонимная статистика» — выключить: дальше запросов /api/stats/ нет (и после перезагрузки).
@@ -30,7 +34,7 @@ const require = createRequire(import.meta.url);
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ТИПЫ = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.css': 'text/css', '.png': 'image/png' };
 const ПРОГРЕСС = { версия: 1, язык: 'ru', предупреждениеПоказано: true, пояснениеМикрофонаПоказано: false, согласиеПроверкиГолосом: false, уроки: {}, дниЗанятий: [], онбордингПройден: true };
-const ПОЛЯ = ['v', 'sid', 'sess', 'lang', 'dev', 'os', 'st', 'src', 'ref', 'ver', 'ev'];
+const ПОЛЯ = ['v', 'sid', 'sess', 'lang', 'dev', 'os', 'st', 'src', 'ref', 'ver', 'ev', 'utm'];
 
 export async function статистикаСквозной(браузер, { папка = process.env.DIST ?? path.join(корень, 'dist') } = {}) {
   let проверок = 0;
@@ -45,7 +49,7 @@ export async function статистикаСквозной(браузер, { п�
   const проверенный = свободные[1].id;
   const НАСТРОЙКИ = { формат: 1, версия: 3, sha256: 'c'.repeat(64), чтецы: { включены: null, поУмолчанию: null }, хадисы: { скрыты: [скрытый], проверены: { [String(проверенный)]: ['Устаз Тест', '2026-11-27'] } } };
 
-  async function открыть({ сайт = 'https://aiustaz.pro', путь = '', gpc = false, автономно = false, контекст: готовый = null } = {}) {
+  async function открыть({ сайт = 'https://aiustaz.pro', путь = '', gpc = false, автономно = false, контекст: готовый = null, реферер = undefined } = {}) {
     const контекст = готовый ?? (await браузер.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ru-RU', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36' }));
     const журнал = { статистика: [], настройки: [] };
     if (!готовый) {
@@ -85,7 +89,7 @@ export async function статистикаСквозной(браузер, { п�
     });
     стр.on('pageerror', (о) => проблемы.push('исключение: ' + о.message));
     await стр.clock.install({ time: new Date('2026-11-27T10:00:00+05:00') });
-    await стр.goto(сайт + '/index.html' + путь);
+    await стр.goto(сайт + '/index.html' + путь, реферер ? { referer: реферер } : undefined);
     await стр.getByTestId('экран-главная').first().waitFor({ state: 'visible', timeout: 20000 }).catch(() => undefined);
     return { контекст, стр, журнал, проблемы };
   }
@@ -171,6 +175,33 @@ export async function статистикаСквозной(браузер, { п�
     await стр.evaluate(() => { location.hash = '#/dhikr'; });
     await стр.waitForTimeout(800);
     проверить(журнал.статистика.length === после, 'после выключения (и перезагрузки) — запросов статистики нет');
+    await контекст.close();
+  }
+
+  // 1в. Откуда пришли: группа источника и UTM-метки, адрес очищен.
+  {
+    const { контекст, стр, журнал, проблемы } = await открыть({
+      путь: '?source=twa&utm_source=Instagram&utm_medium=&utm_campaign=test&fbclid=IwAR0секрет#/quran',
+      реферер: 'https://www.google.com/search?q=%D1%81%D0%B5%D0%BA%D1%80%D0%B5%D1%82&client=x',
+    });
+    проверить(await подождать(стр, () => журнал.статистика.length > 0), 'с меткой ссылки: статистика отправлена');
+    const первый = журнал.статистика[0].тело;
+    проверить(первый.ref === 'google', 'реферер www.google.com/search?q=… → только группа «google»: ' + первый.ref);
+    проверить(JSON.stringify(первый.utm) === JSON.stringify({ s: 'instagram', c: 'test' }), 'UTM: только utm_source и utm_campaign, нижний регистр: ' + JSON.stringify(первый.utm));
+    const всё = JSON.stringify(журнал.статистика.map((з) => з.тело));
+    проверить(!/search|q=|client|секрет|%D1|fbclid|IwAR|google\.com/.test(всё), 'ни адреса реферера, ни поискового запроса, ни fbclid в событиях');
+    const адрес = await стр.evaluate(() => location.search + location.hash);
+    проверить(!/utm_|fbclid/.test(адрес) && адрес.startsWith('?source=twa#/quran'), 'адрес очищен от utm_* и fbclid, ?source= и #/quran на месте: ' + адрес);
+    await стр.evaluate(() => { location.hash = '#/dhikr'; });
+    await подождать(стр, () => события(журнал).some((е) => е.s === 'dhikr'));
+    проверить(журнал.статистика.slice(1).every((з) => !з.тело.ref && !('utm' in з.тело)), 'ref и utm — только в первом пакете');
+    await безПроблем(стр, проблемы, 'откуда пришли');
+    await контекст.close();
+  }
+  {
+    const { контекст, стр, журнал } = await открыть({ реферер: 'https://aiustaz.pro/privacy.html' });
+    проверить(await подождать(стр, () => журнал.статистика.length > 0), 'свой реферер: статистика отправлена');
+    проверить(журнал.статистика[0].тело.ref === '' && !('utm' in журнал.статистика[0].тело), 'свой домен и без меток — прямой заход: ref пустой, utm нет');
     await контекст.close();
   }
 

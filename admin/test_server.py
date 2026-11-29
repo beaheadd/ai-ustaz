@@ -2,7 +2,8 @@
 
 Для admin/e2e-admin.mjs (снимки и проверки страниц). Прод-данные не трогает (CLAUDE.md): база создаётся на сервере из
 MUGALIM_TEST_PG и удаляется при выходе. Письма не отправляются: код входа отдаёт GET /__test/code (только здесь).
-Отдаёт: /api/… (stats, admin, content_admin, feedback, quiz, referral — «Игры»), /admin/ (server/admin_static), / (app/dist — файлы Корана и хадисов, корень).
+Отдаёт: /api/… (stats, admin, content_admin, feedback, quiz, referral — «Игры», site_verify — «Интеграции» и файлы
+/google….html, /yandex_….html, /BingSiteAuth.xml), /admin/ (server/admin_static), / (app/dist — файлы Корана и хадисов, корень).
 Запуск: MUGALIM_TEST_PG=postgresql://postgres@127.0.0.1:55432/postgres python3 admin/test_server.py <порт>
 """
 from __future__ import annotations
@@ -32,6 +33,7 @@ import feedback  # noqa: E402
 import geo  # noqa: E402
 import quiz  # noqa: E402
 import referral  # noqa: E402
+import site_verify  # noqa: E402
 import stats  # noqa: E402
 from db import Хранилище  # noqa: E402
 
@@ -92,12 +94,17 @@ def заполнить(х: Хранилище, статистика: stats.Хр�
                     continue
                 src = источник_устройства[sid] if день < 12 else 'web'   # Google Play и PWA — последние дни
                 действия = [stats.Событие('a', 'check')] * с.choice([0, 0, 0, 1, 2]) + [stats.Событие('a', 'pages')] * с.choice([0, 0, 1])
+                ref = с.choice(['', '', '', 'instagram', 'whatsapp', 'facebook', 'google', 'telegram', 'yandex', 'batr.kz', 'nur.kz'])
+                # Кампании (UTM) — часть переходов из Instagram и Telegram (владелец 29.11.2026: «Откуда пришли»).
+                utm = (('instagram', 'social', 'ramadan') if ref == 'instagram' and с.random() < 0.6 else
+                       ('telegram', 'channel', 'quiz') if ref == 'telegram' and с.random() < 0.5 else ('', '', ''))
                 пакет = stats.Пакет(sid, secrets.token_urlsafe(15), с.choice(['kk', 'kk', 'ru', 'ru', 'ru', 'uz', 'en', 'ar', 'tr', 'id', 'ur']),
                                     с.choice(['phone'] * 8 + ['desktop', 'tablet']), с.choice(['android'] * 6 + ['ios'] * 3 + ['windows']),
-                                    src != 'web', с.choice(['', '', '', 'instagram.com', 'wa.me', 'l.facebook.com', 'google.com', 't.me']),
+                                    src != 'web', ref,
                                     с.choice(['db95110', 'e3d79e2', 'fb8cceb']) if день < 10 else 'db95110',
                                     [stats.Событие('o')] + [stats.Событие('v', *с.choice(экраны)) for _ in range(с.randint(1, 5))]
-                                    + [stats.Событие('b', с.choice(экраны)[0], секунд=30)] + действия, src)
+                                    + [stats.Событие('b', с.choice(экраны)[0], секунд=30)] + действия, src,
+                                    stats.группа_источника(ref), utm, 'ios' if src == 'web' and с.random() < 0.08 else '')
                 статистика.принять(пакет, момент, место_устройства[sid])
                 for _ in range(с.randint(0, 8)):
                     момент += 30_000
@@ -183,6 +190,9 @@ def main() -> None:
                   админы=админы, ключ_лимита=ключ, источники=f'http://127.0.0.1:{порт}')
     referral.register(app, приглашения=referral.ХранилищеПриглашений(х), хранилище=х, аккаунт_запроса=кто, доступ=доступ,
                       админы=админы, ключ_лимита=ключ, источники=f'http://127.0.0.1:{порт}')
+
+    site_verify.register(app, интеграции=site_verify.ХранилищеИнтеграций(х), доступ=доступ, админы=админы,
+                         источники=f'http://127.0.0.1:{порт}')
 
     @app.get('/__test/code')
     async def код():
