@@ -86,6 +86,12 @@ function подписиReact(стр) {
       for (const п of ПЛИТКИ) итог[п] = (document.querySelector(`[data-testid="главная-раздел-${п}"]`)?.innerText ?? '').replace(/\s+/g, ' ').trim();
       for (const м of МЕНЮ) итог['меню-' + м] = (document.querySelector(`[data-testid="меню-${м}"]`)?.innerText ?? '').trim();
       for (const н of НАМАЗЫ) итог[н] = текст(`[data-testid="намаз-блок-${н}"] [dir]`);
+      // Широкие плитки «Умра» и «Мусабака»: название и подпись.
+      for (const [ключ, id] of [['умра', 'главная-умра'], ['игра', 'главная-викторина']]) {
+        const т = [...(document.querySelector(`[data-testid="${id}"]`)?.querySelectorAll('[dir]') ?? [])].map((э) => э.textContent.trim());
+        итог[ключ] = т[0] ?? null;
+        итог[ключ + '-п'] = т[1] ?? null;
+      }
       return итог;
     },
     { ПЛИТКИ, МЕНЮ, НАМАЗЫ },
@@ -101,6 +107,7 @@ function подписиКаркаса(стр) {
       for (const п of ПЛИТКИ) итог[п] = текст(`.k-r[data-k="${п}"]`);
       for (const м of МЕНЮ) итог['меню-' + м] = текст(`.k-m[data-k="м-${м}"]`);
       for (const н of НАМАЗЫ) итог[н] = текст(`[data-n="${н}"]`);
+      for (const к of ['умра', 'умра-п', 'игра', 'игра-п']) итог[к] = текст(`.k-shir [data-k="${к}"]`);
       return итог;
     },
     { ПЛИТКИ, МЕНЮ, НАМАЗЫ },
@@ -126,7 +133,7 @@ function ряд(стр, атрибут) {
 async function рамки(стр, атрибут) {
   return стр.evaluate((а) => {
     const итог = {};
-    for (const id of ['карточка-намаза', 'главная-разделы', 'нижнее-меню', 'главная-город', 'намаз-ряд']) {
+    for (const id of ['карточка-намаза', 'главная-разделы', 'нижнее-меню', 'главная-город', 'намаз-ряд', 'главная-умра', 'главная-викторина']) {
       const р = document.querySelector(`[${а}="${id}"]`)?.getBoundingClientRect();
       итог[id] = р ? [р.x, р.y, р.width, р.height].map((ч) => Math.round(ч)) : null;
     }

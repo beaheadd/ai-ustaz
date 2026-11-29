@@ -114,8 +114,11 @@
         font-weight: 600; font-size: 15px; line-height: 20px; text-align: center; overflow-wrap: anywhere;
       }
       #aiustaz-karkas .k-r::before { content: ''; width: 46px; height: 58px; border-radius: 23px 23px 4px 4px; background: var(--k-akc-m); flex: none; }
-      #aiustaz-karkas .k-shir { height: 86px; display: flex; align-items: center; gap: 16px; padding: 0 16px; }
-      #aiustaz-karkas .k-shir::before { content: ''; width: 46px; height: 58px; border-radius: 23px 23px 4px 4px; background: var(--k-akc-m); flex: none; }
+      #aiustaz-karkas .k-shir { min-height: 82px; display: flex; align-items: center; gap: 16px; padding: 10px 16px; }
+      #aiustaz-karkas .k-shir::before { content: ''; width: 46px; height: 58px; margin: 0 7px; border-radius: 23px 23px 4px 4px; background: var(--k-akc-m); flex: none; }
+      #aiustaz-karkas .k-shir > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+      #aiustaz-karkas .k-shir b { font-size: 17px; line-height: 22px; font-weight: 600; }
+      #aiustaz-karkas .k-shir i { font-style: normal; font-size: 15px; line-height: 20px; color: var(--k-vtor); }
       #aiustaz-karkas .k-shir .k-polosa { width: 45%; height: 16px; }
       #aiustaz-karkas .k-menyu { flex: none; height: 64px; border-top: 1px solid var(--k-gran); background: var(--k-pov); position: relative; }
       #aiustaz-karkas .k-menyu .k-kol { height: 100%; display: flex; padding: 0; }
@@ -153,8 +156,8 @@
               <div class="k-sled"></div>
             </div>
             <div class="k-setka"><span class="k-r" data-k="зикры"></span><span class="k-r" data-k="дуа"></span><span class="k-r" data-k="коран"></span><span class="k-r" data-k="таджвид"></span><span class="k-r" data-k="намаз"></span><span class="k-r" data-k="хадисы"></span><span class="k-r" data-k="время"></span><span class="k-r" data-k="кибла"></span><span class="k-r" data-k="закят"></span></div>
-            <div class="k-shir"><i class="k-polosa"></i></div>
-            <div class="k-shir"><i class="k-polosa"></i></div>
+            <div class="k-shir"><span><b data-k="умра"></b><i data-k="умра-п"></i></span></div>
+            <div class="k-shir"><span><b data-k="игра"></b><i data-k="игра-п"></i></span></div>
           </div>
         </div>
         <div class="k-menyu"><div class="k-kol"><span class="k-m k-tek" data-k="м-главная"></span><span class="k-m" data-k="м-коран"></span><span class="k-m k-ustaz">AI Ustaz</span><span class="k-m" data-k="м-хадисы"></span><span class="k-m" data-k="м-ещё"></span></div></div>
@@ -245,10 +248,10 @@
     }
     // Первый визит (или снимок не подходит): статичный каркас — подписи на языке (ar, tr, id, ur — без подписей).
     var С = {
-      ru: { яз: 'Рус', зикры: 'Зикры', дуа: 'Дуа', коран: 'Коран', таджвид: 'Таджвид', намаз: 'Учимся намазу', хадисы: 'Хадисы', время: 'Время намаза', кибла: 'Кибла', закят: 'Закят', 'м-главная': 'Главная', 'м-коран': 'Коран', 'м-хадисы': 'Хадисы', 'м-ещё': 'Ещё', fajr: 'Фаджр', sunrise: 'Восход', dhuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша' },
-      kk: { яз: 'Қаз', зикры: 'Зікірлер', дуа: 'Дұғалар', коран: 'Құран', таджвид: 'Тәжуид', намаз: 'Намаз оқып үйрену', хадисы: 'Хадистер', время: 'Намаз уақыты', кибла: 'Құбыла', закят: 'Зекет', 'м-главная': 'Басты', 'м-коран': 'Құран', 'м-хадисы': 'Хадис', 'м-ещё': 'Тағы', fajr: 'Таң', sunrise: 'Күн', dhuhr: 'Бесін', asr: 'Екінті', maghrib: 'Ақшам', isha: 'Құптан' },
-      uz: { яз: 'Oʻz', зикры: 'Zikrlar', дуа: 'Duolar', коран: 'Qurʼon', таджвид: 'Tajvid', намаз: 'Namozni oʻrganish', хадисы: 'Hadislar', время: 'Namoz vaqtlari', кибла: 'Qibla', закят: 'Zakot', 'м-главная': 'Bosh sahifa', 'м-коран': 'Qurʼon', 'м-хадисы': 'Hadislar', 'м-ещё': 'Yana', fajr: 'Bomdod', sunrise: 'Quyosh', dhuhr: 'Peshin', asr: 'Asr', maghrib: 'Shom', isha: 'Xufton' },
-      en: { яз: 'Eng', зикры: 'Dhikr', дуа: 'Duas', коран: 'Quran', таджвид: 'Tajweed', намаз: 'Learn salah', хадисы: 'Hadith', время: 'Prayer times', кибла: 'Qibla', закят: 'Zakat', 'м-главная': 'Home', 'м-коран': 'Quran', 'м-хадисы': 'Hadith', 'м-ещё': 'More', fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
+      ru: { умра: 'Умра', 'умра-п': 'Пошаговый гид: ихрам, таваф, са‘й и дуа', игра: 'Мусабака', 'игра-п': 'Состязание в знаниях', яз: 'Рус', зикры: 'Зикры', дуа: 'Дуа', коран: 'Коран', таджвид: 'Таджвид', намаз: 'Учимся намазу', хадисы: 'Хадисы', время: 'Время намаза', кибла: 'Кибла', закят: 'Закят', 'м-главная': 'Главная', 'м-коран': 'Коран', 'м-хадисы': 'Хадисы', 'м-ещё': 'Ещё', fajr: 'Фаджр', sunrise: 'Восход', dhuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша' },
+      kk: { умра: 'Умра', 'умра-п': 'Қадамдық нұсқаулық: ихрам, тауап, сағи және дұғалар', игра: 'Мүсәбақа', 'игра-п': 'Білім сайысы', яз: 'Қаз', зикры: 'Зікірлер', дуа: 'Дұғалар', коран: 'Құран', таджвид: 'Тәжуид', намаз: 'Намаз оқып үйрену', хадисы: 'Хадистер', время: 'Намаз уақыты', кибла: 'Құбыла', закят: 'Зекет', 'м-главная': 'Басты', 'м-коран': 'Құран', 'м-хадисы': 'Хадис', 'м-ещё': 'Тағы', fajr: 'Таң', sunrise: 'Күн', dhuhr: 'Бесін', asr: 'Екінті', maghrib: 'Ақшам', isha: 'Құптан' },
+      uz: { умра: 'Umra', 'умра-п': 'Bosqichma-bosqich: ehrom, tavof, saʼy va duolar', игра: 'Musobaqa', 'игра-п': 'Bilim bellashuvi', яз: 'Oʻz', зикры: 'Zikrlar', дуа: 'Duolar', коран: 'Qurʼon', таджвид: 'Tajvid', намаз: 'Namozni oʻrganish', хадисы: 'Hadislar', время: 'Namoz vaqtlari', кибла: 'Qibla', закят: 'Zakot', 'м-главная': 'Bosh sahifa', 'м-коран': 'Qurʼon', 'м-хадисы': 'Hadislar', 'м-ещё': 'Yana', fajr: 'Bomdod', sunrise: 'Quyosh', dhuhr: 'Peshin', asr: 'Asr', maghrib: 'Shom', isha: 'Xufton' },
+      en: { умра: 'Umrah', 'умра-п': 'Step-by-step guide: ihram, tawaf, sa‘y and duas', игра: 'Musabaqa', 'игра-п': 'A contest of knowledge', яз: 'Eng', зикры: 'Dhikr', дуа: 'Duas', коран: 'Quran', таджвид: 'Tajweed', намаз: 'Learn salah', хадисы: 'Hadith', время: 'Prayer times', кибла: 'Qibla', закят: 'Zakat', 'м-главная': 'Home', 'м-коран': 'Quran', 'м-хадисы': 'Hadith', 'м-ещё': 'More', fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
     }[язык];
     if (!С) return;
     var метки = к.querySelectorAll('[data-k],[data-n]');
