@@ -5,6 +5,9 @@
  */
 import { registerRootComponent } from 'expo';
 
+// Первым — снимок «открыли по ссылке-приглашению на новом устройстве» до того, как приложение запишет своё
+// (конкурс приглашений, владелец 29.11.2026; src/game/firstRun.ts).
+import './src/game/firstRun';
 import App from './App';
 
 registerRootComponent(App);

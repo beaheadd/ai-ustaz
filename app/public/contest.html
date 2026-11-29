@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>AI Ustaz — условия конкурса приглашений</title>
+    <!--
+      Условия конкурса приглашений AI Ustaz — ЧЕРНОВИК для владельца и юриста (не опубликован как окончательный).
+      Решение владельца 29.11.2026: «Мы разыгрываем призы между теми, кто привлечёт к нашему приложению наибольшее количество
+      людей… у каждого будет своя ссылка». Уточнения: призы — по местам (топ-3 / топ-10), без случайного розыгрыша;
+      приглашённый — новое устройство, впервые открывшее AI Ustaz по ссылке и вернувшееся на другой день (по Алматы);
+      в списке — ник аккаунта 16+. Сервер — mugalim/server/referral.py; экран — «Ещё» → «Пригласить друзей».
+      Постоянный адрес: https://aiustaz.pro/contest.html (без хэша — исключение в app/scripts/check-dist.mjs). Статический файл:
+      без скриптов и внешних запросов (CSP default-src 'none'). Организатор — как в privacy.html. Пункты в [квадратных
+      скобках] — решает владелец (и юрист). Казахский — черновик для редактора-носителя.
+      Версия 0.1 (черновик, 29.11.2026).
+    -->
+    <style>
+      :root { --фон: #f7f2e8; --текст: #1b2623; --второй: #55625e; --акцент: #0f4c45; --граница: #e2d9c8; --плашка: #f3e6c9; }
+      @media (prefers-color-scheme: dark) {
+        :root { --фон: #0c1715; --текст: #ede6d6; --второй: #a7b4af; --акцент: #7cc4b6; --граница: #2e423d; --плашка: #3a3120; }
+      }
+      html { background: var(--фон); color: var(--текст); }
+      body { margin: 0 auto; max-width: 720px; padding: 16px 16px 48px; font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      h1 { font-size: 26px; line-height: 1.25; margin: 8px 0 4px; }
+      h2 { font-size: 19px; margin: 28px 0 6px; }
+      p, li { margin: 6px 0; }
+      ul { padding-left: 22px; }
+      a { color: var(--акцент); }
+      nav { display: flex; gap: 16px; flex-wrap: wrap; padding: 8px 0 12px; border-bottom: 1px solid var(--граница); }
+      .мелко { color: var(--второй); font-size: 14px; }
+      .черновик { background: var(--плашка); padding: 8px 12px; border-radius: 8px; font-size: 14px; }
+      section { border-bottom: 1px solid var(--граница); padding-bottom: 16px; }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Язык / Тіл / Language"><a href="#ru" hreflang="ru">Русский</a><a href="#kk" hreflang="kk">Қазақша</a><a href="#en" hreflang="en">English</a></nav>
+
+    <section id="ru" lang="ru">
+      <h1>Условия конкурса приглашений AI Ustaz</h1>
+      <p class="черновик">Черновик для владельца и юриста. Пункты в [квадратных скобках] ещё не утверждены.</p>
+      <p class="мелко">Версия 0.1 (черновик) от 29.11.2026. Действует для сайта aiustaz.pro и приложений AI Ustaz.</p>
+
+      <h2>1. Организатор</h2>
+      <p>ТОО «BATR.KZ», БИН 200540003579, Казахстан, г. Алматы, мкр. Коккайнар, пер. Заречная, д. 13. Связь: <a href="mailto:beaheadd@mail.ru">beaheadd@mail.ru</a>. AI Ustaz — бесплатное приложение без рекламы и платных функций; участие в конкурсе бесплатное и не требует покупок.</p>
+
+      <h2>2. Период</h2>
+      <p>По умолчанию — календарный месяц по времени Алматы (UTC+5). Даты текущего периода, число призовых мест и призы показаны в приложении: «Ещё» → «Пригласить друзей». Другой период организатор объявляет в приложении заранее.</p>
+
+      <h2>3. Кто участвует</h2>
+      <ul>
+        <li>Владельцы аккаунта AI Ustaz — только с 16 лет (отметка «Мне 16 лет или больше» при входе).</li>
+        <li>В списке лидеров — только ник, который участник сам задал в аккаунте («Ник для списков лидеров»). Без ника приглашения считаются, но в списке участника не видно, пока ник не задан.</li>
+        <li>[Сотрудники организатора и их семьи — участвуют / не участвуют.]</li>
+      </ul>
+
+      <h2>4. Как считается приглашённый</h2>
+      <ul>
+        <li>У каждого участника — своя ссылка вида https://aiustaz.pro/?r=код (код короткий, не почта).</li>
+        <li>Приглашённый засчитывается, если это <strong>новое устройство</strong>: на нём AI Ustaz впервые открыли именно по этой ссылке, и <strong>на другой день</strong> (по времени Алматы, в течение 30 дней) приложение на этом устройстве открыли снова. Просто переход по ссылке не засчитывается.</li>
+        <li>Одно устройство засчитывается один раз и только тому, по чьей ссылке его открыли впервые.</li>
+        <li>Своя ссылка на своём устройстве или в своём аккаунте не засчитывается.</li>
+        <li>Засчитанных за одни сутки у одного участника — не больше 50; остальные ждут и засчитываются в следующие дни, если устройство снова откроет приложение.</li>
+        <li>В зачёт периода идут приглашения, засчитанные с первого по последний день периода.</li>
+      </ul>
+
+      <h2>5. Победители и призы</h2>
+      <ul>
+        <li>Призы — <strong>по местам</strong>: первым 3 или 10 местам (как объявлено в приложении) по числу засчитанных друзей за период. При равенстве выше тот, кто набрал это число раньше. <strong>Случайного розыгрыша (жребия) нет.</strong></li>
+        <li>Призы для каждого места объявляются в приложении. [Денежный эквивалент призов не выдаётся / выдаётся.] [Налоги — по закону Республики Казахстан.]</li>
+        <li>Перед вручением организатор проверяет приглашения вручную.</li>
+      </ul>
+
+      <h2>6. Как вручаются призы</h2>
+      <p>В течение [14] дней после окончания периода организатор пишет победителю на почту аккаунта. [Если победитель не ответил за 14 дней, приз переходит следующему по списку.] Способ вручения [доставка / получение в Алматы] — по договорённости с победителем.</p>
+
+      <h2>7. Запрет накрутки</h2>
+      <p>Запрещено искусственно увеличивать число приглашений: создавать устройства, эмуляторы и браузерные профили, очищать данные или переустанавливать приложение, чтобы засчитать себя снова, использовать скрипты и программы, покупать переходы, заводить несколько аккаунтов на одного человека, вводить людей в заблуждение. За накрутку участник дисквалифицируется: его приглашения не засчитываются, а сам он убирается из списков лидеров. Решение принимает организатор по данным проверки.</p>
+
+      <h2>8. Данные</h2>
+      <p>Для учёта приглашений приложение приглашённого отправляет на сервер AI Ustaz в Казахстане только код ссылки и случайный анонимный номер устройства (на сервере — его хэш); IP-адрес, имя, почта и координаты не отправляются и не хранятся. В списке лидеров виден только ник. Почта аккаунта используется только для связи с победителем. Мы не продаём и не передаём данные третьим лицам. Подробно — <a href="https://aiustaz.pro/privacy.html">политика конфиденциальности</a>, п. 10а.</p>
+
+      <h2>9. Изменения</h2>
+      <p>Новую версию условий организатор публикует по этому адресу с датой; изменения не ухудшают положение участников в уже идущем периоде.</p>
+    </section>
+
+    <section id="kk" lang="kk">
+      <h1>AI Ustaz шақыру байқауының шарттары</h1>
+      <p class="черновик">Иесі мен заңгерге арналған жоба. [Төртбұрышты жақшадағы] тармақтар әлі бекітілмеген. Қазақша мәтін — редактордың тексеруіне арналған жоба; даулы жағдайда орысша мәтін басым.</p>
+      <p class="мелко">0.1 нұсқа (жоба), 29.11.2026. aiustaz.pro сайтына және AI Ustaz қолданбаларына қолданылады.</p>
+
+      <h2>1. Ұйымдастырушы</h2>
+      <p>«BATR.KZ» ЖШС, БСН 200540003579, Қазақстан, Алматы қ., Көккайнар ш/а, Заречная тұйығы, 13-үй. Байланыс: <a href="mailto:beaheadd@mail.ru">beaheadd@mail.ru</a>. AI Ustaz — жарнамасыз және ақылы функцияларсыз тегін қолданба; байқауға қатысу тегін және сатып алуды қажет етпейді.</p>
+
+      <h2>2. Кезең</h2>
+      <p>Әдепкі бойынша — Алматы уақыты бойынша (UTC+5) күнтізбелік ай. Ағымдағы кезеңнің күндері, жүлделі орындар саны және жүлделер қолданбада көрсетілген: «Тағы» → «Достарды шақыру». Басқа кезеңді ұйымдастырушы қолданбада алдын ала жариялайды.</p>
+
+      <h2>3. Кім қатысады</h2>
+      <ul>
+        <li>AI Ustaz аккаунтының иелері — тек 16 жастан (кіргенде «Маған 16 жас немесе одан көп» белгісі).</li>
+        <li>Көшбасшылар тізімінде — қатысушы аккаунтта өзі қойған лақап ат қана. Лақап атсыз шақырулар есептеледі, бірақ лақап ат қойылмайынша тізімде көрінбейді.</li>
+        <li>[Ұйымдастырушы қызметкерлері мен олардың отбасылары — қатысады / қатыспайды.]</li>
+      </ul>
+
+      <h2>4. Шақырылған қалай есептеледі</h2>
+      <ul>
+        <li>Әр қатысушының өз сілтемесі бар: https://aiustaz.pro/?r=код (код қысқа, пошта емес).</li>
+        <li>Шақырылған есепке алынады, егер бұл <strong>жаңа құрылғы</strong> болса: онда AI Ustaz дәл осы сілтеме арқылы алғаш ашылған және <strong>басқа күні</strong> (Алматы уақыты бойынша, 30 күн ішінде) осы құрылғыда қолданба қайта ашылған. Сілтемемен жай өту есептелмейді.</li>
+        <li>Бір құрылғы бір рет және тек алғаш кімнің сілтемесімен ашылса, соған есептеледі.</li>
+        <li>Өз құрылғыңыздағы немесе өз аккаунтыңыздағы өз сілтемеңіз есептелмейді.</li>
+        <li>Бір қатысушыға бір тәулікте есепке алынатыны — 50-ден аспайды; қалғандары күтеді және құрылғы қолданбаны қайта ашса, келесі күндері есептеледі.</li>
+        <li>Кезеңге кезеңнің бірінші күнінен соңғы күніне дейін есепке алынған шақырулар кіреді.</li>
+      </ul>
+
+      <h2>5. Жеңімпаздар мен жүлделер</h2>
+      <ul>
+        <li>Жүлделер — <strong>орындар бойынша</strong>: кезеңдегі есепке алынған достар саны бойынша алғашқы 3 немесе 10 орынға (қолданбада жарияланғандай). Тең болса, бұл санды ертерек жинаған жоғары тұрады. <strong>Кездейсоқ ұтыс (жеребе) жоқ.</strong></li>
+        <li>Әр орынның жүлделері қолданбада жарияланады. [Жүлделердің ақшалай баламасы берілмейді / беріледі.] [Салықтар — Қазақстан Республикасының заңы бойынша.]</li>
+        <li>Тапсыру алдында ұйымдастырушы шақыруларды қолмен тексереді.</li>
+      </ul>
+
+      <h2>6. Жүлделер қалай тапсырылады</h2>
+      <p>Кезең аяқталғаннан кейін [14] күн ішінде ұйымдастырушы жеңімпазға аккаунт поштасына жазады. [Жеңімпаз 14 күн ішінде жауап бермесе, жүлде тізім бойынша келесіге өтеді.] Тапсыру тәсілі [жеткізу / Алматыда алу] — жеңімпазбен келісім бойынша.</p>
+
+      <h2>7. Жасанды арттыруға тыйым</h2>
+      <p>Шақырулар санын жасанды түрде арттыруға тыйым салынады: құрылғылар, эмуляторлар және браузер профильдерін жасау, өзіңізді қайта есептеу үшін деректерді тазалау немесе қолданбаны қайта орнату, скрипттер мен бағдарламаларды пайдалану, өтулерді сатып алу, бір адамға бірнеше аккаунт ашу, адамдарды адастыру. Жасанды арттырғаны үшін қатысушы байқаудан шығарылады: оның шақырулары есептелмейді, өзі көшбасшылар тізімінен алынады. Шешімді ұйымдастырушы тексеру деректері бойынша қабылдайды.</p>
+
+      <h2>8. Деректер</h2>
+      <p>Шақыруларды есептеу үшін шақырылған адамның қолданбасы Қазақстандағы AI Ustaz серверіне тек сілтеме кодын және құрылғының кездейсоқ жасырын нөмірін жібереді (серверде — оның хэші); IP-мекенжай, аты-жөн, пошта және координаттар жіберілмейді және сақталмайды. Көшбасшылар тізімінде тек лақап ат көрінеді. Аккаунт поштасы тек жеңімпазбен байланысу үшін пайдаланылады. Деректерді сатпаймыз және үшінші тұлғаларға бермейміз. Толығырақ — <a href="https://aiustaz.pro/privacy.html#kk">құпиялылық саясаты</a>, 10а-тармақ.</p>
+
+      <h2>9. Өзгерістер</h2>
+      <p>Шарттардың жаңа нұсқасын ұйымдастырушы осы мекенжайда күнімен жариялайды; өзгерістер жүріп жатқан кезеңде қатысушылардың жағдайын нашарлатпайды.</p>
+    </section>
+
+    <section id="en" lang="en">
+      <h1>AI Ustaz invitation contest rules</h1>
+      <p class="черновик">Draft for the owner and a lawyer. Items in [square brackets] are not approved yet. If the texts differ, the Russian text prevails.</p>
+      <p class="мелко">Version 0.1 (draft), 29 November 2026. Applies to the website aiustaz.pro and the AI Ustaz apps.</p>
+
+      <h2>1. Organiser</h2>
+      <p>BATR.KZ LLP, BIN 200540003579, 13 Zarechnaya lane, Kokkainar microdistrict, Almaty, Kazakhstan. Contact: <a href="mailto:beaheadd@mail.ru">beaheadd@mail.ru</a>. AI Ustaz is a free app with no ads and no paid features; taking part in the contest is free and requires no purchase.</p>
+
+      <h2>2. Period</h2>
+      <p>By default — a calendar month in Almaty time (UTC+5). The dates of the current period, the number of prize places and the prizes are shown in the app: “More” → “Invite friends”. The organiser announces any other period in the app in advance.</p>
+
+      <h2>3. Who can take part</h2>
+      <ul>
+        <li>Holders of an AI Ustaz account — only aged 16 and over (the “I am 16 or older” mark when signing in).</li>
+        <li>The leaderboard shows only the nickname the participant set in the account (“Nickname for leaderboards”). Without a nickname invitations are still counted, but the participant is not visible on the list until a nickname is set.</li>
+        <li>[Employees of the organiser and their families — may / may not take part.]</li>
+      </ul>
+
+      <h2>4. How an invited friend is counted</h2>
+      <ul>
+        <li>Each participant has their own link: https://aiustaz.pro/?r=code (a short code, not the email).</li>
+        <li>An invited friend is counted if it is a <strong>new device</strong>: AI Ustaz was opened on it for the first time through this very link, and <strong>on another day</strong> (Almaty time, within 30 days) the app was opened on that device again. Just following the link is not counted.</li>
+        <li>One device is counted once and only for the person whose link opened it first.</li>
+        <li>Your own link on your own device or in your own account is not counted.</li>
+        <li>No more than 50 invitations are counted per participant per day; the rest wait and are counted on later days if the device opens the app again.</li>
+        <li>A period includes invitations counted from its first to its last day.</li>
+      </ul>
+
+      <h2>5. Winners and prizes</h2>
+      <ul>
+        <li>Prizes go <strong>by place</strong>: to the top 3 or 10 places (as announced in the app) by the number of counted friends in the period. In a tie, the one who reached that number earlier ranks higher. <strong>There is no lottery or random draw.</strong></li>
+        <li>The prizes for each place are announced in the app. [Prizes are not / are exchangeable for cash.] [Taxes — under the law of the Republic of Kazakhstan.]</li>
+        <li>Before handing over prizes, the organiser checks the invitations manually.</li>
+      </ul>
+
+      <h2>6. How prizes are handed over</h2>
+      <p>Within [14] days after the period ends, the organiser writes to the winner at the account email. [If the winner does not reply within 14 days, the prize goes to the next person on the list.] The way of handing over [delivery / pick-up in Almaty] is agreed with the winner.</p>
+
+      <h2>7. No cheating</h2>
+      <p>It is forbidden to inflate the number of invitations artificially: creating devices, emulators and browser profiles, clearing data or reinstalling the app to count yourself again, using scripts and programs, buying visits, opening several accounts for one person, or misleading people. A participant who cheats is disqualified: their invitations are not counted and they are removed from the leaderboards. The organiser decides based on the check.</p>
+
+      <h2>8. Data</h2>
+      <p>To count invitations, the invited person’s app sends to the AI Ustaz server in Kazakhstan only the link code and a random anonymous device number (the server keeps its hash); no IP address, name, email or coordinates are sent or stored. The leaderboard shows only the nickname. The account email is used only to contact the winner. We do not sell or share data with third parties. Details — <a href="https://aiustaz.pro/privacy.html#en">privacy policy</a>, section 10a.</p>
+
+      <h2>9. Changes</h2>
+      <p>The organiser publishes a new version of the rules at this address with a date; changes do not make things worse for participants in a period already under way.</p>
+    </section>
+  </body>
+</html>

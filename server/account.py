@@ -51,7 +51,9 @@ v1 — 16+): создать его можно лишь с отметкой «М�
   скачать_ключи(адрес) -> list[dict]  — JWKS провайдера (прод; тесты подставляют свои ключи)
   ХранилищеАккаунтов(хранилище) — пользователи, коды, сеансы, документы, кэш ключей (поверх db.Хранилище.соединение)
   register(app, *, аккаунты, хранилище, отправить_письмо, секрет, ключ_лимита, google_client_id, apple_services_id,
-           apple_redirect, ключи_провайдера, мост_админки, роль_по_почте, часы, источники, безопасная_кука) -> None
+           apple_redirect, ключи_провайдера, мост_админки, роль_по_почте, часы, источники, безопасная_кука,
+           дополнения) -> None  — дополнения: (ид) -> dict в «Скачать мои данные» (ник, викторина, приглашения)
+  определитель_аккаунта(аккаунты, часы) -> (запрос) -> я | None — кто вошёл, для quiz.py и referral.py (29.11.2026)
 """
 from __future__ import annotations
 
@@ -396,13 +398,25 @@ def письмо_с_кодом(отправить: Callable[[str, str, str], boo
         'https://aiustaz.pro/\n')
 
 
+def определитель_аккаунта(аккаунты: 'ХранилищеАккаунтов', часы: Callable[[], float] = time.time) -> Callable[[Request], dict | None]:
+    """Кто вошёл по куке aiustaz_account (для викторины и конкурса приглашений — server/quiz.py, server/referral.py,
+    владелец 29.11.2026). Вызывать из потока (ходит в базу); нет куки или сеанс закончился — None."""
+    def найти(запрос: Request) -> dict | None:
+        т = запрос.cookies.get(КУКА)
+        if not т or not re.fullmatch(r'[A-Za-z0-9_-]{30,80}', т):
+            return None
+        return аккаунты.сеанс(admin.хэш_токена(т), int(часы() * 1000))
+    return найти
+
+
 # ───────────────────────── маршруты ─────────────────────────
 def register(app, *, аккаунты: ХранилищеАккаунтов, хранилище, отправить_письмо: Callable[[str, str, str], bool],
              секрет: str, ключ_лимита: Callable[[Request], str], google_client_id: str = '', apple_services_id: str = '',
              apple_redirect: str = '', ключи_провайдера: Callable[[str], list[dict]] | None = None,
              мост_админки: Callable[[str, str, int], tuple[str, dict] | None] | None = None,
              роль_по_почте: Callable[[str], str | None] | None = None, часы: Callable[[], float] = time.time,
-             источники: str = 'https://aiustaz.pro,https://www.aiustaz.pro', безопасная_кука: bool = True) -> None:
+             источники: str = 'https://aiustaz.pro,https://www.aiustaz.pro', безопасная_кука: bool = True,
+             дополнения: tuple[Callable[[int], dict], ...] = ()) -> None:
     разрешённые = {и.strip().rstrip('/') for и in источники.split(',') if и.strip()}
     скачать = ключи_провайдера or (lambda провайдер: скачать_ключи(АДРЕСА_КЛЮЧЕЙ[провайдер]))
     последняя_перекачка: dict[str, int] = {}  # только защита от частых запросов к Google/Apple, не состояние
@@ -687,6 +701,9 @@ def register(app, *, аккаунты: ХранилищеАккаунтов, х�
         if отказ:
             return отказ
         данные = await run_in_threadpool(аккаунты.выгрузка, я['id'], сейчас())
+        # Ник, итоги викторины и приглашения (владелец 29.11.2026: викторина и конкурс приглашений) — тоже «мои данные».
+        for доп in дополнения:
+            данные.setdefault('игры', {}).update(await run_in_threadpool(доп, я['id']))
         return Response(json.dumps(данные, ensure_ascii=False, indent=1), media_type='application/json; charset=utf-8',
                         headers={'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="aiustaz-my-data.json"'})
 

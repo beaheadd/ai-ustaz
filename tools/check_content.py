@@ -76,6 +76,8 @@ import build_words as тайминги_слов  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'kb'))
 import build_from_site as база_сайта  # noqa: E402
 import build_server_quran as аяты_сервера  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'quiz'))
+import build_quiz as викторина  # noqa: E402
 import build_index as индекс_махраджей  # noqa: E402
 import check_audio  # noqa: E402
 import check_hadith  # noqa: E402
@@ -445,6 +447,17 @@ def main():
         # Ссылки на аяты и «скелет» для фото в чате — техническая производная копии Tanzil (server/quran_ref.json).
         if аяты_сервера.ВЫХОД.read_text(encoding='utf-8') != аяты_сервера.собрать():
             отчёт.ошибки.append('server/quran_ref.json не совпадает со сборкой — python3 -I -B tools/kb/build_server_quran.py')
+        # Банк вопросов викторины (владелец 29.11.2026: «вопросы по исламу… список лидеров»): только из проверенного —
+        # метаданные и копия Tanzil, «Учимся намазу», content/quiz/manual.json; файл = свежей сборке.
+        try:
+            банк = викторина.собрать()
+            if not викторина.ВЫХОД.exists() or викторина.ВЫХОД.read_text(encoding='utf-8') != банк:
+                отчёт.ошибки.append('server/quiz_bank.json не совпадает со сборкой — python3 -I -B tools/quiz/build_quiz.py')
+            б = json.loads(банк)
+            отчёт.счёт('викторина: вопросов в игре', б['живых'])
+            отчёт.счёт('викторина: черновиков (ждут устаза)', б['черновиков'])
+        except викторина.ОшибкаСборки as е:
+            отчёт.ошибки.append(f'викторина: {е}')
 
     print('Проверка контента AI Ustaz')
     print(f'  Tanzil: {путь}')

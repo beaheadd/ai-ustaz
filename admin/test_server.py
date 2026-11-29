@@ -2,7 +2,7 @@
 
 Для admin/e2e-admin.mjs (снимки и проверки страниц). Прод-данные не трогает (CLAUDE.md): база создаётся на сервере из
 MUGALIM_TEST_PG и удаляется при выходе. Письма не отправляются: код входа отдаёт GET /__test/code (только здесь).
-Отдаёт: /api/… (stats, admin, content_admin, feedback), /admin/ (server/admin_static), / (app/dist — файлы Корана и хадисов, корень).
+Отдаёт: /api/… (stats, admin, content_admin, feedback, quiz, referral — «Игры»), /admin/ (server/admin_static), / (app/dist — файлы Корана и хадисов, корень).
 Запуск: MUGALIM_TEST_PG=postgresql://postgres@127.0.0.1:55432/postgres python3 admin/test_server.py <порт>
 """
 from __future__ import annotations
@@ -25,10 +25,13 @@ from fastapi.responses import JSONResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from psycopg.conninfo import conninfo_to_dict, make_conninfo  # noqa: E402
 
+import account  # noqa: E402
 import admin  # noqa: E402
 import content_admin  # noqa: E402
 import feedback  # noqa: E402
 import geo  # noqa: E402
+import quiz  # noqa: E402
+import referral  # noqa: E402
 import stats  # noqa: E402
 from db import Хранилище  # noqa: E402
 
@@ -131,6 +134,21 @@ def заполнить(х: Хранилище, статистика: stats.Хр�
                      (5, {'cat': 'ui', 'route': '#/more', 'text': 'Кнопка «Обновить» перекрывает заголовок на iPhone SE.'})):
         з = feedback.разобрать({'ver': 'e3d79e2', 'lang': 'ru', 'theme': 'light', 'dev': 'phone', **д})
         сообщения.добавить(з, сейчас - минут * 60_000)
+    # Викторина и конкурс приглашений (владелец 29.11.2026): три выдуманных аккаунта, ники, раунды недели, приглашения.
+    день = quiz.день_алматы(сейчас)
+    with х.соединение() as с:
+        for ид, почта, ник, очки, приглашено in ((1, 'brat1@example.org', 'Абдулла', 1840, 4), (2, 'brat2@example.org', 'Brat_95', 1510, 2),
+                                                 (3, 'brat3@example.org', None, 900, 1)):
+            с.execute("INSERT INTO account_users (id, email, age16, consent) VALUES (%s, %s, TRUE, 'account-1')", (ид, почта))
+            с.execute('INSERT INTO game_profiles (user_id, nick, nick_key, ref_code) VALUES (%s, %s, %s, %s)',
+                      (ид, ник, ник.lower() if ник else None, f'code{ид + 1}ab'))
+            с.execute("""INSERT INTO quiz_rounds (id, user_id, lang, day, week, started_at, questions, answers, current, asked_at, score,
+                         correct, status, finished_at) VALUES (%s, %s, 'ru', %s, %s, now(), '[]', %s::jsonb, 10, now(), %s, %s, 'done', now())""",
+                      (f'{ид:064x}', ид, день, quiz.неделя(день), '[' + ','.join('{"c":0,"ms":2100,"pts":150}' for _ in range(10)) + ']', очки, 9))
+            for н in range(приглашено):
+                с.execute("""INSERT INTO ref_visits (device, inviter, token_hash, first_day, visited_at, counted_day, counted_at)
+                             VALUES (%s, %s, %s, %s, now(), %s, now())""", (f'{ид:02d}{н:030x}', ид, 'f' * 64, день, день))
+        с.execute("SELECT setval('account_users_id_seq', 10)")
 
 
 def main() -> None:
@@ -160,6 +178,11 @@ def main() -> None:
     content_admin.register(app, содержимое=content_admin.ХранилищеСодержимого(х), доступ=доступ, админы=админы)
     feedback.register(app, сообщения=feedback.ХранилищеСообщений(х), хранилище=х, доступ=доступ, админы=админы,
                       ключ_лимита=ключ, источники=f'http://127.0.0.1:{порт}')
+    кто = account.определитель_аккаунта(account.ХранилищеАккаунтов(х))
+    quiz.register(app, игра=quiz.ХранилищеИгры(х), банк=quiz.загрузить_банк(), хранилище=х, аккаунт_запроса=кто, доступ=доступ,
+                  админы=админы, ключ_лимита=ключ, источники=f'http://127.0.0.1:{порт}')
+    referral.register(app, приглашения=referral.ХранилищеПриглашений(х), хранилище=х, аккаунт_запроса=кто, доступ=доступ,
+                      админы=админы, ключ_лимита=ключ, источники=f'http://127.0.0.1:{порт}')
 
     @app.get('/__test/code')
     async def код():

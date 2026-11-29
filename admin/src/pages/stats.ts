@@ -50,12 +50,12 @@ export const ЭКРАНЫ: Record<string, string> = {
   'hadith/list': 'Хадисы: раздел', 'hadith/item': 'Хадис', ask: 'Чат AI Ustaz', dhikr: 'Зикры', dua: 'Дуа',
   'dhikr/item': 'Зикр (счётчик)', makharij: 'Махраджи', 'makharij/letter': 'Махрадж буквы', namaz: 'Учимся намазу',
   'namaz/section': 'Учимся намазу: раздел', zakat: 'Закят', more: 'Ещё', account: 'Аккаунт', install: 'Установка',
-  notifications: 'Уведомления',
+  notifications: 'Уведомления', quiz: 'Викторина', 'quiz/leaders': 'Викторина: лидеры', invite: 'Пригласить друзей',
 };
 const РАЗДЕЛЫ: Record<string, string> = {
   home: 'Главная', quran: 'Коран', hadith: 'Хадисы', dhikr: 'Зикры и дуа', tajweed: 'Таджвид: уроки и махраджи',
   namaz: 'Учимся намазу', prayer: 'Время намаза и уведомления', zakat: 'Закят', qibla: 'Кибла', ask: 'Чат AI Ustaz',
-  install: 'Установка приложения', other: 'Прочее (Ещё, О проекте, аккаунт…)',
+  install: 'Установка приложения', game: 'Викторина и приглашения', other: 'Прочее (Ещё, О проекте, аккаунт…)',
 };
 const ЯЗЫКИ: Record<string, string> = {
   ru: 'Русский', kk: 'Казахский', uz: 'Узбекский', en: 'Английский', ar: 'Арабский', tr: 'Турецкий', id: 'Индонезийский',

@@ -53,6 +53,7 @@ import { СлойСообщения } from './src/feedback/FeedbackLayer';
 import { ПолосаОбновления } from './src/update/UpdateBar';
 import { запуститьСтатистику, отметитьЭкран } from './src/stats/stats';
 import { запуститьАккаунт } from './src/account/state';
+import { запуститьПриглашения } from './src/game/referral';
 import { подготовитьОболочку } from './src/native/iosShell';
 import { ШИРИНА_КОЛОНКИ, ШРИФТЫ_ПРИЛОЖЕНИЯ, ПоставщикАрабскогоШрифта, ПоставщикТемы, useТема } from './src/theme';
 
@@ -142,6 +143,8 @@ function Каркас() {
 /** Аккаунт (account/state.ts): после чтения прогресса — сверка с сервером, если человек вошёл. Ничего не рисует. */
 function СинхронизацияАккаунта() {
   useEffect(() => запуститьАккаунт(), []);
+  // Конкурс приглашений (владелец 29.11.2026): переход по ссылке на новом устройстве и возвращение на другой день.
+  useEffect(() => void запуститьПриглашения(), []);
   return null;
 }
 

@@ -39,6 +39,8 @@
 | `account.py` | аккаунты приложения по желанию (владелец 28.11.2026): вход по 4-значному коду из письма или Google (ID token — подпись по ключам Google, aud, iss, exp, email_verified), 16+, сеансы (cookie `aiustaz_account`, SameSite=Lax, Path=/api/account), документы синхронизации с версиями, «Скачать мои данные», «Удалить аккаунт», мост в админку; миграция 027 (раздел ниже) |
 | `content_admin.py` | настройки содержимого: чтецы (включены, по умолчанию), хадисы (скрыть, проверено устазом) — только отметки, без текста; `GET /api/content/config` для приложения; версии с sha256 |
 | `feedback.py` | «Сообщить об ошибке» (владелец 28.11.2026): `POST /api/feedback` (только aiustaz.pro), раздел «Ошибки» админки, уборка контакта через 90 дней после закрытия, письмо админам раз в сутки (раздел ниже) |
+| `quiz.py`, `nick.py` | викторина «Вопросы по исламу» (владелец 29.11.2026): раунд из 10 вопросов по одному, время и очки — по серверу, лимиты, списки лидеров неделя / всё время (только ник аккаунта 16+), ник с фильтром; банк — `quiz_bank.json` (`tools/quiz/build_quiz.py`); миграция 029 (раздел ниже) |
+| `referral.py` | конкурс приглашений (владелец 29.11.2026): своя ссылка `?r=<код>`, визит нового устройства и возвращение на другой день по Алматы, лидеры периода, призы по местам из админки; миграция 029 |
 | `admin_static/` | собранная админка (`node admin/build.mjs`, вне git mugalim) — nginx отдаёт на https://aiustaz.pro/admin/ |
 | `deploy/` | `mugalim-api.service`, `mugalim-jobs.service`, `setup-server.sh` |
 
@@ -86,6 +88,34 @@ setup-server.sh), `MUGALIM_ADMIN_OWNER_EMAILS` (через запятую; ст�
 `AIUSTAZ_GOOGLE_CLIENT_ID`), `MUGALIM_APPLE_SERVICES_ID` и `MUGALIM_APPLE_REDIRECT` (пока не задаются). Ключи Google —
 `https://www.googleapis.com/oauth2/v3/certs` (кэш в `account_jwks` на 6 часов). Уборка — jobs.py раз в час. Тесты —
 `server/tests/test_account.py`, `app/scripts/e2e-account.mjs` (+ `app/scripts/e2e-account-server.py`).
+
+## Викторина и конкурс приглашений (`quiz.py`, `nick.py`, `referral.py`, миграция 029; владелец 29.11.2026)
+
+Владелец: «Должны быть соревнования. Например, вопросы по исламу. Кто отвечает быстро и на большее количество вопросов,
+он набирает очки. И такой будет список лидеров… Мы разыгрываем призы между теми, кто привлечёт к нашему приложению
+наибольшее количество людей… у каждого будет своя ссылка». Призы — по местам, без жребия; приглашённый — новое устройство,
+впервые открывшее AI Ustaz по ссылке и вернувшееся на другой день по Алматы; в списках — ник аккаунта 16+. Клиент —
+`app/src/game/`, `app/src/screens/QuizScreen.tsx`, `InviteScreen.tsx`; админка — «Игры» (`admin/src/pages/game.ts`).
+Все пути — под `/api/account/` (кука аккаунта Path=/api/account; nginx-локация уже есть); изменения — POST с
+`X-Aiustaz-Account: 1` и своим Origin.
+
+| Метод | Путь | Что |
+|---|---|---|
+| POST | `/api/account/quiz/start` `{lang, dev?}` | раунд: `{раунд, рейтинг, осталось, вопрос:{i, из, q, n?, ar?, o[4], секунд}}`; без аккаунта нужен `dev` (случайный номер устройства, хранится sha256); 429 `day_limit` (10 в сутки на аккаунт, 20 на устройство — `MUGALIM_QUIZ_ROUNDS_DAY`, `…_DEVICE`), 429 `rate` (30 раундов в час с IP-хэша), 503 `bank` |
+| POST | `/api/account/quiz/answer` `{раунд, i, выбор}` | `{верно, правильный, очки, мс, счёт, верных, далее, итог}`; выбор −1 — время вышло; 409 `order`, 410 `expired` (новый раунд бросает прежний; 10 минут без ответа) |
+| POST | `/api/account/quiz/next` `{раунд}` | следующий вопрос — время идёт только с этой минуты; повтор — тот же вопрос, `прошло_мс` не сбрасывается |
+| GET | `/api/account/quiz/leaders?period=week\|all` | топ-50 `{место, ник, очки, верных, я}` + своё место; неделя — пн–вс по Алматы |
+| GET / POST | `/api/account/game/me`, `/api/account/game/nick {nick}` | ник: 3–20, буквы/цифры/пробел/_; 400 `nick_len`/`nick_chars`/`nick_contact`/`nick_reserved`/`nick_bad`, 409 `nick_taken` |
+| POST | `/api/account/ref/visit` `{code, dev}` | первое открытие по ссылке на новом устройстве → `{ок, токен}` или `{ок:false, причина: code\|seen\|self\|banned}`; 10 в час с IP-хэша |
+| POST | `/api/account/ref/return` `{dev, токен}` | на другой день по Алматы (≤ 30 дней) → `{засчитано: true}`; иначе `причина`: `same_day`, `already`, `unknown`, `late`, `self`, `day_cap` (≤ 50 в сутки на пригласившего — `MUGALIM_REF_MAX_PER_DAY`) |
+| GET | `/api/account/ref/me`, `/ref/leaders`, `/ref/contest` | своя ссылка (`MUGALIM_REF_SITE`), засчитано/ждут; лидеры периода; период, мест, призы |
+| GET / POST | `/api/admin/game/quiz`, `/game/bank`, `/game/ref`, `/game/settings`, `/game/user` | админка «Игры»: лидеры с почтой (admin+), черновики банка, период и призы (admin+), скрыть ник / дисквалифицировать (admin+, `admin_audit`) |
+
+Очки: неверно или позже 15 + 3 с — 0; верно — 100 + ⌊100 × (15000 − t) / 15000⌋, t = min(15000, max(0, мс − 500)) по часам
+сервера. Хранится: `game_profiles` (ник, скрыт, дисквалифицирован, код), `quiz_rounds` (без аккаунта — 7 дней),
+`ref_visits` (sha256 номера устройства, день, sha256 токена; незасчитанные — 31 день), `game_settings`. IP не храним.
+Уборка — jobs.py раз в час. Тесты — `server/tests/test_quiz.py`, `test_referral.py`; e2e — `app/scripts/e2e-quiz.mjs`,
+`e2e-invite.mjs` (подставной сервер `e2e-game-mock.mjs`), `admin/e2e-admin.mjs` («Игры»).
 
 ## «Сообщить об ошибке» (`feedback.py`, миграция 022; владелец 28.11.2026)
 

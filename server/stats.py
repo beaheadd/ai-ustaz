@@ -80,6 +80,8 @@ ID = re.compile(r'^[A-Za-z0-9_-]{16,32}$')
     ('qibla', ('qibla',)),
     ('ask', ('ask',)),
     ('install', ('install',)),
+    # Викторина и конкурс приглашений (владелец 29.11.2026: «Должны быть соревнования… вопросы по исламу»).
+    ('game', ('quiz', 'quiz/leaders', 'invite')),
 )
 _РАЗДЕЛ_SQL = 'CASE ' + ' '.join(f"WHEN screen IN ({', '.join(repr(э) for э in экраны)}) THEN '{к}'" for к, экраны in РАЗДЕЛЫ) \
     + " ELSE 'other' END"

@@ -93,7 +93,7 @@
  *     нет; текста переводов нет в JS-чанках (только fetch); перевода на ru, kk, ar нет.
  * 19. Google Play (TWA, владелец 29.11.2026): twa/assetlinks.json — одно утверждение handle_all_urls для pro.aiustaz.app,
  *     отпечатки SHA-256 вида AB:CD:… (пустой список — предупреждение: адресная строка в приложении), других файлов в twa/
- *     нет; privacy.html, account-delete.html, support.html — страницы для магазинов: без скриптов, CSP default-src 'none',
+ *     нет; privacy.html, account-delete.html, support.html, contest.html (условия конкурса приглашений, 29.11.2026) — страницы для магазинов: без скриптов, CSP default-src 'none',
  *     адреса только aiustaz.pro (и mailto:), без старого /aiustaz/. Все — без хэша в имени (постоянные адреса).
  */
 import { execFileSync } from 'node:child_process';
@@ -376,7 +376,12 @@ const ПУТЬ_В_BATR = 'web/public/aiustaz/';
 // счётчики, проба GPS) 52 349 байт, строки входа umra/entry.ts на 8 языках и широкая плитка главной, маршруты, предзагрузка.
 // Текста умры в JS нет (п. 13б). Замер сборками 0e13757 и этой ветки (все .js в _expo без языковых чанков): 2 542 977 →
 // 2 599 861 байт (+56 884 = 55,6 КБ); check-dist 2501 → 2557 КБ. 2515 → 2560 КБ.
-const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2560);
+// Викторина и конкурс приглашений (владелец 29.11.2026: «Должны быть соревнования…»): сборки 0e13757 и этой ветки — JS
+// 2501 → 2587 КБ (+87 819 байт): ленивый чанк игр game (экраны викторины, лидеров и «Пригласить друзей», тексты на
+// 8 языках) +69 077, основной чанк +9 525 (строки входа на 8 языках, плитка и иллюстрация «Викторина», учёт перехода по
+// ссылке ?r=, маршруты), чанк account +9 217 («Ник для списков лидеров» на 8 языках). 2515 → 2590 КБ.
+// Вместе (умра + викторина, 29.11.2026): 2560 + 75 = 2635 КБ.
+const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2635);
 // Один языковой чанк (ur — самый большой: 100 147 байт = 97,8 КБ; арабское письмо — 2 байта на букву). 110 КБ — запас
 // на правки текста; больше — делить словари или ждать решения владельца.
 // Перевод смыслов (владелец 28.11.2026): словари перевода на ar/tr/id/ur — ur 110 797 → 112 836 байт (+2 039;
@@ -476,7 +481,11 @@ const ЧАНК_ЯЗЫКА = /^_expo\/static\/js\/web\/lang-(ar|tr|id|ur)-[0-9a-f
 // Вместе (када + 99 имён, 29.11.2026): замер общей сборки 604cd48 — 36331 КБ. 36323 → 36335 КБ.
 // Умра (владелец 29.11.2026): umra/umra.<хэш>.json ≈ 45 КБ + JS +55,6 КБ (выше). Сборки 0e13757 и этой ветки —
 // 37 191 094 → 37 293 817 байт (+102 723 = 100,3 КБ); check-dist 36319 → 36420 КБ. 36335 → 36425 КБ.
-const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36425);
+// Викторина и конкурс приглашений (владелец 29.11.2026): сборки 0e13757 и этой ветки — 37 191 094 → 37 311 009 байт
+// (+119 915 = 117,1 КБ: JS +87 819 выше, contest.html 22 898 — условия конкурса ru/kk/en, privacy.html 1.6 +9 134 —
+// п. 10а ru/kk/en). Сборка 36437 КБ. 36335 → 36440 КБ.
+// Вместе (умра + викторина, 29.11.2026): 36425 + 105 = 36530 КБ.
+const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36530);
 
 const РАСТР = /\.(png|jpe?g|webp|gif|ico|bmp|avif|tiff?)$/i;
 /** Свои видео и аудио партнёров (content/media.json → файл_видео, аудио.файл) — только в media/. */
@@ -492,7 +501,8 @@ const ВСТРАИВАНИЕ = /youtube\.com\/embed|youtube-nocookie\.com|ytimg\
 // twa/assetlinks.json, account-delete.html, support.html (владелец 29.11.2026: «сначала Google Play») — постоянные адреса
 // для магазинов: nginx aiustaz.pro отдаёт первый как /.well-known/assetlinks.json; страницы — «Удаление аккаунта» и
 // «Поддержка» в Play Console / App Store Connect.
-const БЕЗ_ХЭША = new Set(['index.html', 'metadata.json', 'privacy.html', 'push-sw.js', 'account-delete.html', 'support.html', 'twa/assetlinks.json']);
+// contest.html — условия конкурса приглашений (владелец 29.11.2026: «у каждого будет своя ссылка»), постоянный адрес.
+const БЕЗ_ХЭША = new Set(['index.html', 'metadata.json', 'privacy.html', 'push-sw.js', 'account-delete.html', 'support.html', 'contest.html', 'twa/assetlinks.json']);
 const ХЭШ_В_ИМЕНИ = /[.-]([0-9a-f]{20,})\.[a-z0-9]+$/i;
 
 /** Разрешённые URL-строки в коде зависимостей: префикс → почему это не запрос. */
@@ -1287,7 +1297,7 @@ let строкаTwa = 'нет';
   }
   for (const { отн: о } of файлы) if (о.startsWith(ПАПКА_TWA + '/') && о !== отн) ошибка(`лишний файл в ${ПАПКА_TWA}/: ${о}`);
   // Страницы для магазинов (без скриптов, CSP default-src 'none', адреса только aiustaz.pro, кроме mailto:).
-  for (const имя of ['privacy.html', 'account-delete.html', 'support.html']) {
+  for (const имя of ['privacy.html', 'account-delete.html', 'support.html', 'contest.html']) {
     const абсС = path.join(папка, имя);
     if (!fs.existsSync(абсС)) {
       ошибка(`нет ${имя} (app/public) — адрес для Google Play / App Store`);

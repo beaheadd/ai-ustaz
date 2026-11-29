@@ -40,6 +40,7 @@ import { useТема } from '../theme';
 import { ИллюстрацияРаздела, type ИмяИллюстрации } from './SectionArt';
 import { Текст } from './Text';
 import { СЛОВАРЬ_ВХОДА_УМРЫ } from '../umra/entry';
+import { СЛОВАРЬ_ВХОДА_ИГР } from '../game/entry';
 
 const СЛОВАРЬ = создатьСловарь({
   ru: {
@@ -112,6 +113,7 @@ const РЯДЫ = Array.from({ length: Math.ceil(РАЗДЕЛЫ.length / В_РЯ�
 export function СеткаРазделов() {
   const т = useСловарь(СЛОВАРЬ);
   const ту = useСловарь(СЛОВАРЬ_ВХОДА_УМРЫ);
+  const ти = useСловарь(СЛОВАРЬ_ВХОДА_ИГР);
   const { цвет, отступ, тень } = useТема();
   const { перейти, перейтиВкладку } = useНавигация();
 
@@ -198,6 +200,37 @@ export function СеткаРазделов() {
             </Текст>
             <Текст вид="второй" стиль={{ fontSize: 15, lineHeight: 20 }}>
               {ту('подпись')}
+            </Текст>
+          </View>
+        </Pressable>
+        {/* Викторина (владелец 29.11.2026: «Должны быть соревнования…») — второй широкий ряд под сеткой, без счётчиков. */}
+        <Pressable
+          {...НАЖАТИЕ_СРАЗУ}
+          accessibilityRole="button"
+          accessibilityLabel={`${ти('викторина')}. ${ти('викторинаПодпись')}`}
+          onPress={() => перейти('викторина')}
+          testID="главная-викторина"
+          style={({ pressed }) => ({
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: отступ.m,
+            paddingVertical: 10,
+            paddingHorizontal: отступ.m,
+            borderRadius: 22,
+            backgroundColor: цвет.поверхность,
+            borderWidth: 1,
+            borderColor: цвет.граница,
+            opacity: pressed ? 0.75 : 1,
+            ...тень(1),
+          })}
+        >
+          <ИллюстрацияРаздела имя="викторина" размер={60} testID="главная-викторина-рисунок" />
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Текст вид="метка" стиль={{ fontSize: 17, lineHeight: 22 }}>
+              {ти('викторина')}
+            </Текст>
+            <Текст вид="второй" стиль={{ fontSize: 15, lineHeight: 20 }} numberOfLines={2}>
+              {ти('викторинаПодпись')}
             </Текст>
           </View>
         </Pressable>

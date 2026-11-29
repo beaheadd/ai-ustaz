@@ -12,7 +12,8 @@
  *   (оболочка ios-app/: правило App Store 4.8 требует тогда «Вход через Apple» — до решения владельца кнопки нет); скрипт Google
  *   (accounts.google.com/gsi/client) грузится ТОЛЬКО по нажатию: без нажатия Google не узнаёт о посещении.
  * Вошли: почта, «Синхронизировано: …», «Синхронизировать сейчас», «Сохранять суммы закята в аккаунте» (выкл.),
- *   «Админ-панель» (если почта — админ), «Скачать мои данные», «Выйти», «Выйти на всех устройствах», «Удалить аккаунт».
+ *   «Ник для списков лидеров» (владелец 29.11.2026: викторина и конкурс приглашений), «Админ-панель» (если почта — админ),
+ *   «Скачать мои данные», «Выйти», «Выйти на всех устройствах», «Удалить аккаунт».
  * testID: экран-аккаунт, аккаунт-16, аккаунт-почта, аккаунт-получить-код, аккаунт-код, аккаунт-google, аккаунт-google-кнопка,
  *   аккаунт-ошибка, аккаунт-почта-вошли, аккаунт-статус, аккаунт-синхронизировать, аккаунт-закят, аккаунт-админка,
  *   аккаунт-скачать, аккаунт-выйти, аккаунт-выйти-везде, аккаунт-удалить, аккаунт-удалить-да, аккаунт-готово.
@@ -662,6 +663,196 @@ function Вход() {
   );
 }
 
+/**
+ * «Ник для списков лидеров» (владелец 29.11.2026: «в списках лидеров — никнейм, только с аккаунтом 16+… без настоящего
+ * имени и почты»): викторина и конкурс приглашений (server/quiz.py, server/nick.py). 3–20 знаков, буквы, цифры, пробел,
+ * «_»; не почта и не телефон; грубые слова не пропускает сервер; можно сменить; модератор может скрыть.
+ * testID: аккаунт-ник, аккаунт-ник-поле, аккаунт-ник-сохранить, аккаунт-ник-сохранён, аккаунт-ник-ошибка, аккаунт-ник-скрыт.
+ */
+const СЛОВАРЬ_НИКА = создатьСловарь({
+  ru: {
+    ник: 'Ник для списков лидеров',
+    подпись: 'Его видят все в списках лидеров викторины и конкурса приглашений. Не пишите имя, почту и телефон.',
+    сохранить: 'Сохранить ник',
+    сохранён: 'Ник сохранён',
+    скрыт: 'Модератор скрыл ваш ник — задайте другой.',
+    nick_len: 'Ник — от 3 до 20 знаков',
+    nick_chars: 'Только буквы, цифры, пробел и «_»',
+    nick_contact: 'Без почты, телефона и ссылок',
+    nick_reserved: 'Такой ник нельзя — выберите другой',
+    nick_bad: 'Такой ник нельзя — выберите другой',
+    nick_taken: 'Этот ник уже занят',
+    ошибка: 'Не получилось — попробуйте ещё раз',
+  },
+  kk: {
+    ник: 'Көшбасшылар тізіміне арналған лақап ат',
+    подпись: 'Оны викторина мен шақыру байқауының көшбасшылар тізімінде бәрі көреді. Атыңызды, поштаңызды, телефоныңызды жазбаңыз.',
+    сохранить: 'Лақап атты сақтау',
+    сохранён: 'Лақап ат сақталды',
+    скрыт: 'Модератор лақап атыңызды жасырды — басқасын қойыңыз.',
+    nick_len: 'Лақап ат — 3-тен 20 таңбаға дейін',
+    nick_chars: 'Тек әріп, сан, бос орын және «_»',
+    nick_contact: 'Поштасыз, телефонсыз және сілтемесіз',
+    nick_reserved: 'Бұл лақап атқа болмайды — басқасын таңдаңыз',
+    nick_bad: 'Бұл лақап атқа болмайды — басқасын таңдаңыз',
+    nick_taken: 'Бұл лақап ат бос емес',
+    ошибка: 'Болмады — қайта көріңіз',
+  },
+  uz: {
+    ник: 'Yetakchilar roʻyxati uchun taxallus',
+    подпись: 'Uni viktorina va taklif tanlovining yetakchilar roʻyxatida hamma koʻradi. Ism, pochta va telefon yozmang.',
+    сохранить: 'Taxallusni saqlash',
+    сохранён: 'Taxallus saqlandi',
+    скрыт: 'Moderator taxallusingizni yashirdi — boshqasini qoʻying.',
+    nick_len: 'Taxallus — 3 dan 20 belgigacha',
+    nick_chars: 'Faqat harf, raqam, boʻshliq va «_»',
+    nick_contact: 'Pochta, telefon va havolasiz',
+    nick_reserved: 'Bunday taxallus mumkin emas — boshqasini tanlang',
+    nick_bad: 'Bunday taxallus mumkin emas — boshqasini tanlang',
+    nick_taken: 'Bu taxallus band',
+    ошибка: 'Boʻlmadi — qayta urinib koʻring',
+  },
+  en: {
+    ник: 'Nickname for leaderboards',
+    подпись: 'Everyone sees it on the quiz and invitation contest leaderboards. Do not use your name, email or phone.',
+    сохранить: 'Save nickname',
+    сохранён: 'Nickname saved',
+    скрыт: 'A moderator hid your nickname — please choose another.',
+    nick_len: 'A nickname is 3 to 20 characters',
+    nick_chars: 'Only letters, digits, space and “_”',
+    nick_contact: 'No email, phone or links',
+    nick_reserved: 'This nickname is not allowed — choose another',
+    nick_bad: 'This nickname is not allowed — choose another',
+    nick_taken: 'This nickname is taken',
+    ошибка: 'Something went wrong — please try again',
+  },
+  ar: {
+    ник: 'الاسم المستعار لقوائم المتصدرين',
+    подпись: 'يراه الجميع في قوائم متصدري المسابقة ومسابقة الدعوات. لا تكتب اسمك أو بريدك أو هاتفك.',
+    сохранить: 'حفظ الاسم المستعار',
+    сохранён: 'تم حفظ الاسم المستعار',
+    скрыт: 'أخفى المشرف اسمك المستعار — اختر اسمًا آخر.',
+    nick_len: 'الاسم المستعار من 3 إلى 20 حرفًا',
+    nick_chars: 'حروف وأرقام ومسافة و«_» فقط',
+    nick_contact: 'دون بريد أو هاتف أو روابط',
+    nick_reserved: 'هذا الاسم غير مسموح — اختر غيره',
+    nick_bad: 'هذا الاسم غير مسموح — اختر غيره',
+    nick_taken: 'هذا الاسم مستخدم',
+    ошибка: 'لم ينجح ذلك — حاول مرة أخرى',
+  },
+  tr: {
+    ник: 'Liderlik tabloları için takma ad',
+    подпись: 'Yarışma ve davet yarışması liderlik tablolarında herkes görür. Adını, e-postanı ve telefonunu yazma.',
+    сохранить: 'Takma adı kaydet',
+    сохранён: 'Takma ad kaydedildi',
+    скрыт: 'Moderatör takma adını gizledi — başka bir ad seç.',
+    nick_len: 'Takma ad 3 ile 20 karakter arasında olmalı',
+    nick_chars: 'Yalnızca harf, rakam, boşluk ve “_”',
+    nick_contact: 'E-posta, telefon ve bağlantı olmadan',
+    nick_reserved: 'Bu takma ada izin yok — başka birini seç',
+    nick_bad: 'Bu takma ada izin yok — başka birini seç',
+    nick_taken: 'Bu takma ad alınmış',
+    ошибка: 'Olmadı — tekrar dene',
+  },
+  id: {
+    ник: 'Nama panggilan untuk papan peringkat',
+    подпись: 'Semua orang melihatnya di papan peringkat kuis dan lomba ajakan. Jangan tulis nama, email, atau nomor telepon.',
+    сохранить: 'Simpan nama panggilan',
+    сохранён: 'Nama panggilan disimpan',
+    скрыт: 'Moderator menyembunyikan nama panggilan Anda — pilih yang lain.',
+    nick_len: 'Nama panggilan 3 sampai 20 karakter',
+    nick_chars: 'Hanya huruf, angka, spasi, dan “_”',
+    nick_contact: 'Tanpa email, telepon, dan tautan',
+    nick_reserved: 'Nama panggilan ini tidak diizinkan — pilih yang lain',
+    nick_bad: 'Nama panggilan ini tidak diizinkan — pilih yang lain',
+    nick_taken: 'Nama panggilan ini sudah dipakai',
+    ошибка: 'Tidak berhasil — coba lagi',
+  },
+  ur: {
+    ник: 'لیڈر بورڈز کے لیے عرفی نام',
+    подпись: 'اسے کوئز اور دعوت کے مقابلے کے لیڈر بورڈز میں سب دیکھتے ہیں۔ اپنا نام، ای میل اور فون نہ لکھیں۔',
+    сохранить: 'عرفی نام محفوظ کریں',
+    сохранён: 'عرفی نام محفوظ ہو گیا',
+    скрыт: 'منتظم نے آپ کا عرفی نام چھپا دیا — کوئی اور رکھیں۔',
+    nick_len: 'عرفی نام 3 سے 20 حروف کا ہو',
+    nick_chars: 'صرف حروف، ہندسے، خالی جگہ اور «_»',
+    nick_contact: 'ای میل، فون اور لنک کے بغیر',
+    nick_reserved: 'یہ عرفی نام نہیں چل سکتا — کوئی اور چنیں',
+    nick_bad: 'یہ عرفی نام نہیں چل سکتا — کوئی اور چنیں',
+    nick_taken: 'یہ عرفی نام پہلے سے لیا ہوا ہے',
+    ошибка: 'کام نہیں بنا — دوبارہ کوشش کریں',
+  },
+}, 'screens/AccountScreen.nick');
+
+type ОшибкаНика = 'nick_len' | 'nick_chars' | 'nick_contact' | 'nick_reserved' | 'nick_bad' | 'nick_taken' | 'ошибка';
+
+function ПолеНика() {
+  const т = useСловарь(СЛОВАРЬ_НИКА);
+  const { цвет, отступ, радиус } = useТема();
+  const [ник, установитьНик] = useState('');
+  const [был, установитьБыл] = useState<string | null>(null);
+  const [скрыт, установитьСкрыт] = useState(false);
+  const [итог, установитьИтог] = useState<'сохранён' | ОшибкаНика | null>(null);
+  const [занято, установитьЗанято] = useState(false);
+  useEffect(() => {
+    let живой = true;
+    void api.запрос<{ ник: string | null; ник_скрыт: boolean }>('game/me').then((о) => {
+      if (!живой || !о.ок) return;
+      установитьБыл(о.данные.ник);
+      установитьНик(о.данные.ник ?? '');
+      установитьСкрыт(о.данные.ник_скрыт);
+    });
+    return () => {
+      живой = false;
+    };
+  }, []);
+  const сохранить = async () => {
+    const н = ник.replace(/\s+/g, ' ').trim();
+    if (н.length < 3 || н.length > 20) return установитьИтог('nick_len');
+    установитьЗанято(true);
+    const о = await api.запрос<{ ник: string }>('game/nick', 'POST', { nick: н });
+    установитьЗанято(false);
+    if (о.ок) {
+      установитьБыл(о.данные.ник);
+      установитьНик(о.данные.ник);
+      установитьСкрыт(false);
+      return установитьИтог('сохранён');
+    }
+    const к = о.код as ОшибкаНика;
+    установитьИтог(['nick_len', 'nick_chars', 'nick_contact', 'nick_reserved', 'nick_bad', 'nick_taken'].includes(к) ? к : 'ошибка');
+  };
+  return (
+    <View style={{ gap: отступ.s, padding: отступ.m, borderRadius: радиус.l, borderWidth: 1, borderColor: цвет.граница, backgroundColor: цвет.поверхность }} testID="аккаунт-ник">
+      <Текст вид="метка" nativeID="аккаунт-ник-метка">{т('ник')}</Текст>
+      <Текст вид="мелкий" цвет={цвет.текстВторой}>{т('подпись')}</Текст>
+      {скрыт ? <Текст вид="мелкий" цвет={цвет.внимание} testID="аккаунт-ник-скрыт">{т('скрыт')}</Текст> : null}
+      <TextInput
+        value={ник}
+        onChangeText={(з) => {
+          установитьНик(з.slice(0, 24));
+          установитьИтог(null);
+        }}
+        maxLength={24}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="off"
+        aria-labelledby="аккаунт-ник-метка"
+        onSubmitEditing={() => void сохранить()}
+        placeholder="Brat_95"
+        placeholderTextColor={цвет.текстВторой}
+        style={{ minHeight: 48, borderWidth: 1, borderColor: цвет.границаЭлемента, borderRadius: радиус.m, paddingHorizontal: отступ.m, color: цвет.текст, fontFamily: ШРИФТ_ИНТЕРФЕЙСА, fontSize: 17, backgroundColor: цвет.фон }}
+        testID="аккаунт-ник-поле"
+      />
+      <Кнопка надпись={т('сохранить')} вид="вторичная" отключена={занято || !ник.trim() || ник.trim() === был} приНажатии={() => void сохранить()} testID="аккаунт-ник-сохранить" />
+      {итог === 'сохранён' ? (
+        <Текст вид="мелкий" цвет={цвет.успех} testID="аккаунт-ник-сохранён" accessibilityLiveRegion="polite">{т('сохранён')}</Текст>
+      ) : итог ? (
+        <Текст вид="мелкий" цвет={цвет.внимание} testID="аккаунт-ник-ошибка" accessibilityLiveRegion="polite">{т(итог)}</Текст>
+      ) : null}
+    </View>
+  );
+}
+
 function Вошли() {
   const т = useСловарь(СЛОВАРЬ);
   const { язык } = useПеревод();
@@ -727,6 +918,8 @@ function Вошли() {
       </Текст>
       <Кнопка надпись={т('синхронизировать')} вид="вторичная" приНажатии={() => void синхронизировать()} отключена={я.статус === 'идёт'} testID="аккаунт-синхронизировать" />
       <СтрокаПереключателя заголовок={т('закят')} подпись={т(я.закят ? 'закятВкл' : 'закятВыкл')} включено={я.закят} приСмене={(в) => void закят(в)} вид="карточка" testID="аккаунт-закят" />
+      {/* Ник для списков лидеров (владелец 29.11.2026: викторина и конкурс приглашений; только аккаунт 16+). */}
+      <ПолеНика />
       {я.роль ? <СтрокаСписка заголовок={т('админка')} подпись={т('админкаПодпись')} значок="настройки" приНажатии={() => void вАдминку()} testID="аккаунт-админка" /> : null}
       <СтрокаСписка заголовок={т('скачать')} значок="вниз" приНажатии={() => void api.скачатьМоиДанные().then((ок) => !ок && установитьОшибку('ош.общая'))} testID="аккаунт-скачать" />
       <СтрокаСписка заголовок={т('выйти')} подпись={т('выйтиПодпись')} значок="назад" приНажатии={() => void выход(false)} testID="аккаунт-выйти" />
