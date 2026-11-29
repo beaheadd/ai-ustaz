@@ -1,5 +1,5 @@
 /**
- * Данные приложения для админки — те же проверенные файлы сборки (/aiustaz/quran, /aiustaz/hadith) и те же проверки,
+ * Данные приложения для админки — те же проверенные файлы сборки (/quran, /hadith — корень aiustaz.pro, 29.11.2026) и те же проверки,
  * что в приложении: загрузчик Корана со сверкой sha256 (app/src/quran/loader.ts), разметка таджвида (mushaf.ts,
  * tajweed.ts), хадисы (hadith/loader.ts). Текст Корана и хадисов админка только показывает (правила 1 и 2 CLAUDE.md).
  * Чтецы — content/audio-sources.json (копия в сборке админки: files/audio-sources.json); зеркало аудио на своём сервере —
@@ -20,7 +20,7 @@ async function получитьФайл(адрес: string) {
   return { ok: о.ok, status: о.status, text: async () => текст, тип: о.headers.get('content-type') };
 }
 
-export const коран = создатьЗагрузчик({ база: '/aiustaz', манифест: МАНИФЕСТ_КОРАНА, получить: получитьФайл, sha256: sha256Hex });
+export const коран = создатьЗагрузчик({ база: '', манифест: МАНИФЕСТ_КОРАНА, получить: получитьФайл, sha256: sha256Hex });
 
 export async function индексСур(): Promise<ИндексСур> {
   const р = await коран.загрузитьИндексСур();

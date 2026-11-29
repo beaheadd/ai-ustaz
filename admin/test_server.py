@@ -2,7 +2,7 @@
 
 Для admin/e2e-admin.mjs (снимки и проверки страниц). Прод-данные не трогает (CLAUDE.md): база создаётся на сервере из
 MUGALIM_TEST_PG и удаляется при выходе. Письма не отправляются: код входа отдаёт GET /__test/code (только здесь).
-Отдаёт: /api/… (stats, admin, content_admin, feedback), /admin/ (server/admin_static), /aiustaz/ (app/dist — файлы Корана и хадисов).
+Отдаёт: /api/… (stats, admin, content_admin, feedback), /admin/ (server/admin_static), / (app/dist — файлы Корана и хадисов, корень).
 Запуск: MUGALIM_TEST_PG=postgresql://postgres@127.0.0.1:55432/postgres python3 admin/test_server.py <порт>
 """
 from __future__ import annotations
@@ -136,7 +136,8 @@ def main() -> None:
         return JSONResponse({'code': коды[-1] if коды else None})
 
     app.mount('/admin', StaticFiles(directory=КОРЕНЬ / 'server' / 'admin_static', html=True), name='admin')
-    app.mount('/aiustaz', StaticFiles(directory=os.environ.get('DIST', КОРЕНЬ / 'app' / 'dist')), name='aiustaz')
+    # Сборка приложения — от корня (aiustaz.pro, 29.11.2026); монтируется последней, после /api/ и /admin.
+    app.mount('/', StaticFiles(directory=os.environ.get('DIST', КОРЕНЬ / 'app' / 'dist')), name='aiustaz')
     uvicorn.run(app, host='127.0.0.1', port=порт, log_level='warning')
 
 

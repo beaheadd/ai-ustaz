@@ -43,9 +43,9 @@ export async function отправить<Т>(путь: string, данные: unk
   );
 }
 
-/** Файл сборки приложения (Коран, таджвид, хадисы): /aiustaz/… — свой домен, без cookie. */
+/** Файл сборки приложения (Коран, таджвид, хадисы): /… от корня aiustaz.pro (29.11.2026; было /aiustaz/…) — свой домен, без cookie. */
 export async function файл(путь: string): Promise<string> {
-  const о = await fetch('/aiustaz/' + путь, { credentials: 'omit' });
+  const о = await fetch('/' + путь, { credentials: 'omit' });
   if (!о.ok) throw new ОшибкаApi(о.status, 'file');
   return о.text();
 }

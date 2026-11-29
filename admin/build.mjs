@@ -10,7 +10,7 @@
  *   index.html, styles.css, tajweed.css (цвета из app/src/quran/tajweed.ts — светлые и ночные), js/…,
  *   files/audio-sources.json (content/audio-sources.json), files/pending-hadith.json (content/hadith/на-проверку-устаза.json),
  *   version.json {commit, built}.
- * Шрифт Корана — тот же файл, что в сборке приложения (/aiustaz/assets/AmiriQuran_400Regular.<md5>.ttf).
+ * Шрифт Корана — тот же файл, что в сборке приложения (/assets/AmiriQuran_400Regular.<md5>.ttf, корень aiustaz.pro).
  * Запуск (из корня mugalim): node admin/build.mjs [папка-выхода]
  */
 import crypto from 'node:crypto';
@@ -73,7 +73,7 @@ fs.writeFileSync(path.join(выход, 'tajweed.css'),
 const шрифт = path.join(корень, 'app', 'node_modules', '@expo-google-fonts', 'amiri-quran', '400Regular', 'AmiriQuran_400Regular.ttf');
 const md5 = crypto.createHash('md5').update(fs.readFileSync(шрифт)).digest('hex');
 const стили = fs.readFileSync(path.join(корень, 'admin', 'styles.css'), 'utf8')
-  .replace('/aiustaz/assets/AmiriQuran_400Regular.ttf', `/aiustaz/assets/AmiriQuran_400Regular.${md5}.ttf`);
+  .replace('/assets/AmiriQuran_400Regular.ttf', `/assets/AmiriQuran_400Regular.${md5}.ttf`);
 fs.writeFileSync(path.join(выход, 'styles.css'), стили);
 
 // 4. Страница, данные, версия.

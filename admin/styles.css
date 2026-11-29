@@ -1,7 +1,7 @@
 /* Админка AI Ustaz — стили (телефон прежде всего; светлая и тёмная тема по системе). Цвета приложения: акцент #0F4C45. */
 @font-face {
   font-family: 'Amiri Quran';
-  src: url('/aiustaz/assets/AmiriQuran_400Regular.ttf') format('truetype');
+  src: url('/assets/AmiriQuran_400Regular.ttf') format('truetype');
   font-display: swap;
 }
 :root {

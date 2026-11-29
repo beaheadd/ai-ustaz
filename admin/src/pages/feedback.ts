@@ -147,7 +147,7 @@ async function карточка(куда: HTMLElement, я: Я, ид: number): Pr
       з.цитата ? h('blockquote', { class: 'цитата', dir: 'auto', 'data-testid': 'ошибка-цитата' }, з.цитата) : h('p', { class: 'тихо' }, 'Без выделения (из меню).'),
       h('h2', null, 'Что не так'),
       h('p', { class: 'текст-сообщения', dir: 'auto', 'data-testid': 'ошибка-текст' }, з.текст)));
-    const адрес = '/aiustaz/' + з.экран;
+    const адрес = '/' + з.экран; // корень aiustaz.pro (29.11.2026)
     тело.appendChild(h('section', { class: 'карта' },
       h('dl', { class: 'свойства' },
         h('dt', null, 'Экран'), h('dd', null, [имяЭкрана(з.экран), имяМеста(з.место)].filter(Boolean).join(' · '), ' ',

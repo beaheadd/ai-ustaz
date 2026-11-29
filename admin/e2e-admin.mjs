@@ -182,7 +182,7 @@ try {
   await стр.locator('li.сообщение-ошибки', { hasText: 'муттасыль' }).locator('a').click();
   await стр.getByTestId('ошибка-текст').waitFor();
   проверить((await стр.getByTestId('ошибка-цитата').innerText()).includes('2 счёта'), 'сообщение: выделенный текст');
-  проверить((await стр.getByTestId('ошибка-открыть').getAttribute('href')) === '/aiustaz/#/quran/sura?n=2&a=255', 'ссылка «Открыть это место в приложении» — /aiustaz/#/quran/sura?n=2&a=255');
+  проверить((await стр.getByTestId('ошибка-открыть').getAttribute('href')) === '/#/quran/sura?n=2&a=255', 'ссылка «Открыть это место в приложении» — /#/quran/sura?n=2&a=255');
   проверить((await стр.getByTestId('ошибка-контакт').innerText()).includes('@kari_test'), 'владелец видит контакт');
   проверить(await стр.getByText('сура 2, аят 255').first().isVisible(), 'место: «сура 2, аят 255»');
   if (снимкиОшибок) await стр.screenshot({ path: path.join(снимкиОшибок, 'feedback-admin-report.png'), fullPage: true });
