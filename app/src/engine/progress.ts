@@ -151,14 +151,34 @@ type ЗначениеПрогресса = {
 
 const КонтекстПрогресса = createContext<ЗначениеПрогресса | null>(null);
 
+/**
+ * Веб: прочитать прогресс сразу (localStorage синхронный) — первый кадр React сразу с главной, без экрана загрузки
+ * между каркасом из index.html и главной (быстрая первая загрузка, владелец 29.11.2026). null — не веб или ошибка
+ * (тогда, как раньше, — асинхронно через AsyncStorage).
+ */
+function прогрессСразу(): Прогресс | null {
+  // Веб — по document (без импорта react-native: модуль остаётся лёгким); нативно localStorage нет.
+  if (typeof document === 'undefined') return null;
+  try {
+    const хранилище = globalThis.localStorage;
+    if (!хранилище) return null;
+    const строка = хранилище.getItem('aiustaz:' + КЛЮЧ);
+    return нормализоватьПрогресс(строка == null ? null : JSON.parse(строка));
+  } catch {
+    return null;
+  }
+}
+
 export function ПоставщикПрогресса({ children }: { children: ReactNode }) {
-  const [прогресс, установить] = useState<Прогресс>(начальныйПрогресс);
-  const [загружен, установитьЗагружен] = useState(false);
-  const загруженСсылка = useRef(false);
+  const [сразу] = useState(прогрессСразу);
+  const [прогресс, установить] = useState<Прогресс>(сразу ?? начальныйПрогресс);
+  const [загружен, установитьЗагружен] = useState(сразу !== null);
+  const загруженСсылка = useRef(сразу !== null);
   // Изменения, пришедшие до чтения хранилища, применяем поверх прочитанного — не теряем ни то, ни другое.
   const очередь = useRef<Array<(п: Прогресс) => Прогресс>>([]);
 
   useEffect(() => {
+    if (загруженСсылка.current) return; // веб: уже прочитан сразу
     let живой = true;
     прочитатьJSON<unknown>(КЛЮЧ, null).then((сырые) => {
       if (!живой) return;

@@ -88,11 +88,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { НАЖАТИЕ_СРАЗУ } from '../components/press';
-import { КарточкаНамаза, ПереключательЯзыка, Текст, Значок, Экран } from '../components';
-import { загрузитьДанные, онбордингПредлагался, отметитьОнбордингПредложен, сводкаПути, useДанные } from '../components/info';
+// Компоненты — из своих файлов, не из components/index.ts и components/info/index.ts: те тянут в главный чанк всё
+// остальное (запись голоса, упражнения, обзор курса…) — быстрая первая загрузка, владелец 29.11.2026.
+import { Значок } from '../components/Icon';
+import { ПереключательЯзыка } from '../components/LanguageSwitch';
+import { Экран } from '../components/Screen';
+import { Текст } from '../components/Text';
+import { КарточкаНамаза } from '../components/prayer/PrayerCard';
+import { сводкаПути } from '../components/info/CourseOverview';
+import { загрузитьДанные, useДанные } from '../components/info/data';
+import { онбордингПредлагался, отметитьОнбордингПредложен } from '../components/info/firstVisit';
 import { КарточкаПродолжить, type ДанныеУрока } from '../components/HomeContinue';
 import { БаннерУстановки } from '../components/InstallHint';
 import { СеткаРазделов } from '../components/HomeDhikr';
+import { useСнимокГлавной } from '../components/HomeShell';
+import { подгрузитьЧанкиЭкранов } from './lazy';
 import { сообщитьОбОшибке } from '../feedback/core';
 import type { КартаКурсаДанные } from '../content/types';
 import { загрузитьУрок, локально, номераУроков } from '../engine/lessonEngine';
@@ -322,6 +332,10 @@ export function Главная(_: ПропсыЭкрана<'главная'>) {
   // выбрал город, язык, проходил уроки или ИИ-предупреждение (старый онбординг) — не беспокоим.
   const первыйВход =
     !прогресс.онбордингПройден && !языкВыбран && !местоВыбрано && Object.keys(прогресс.уроки).length === 0 && !прогресс.предупреждениеПоказано;
+  // Онбординг — ленивым чанком (быстрая первая загрузка, 29.11.2026): нужен — грузим сразу, не дожидаясь простоя.
+  if (первыйВход) void подгрузитьЧанкиЭкранов(['онбординг']);
+  // Снимок главной для мгновенного каркаса при следующем открытии (engine/shell.ts, только веб).
+  useСнимокГлавной();
   // Переход — после текущего кадра эффектов: ПоставщикНавигации пишет стартовую запись истории
   // в своём эффекте, который идёт ПОСЛЕ эффектов экрана; иначе он затёр бы #/onboarding.
   useEffect(() => {

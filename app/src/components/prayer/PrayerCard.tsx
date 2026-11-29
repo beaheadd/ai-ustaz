@@ -1098,8 +1098,10 @@ function ПростаяКарточка({
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', columnGap: 8 }}>
         {аср}
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end', columnGap: 8, flexShrink: 1 }}>
+        {/* Межстрочный 13 — как у метки асра слева: высота арки одна и та же до и после иши (метка не сдвигает ряд, и снимок
+            главной для каркаса до загрузки JS совпадает с ней в любое время — engine/shell.ts, 29.11.2026). */}
         {завтра ? (
-          <Текст вид="мелкий" цвет={цвет.следующийФон} стиль={{ fontSize: 13, lineHeight: 18, fontWeight: '600' }} testID="намаз-завтра">
+          <Текст вид="мелкий" цвет={цвет.следующийФон} стиль={{ fontSize: 13, lineHeight: 13, fontWeight: '600' }} testID="намаз-завтра">
             {т('завтраМалый')}
           </Текст>
         ) : null}

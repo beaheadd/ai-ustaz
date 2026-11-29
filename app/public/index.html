@@ -10,9 +10,15 @@
       коммит в npm-пакете не указан (нет gitHead) — запись в docs/источники-кода.md делает ведущий.
       Изменено: язык из app.json, встроенный SVG-значок вместо favicon.png, фон до загрузки (светлая/тёмная — токен «фон»
       дизайн-системы, app/src/theme/tokens.ts),
-      строка «загружается» в #root до загрузки JS, noscript по-русски и по-казахски, referrer, отступы iPhone-приложения
-      (html.aiustaz-ios, 30.11.2026).
-      CSP добавляет scripts/after-export.mjs (не здесь — мешала бы дев-серверу).
+      noscript по-русски и по-казахски, referrer, отступы iPhone-приложения (html.aiustaz-ios, 30.11.2026).
+      Быстрая первая загрузка (владелец 29.11.2026: «долго грузится, нужно ускорить…»): вместо строки «загружается» в #root —
+      КАРКАС ГЛАВНОЙ (#aiustaz-karkas: шапка, арка дня, плитки, нижнее меню — цвета темы, подписи ru/kk/uz/en) и встроенный
+      скрипт (#aiustaz-karkas-skript): тема (сохранённая или как в телефоне), язык (сохранённый или телефона), класс
+      aiustaz-ios; если есть снимок своей главной (localStorage «aiustaz:karkas.v1», пишет app/src/engine/shell.ts) и он
+      подходит (ширина окна, тема, язык, таблица дней) — кладёт его в #root и обновляет время намаза, отсчёт, вид плиток
+      и дату. Открыт не главный экран (#/…) — только фон. React при монтировании заменяет содержимое #root целиком.
+      Строка «загружается» видна, только если JS не пришёл за 8 с.
+      CSP добавляет scripts/after-export.mjs (не здесь — мешала бы дев-серверу); хэш встроенного скрипта — там же.
     -->
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -37,9 +43,6 @@
         body {
           background: #121715;
         }
-        #aiustaz-zagruzka {
-          color: #b3bfba !important;
-        }
       }
       #root {
         display: flex;
@@ -52,19 +55,212 @@
         box-sizing: border-box;
         padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
       }
-      /* Строка до загрузки JS и шрифта; react-native-web заменит её при монтировании. */
-      #aiustaz-zagruzka {
-        margin: auto;
-        padding: 16px;
-        text-align: center;
-        font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-        color: #4f5f5a;
+      /* ── Каркас главной до загрузки JS (29.11.2026). Цвета — токены app/src/theme/tokens.ts (светлая / тёмная),
+         размеры — как у главной на 390 px (components/Screen, PrayerCard «простая», HomeDhikr, BottomNav). ── */
+      :root {
+        --k-fon: #f5efe2; --k-pov: #fffcf5; --k-gran: #e4d9c4; --k-tekst: #1b2520; --k-vtor: #54605a; --k-akc: #13574a;
+        --k-akc-m: #d5e6dd; --k-g-fon: #11493e; --k-g-tekst: #f6eedc; --k-g-lin: #3d6e62; --k-zoloto: #eacb86; --k-ten: rgba(59, 47, 26, 0.06);
       }
+      :root[data-karkas-tema='dark'] {
+        --k-fon: #121715; --k-pov: #1a211e; --k-gran: #2c3632; --k-tekst: #e6e1d6; --k-vtor: #b3bfba; --k-akc: #7cc7ac;
+        --k-akc-m: #21443a; --k-g-fon: #173129; --k-g-tekst: #efe7d6; --k-g-lin: #355a4f; --k-zoloto: #d9b96f; --k-ten: transparent;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-karkas-tema='light']) {
+          --k-fon: #121715; --k-pov: #1a211e; --k-gran: #2c3632; --k-tekst: #e6e1d6; --k-vtor: #b3bfba; --k-akc: #7cc7ac;
+          --k-akc-m: #21443a; --k-g-fon: #173129; --k-g-tekst: #efe7d6; --k-g-lin: #355a4f; --k-zoloto: #d9b96f; --k-ten: transparent;
+        }
+      }
+      :root[data-karkas-tema] body { background: var(--k-fon); }
+      #aiustaz-karkas {
+        flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--k-fon); color: var(--k-tekst);
+        font: 16px/20px AiUstazInter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        overflow: hidden; -webkit-user-select: none; user-select: none;
+      }
+      #aiustaz-karkas.k-pusto > * { visibility: hidden; }
+      #aiustaz-karkas .k-ekran { flex: 1; min-height: 0; overflow: hidden; }
+      #aiustaz-karkas .k-kol { width: 100%; max-width: 480px; margin: 0 auto; box-sizing: border-box; }
+      #aiustaz-karkas .k-shapka { border-bottom: 1px solid var(--k-gran); }
+      #aiustaz-karkas .k-shapka .k-kol { height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; }
+      #aiustaz-karkas .k-emb { width: 20px; height: 28px; border-radius: 8px 8px 5px 5px; background: var(--k-akc); opacity: 0.85; flex: none; }
+      #aiustaz-karkas .k-imya { font-size: 21px; line-height: 26px; font-weight: 600; margin-right: auto; white-space: nowrap; }
+      #aiustaz-karkas .k-yazyk { color: var(--k-akc); font-weight: 600; font-size: 17px; display: flex; align-items: center; gap: 4px; margin-right: auto; }
+      #aiustaz-karkas .k-yazyk::before, #aiustaz-karkas .k-kompas { content: ''; width: 18px; height: 18px; border: 2px solid var(--k-akc); border-radius: 50%; box-sizing: border-box; }
+      #aiustaz-karkas .k-kompas { width: 24px; height: 24px; margin: 0 8px; flex: none; }
+      #aiustaz-karkas .k-gorod { width: 64px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; }
+      #aiustaz-karkas .k-polosa { display: block; height: 12px; border-radius: 6px; background: var(--k-gran); }
+      #aiustaz-karkas .k-telo { padding: 16px 16px 0; display: flex; flex-direction: column; gap: 16px; }
+      #aiustaz-karkas .k-arka {
+        height: 141px; box-sizing: border-box; border-radius: 22px 22px 18px 18px; background: var(--k-g-fon); color: var(--k-g-tekst);
+        padding: 22px 10px 0; display: flex; flex-direction: column; gap: 4px; box-shadow: inset 0 0 0 1px var(--k-g-lin);
+      }
+      #aiustaz-karkas .k-arka .k-polosa { background: var(--k-g-lin); width: 112px; height: 13px; margin: 0 0 -2px; }
+      #aiustaz-karkas .k-ryad { display: flex; gap: 3px; }
+      #aiustaz-karkas .k-pl {
+        flex: 1; min-width: 0; height: 48px; box-sizing: border-box; border: 1px solid var(--k-g-lin); border-radius: 8px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+        font-size: 12.7px; line-height: 15.6px; font-weight: 600; white-space: nowrap; overflow: hidden;
+      }
+      #aiustaz-karkas .k-pl::after { content: ''; width: 34px; height: 12px; border-radius: 6px; background: var(--k-g-lin); }
+      #aiustaz-karkas .k-sled { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+      #aiustaz-karkas .k-sled::before { content: ''; width: 76px; height: 16px; border-radius: 8px; background: var(--k-g-lin); }
+      #aiustaz-karkas .k-sled::after { content: ''; width: 120px; height: 20px; border-radius: 10px; background: var(--k-g-lin); }
+      #aiustaz-karkas .k-setka { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+      #aiustaz-karkas .k-r, #aiustaz-karkas .k-shir {
+        background: var(--k-pov); border: 1px solid var(--k-gran); border-radius: 22px; box-shadow: 0 1px 3px var(--k-ten); box-sizing: border-box;
+      }
+      #aiustaz-karkas .k-r {
+        min-height: 106px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+        font-weight: 600; font-size: 15px; line-height: 20px; text-align: center; overflow-wrap: anywhere;
+      }
+      #aiustaz-karkas .k-r::before { content: ''; width: 46px; height: 58px; border-radius: 23px 23px 4px 4px; background: var(--k-akc-m); flex: none; }
+      #aiustaz-karkas .k-shir { height: 86px; display: flex; align-items: center; gap: 16px; padding: 0 16px; }
+      #aiustaz-karkas .k-shir::before { content: ''; width: 46px; height: 58px; border-radius: 23px 23px 4px 4px; background: var(--k-akc-m); flex: none; }
+      #aiustaz-karkas .k-shir .k-polosa { width: 45%; height: 16px; }
+      #aiustaz-karkas .k-menyu { flex: none; height: 64px; border-top: 1px solid var(--k-gran); background: var(--k-pov); position: relative; }
+      #aiustaz-karkas .k-menyu .k-kol { height: 100%; display: flex; padding: 0; }
+      #aiustaz-karkas .k-m {
+        flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+        font-size: 13px; line-height: 16px; color: var(--k-vtor); white-space: nowrap; overflow: hidden;
+      }
+      #aiustaz-karkas .k-m::before { content: ''; width: 24px; height: 24px; border-radius: 7px; background: var(--k-gran); }
+      #aiustaz-karkas .k-m.k-tek { color: var(--k-akc); font-weight: 600; }
+      #aiustaz-karkas .k-m.k-tek::before { width: 52px; height: 28px; border-radius: 14px; background: var(--k-akc-m); box-shadow: inset 0 0 0 1px var(--k-akc); }
+      #aiustaz-karkas .k-m.k-ustaz { overflow: visible; justify-content: flex-end; padding-bottom: 7px; }
+      #aiustaz-karkas .k-m.k-ustaz::before { width: 56px; height: 56px; border-radius: 50%; margin-top: -24px; background: var(--k-akc-m); box-shadow: 0 0 0 2px var(--k-akc); }
+      /* Строка «загружается» — только если JS не пришёл за 8 с (сеть оборвалась): иначе каркас выглядел бы «замершим». */
+      #aiustaz-zagruzka {
+        position: fixed; left: 0; right: 0; bottom: 84px; margin: 0; padding: 0 16px; text-align: center; pointer-events: none;
+        font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--k-vtor);
+        opacity: 0; animation: k-pokazat 0s linear 8s forwards;
+      }
+      @keyframes k-pokazat { to { opacity: 1; } }
     </style>
   </head>
 
   <body>
     <noscript>Для AI Ustaz нужен JavaScript. / AI Ustaz үшін JavaScript қажет.</noscript>
-    <div id="root"><p id="aiustaz-zagruzka" role="status">AI Ustaz загружается…<br />AI Ustaz жүктелуде…</p></div>
+    <div id="root">
+      <div id="aiustaz-karkas" aria-hidden="true" inert>
+        <div class="k-ekran">
+          <div class="k-shapka">
+            <div class="k-kol"><i class="k-emb"></i><b class="k-imya">AI Ustaz</b><span class="k-yazyk" data-k="яз"></span><i class="k-kompas"></i><span class="k-gorod"><i class="k-polosa" style="width: 64px"></i><i class="k-polosa" style="width: 50px; height: 10px"></i></span></div>
+          </div>
+          <div class="k-kol k-telo">
+            <div class="k-arka">
+              <i class="k-polosa"></i>
+              <div class="k-ryad"><span class="k-pl" data-n="fajr"></span><span class="k-pl" data-n="sunrise"></span><span class="k-pl" data-n="dhuhr"></span><span class="k-pl" data-n="asr"></span><span class="k-pl" data-n="maghrib"></span><span class="k-pl" data-n="isha"></span></div>
+              <div class="k-sled"></div>
+            </div>
+            <div class="k-setka"><span class="k-r" data-k="зикры"></span><span class="k-r" data-k="дуа"></span><span class="k-r" data-k="коран"></span><span class="k-r" data-k="таджвид"></span><span class="k-r" data-k="намаз"></span><span class="k-r" data-k="хадисы"></span><span class="k-r" data-k="время"></span><span class="k-r" data-k="кибла"></span><span class="k-r" data-k="закят"></span></div>
+            <div class="k-shir"><i class="k-polosa"></i></div>
+            <div class="k-shir"><i class="k-polosa"></i></div>
+          </div>
+        </div>
+        <div class="k-menyu"><div class="k-kol"><span class="k-m k-tek" data-k="м-главная"></span><span class="k-m" data-k="м-коран"></span><span class="k-m k-ustaz">AI Ustaz</span><span class="k-m" data-k="м-хадисы"></span><span class="k-m" data-k="м-ещё"></span></div></div>
+      </div>
+      <p id="aiustaz-zagruzka" role="status">AI Ustaz загружается…<br />AI Ustaz жүктелуде…</p>
+    </div>
+    <script id="aiustaz-karkas-skript">
+(function () {
+  var d = document, h = d.documentElement, корень = d.getElementById('root'), к = d.getElementById('aiustaz-karkas');
+  function взять(ключ) { try { return JSON.parse(localStorage.getItem(ключ) || 'null'); } catch (е) { return null; } }
+  try {
+    var ua = navigator.userAgent || '';
+    if (ua.indexOf('AIUstazIOS/') >= 0) h.classList.add('aiustaz-ios');
+    var ЯЗЫКИ = ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur'];
+    var п = взять('aiustaz:progress.v1') || {}, язык = ЯЗЫКИ.indexOf(п.язык) >= 0 ? п.язык : null;
+    var теги = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; !язык && i < теги.length; i++) {
+      var код = String(теги[i]).toLowerCase().split(/[-_]/)[0];
+      if (код === 'in') код = 'id';
+      if (ЯЗЫКИ.indexOf(код) >= 0) язык = код;
+    }
+    язык = язык || 'ru';
+    h.lang = язык === 'uz' ? 'uz-Latn' : язык;
+    h.dir = язык === 'ar' || язык === 'ur' ? 'rtl' : 'ltr';
+    var т = взять('aiustaz:theme.v1'), режим = т && т.версия === 1 ? т.режим : 'система';
+    var схема = режим === 'тёмная' || (режим !== 'светлая' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    h.setAttribute('data-karkas-tema', схема);
+    // Открыт не главный экран (#/sura, #/ask…) — каркас главной не показываем, только фон темы.
+    var хэш = location.hash;
+    if (хэш && хэш !== '#' && хэш !== '#/') { к.className = 'k-pusto'; return; }
+    var с = взять('aiustaz:karkas.v1'), сейчас = Date.now(), день = -1;
+    if (с && с.в === 1 && с.ширина === window.innerWidth && с.схема === схема && с.язык === язык && typeof с.html === 'string' && с.дни && с.дни.length) {
+      for (i = 0; i < с.дни.length; i++) if (с.дни[i].с <= сейчас) день = i;
+    }
+    if (день >= 0 && день < с.дни.length - 1) {
+      // Снимок своей главной (app/src/engine/shell.ts) — и время намаза на сегодня поверх него.
+      var стиль = d.createElement('style');
+      стиль.id = 'aiustaz-karkas-css';
+      стиль.textContent = с.css || '';
+      d.head.appendChild(стиль);
+      var загрузка = d.getElementById('aiustaz-zagruzka');
+      корень.innerHTML = с.html;
+      if (загрузка) корень.appendChild(загрузка);
+      var верх = корень.firstElementChild;
+      if (верх) { верх.id = 'aiustaz-karkas'; верх.setAttribute('data-karkas', 'снимок'); верх.setAttribute('aria-hidden', 'true'); верх.setAttribute('inert', ''); }
+      var найти = function (id) { return корень.querySelector('[data-k-id="' + id + '"]'); };
+      var ПОРЯДОК = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'], НАМАЗЫ = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+      var сег = с.дни[день], сетка = сег, виды = {}, след, ключ, n;
+      if (сег.т.isha <= сейчас) {
+        сетка = с.дни[день + 1];
+        for (n = 0; n < 6; n++) виды[ПОРЯДОК[n]] = n === 0 ? 'следующий' : 'впереди';
+        след = { к: 'fajr', т: сетка.т.fajr, завтра: true };
+      } else {
+        var фаза = null, текущий = null;
+        for (n = 0; n < 6; n++) if (сег.т[ПОРЯДОК[n]] <= сейчас) фаза = ПОРЯДОК[n];
+        текущий = фаза === 'sunrise' ? null : фаза;
+        for (n = 0; n < 5 && !след; n++) if (сег.т[НАМАЗЫ[n]] > сейчас) след = { к: НАМАЗЫ[n], т: сег.т[НАМАЗЫ[n]] };
+        for (n = 0; n < 6; n++) {
+          ключ = ПОРЯДОК[n];
+          виды[ключ] = ключ === след.к ? 'следующий' : ключ === текущий ? 'сейчас' : сег.т[ключ] <= сейчас ? 'прошёл' : 'впереди';
+        }
+      }
+      for (n = 0; n < 6; n++) {
+        ключ = ПОРЯДОК[n];
+        var вр = найти('намаз-время-' + ключ), блок = найти('намаз-блок-' + ключ), вид = с.виды && с.виды[виды[ключ]];
+        if (вр) вр.textContent = сетка.ч[ключ];
+        if (блок && вид) {
+          блок.style.backgroundColor = вид.фон;
+          блок.style.borderColor = вид.рамка;
+          блок.style.borderWidth = вид.толщина + 'px';
+          var тексты = блок.querySelectorAll('[dir]');
+          for (var j = 0; j < тексты.length; j++) тексты[j].style.color = вид.текст;
+        }
+      }
+      var имя = найти('намаз-следующий-название'), отсчёт = найти('намаз-отсчёт'), завтра = найти('намаз-завтра'), дата = найти('главная-дата');
+      if (имя && с.названия) имя.textContent = с.названия[след.к];
+      if (завтра && !след.завтра) завтра.style.display = 'none';
+      if (дата && сег.дата) дата.textContent = сег.дата;
+      var тик = function () {
+        if (!отсчёт || !отсчёт.isConnected) return;
+        var всего = Math.max(0, Math.ceil((след.т - Date.now()) / 1000));
+        отсчёт.textContent = [Math.floor(всего / 3600), Math.floor((всего % 3600) / 60), всего % 60].map(function (ч) { return (ч < 10 ? '0' : '') + ч; }).join(':');
+        setTimeout(тик, 1000 - (Date.now() % 1000));
+      };
+      тик();
+      верх && верх.setAttribute('data-vremya', '1');
+      return;
+    }
+    // Первый визит (или снимок не подходит): статичный каркас — подписи на языке (ar, tr, id, ur — без подписей).
+    var С = {
+      ru: { яз: 'Рус', зикры: 'Зикры', дуа: 'Дуа', коран: 'Коран', таджвид: 'Таджвид', намаз: 'Учимся намазу', хадисы: 'Хадисы', время: 'Время намаза', кибла: 'Кибла', закят: 'Закят', 'м-главная': 'Главная', 'м-коран': 'Коран', 'м-хадисы': 'Хадисы', 'м-ещё': 'Ещё', fajr: 'Фаджр', sunrise: 'Восход', dhuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша' },
+      kk: { яз: 'Қаз', зикры: 'Зікірлер', дуа: 'Дұғалар', коран: 'Құран', таджвид: 'Тәжуид', намаз: 'Намаз оқып үйрену', хадисы: 'Хадистер', время: 'Намаз уақыты', кибла: 'Құбыла', закят: 'Зекет', 'м-главная': 'Басты', 'м-коран': 'Құран', 'м-хадисы': 'Хадис', 'м-ещё': 'Тағы', fajr: 'Таң', sunrise: 'Күн', dhuhr: 'Бесін', asr: 'Екінті', maghrib: 'Ақшам', isha: 'Құптан' },
+      uz: { яз: 'Oʻz', зикры: 'Zikrlar', дуа: 'Duolar', коран: 'Qurʼon', таджвид: 'Tajvid', намаз: 'Namozni oʻrganish', хадисы: 'Hadislar', время: 'Namoz vaqtlari', кибла: 'Qibla', закят: 'Zakot', 'м-главная': 'Bosh sahifa', 'м-коран': 'Qurʼon', 'м-хадисы': 'Hadislar', 'м-ещё': 'Yana', fajr: 'Bomdod', sunrise: 'Quyosh', dhuhr: 'Peshin', asr: 'Asr', maghrib: 'Shom', isha: 'Xufton' },
+      en: { яз: 'Eng', зикры: 'Dhikr', дуа: 'Duas', коран: 'Quran', таджвид: 'Tajweed', намаз: 'Learn salah', хадисы: 'Hadith', время: 'Prayer times', кибла: 'Qibla', закят: 'Zakat', 'м-главная': 'Home', 'м-коран': 'Quran', 'м-хадисы': 'Hadith', 'м-ещё': 'More', fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
+    }[язык];
+    if (!С) return;
+    var метки = к.querySelectorAll('[data-k],[data-n]');
+    for (i = 0; i < метки.length; i++) {
+      var м = метки[i], слово = С[м.getAttribute('data-k') || м.getAttribute('data-n')];
+      if (слово) м.insertBefore(d.createTextNode(слово), м.firstChild);
+    }
+    if (язык === 'kk') { var з = d.getElementById('aiustaz-zagruzka'); if (з) з.innerHTML = 'AI Ustaz жүктелуде…'; }
+  } catch (е) {
+    // каркас — украшение: ошибка здесь не должна мешать приложению
+  }
+})();
+    </script>
   </body>
 </html>

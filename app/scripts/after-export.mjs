@@ -80,15 +80,33 @@ export const ПОЛИТИКА = [
   "form-action 'none'",
 ].join('; ');
 
+// Встроенный скрипт каркаса главной (public/index.html #aiustaz-karkas-skript; быстрая первая загрузка, владелец
+// 29.11.2026) — единственный встроенный скрипт: разрешён в script-src ТОЛЬКО своим sha256 (не 'unsafe-inline'); любая
+// правка скрипта меняет хэш, и пересборка ставит новый. check-dist (п. 3) сверяет хэш с текстом скрипта.
+export const ID_СКРИПТА_КАРКАСА = 'aiustaz-karkas-skript';
+export function хэшСкриптаКаркаса(htmlСтраницы) {
+  const найдено = [...htmlСтраницы.matchAll(new RegExp(`<script id="${ID_СКРИПТА_КАРКАСА}">([\\s\\S]*?)</script>`, 'g'))];
+  if (найдено.length !== 1) throw new Error(`в index.html должен быть ровно один <script id="${ID_СКРИПТА_КАРКАСА}">, найдено: ${найдено.length}`);
+  return `'sha256-${crypto.createHash('sha256').update(найдено[0][1], 'utf8').digest('base64')}'`;
+}
+/** Политика страницы: ПОЛИТИКА + хэш встроенного скрипта каркаса в script-src. */
+export function политикаСтраницы(htmlСтраницы) {
+  const хэш = хэшСкриптаКаркаса(htmlСтраницы);
+  return ПОЛИТИКА.replace(/(^|; )script-src ([^;]*)/, `$1script-src $2 ${хэш}`);
+}
+
 const html = fs.readFileSync(файл, 'utf8');
-if (html.includes('http-equiv="Content-Security-Policy"')) {
-  console.log('CSP уже есть в', path.relative(корень, файл));
-} else {
-  const мета = `<meta http-equiv="Content-Security-Policy" content="${ПОЛИТИКА}" />`;
-  if (!/<meta charset="utf-8"\s*\/?>/i.test(html)) throw new Error('В index.html нет <meta charset="utf-8"> — шаблон public/index.html изменён?');
-  const новый = html.replace(/(<meta charset="utf-8"\s*\/?>)/i, `$1\n    ${мета}`);
-  fs.writeFileSync(файл, новый);
-  console.log('CSP добавлена в', path.relative(корень, файл));
+{
+  const мета = `<meta http-equiv="Content-Security-Policy" content="${политикаСтраницы(html)}" />`;
+  if (html.includes('http-equiv="Content-Security-Policy"')) {
+    fs.writeFileSync(файл, html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, мета));
+    console.log('CSP обновлена в', path.relative(корень, файл));
+  } else {
+    if (!/<meta charset="utf-8"\s*\/?>/i.test(html)) throw new Error('В index.html нет <meta charset="utf-8"> — шаблон public/index.html изменён?');
+    const новый = html.replace(/(<meta charset="utf-8"\s*\/?>)/i, `$1\n    ${мета}`);
+    fs.writeFileSync(файл, новый);
+    console.log('CSP добавлена в', path.relative(корень, файл));
+  }
 }
 
 export const МЕТКА_ПРОВЕРКИ = 'aiustaz-speech-check';
@@ -121,8 +139,16 @@ export const МЕТКА_ПРЕДЗАГРУЗКИ = 'aiustaz-preload';
   const ресурсы = path.join(папка, 'assets');
   const шрифты = fs.existsSync(ресурсы) ? fs.readdirSync(ресурсы).filter((и) => /^inter-(400|600)\.[0-9a-f]+\.woff2$/.test(и)).sort() : [];
   if (шрифты.length !== 2) throw new Error(`ожидались 2 файла Inter woff2 в dist/assets, найдено: ${шрифты.join(', ') || 'ни одного'}`);
-  const ссылки = шрифты.map((и) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${и}" data-${МЕТКА_ПРЕДЗАГРУЗКИ} />`).join('\n    ');
-  const без = текущий.replace(new RegExp(`\\s*<link rel="preload"[^>]*data-${МЕТКА_ПРЕДЗАГРУЗКИ}[^>]*>`, 'g'), '');
+  // @font-face того же семейства, что регистрирует expo-font (theme/fonts.web.ts), — сразу в странице: каркас главной
+  // (public/index.html) и снимок прошлого раза рисуются Inter до загрузки JS, без смены шрифта при монтировании React.
+  const лицо = (и) => `@font-face{font-family:AiUstazInter;src:url(/assets/${и}) format('woff2');font-weight:${/inter-600/.test(и) ? 600 : 400};font-style:normal;font-display:swap}`;
+  const ссылки = [
+    ...шрифты.map((и) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${и}" data-${МЕТКА_ПРЕДЗАГРУЗКИ} />`),
+    `<style data-${МЕТКА_ПРЕДЗАГРУЗКИ}>${шрифты.map(лицо).join('')}</style>`,
+  ].join('\n    ');
+  const без = текущий
+    .replace(new RegExp(`\\s*<link rel="preload"[^>]*data-${МЕТКА_ПРЕДЗАГРУЗКИ}[^>]*>`, 'g'), '')
+    .replace(new RegExp(`\\s*<style data-${МЕТКА_ПРЕДЗАГРУЗКИ}>[^<]*</style>`, 'g'), '');
   const новый = без.replace(/(<meta name="aiustaz-media-preview"[^>]*>)/i, `$1\n    ${ссылки}`);
   if (!шрифты.every((и) => новый.includes(и))) throw new Error('не удалось поставить preload шрифтов в index.html');
   fs.writeFileSync(файл, новый);

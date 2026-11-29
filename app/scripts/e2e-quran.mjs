@@ -135,7 +135,8 @@ const ТЕСТОВАЯ_ЗАПИСЬ =
 
 async function тестовыйИсточник(контекст, сек = 0.6) {
   const счёт = { чанков: 0, файлов: 0 };
-  await контекст.route(/\/_expo\/static\/js\/web\/index-[0-9a-f]+\.js$/, async (маршрут) => {
+  // Любой чанк: с 29.11.2026 плеер и его источники — не в главном чанке, а в ленивом (screens/lazy.ts, audio/presence.ts).
+  await контекст.route(/\/_expo\/static\/js\/web\/[^/]+\.js$/, async (маршрут) => {
     const ответ = await маршрут.fetch();
     const тело = (await ответ.text()).replace(ЗАПИСЬ_ИСТОЧНИКА, () => {
       счёт.чанков += 1;
@@ -174,7 +175,8 @@ async function звукCdn(контекст, сек = 0.6) {
 const РАЗРЕШЕНИЕ_CDN = /разрешено:!0,дата_разрешения:"2026-11-27"/g;
 async function безРазрешенийCdn(контекст) {
   const счёт = { замен: 0 };
-  await контекст.route(/\/_expo\/static\/js\/web\/index-[0-9a-f]+\.js$/, async (маршрут) => {
+  // Любой чанк: с 29.11.2026 плеер и его источники — не в главном чанке, а в ленивом (screens/lazy.ts, audio/presence.ts).
+  await контекст.route(/\/_expo\/static\/js\/web\/[^/]+\.js$/, async (маршрут) => {
     const ответ = await маршрут.fetch();
     const тело = (await ответ.text()).replace(РАЗРЕШЕНИЕ_CDN, () => {
       счёт.замен += 1;
