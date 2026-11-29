@@ -2,6 +2,9 @@
 
 Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6) + веб-экспорт. Живёт на **batr.kz/aiustaz** как статические файлы. Честный прототип v0: на batr.kz проверки голоса ИИ нет, голоса кари нет, уроки — черновик, входа нет. Проверка голосом (речевой сервис) есть в коде, но выключена по умолчанию и работает только на своём домене — раздел «Проверка голосом».
 
+> **Переезд на корень (владелец 29.11.2026: «Нет, сразу делаем всё правильно!»).** Приложение — в корне **https://aiustaz.pro/** (сборка без `experiments.baseUrl`, пути от «/»; worker `/push-sw.js` в области «/»; `/version.json`; манифест: `scope` «/», `start_url` `/?source=pwa`, `id` прежний `/aiustaz/`). Старые адреса `/aiustaz/…` — 301 на `/…` (nginx aiustaz.pro), batr.kz/aiustaz… — 301 на aiustaz.pro; прежний worker `/aiustaz/` и его push-подписку снимает `снятьСтарыйWorker()` (`src/notify/push.ts`). Тестовый сервер (`scripts/serve-test.mjs`) повторяет aiustaz.pro. Исторические упоминания batr.kz/aiustaz ниже — о прототипе до переезда.
+
+
 Правила проекта — `/home/user/mugalim/CLAUDE.md` (обязательны). Здесь — только то, что нужно, чтобы писать экраны.
 
 ## Структура
@@ -11,7 +14,7 @@ app/
   App.tsx              корень: ПоставщикТемы → шрифты → ПоставщикПрогресса → ПоставщикЯзыка → ПоставщикНавигации → экран
                        + под ним <НижнееМеню> (кроме фокусных экранов: урок, урок 0, онбординг)
   index.ts             точка входа Expo
-  app.json             name «AI Ustaz», slug aiustaz, web.output single, experiments.baseUrl /aiustaz
+  app.json             name «AI Ustaz», slug aiustaz, web.output single, без baseUrl (корень aiustaz.pro, 29.11.2026)
   metro.config.js      watchFolders: ../content; плагин плоских путей ассетов
   public/index.html    шаблон страницы (lang, SVG-значок, фон; без внешних ссылок)
   public/push-sw.js    service worker уведомлений о времени намаза (только push и notificationclick; значки подставляет after-export)
@@ -305,7 +308,7 @@ type Прогресс = { версия: 1; язык: 'ru'|'kk'|'uz'|'en'|null; �
   - **В упражнениях** — «Послушать кари» (`<ПослушатьКари>`), если для текста есть клип: «знакомство» (буква; строка «голос кари появится…» тогда скрыта), «прочитай» (первая строка с клипом), «скажи» и «лестница» (учебный текст), «выбор» — только после ответа (показ или верный вариант), чтобы не подсказывать. Нативно — пока ничего (TODO expo-audio).
 - **Предпросмотр для владельца** (`media/flag.ts`): сборка с `EXPO_PUBLIC_MEDIA_PREVIEW=1` показывает видео и аудио без разрешения с красной плашкой «Предпросмотр: нет разрешения автора — ученики этого не видят». `after-export` ставит метку `<meta name="aiustaz-media-preview" content="on|off">`, `check-dist` не пропускает «on» без `MUGALIM_TARGET=preview`. Переменная нужна и `expo export`, и `after-export` — `npm run build:web` в одном окружении так и делает.
   ```
-  EXPO_PUBLIC_MEDIA_PREVIEW=1 MUGALIM_TARGET=preview npm run build:web && npm run serve:test   # http://127.0.0.1:5390/aiustaz → урок → «Видео»
+  EXPO_PUBLIC_MEDIA_PREVIEW=1 MUGALIM_TARGET=preview npm run build:web && npm run serve:test   # http://127.0.0.1:5390/ → урок → «Видео»
   npm run build:web                                                                            # batr.kz: без флага
   ```
 - **Сеть:** CSP не открывается — `media-src 'self' blob:`, `frame-src 'none'` (проверяет check-dist). Свои файлы лежат в `dist/media/` с хэшем в имени; `.mp4` отбрасывает `.gitignore` batr-world — видео только на своём домене. Ссылки `https://www.youtube.com/watch?v=` — текст в данных (разрешённый префикс check-dist), не запрос.
@@ -406,15 +409,15 @@ type Прогресс = { версия: 1; язык: 'ru'|'kk'|'uz'|'en'|null; �
 
 Решение владельца 19.11.2026: «Сразу нужно сделать ещё TWA приложение для загрузки из сайта и объяснение в APPLE, чтобы добавить на рабочий стол». Ставить — только с aiustaz.pro (там проверка голосом, QML); сборка та же, что batr.kz/aiustaz.
 
-- **PWA.** Значки — `app/public/pwa/<вид>.<md5>.png` (192, 512, maskable 512, monochrome 512, apple-touch-icon 180), рисует `node tools/icons/make-icons.mjs` из эмблемы-фонаря (`design/emblem.ts`, вариант «значок»; без лиц и надписей). `scripts/pwa.mjs` — манифест (`id`/`scope` `/aiustaz/`, `start_url` `/aiustaz/?source=pwa`, standalone, ru, фон `#F7F2E8`, тема `#0F4C45`) и правила имён. `after-export` пишет `dist/pwa/manifest.<md5>.json` и ставит в `<head>` `link rel=manifest`, `apple-touch-icon`, `apple-mobile-web-app-capable/-title/-status-bar-style`, `mobile-web-app-capable`, два `theme-color` (светлая `#F7F2E8`, тёмная `#0C1715`) с `data-aiustaz-pwa`. **Service worker нет** (Chrome ставит и без него; свой SW на batr.kz спорил бы с SW сайта).
+- **PWA.** Значки — `app/public/pwa/<вид>.<md5>.png` (192, 512, maskable 512, monochrome 512, apple-touch-icon 180), рисует `node tools/icons/make-icons.mjs` из эмблемы-фонаря (`design/emblem.ts`, вариант «значок»; без лиц и надписей). `scripts/pwa.mjs` — манифест (`id` `/aiustaz/` — прежний, `scope` `/`, `start_url` `/?source=pwa`, standalone, ru, фон `#F7F2E8`, тема `#0F4C45`) и правила имён. `after-export` пишет `dist/pwa/manifest.<md5>.json` и ставит в `<head>` `link rel=manifest`, `apple-touch-icon`, `apple-mobile-web-app-capable/-title/-status-bar-style`, `mobile-web-app-capable`, два `theme-color` (светлая `#F7F2E8`, тёмная `#0C1715`) с `data-aiustaz-pwa`. **Service worker нет** (Chrome ставит и без него; свой SW на batr.kz спорил бы с SW сайта).
 - **check-dist** — узкое исключение из «никаких растров»: только `pwa/<вид>.<md5>.png` из `pwa.mjs`, ≤ 128 КБ каждый, ≤ 320 КБ вместе, размер картинки = как в имени, md5 = содержимому; манифест валиден и связан с index.html; `privacy.html` — без хэша (постоянный адрес для Google Play). В batr-world нужно `!web/public/aiustaz/pwa/*.png` в `.gitignore` (пока нет — предупреждение; `tools/release-batr.sh` не выложит). Разрешённый адрес в бандле — `https://aiustaz.pro/` (свой домен).
-- `install/platform.ts` — чистые функции без импортов (тест `npm run test:install`): `видХоста` ('свой' | 'batr' | 'другой'), `определитьСреду({ ua, касаний, автономно, источник, реферер, хост })` → `{ ос, браузер, встроенный, версияIOS, установлено, хост }`, `сценарий(среда, естьПредложение)` → `установлено` → `batr` → `встроенный` (Instagram, Facebook, Telegram, WhatsApp, TikTok, LINE, Snapchat, VK, Threads, Android WebView) → Android `кнопка` | `android-меню` → iOS `ios-safari` | `ios-поделиться` (другие браузеры, iOS ≥ 16.4) | `ios-только-safari` → `компьютер`. `АДРЕС_УСТАНОВКИ` = `https://aiustaz.pro/aiustaz/#/install`.
+- `install/platform.ts` — чистые функции без импортов (тест `npm run test:install`): `видХоста` ('свой' | 'batr' | 'другой'), `определитьСреду({ ua, касаний, автономно, источник, реферер, хост })` → `{ ос, браузер, встроенный, версияIOS, установлено, хост }`, `сценарий(среда, естьПредложение)` → `установлено` → `batr` → `встроенный` (Instagram, Facebook, Telegram, WhatsApp, TikTok, LINE, Snapchat, VK, Threads, Android WebView) → Android `кнопка` | `android-меню` → iOS `ios-safari` | `ios-поделиться` (другие браузеры, iOS ≥ 16.4) | `ios-только-safari` → `компьютер`. `АДРЕС_УСТАНОВКИ` = `https://aiustaz.pro/#/install`.
 - `install/browser.ts` — при загрузке модуля ловит `beforeinstallprompt` (preventDefault — без полоски Chrome) и `appinstalled`; `прочитатьСреду()` (display-mode standalone/fullscreen/minimal-ui, `navigator.standalone`, `?source=`, `android-app://`), `предложитьУстановку()` (из нажатия), `скопировать(текст)` (clipboard → execCommand). **На batr.kz убирает `<link rel=manifest>` и `*-web-app-capable`** — Chrome не предложит ставить оттуда. Нативно — «установлено».
 - `install/useInstall.ts` — `useУстановка()` (useSyncExternalStore), `useПодсказкаУстановки()` — строка на главной только на aiustaz.pro, телефоне, не установлено, не скрыта (`aiustaz:install-hint.v1`); экран установки её гасит.
 - Экран `screens/InstallScreen.tsx` (`установка`, раздел «Ещё»): вступление; блок по сценарию — «уже установлено»; batr.kz → «ставьте с aiustaz.pro» + ссылка и «Скопировать ссылку»; встроенный браузер → «⋮/··· → Открыть в браузере» + копирование; Android — «Установить» (системное окно) или шаги ⋮ (Samsung — ≡, Firefox); iPhone Safari — «Поделиться» → «На экран „Домой“» → «Добавить» (значки `поделиться`, `наЭкранДомой`, `галочка`); iOS без Safari; компьютер — «откройте на телефоне» и адрес. iPhone — строка про отдельную память приложения; Android — «Google Play — скоро» без ссылки; про микрофон — разрешение сайта. Первая строка «Ещё» — `ещё-установка`; `components/InstallHint.tsx` — `<ПодсказкаУстановки>` (низ главной). Значки набора: `поделиться`, `наЭкранДомой`, `точкиВертикально`, `копировать`, `телефон`, `установить`.
 - testID: `экран-установка`, `установка-вступление`, `установка-сценарий-<сценарий>`, `установка-установлено`, `установка-batr`, `установка-открыть-сайт`, `установка-встроенный`, `установка-кнопка`, `установка-установить`, `установка-итог`, `установка-android`, `установка-ios`, `установка-шаги`, `установка-шаг-<n>`, `установка-адрес`, `установка-скопировать`, `установка-скопировано`, `установка-компьютер`, `установка-play`, `установка-ios-хранилище`; `главная-установка(-открыть|-скрыть)`, `ещё-установка`.
-- **TWA (Google Play)** — `twa/` в корне: `twa-manifest.json` (Bubblewrap; `pro.aiustaz.app`, host `aiustaz.pro`, start `/aiustaz/?source=twa`, значки и манифест — абсолютные адреса с именами из сборки, Play Billing выключен, уведомления включены, поворот `default`, ярлык «Таджвид»; поле `fingerprints` — ЕДИНСТВЕННОЕ место SHA-256 отпечатков: `after-export` п. 9 пишет из него `dist/twa/assetlinks.json`, nginx aiustaz.pro отдаёт его как `/.well-known/assetlinks.json`), `README.md` (PWABuilder с телефона, Bubblewrap в GitHub Actions — `.github/workflows/android-twa.yml`, Bubblewrap на Windows, ключ — только у владельца, проверка AD_ID, отпечатки), `play/` — витрина, анкеты, политика, графика (`make-graphics.mjs`, растры не в git). Микрофон в TWA — разрешение сайта в Chrome. Политика конфиденциальности — `app/public/privacy.html` → `https://aiustaz.pro/aiustaz/privacy.html`; «как удалить аккаунт» для Play (владелец 29.11.2026) — `app/public/delete-account.html` → `https://aiustaz.pro/aiustaz/delete-account.html`. Первый запуск без сети (копии страницы в SW ещё нет) — встроенная страница «Нет связи» в `push-sw.js` (`НЕТ_СВЯЗИ`).
-- Тесты: `npm run test:install` (userAgent, манифест, значки, twa-manifest = сборка, assetlinks из fingerprints, privacy.html, delete-account.html); `scripts/e2e-install.mjs` (в `e2e.mjs`, `E2E_INSTALL=0` — пропустить; `SHOTS_INSTALL=папка` — снимки 412×800).
+- **TWA (Google Play)** — `twa/` в корне: `twa-manifest.json` (Bubblewrap; `pro.aiustaz.app`, host `aiustaz.pro`, start `/?source=twa` (корень aiustaz.pro, 29.11.2026), значки и манифест — абсолютные адреса с именами из сборки, Play Billing выключен, уведомления включены, поворот `default`, ярлык «Таджвид»; поле `fingerprints` — ЕДИНСТВЕННОЕ место SHA-256 отпечатков: `after-export` п. 9 пишет из него `dist/twa/assetlinks.json`, nginx aiustaz.pro отдаёт его как `/.well-known/assetlinks.json`), `README.md` (PWABuilder с телефона, Bubblewrap в GitHub Actions — `.github/workflows/android-twa.yml`, Bubblewrap на Windows, ключ — только у владельца, проверка AD_ID, отпечатки), `play/` — витрина, анкеты, политика, графика (`make-graphics.mjs`, растры не в git). Микрофон в TWA — разрешение сайта в Chrome. Политика конфиденциальности — `app/public/privacy.html` → `https://aiustaz.pro/privacy.html`; для магазинов (владелец 29.11.2026) — `app/public/account-delete.html` → `https://aiustaz.pro/account-delete.html` (удаление аккаунта) и `app/public/support.html` → `https://aiustaz.pro/support.html` (поддержка). Первый запуск без сети (копии страницы в SW ещё нет) — встроенная страница «Нет связи» в `push-sw.js` (`НЕТ_СВЯЗИ`).
+- Тесты: `npm run test:install` (userAgent, манифест, значки, twa-manifest = сборка, assetlinks из fingerprints, privacy.html, account-delete.html, support.html); `scripts/e2e-install.mjs` (в `e2e.mjs`, `E2E_INSTALL=0` — пропустить; `SHOTS_INSTALL=папка` — снимки 412×800).
 
 ## Уведомления о времени намаза (`#/notifications`, `src/notify/`, `public/push-sw.js`, сервер — `server/`)
 
@@ -429,7 +432,7 @@ type Прогресс = { версия: 1; язык: 'ru'|'kk'|'uz'|'en'|null; �
   `{ at (UTC мс), key, time 'ЧЧ:ММ' (время намаза), before 0|5|10|15|30, next? }`; восход по умолчанию выключен;
   `next` — следующий НАМАЗ (после иши — фаджр завтра). **Координат в данных нет** — на сервер уходит город строкой.
 - **Браузер** (`notify/push.ts`): `включить(данные)` — только из нажатия и после своего пояснения: `Notification.requestPermission`
-  → `serviceWorker.register('/aiustaz/push-sw.js', { scope: '/aiustaz/' })` → `GET /api/push/key` →
+  → `serviceWorker.register('/push-sw.js', { scope: '/' })` → `GET /api/push/key` →
   `pushManager.subscribe({ userVisibleOnly, applicationServerKey })` → `POST /api/push/subscribe { subscription, lang,
   city, items }`; `обновить` — то же без запроса разрешения; `выключить` — отписка, `POST /api/push/unsubscribe`, снятие
   worker; `проверить` — `POST /api/push/test`. Адреса относительные (CSP `connect-src 'self'`), без cookie и Referer.
@@ -461,7 +464,7 @@ type Прогресс = { версия: 1; язык: 'ru'|'kk'|'uz'|'en'|null; �
 приходилось закрывать, заново заходить».
 
 - **Свой коммит** — `<meta name="aiustaz-commit">` в `index.html` (`scripts/after-export.mjs`, п. 8: `MUGALIM_COMMIT` или
-  `git rev-parse HEAD`; нет git — метки нет, полосы нет). **Коммит сайта** — `/aiustaz/version.json` (`tools/release-batr.sh`).
+  `git rev-parse HEAD`; нет git — метки нет, полосы нет). **Коммит сайта** — `/version.json` (`tools/release-batr.sh`).
 - `update/update.ts`: `запуститьПроверку(приНовой)` — запрос `version.json` (`cache: 'no-store'`, без cookie) через 3 с после
   запуска, при возвращении во вкладку (не чаще раза в минуту) и каждые 10 минут, пока вкладка видна; без сети — молчит.
   Только веб, aiustaz.pro и batr.kz (на 127.0.0.1 — флаг `aiustaz:update-test`). На batr.kz worker сайта BATR отдаёт
@@ -539,7 +542,7 @@ npm run test:install   # установка в node: среда по userAgent, 
 npm run test:notify    # уведомления в node: расписание 30 дней (UTC+5, пятница/суббота, восход, «за N мин»), где можно,
                        # push-sw.js в песочнице vm, тексты экрана = server/push.py, лицензии сервера
 npm run test:prayer    # время намаза в node: JS = Python-эталон (фикстура), пояса, состояние дня, отсчёт, места и поиск
-npm run serve:test     # http://127.0.0.1:5390/aiustaz — как на batr.kz (заглушка BATR с редиректом)
+npm run serve:test     # http://127.0.0.1:5390/ — как aiustaz.pro (корень; /aiustaz → 301); (заглушка BATR с редиректом)
 npm run licenses       # после смены зависимостей: src/legal/licenses.json + /licenses/app-web-bundle.txt
 npm run web            # дев-сервер Expo (http://localhost:8081/aiustaz)
 ```

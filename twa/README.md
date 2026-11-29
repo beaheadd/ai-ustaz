@@ -7,10 +7,10 @@
 **Самый лёгкий путь — без Play, прямо с сайта.** Откройте на телефоне `https://aiustaz.pro` → «Ещё» →
 «Установить приложение» (`#/install`):
 - Android, Chrome — кнопка «Установить» (или ⋮ → «Установить приложение»): значок на экране, полный экран без
-  адресной строки (WebAPK по манифесту `aiustaz/pwa/manifest.<md5>.json`);
+  адресной строки (WebAPK по манифесту `/pwa/manifest.<md5>.json`);
 - iPhone, Safari — «Поделиться» (квадрат со стрелкой) → «На экран „Домой“» → «Добавить»;
 - из Instagram, Telegram, WhatsApp, Facebook, TikTok страница подскажет открыть ссылку в Chrome/Safari.
-Ссылку для рассылки: `https://aiustaz.pro/aiustaz/#/install`. Код — `app/src/install/`, `app/src/screens/InstallScreen.tsx`.
+Ссылку для рассылки: `https://aiustaz.pro/#/install`. Код — `app/src/install/`, `app/src/screens/InstallScreen.tsx`.
 
 Ниже — Android-приложение для Google Play (TWA): Chrome открывает сайт `aiustaz.pro` во весь экран. Любая правка
 сайта сразу видна в приложении — переиздавать в Play нужно, только если поменялись значки, название или цвета.
@@ -19,17 +19,17 @@
 | Что | Значение |
 |---|---|
 | Пакет (packageId) | **`pro.aiustaz.app`** — навсегда, сменить после публикации нельзя (домен `aiustaz.pro` задом наперёд) |
-| Сайт | `https://aiustaz.pro/` → `/aiustaz/`; старт приложения — `/aiustaz/?source=twa` |
+| Сайт | `https://aiustaz.pro/` — приложение в корне (владелец 29.11.2026; старые `/aiustaz/…` → 301 на `/…`); старт — `/?source=twa` |
 | Ярлык (долгое нажатие на значок) | «Таджвид» → `#/course` |
 | Ключ подписи | `C:\aiustaz-build\twa\signing.keystore`, alias **`aiustaz`** — только у вас, **НЕ в git**, не в чат |
 | Оплата Google Play | выключена (`playBilling: false`) — приложение бесплатное |
 | Уведомления | **включены** (`enableNotifications: true`, владелец 20.11.2026: уведомления о времени намаза) — Chrome передаёт уведомления сайта aiustaz.pro приложению (раздел «Уведомления о времени намаза» ниже) |
-| Значки | `https://aiustaz.pro/aiustaz/pwa/…png` (рисует `tools/icons/make-icons.mjs`, имена — с md5) |
+| Значки | `https://aiustaz.pro/pwa/…png` (рисует `tools/icons/make-icons.mjs`, имена — с md5) |
 | Микрофон | разрешение **сайта** aiustaz.pro в Chrome: при первой записи Chrome спросит сам. Отозвать — долгое нажатие на значок → «Настройки сайта» (`enableSiteSettingsShortcut`) |
 | Поворот экрана | `orientation: default` — как у PWA (`any`; владелец 28.11.2026: «Экран не поворачивается… Добавь, чтобы поворачивалось») |
 | Целевой API | Bubblewrap 1.28 собирает `targetSdkVersion 36` (Android 16), `minSdkVersion 23`. Требование Play на конец 2026: новые приложения и обновления — API 36 (с 31.08.2026). Если Play при загрузке пишет «целевой уровень API устарел» — собрать свежим Bubblewrap / PWABuilder |
 | Отпечатки ключей (assetlinks) | **одно место** — поле `fingerprints` этого `twa-manifest.json` (раздел «Отпечатки» ниже) |
-| Удаление аккаунта (Play) | в приложении: «Ещё» → «Аккаунт» → «Удалить аккаунт»; ссылка для Play: `https://aiustaz.pro/aiustaz/delete-account.html` |
+| Удаление аккаунта (Play) | в приложении: «Ещё» → «Аккаунт» → «Удалить аккаунт»; ссылка для Play: `https://aiustaz.pro/account-delete.html` |
 
 ---
 
@@ -46,8 +46,9 @@
 Если начали с пути А и хотите дальше собирать путём Б — положите ключ PWABuilder в секреты (Б, шаг 1, вариант 2).
 
 ### А. PWABuilder.com — по шагам
-1. Убедитесь, что сайт выкачен: `https://aiustaz.pro/aiustaz/` открывается, «Ещё» работает.
-2. Откройте **https://www.pwabuilder.com** → в поле адреса: `https://aiustaz.pro/aiustaz/` → **Start**. Отчёт: манифест
+1. Убедитесь, что выкачена сборка с корнем (переезд 29.11.2026): `https://aiustaz.pro/` открывает приложение сразу
+   (адрес не меняется на /aiustaz/), `https://aiustaz.pro/.well-known/assetlinks.json` отдаёт JSON.
+2. Откройте **https://www.pwabuilder.com** → в поле адреса: `https://aiustaz.pro/` → **Start**. Отчёт: манифест
    и service worker найдены (предупреждения про скриншоты и «related applications» — не мешают).
 3. **Package for stores** → **Android** → **Generate Package** → откроются **Options** (вкладки «All Settings»). Заполнить:
    | Поле | Значение |
@@ -56,14 +57,14 @@
    | App name / Short name (launcher) | `AI Ustaz` / `AI Ustaz` |
    | App version / Version code | `1.0.0` / `1` (каждая следующая загрузка — код больше) |
    | Host | `aiustaz.pro` |
-   | Start URL | `/aiustaz/?source=twa` |
+   | Start URL | `/?source=twa` |
    | Theme color / Theme color dark | `#F7F2E8` / `#0C1715` |
    | Background color | `#F7F2E8` |
    | Nav color / Nav color dark | `#F7F2E8` / `#0C1715` (Nav divider — `#E2D9C8` / `#2E423D`) |
    | Splash fade out duration | `300` |
-   | Icon URL | `https://aiustaz.pro/aiustaz/pwa/icon-512.8b67da689b0df8a059a6562f5be4518f.png` |
-   | Maskable icon URL | `https://aiustaz.pro/aiustaz/pwa/icon-maskable-512.d2cc79135fce116d16cef6eb16bc3f01.png` |
-   | Monochrome icon URL | `https://aiustaz.pro/aiustaz/pwa/icon-mono-512.525d816309347a384a949ddfde7490f7.png` |
+   | Icon URL | `https://aiustaz.pro/pwa/icon-512.8b67da689b0df8a059a6562f5be4518f.png` |
+   | Maskable icon URL | `https://aiustaz.pro/pwa/icon-maskable-512.d2cc79135fce116d16cef6eb16bc3f01.png` |
+   | Monochrome icon URL | `https://aiustaz.pro/pwa/icon-mono-512.525d816309347a384a949ddfde7490f7.png` |
    | Manifest URL | как в `webManifestUrl` этого `twa-manifest.json` |
    | Display mode | `Standalone` |
    | Orientation | `Default` |
@@ -114,7 +115,7 @@ Android SDK (build-tools 36.1.0, android-36) и Bubblewrap 1.28, собирае�
 
 ## Шаг 0. Один раз
 - Должна быть выкачена сборка AI Ustaz со значками: откройте в телефоне
-  `https://aiustaz.pro/aiustaz/pwa/icon-512.8b67da689b0df8a059a6562f5be4518f.png` — картинка открывается.
+  `https://aiustaz.pro/pwa/icon-512.8b67da689b0df8a059a6562f5be4518f.png` — картинка открывается.
   (Для batr-world нужно исключение в `.gitignore`: `!web/public/aiustaz/pwa/*.png` — иначе выкатка из GitHub
   потеряет значки.)
 - Node.js на компьютере. Java (JDK 17) и Android SDK Bubblewrap скачает сам.

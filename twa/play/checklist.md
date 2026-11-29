@@ -6,8 +6,8 @@
 > Подписанный AAB делаете **вы** на своём компьютере (`twa/README.md`): ключ подписи только у вас, не в git, не в чат.
 
 ## 0. До Play Console
-- [ ] Выкачена сборка AI Ustaz со значками и политикой: открываются `https://aiustaz.pro/aiustaz/privacy.html` и
-      `https://aiustaz.pro/aiustaz/pwa/icon-512.8b67da689b0df8a059a6562f5be4518f.png`.
+- [ ] Выкачена сборка AI Ustaz со значками и политикой: открываются `https://aiustaz.pro/privacy.html` и
+      `https://aiustaz.pro/pwa/icon-512.8b67da689b0df8a059a6562f5be4518f.png`.
 - [ ] В политике заменены `[оператор]`, `[контакт]`, `[срок]` (агент поправит по вашему ответу).
 - [ ] Собран `app-release-bundle.aab` и пройдена проверка AD_ID (`twa/README.md`, шаги 1–4).
 
@@ -40,14 +40,15 @@ Play Console → **Все приложения → Создать приложе
 2. Скопируйте **SHA-256 «Сертификат ключа подписи приложения»** (ключ Google) и **SHA-256 «Сертификат ключа
    загрузки»** (ваш; он же — `keytool -list`, `twa/README.md` шаг 5).
 3. **Пришлите оба агенту** (это не секрет). Агент положит их в `https://aiustaz.pro/.well-known/assetlinks.json`
-   (шаблон — `twa/assetlinks.template.json`; nginx aiustaz.pro, правка в batr-world).
+   (одно место — поле `fingerprints` в `twa/twa-manifest.json`; README, раздел «Отпечатки»).
 4. Проверка: адрес `https://aiustaz.pro/.well-known/assetlinks.json` открывается, в нём `pro.aiustaz.app` и оба
    отпечатка; переустановите приложение из теста — адресной строки сверху нет.
 
 ## 5. Содержание приложения (Политика → Содержание приложения)
 | Пункт | Что ответить | Файл |
 |---|---|---|
-| Политика конфиденциальности | `https://aiustaz.pro/aiustaz/privacy.html` | — |
+| Политика конфиденциальности | `https://aiustaz.pro/privacy.html` | — |
+| Удаление аккаунта (Безопасность данных → ссылка) | `https://aiustaz.pro/account-delete.html` (в приложении: «Ещё» → «Аккаунт» → «Удалить аккаунт») | — |
 | Доступ к приложению | все функции без ограничений | `app-access.md` |
 | Реклама | нет рекламы | `ads.md` |
 | Возрастной рейтинг | анкета IARC, категория «Образование», всё «Нет» → 3+ | `content-rating.md` |

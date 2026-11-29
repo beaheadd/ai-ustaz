@@ -2,6 +2,34 @@
 
 Читать перед работой, обновлять после крупного куска.
 
+## Переезд на корень aiustaz.pro и Google Play (TWA) — 29.11.2026, ветка claude/ios (клон), НЕ выкачено
+- **Решения владельца 29.11.2026:** «Нам нужно срочно выпустить приложение…» → сначала **Google Play** (iPhone — когда
+  будет доступ к аккаунту); «Нет, сразу делаем всё правильно!» → приложение в **корне https://aiustaz.pro/** (было
+  /aiustaz/), до сборки TWA.
+- **Сборка (mugalim):** без `experiments.baseUrl`; все пути от «/» (after-export, pwa.mjs, check-dist, список офлайн);
+  worker `/push-sw.js`, область «/» (перехватывает только «/», /index.html, свои файлы с хэшем и /aiustaz-audio/…; /api/,
+  /admin/, /.well-known/ — мимо); `/version.json`; манифест: `id` прежний `/aiustaz/` (установленные PWA — то же
+  приложение), `scope` «/», `start_url` `/?source=pwa`. Переезд у тех, у кого уже стоит: `снятьСтарыйWorker()`
+  (`src/notify/push.ts`, зовёт `включитьОфлайн`) снимает регистрации со scope /aiustaz/ и их push-подписку (браузер +
+  POST /api/push/unsubscribe), новую подписку на «/» делает обычная синхронизация; localStorage и кэш скачанных аятов
+  на месте, старую копию страницы убирает activate нового worker'а. Первый запуск без сети — страница «Нет связи».
+- **Страницы для магазинов** (от агента витрины): `/privacy.html` v1.4, `/account-delete.html`, `/support.html`
+  (`[оператор]` — ждёт ответа владельца). Удаление аккаунта в приложении уже было: «Ещё» → «Аккаунт» → «Удалить
+  аккаунт» → POST /api/account/delete.
+- **TWA:** `twa/twa-manifest.json` — startUrl `/?source=twa`, fullScopeUrl `https://aiustaz.pro/`, значки `/pwa/…`,
+  orientation `default`; поле `fingerprints` — ЕДИНСТВЕННОЕ место SHA-256 → `dist/twa/assetlinks.json` →
+  nginx `/.well-known/assetlinks.json`. Сборка AAB: PWABuilder (`twa/README.md`, путь А) или GitHub Actions
+  `.github/workflows/android-twa.yml` (build | keygen; секреты ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+  ANDROID_KEY_PASSWORD, ANDROID_KEY_ALIAS).
+- **batr-world (ветка claude/aiustaz-assetlinks в клоне, патчи — scratchpad patches-bw/):** 1) assetlinks;
+  2) этап 1 — корень aiustaz.pro отдаёт ту же папку сборки, /aiustaz/ — как раньше; batr.kz/aiustaz… → 301 на
+  aiustaz.pro; 3) этап 2 — /aiustaz/… → 301 на /…. **Порядок выкладки:** PR (коммиты 1+2) → выкатка → сборка mugalim с
+  корнем (tools/release-batr.sh) + коммит 3 в одном PR → выкатка. Простоя нет: на этапе 1 работают обе сборки по обоим
+  адресам.
+- **Что дальше:** после первой загрузки AAB — два SHA-256 от владельца → `fingerprints` → выкладка; ссылка на Play в
+  экране «Установить приложение»; пункты меню batr.kz (`web/src/AppMenu.jsx`, `Projects.jsx`, `v2/servisy.js`) ведут на
+  `/aiustaz/index.html` — работают через 301, можно сменить на `https://aiustaz.pro/` (зона batr-world).
+
 ## Где мы (19.11.2026; 20.11.2026 — уведомления о времени намаза, время намаза для всего мира и виды чтения Корана, разделы ниже)
 - **Веб-прототип на проде:** https://batr.kz/aiustaz. Пункт «📖 AI Ustaz» есть в меню batr.kz, его видят все (решение владельца 18.11.2026).
   - Выкатки batr-world: #406 (первая версия, пункт меню), #407 (текст главной), #408 (баннер превью), #412 (материалы урока), #413/#414 (плитка «AI Ustaz» в «Сервисах BATR»: /projects, блок «Сервисы BATR» Профиля, левая колонка; в «Ещё разделах» нет — владелец 19.11.2026 «Только в Сервисы BATR»), #415 (новый дизайн, время намаза на главной, кибла), **#417 — нижнее меню и карточка намаза на полэкрана**.

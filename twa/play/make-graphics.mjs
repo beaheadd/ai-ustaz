@@ -105,7 +105,7 @@ async function снимки(браузер) {
     await контекст.route(САЙТ + '/**', async (маршрут) => {
       const п = decodeURIComponent(new URL(маршрут.request().url()).pathname);
       if (п.startsWith('/api/')) return маршрут.abort();
-      const ф = п.startsWith('/aiustaz/') ? path.resolve(папкаСборки, '.' + п.slice('/aiustaz'.length)) : null;
+      const ф = п.startsWith('/') ? path.resolve(папкаСборки, '.' + (п === '/' ? '/index.html' : п)) : null;
       if (ф && ф.startsWith(папкаСборки + path.sep) && fs.existsSync(ф) && fs.statSync(ф).isFile())
         return маршрут.fulfill({ status: 200, contentType: ТИПЫ[path.extname(ф)] ?? 'application/octet-stream', body: fs.readFileSync(ф) });
       return маршрут.fulfill({ status: 404, body: '' });
@@ -123,7 +123,7 @@ async function снимки(браузер) {
   };
   const открыть = async (стр, хэш, id) => {
     await стр.goto('about:blank'); // новая загрузка: смена одного #хэша не перезагружает страницу (урок спросил бы «Выйти?»)
-    await стр.goto(`${САЙТ}/aiustaz/index.html?source=twa${хэш}`);
+    await стр.goto(`${САЙТ}/index.html?source=twa${хэш}`);
     await э(стр, id).waitFor({ timeout: 20000 });
   };
 
