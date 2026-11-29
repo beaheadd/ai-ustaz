@@ -28,6 +28,7 @@
     "test:account": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-account.mjs",
     "test:trans": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-quran-trans.mjs",
     "test:zakat": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-zakat.mjs",
+    "test:qada": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-qada.mjs",
     "test:i18n": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-i18n.mjs",
     "licenses": "node scripts/gen-licenses.mjs",
     "typecheck": "tsc --noEmit"
