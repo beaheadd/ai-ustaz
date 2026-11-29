@@ -31,6 +31,24 @@
   batr.kz (nginx) и «AI Ustaz server» (миграция 028, база DB-IP) → сборка приложения mugalim (tools/release-batr.sh).
 - **Что дальше:** первые дни «установки» включают тех, кто поставил приложение раньше (первое открытие новой версии);
   города по IP — приблизительно (часто город оператора).
+## iPhone-приложение (App Store) — «оболочка + нативное» (30.11.2026, ветка claude/ios-shell в клоне, НЕ выкачено)
+- **Решение владельца 30.11.2026:** приложение для iPhone = сайт https://aiustaz.pro/ внутри приложения + настоящие
+  функции iPhone (правило 4.2). Оболочка — Capacitor 8.6.2 (MIT), каталог `ios-app/` (проект Xcode в git, SPM),
+  Bundle ID `pro.aiustaz.app`, только iPhone, iOS 15+. Подробно и шаги владельца — `ios-app/README.md`.
+- **Нативное:** уведомления о намазе — ЛОКАЛЬНЫЕ (`@capacitor/local-notifications`, план 64 = 63 ближайших + тихое
+  «обновите», тексты = server/push.py, без сервера и APNs — серверных правок нет); отклик Taptic Engine на счётчике
+  зикров (`haptics`); лист «Поделиться» в «Ещё» (`share`); микрофон и датчики — разрешения WKWebView даёт Capacitor;
+  офлайн — service worker через `WKAppBoundDomains`; чужие ссылки — Safari; фоновое аудио кари.
+- **Веб-часть** (`app/src/native/iosShell.ts`, `notify/local.ts|localPlan.ts|iosTexts.ts`, правки push/support/useNotify,
+  экраны «Уведомления», «Ещё», «Аккаунт», счётчик зикров, «Лицензии», полоса обновления): в приложении нет «Установить
+  приложение», нет «Войти через Google» (правило 4.8 — до решения владельца), обновление сайта — тихое. Тексты iPhone и
+  план — отдельные чанки, только в приложении. Бюджеты check-dist: JS 2350 → 2385, всего 36130 → 36170 (замер в комментариях).
+- **Сборка:** `.github/workflows/ios-build.yml` (workflow_dispatch, macOS, Xcode 26+, подпись через ключ App Store Connect API,
+  altool → TestFlight; секреты APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_KEY_P8, APPLE_TEAM_ID).
+  Проверка без Mac — `ios-app/scripts/check-ios.mjs`; тесты — `test-notify-ios.mjs`, `e2e-ios.mjs` (в `e2e.mjs`, E2E_IOS=0 — пропустить).
+- **Порядок:** выкатить веб-часть → секреты и App ID (README) → Run workflow → TestFlight → проверка на iPhone (чек-лист README).
+- **Не проверено (нужен Mac/iPhone):** компиляция Swift и подпись (`signing=cloud` — архив без подписи + облачная подпись
+  при экспорте; если не пойдёт — `automatic` с iPhone в Devices), реальные уведомления, микрофон, фон аудио, App Review.
 
 ## Харакат на всех дуа — «Хисн аль-муслим» (29.11.2026, ветка claude/dhikr-harakat в клоне, НЕ выкачено)
 - **Владелец 29–30.11.2026 после проверки устазом Харисом:** «На всех наших дуа везде должен быть харакат … это для

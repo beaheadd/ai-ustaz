@@ -1,0 +1,64 @@
+<!doctype html>
+<!--
+  AI Ustaz для iPhone — «Нет связи» (ios-app/capacitor.config.json → server.errorPath; решение владельца 30.11.2026).
+  Показывается, только если сайт https://aiustaz.pro/ не открылся при ПЕРВОМ запуске (дальше страницу и скачанное
+  держит service worker сайта — App-Bound Domains в Info.plist). Кнопка «Повторить» и появление сети — снова на сайт.
+  Язык — по языку iPhone (ru, kk, uz, en, ar, tr, id, ur; kk, uz, ar, tr, id, ur — черновик для редактора-носителя).
+  Без внешних файлов, без сети, без текста Корана.
+-->
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>AI Ustaz</title>
+    <style>
+      :root { --фон: #f5efe2; --текст: #1f2a27; --второй: #4f5f5a; --акцент: #13574a; --на-акценте: #ffffff; }
+      @media (prefers-color-scheme: dark) { :root { --фон: #121715; --текст: #e8ece9; --второй: #b3bfba; --акцент: #5fb39f; --на-акценте: #0c1715; } }
+      html, body { height: 100%; }
+      body {
+        margin: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+        background: var(--фон); color: var(--текст); font: 17px/1.5 -apple-system, system-ui, sans-serif; text-align: center;
+      }
+      h1 { font-size: 26px; line-height: 1.25; margin: 0 0 8px; }
+      p { margin: 0 0 24px; color: var(--второй); max-width: 30em; }
+      button {
+        min-height: 48px; min-width: 160px; padding: 12px 24px; border: 0; border-radius: 14px; font: 600 17px/1.2 -apple-system, system-ui, sans-serif;
+        background: var(--акцент); color: var(--на-акценте);
+      }
+      button:focus-visible { outline: 3px solid var(--акцент); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <h1 id="заголовок">Нет связи</h1>
+    <p id="текст">AI Ustaz открывается с сайта aiustaz.pro. Подключитесь к интернету — после первого запуска уроки и Коран работают и без сети.</p>
+    <button id="повторить" type="button">Повторить</button>
+    <script>
+      (function () {
+        var АДРЕС = 'https://aiustaz.pro/?source=ios';
+        var Т = {
+          ru: ['Нет связи', 'AI Ustaz открывается с сайта aiustaz.pro. Подключитесь к интернету — после первого запуска уроки и Коран работают и без сети.', 'Повторить'],
+          kk: ['Байланыс жоқ', 'AI Ustaz aiustaz.pro сайтынан ашылады. Интернетке қосылыңыз — алғашқы іске қосудан кейін сабақтар мен Құран желісіз де жұмыс істейді.', 'Қайталау'],
+          uz: ['Aloqa yoʻq', 'AI Ustaz aiustaz.pro saytidan ochiladi. Internetga ulaning — birinchi ishga tushirishdan keyin darslar va Qurʼon internetsiz ham ishlaydi.', 'Qayta urinish'],
+          en: ['No connection', 'AI Ustaz opens from aiustaz.pro. Connect to the internet — after the first launch, lessons and the Quran work offline too.', 'Try again'],
+          ar: ['لا يوجد اتصال', 'يُفتح AI Ustaz من موقع aiustaz.pro. اتصل بالإنترنت — بعد التشغيل الأول تعمل الدروس والقرآن دون اتصال أيضًا.', 'إعادة المحاولة'],
+          tr: ['Bağlantı yok', "AI Ustaz, aiustaz.pro sitesinden açılır. İnternete bağlanın — ilk açılıştan sonra dersler ve Kur'an internetsiz de çalışır.", 'Tekrar dene'],
+          id: ['Tidak ada koneksi', "AI Ustaz dibuka dari situs aiustaz.pro. Sambungkan ke internet — setelah pertama kali dibuka, pelajaran dan Al-Qur'an juga berfungsi tanpa internet.", 'Coba lagi'],
+          ur: ['رابطہ نہیں', 'AI Ustaz سائٹ aiustaz.pro سے کھلتا ہے۔ انٹرنیٹ سے جڑیں — پہلی بار کھلنے کے بعد اسباق اور قرآن انٹرنیٹ کے بغیر بھی چلتے ہیں۔', 'دوبارہ کوشش کریں'],
+        };
+        var язык = String((navigator.languages && navigator.languages[0]) || navigator.language || 'ru').slice(0, 2).toLowerCase();
+        var т = Т[язык] || Т.en;
+        document.documentElement.lang = Т[язык] ? язык : 'en';
+        if (язык === 'ar' || язык === 'ur') document.documentElement.dir = 'rtl';
+        document.getElementById('заголовок').textContent = т[0];
+        document.getElementById('текст').textContent = т[1];
+        var кнопка = document.getElementById('повторить');
+        кнопка.textContent = т[2];
+        var открыть = function () { window.location.href = АДРЕС; };
+        кнопка.addEventListener('click', открыть);
+        window.addEventListener('online', открыть);
+      })();
+    </script>
+  </body>
+</html>

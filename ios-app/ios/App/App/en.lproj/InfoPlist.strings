@@ -1,0 +1,4 @@
+/* AI Ustaz — строки разрешений iOS (владелец 30.11.2026). Ключи — Info.plist. */
+"NSMicrophoneUsageDescription" = "The microphone is used only while you record: reading the Quran for the check or a voice question. The recording is not kept after it is processed.";
+"NSLocationWhenInUseUsageDescription" = "AI Ustaz finds the nearest city for prayer times and the qibla direction. Coordinates stay on your iPhone.";
+"NSMotionUsageDescription" = "The compass on the Qibla screen uses the motion sensors of your iPhone.";

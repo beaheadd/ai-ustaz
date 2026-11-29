@@ -1,0 +1,23 @@
+{
+  "appId": "pro.aiustaz.app",
+  "appName": "AI Ustaz",
+  "webDir": "www",
+  "server": {
+    "url": "https://aiustaz.pro/?source=ios",
+    "allowNavigation": ["aiustaz.pro", "www.aiustaz.pro"],
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "limitsNavigationsToAppBoundDomains": true,
+    "appendUserAgent": "AIUstazIOS/1",
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile",
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "presentationOptions": ["banner", "list", "sound"]
+    }
+  }
+}

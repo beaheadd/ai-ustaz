@@ -1,0 +1,4 @@
+/* AI Ustaz — строки разрешений iOS (владелец 30.11.2026). Черновик для редактора-носителя. Ключи — Info.plist. */
+"NSMicrophoneUsageDescription" = "Mikrofon faqat yozib olish paytida kerak: tekshiruv uchun Qurʼon oʻqish yoki ovozli savol. Yozuv tahlildan keyin saqlanmaydi.";
+"NSLocationWhenInUseUsageDescription" = "AI Ustaz namoz vaqti va qibla yoʻnalishi uchun eng yaqin shaharni topadi. Koordinatalar iPhoneʼingizda qoladi.";
+"NSMotionUsageDescription" = "Qibla kompasi iPhone harakat datchiklaridan foydalanadi.";

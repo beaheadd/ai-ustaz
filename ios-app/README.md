@@ -1,0 +1,170 @@
+# AI Ustaz для iPhone (App Store) — «оболочка + нативное»
+
+Решение владельца 30.11.2026: приложение для iPhone — это наш сайт **https://aiustaz.pro/** внутри приложения плюс
+настоящие функции iPhone (чтобы Apple не отклонила по правилу 4.2 «просто сайт» и чтобы всё работало, как в
+Android-приложении). Приложение не переписываем: оболочка — [Capacitor](https://capacitorjs.com) (MIT), каталог `ios-app/`.
+Mac не нужен: сборка, подпись и загрузка в TestFlight — в GitHub Actions на macOS (`.github/workflows/ios-build.yml`).
+
+Bundle ID **`pro.aiustaz.app`** (как у Android), имя **AI Ustaz**, только iPhone, iOS 15+, бесплатно, без рекламы,
+трекинга, ATT, рекламного идентификатора и покупок (CLAUDE.md).
+
+## Как устроено
+
+```
+iPhone ─ AI Ustaz.app (Capacitor 8.6.2, WKWebView)
+          │  открывает https://aiustaz.pro/?source=ios   (capacitor.config.json → server.url)
+          │  userAgent + «AIUstazIOS/1»                    (метка: сайт знает, что он в приложении)
+          │  мост window.Capacitor                         (вставляет оболочка; в веб-бандл @capacitor/core не входит)
+          ├─ LocalNotifications — уведомления о намазе по расписанию на самом телефоне
+          ├─ Haptics            — отклик Taptic Engine на счётчике зикров
+          └─ Share              — системный лист «Поделиться»
+```
+
+- **Сайт тот же**, что в браузере и в Android-приложении: обновления приходят сами, без выпуска в App Store (тихо —
+  при возвращении в приложение после паузы ≥ 10 мин; полосы «Вышло обновление» в приложении нет).
+- **Офлайн и service worker.** WKWebView разрешает service worker только «своим» доменам — `WKAppBoundDomains` в
+  `Info.plist`: `aiustaz.pro`, `www.aiustaz.pro`, `localhost` (страница оболочки «Нет связи»), и
+  `limitsNavigationsToAppBoundDomains = true`. После первого запуска уроки, Коран и скачанное работают без сети, как на
+  Android. Если при самом первом запуске сети нет — `www/offline.html` («Нет связи / Повторить», 8 языков).
+- **Чужие адреса** (YouTube, HadeethEnc, почта…) открываются в Safari: внутри приложения — только aiustaz.pro
+  (`server.allowNavigation`), остальное Capacitor отдаёт системе.
+- **Разрешения.** Микрофон (проверка чтения, вопрос голосом) — системное окно iOS один раз (Capacitor сам разрешает
+  WKWebView запись: `requestMediaCapturePermissionFor → grant`). Датчики движения для компаса киблы — тоже без лишнего
+  окна (`requestDeviceOrientationAndMotionPermission → grant`). Геолокация — `navigator.geolocation` WebKit:
+  окно iOS «При использовании» (строка `NSLocationWhenInUseUsageDescription`). Строки разрешений переведены на 8 языков
+  (`ios/App/App/xx.lproj/InfoPlist.strings`; kk, uz, ar, tr, id, ur — черновик для редактора-носителя).
+- **Заставка** — значок на фоне дизайна A: светлая `#F5EFE2`, тёмная `#0F4C45`; фон до первой отрисовки страницы —
+  `ViewController.swift` (как фон до загрузки в `app/public/index.html`), без белой вспышки.
+- **Вырез и строка состояния**: сайт ставит `<html class="aiustaz-ios">`, отступ `env(safe-area-inset-*)` —
+  `app/public/index.html`; нижнее меню — со своим `safe-area-inset-bottom`.
+- **Фоновое аудио** (`UIBackgroundModes: audio`): чтение Корана кари продолжается при выключенном экране (владелец 19.11.2026).
+
+### Что делает сайт внутри приложения (код в `app/`)
+
+| Где | Что |
+|---|---|
+| `src/native/iosShell.ts` | мост: `мостIOS()` (только `isNativePlatform()` и платформа `ios`), `естьМодуль`, `вызвать`, `слушать`, `отклик`, `поделиться`, класс `aiustaz-ios` |
+| `src/install/platform.ts` | `Среда.оболочка = 'ios'` (метка userAgent, `?source=ios` или мост) → «установлено»: нет баннера и строки «Установить приложение» |
+| `src/notify/local.ts`, `localPlan.ts`, `iosTexts.ts` | уведомления о намазе — локальные (ниже); тексты экрана для iPhone и план грузятся отдельными чанками только в приложении |
+| `src/notify/push.ts`, `support.ts`, `useNotify.ts` | внутри приложения все функции уходят в `local.ts`; Web Push и `/api/push/` не трогаются |
+| `src/screens/NotificationsScreen.tsx` | пояснение, отказ («Настройки» → «Уведомления» → AI Ustaz), итоги, «Что хранится» — для iPhone |
+| `src/screens/MoreScreen.tsx` | без «Установить приложение»; «Поделиться AI Ustaz» → лист iOS |
+| `src/screens/AccountScreen.tsx` | вход почтой + код — как на сайте; **«Войти через Google» скрыт** (правило 4.8 требует тогда «Вход через Apple»; Google к тому же не пускает вход из WKWebView) — до решения владельца |
+| `src/screens/DhikrCounterScreen.tsx` | нажатие — `Haptics.impact(LIGHT)`, конец круга — `notification(SUCCESS)` |
+| `src/update/*` | полосы «Вышло обновление» нет — тихое обновление при возвращении |
+| `src/screens/LicensesScreen.tsx` | раздел «Приложение для iPhone» (`src/legal/ios-licenses.json`) |
+
+### Уведомления о намазе — локальные, без сервера и APNs
+
+Web Push внутри WKWebView не работает, поэтому в приложении расписание ставит сам телефон (`@capacitor/local-notifications`).
+Время считает телефон (как и сейчас, `notify/schedule.ts`), тексты — как у сервера: «Иша · 19:03», текст — город
+(владелец 28.11.2026, «как Sajda»), пятничный зухр — «Джума», кнопки «Время намаза» и «Кибла», без текста Корана.
+**На сервер ничего не уходит** — ни подписки, ни токена, ни расписания; серверных правок (APNs) не нужно, App ID без
+Push Notifications.
+
+Ограничение iOS — не больше **64** запланированных уведомлений у приложения. Поэтому ставим ближайшие 63 (5 намазов —
+≈ 12 суток; с напоминанием заранее — ≈ 6) и одно тихое «Откройте AI Ustaz, чтобы обновить время намаза» в последние
+сутки. Каждый запуск приложения и возвращение в него (не чаще раза в 6 ч) сдвигают окно вперёд.
+
+## Порядок выпуска
+
+1. **Сначала веб-часть** (эта ветка mugalim → сборка → batr-world, как обычно). Без неё приложение покажет старый сайт:
+   «Установите приложение» и Web Push, которые в приложении не работают (риск отказа App Review).
+2. Шаги владельца в Apple (ниже) — один раз.
+3. Сборка в GitHub Actions → TestFlight → проверка на iPhone (список ниже) → отправка на проверку App Review.
+
+## Что сделать владельцу (один раз)
+
+1. **Team ID.** developer.apple.com/account → **Membership details** → Team ID (10 знаков).
+2. **App ID.** developer.apple.com → Certificates, Identifiers & Profiles → **Identifiers** → «+» → App IDs → App →
+   Description `AI Ustaz`, Bundle ID **Explicit** `pro.aiustaz.app`. Capabilities — ничего дополнительно не нужно
+   (Push Notifications **не** включать: уведомления локальные).
+3. **Приложение в App Store Connect.** appstoreconnect.apple.com → Apps → «+» → New App: iOS, имя `AI Ustaz`, основной
+   язык — Russian, Bundle ID `pro.aiustaz.app`, SKU `aiustaz-ios`, доступ — Full Access.
+4. **Ключ App Store Connect API.** App Store Connect → **Users and Access → Integrations → App Store Connect API** →
+   Team Keys → «+» (Generate API Key): имя `GitHub Actions AI Ustaz`, доступ **Admin**. Почему Admin: подпись в облаке
+   (облачный сертификат Apple Distribution) с ролью App Manager падает с «Cloud signing permission error». Скачать
+   `AuthKey_XXXXXXXXXX.p8` (скачивается **один раз**), записать **Key ID** и **Issuer ID** (над таблицей ключей).
+5. **Секреты GitHub.** github.com/beaheadd/ai-ustaz → **Settings → Secrets and variables → Actions → New repository
+   secret**, имена ровно такие:
+
+   | Имя | Значение |
+   |---|---|
+   | `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID (вид `69a6de7…-…`) |
+   | `APP_STORE_CONNECT_KEY_ID` | Key ID (10 знаков) |
+   | `APP_STORE_CONNECT_KEY_P8` | содержимое файла `.p8` целиком, со строками `-----BEGIN PRIVATE KEY-----` и `-----END PRIVATE KEY-----` |
+   | `APPLE_TEAM_ID` | Team ID (10 знаков) |
+
+   Ключ в git и в журнал не попадает: сборка пишет его во временный файл (права 600) и удаляет в конце.
+
+## Сборка и TestFlight
+
+GitHub → **Actions → «iPhone (App Store) — сборка и TestFlight» → Run workflow** (ветка `main`):
+
+- `version` — версия в App Store: `1.0.0`, потом `1.0.1`…; номер сборки — номер запуска, растёт сам;
+- `upload` — загрузить в TestFlight (иначе только `.ipa` в артефакт, 14 дней);
+- `signing` — `cloud` (по умолчанию: архив без подписи, подпись облачным сертификатом при экспорте — не нужен ни Mac, ни
+  iPhone в Devices) или `automatic` (подпись уже при архиве; нужен хотя бы один зарегистрированный iPhone);
+- `runner` — `macos-15` или `macos-26`; берётся самый новый Xcode 26.x (App Store с 28.04.2026 принимает только сборки на
+  iOS 26 SDK — старее сборка остановится с понятной ошибкой).
+
+Шаги: проверка оболочки (`scripts/check-ios.mjs`, Linux) → `npm ci` → `npx cap sync ios` → Swift-пакеты → `xcodebuild
+archive` → `-exportArchive` (method `app-store-connect`) → проверка `.ipa` (Bundle ID, версия, только iPhone, нет ATT и
+SDK рекламы) → `xcrun altool --upload-app`. Через 5–30 минут сборка появится в **App Store Connect → Apps → AI Ustaz →
+TestFlight** (сначала «Processing»). Вопроса о шифровании не будет: `ITSAppUsesNonExemptEncryption = NO`.
+Внутреннее тестирование: TestFlight → Internal Testing → «+» → добавить себя → приложение **TestFlight** на iPhone.
+
+### Если сборка упала
+
+| Сообщение | Что сделать |
+|---|---|
+| «Не заданы секреты: …» | шаг 5 |
+| `Cloud signing permission error` | ключ API с ролью Admin (шаг 4) |
+| `No profiles for 'pro.aiustaz.app'` / `No App ID` | шаг 2 (App ID) и шаг 3 |
+| `Your team has no devices…` | `signing = cloud` (или зарегистрировать iPhone для `automatic`) |
+| экспорт `cloud` не подписал архив | запустить с `signing = automatic` (нужен iPhone в Devices) |
+| «Нужен Xcode 26+» | `runner = macos-26` |
+| `The bundle version must be higher…` | просто запустить ещё раз (номер сборки = номер запуска) |
+| altool: `Unable to authenticate` | Key ID / Issuer ID / `.p8` перепутаны или ключ отозван |
+
+Полные журналы архива и экспорта — артефакт `ios-logs-<номер>` (без секретов).
+
+## Проверить на iPhone (TestFlight) — здесь это не проверить
+
+- [ ] Первый запуск с сетью — сайт открылся, заставка без белой вспышки (светлая и тёмная тема iPhone).
+- [ ] Второй запуск в авиарежиме — главная, урок, Коран открываются (service worker); первый запуск без сети — «Нет связи».
+- [ ] «Ещё»: нет «Установить приложение», есть «Поделиться AI Ustaz» → лист iOS.
+- [ ] Уведомления: включить → окно iOS → «Проверить уведомление» через 5 с (и в открытом приложении — баннером);
+      дождаться времени намаза; нажатие → «Время намаза»; долгое нажатие → кнопки «Время намаза» / «Кибла»;
+      «Настройки» → «Уведомления» → AI Ustaz — приложение в списке; выключить → больше не приходят.
+- [ ] Проверка чтения голосом: окно микрофона iOS один раз, запись идёт, ответ приходит.
+- [ ] Город по геолокации (возможно второе окно WebKit «aiustaz.pro хочет использовать геопозицию» — это норма WKWebView);
+      кибла: «Включить компас» — стрелка двигается.
+- [ ] Счётчик зикров — лёгкий отклик на каждое нажатие, «успех» на конце круга.
+- [ ] Ссылки YouTube, HadeethEnc, почта поддержки — открываются в Safari / Почте, приложение остаётся.
+- [ ] Чтение кари — играет при заблокированном экране.
+- [ ] Мусхаф «Страницами» — поворот в альбомную; вырез не закрывает текст.
+- [ ] «Аккаунт»: вход почтой и кодом; «Войти через Google» нет; «Удалить аккаунт» работает.
+- [ ] Строка состояния: при теме приложения, отличной от темы iPhone, часы видны (фон полосы — по теме iPhone).
+
+## Для App Review (Notes, по-английски — дополнить заметки из анкеты витрины)
+
+```
+AI Ustaz is a native iOS app: the content is our own web app (aiustaz.pro), and the iPhone app adds native features:
+prayer time notifications scheduled on the device (UNUserNotificationCenter, with "Prayer times" and "Qibla" actions),
+haptic feedback on the dhikr counter, the native share sheet, offline mode, microphone for the Quran reading check,
+location and motion sensors for prayer times and the qibla compass. No ads, no tracking, no in-app purchases.
+```
+
+## Разработка
+
+- Проверка без Mac (Linux): `cd ios-app && npm ci && npm run check` — настройки, Info.plist, переводы, проект Xcode,
+  манифест приватности, значок, зависимости, правила CLAUDE.md, секреты в workflow.
+- С Mac: `npm ci && npx cap sync ios && npx cap open ios` (Xcode, схема App).
+- Значок и заставка: `python3 -I scripts/make_assets.py <icon-1024.png>` (Pillow; значок — RGB без альфы).
+- Обновить Capacitor или модуль: точные версии в `package.json` (≥ 2 недель после выхода), `npm install`,
+  `npx cap sync ios`, `licenses/README.md`, `licenses/ios/`, `app/src/legal/ios-licenses.json`, `npm run check`.
+- Новый нативный модуль — только MIT/Apache, без рекламы и аналитики; сайт обязан проверять `естьМодуль()` (старые
+  версии приложения из App Store его не знают).
+- Тесты веб-части: `app/scripts/test-notify-ios.mjs` (план 64, тексты = сервер, мост), `app/scripts/e2e-ios.mjs`
+  (сайт с подменённым мостом в Chromium).

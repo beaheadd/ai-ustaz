@@ -33,6 +33,22 @@
 
 **Android-приложение (TWA, `twa/`, Google Play)** собирает владелец Bubblewrap (`@bubblewrap/cli`, Apache-2.0) на своём компьютере. В APK попадают библиотеки Google `com.google.androidbrowserhelper:androidbrowserhelper` и `androidx.browser` (обе Apache-2.0) — они только открывают сайт aiustaz.pro в Chrome; рекламы и аналитики в них нет, `AD_ID` проверяется перед загрузкой (`twa/README.md`, шаг 4). Сам сайт внутри — тот же веб-бандл (лицензии — на экране «Лицензии»).
 
+**iPhone-приложение (оболочка Capacitor, `ios-app/`, App Store; решение владельца 30.11.2026 «оболочка + нативное»).**
+Внутри — тот же сайт aiustaz.pro в WKWebView и нативные модули. Версии закреплены точно (`ios-app/package.json`,
+`package-lock.json`; Swift-пакет `capacitor-swift-pm` — `exact`). Список виден на экране «Лицензии» (раздел
+«Приложение для iPhone», `app/src/legal/ios-licenses.json`). Полные тексты — `licenses/ios/` (без изменений, источник —
+в первой строке «# …»). В веб-бандл ничего из этого не попадает: сайт пользуется мостом, который вставляет оболочка.
+
+| Пакет | Версия | Лицензия | Зачем |
+|---|---|---|---|
+| @capacitor/ios + capacitor-swift-pm | 8.6.2 | MIT (`licenses/ios/capacitor-MIT.txt`); входящий в него Cordova iOS — Apache-2.0 (`licenses/ios/cordova-Apache-2.0.txt`) | оболочка: WKWebView с aiustaz.pro, мост к нативным модулям |
+| @capacitor/core, @capacitor/cli | 8.6.2 | MIT | `cap sync` при сборке (в приложение не входят) |
+| @capacitor/local-notifications | 8.3.1 | MIT (`licenses/ios/capacitor-plugins-MIT.txt`) | уведомления о намазе по расписанию на самом телефоне (без сервера и APNs) |
+| @capacitor/haptics | 8.0.2 | MIT | тактильный отклик счётчика зикров |
+| @capacitor/share | 8.0.3 | MIT | системный лист «Поделиться» |
+
+Рекламы, аналитики, трекинга, оплаты, ATT и рекламного идентификатора нет — проверяет `ios-app/scripts/check-ios.mjs`.
+
 Копилефта (GPL, AGPL, LGPL, SSPL), некоммерческих лицензий и NPL в бандле нет — генератор это проверяет.
 Аналитики, рекламы и трекеров в зависимостях нет.
 
