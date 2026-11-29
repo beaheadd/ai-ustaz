@@ -25,8 +25,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import { плеер, useПлеер } from '../audio/player';
-import { sha256Hex } from '../engine/lessonEngine';
-import { базаСборки } from './data';
+import { базаСборки, sha256Быстро } from './data';
 import { МАНИФЕСТ_СЛОВ } from './wordsManifest.generated';
 import { создатьЗагрузчикСлов, естьТайминги, словоПоВремени, type ОтрезокСлова, type ТаймингиСуры } from './wordTimings';
 
@@ -87,7 +86,7 @@ async function получить(адрес: string): Promise<string | null> {
     return null;
   }
 }
-const загрузчик = создатьЗагрузчикСлов({ манифест: МАНИФЕСТ_СЛОВ, база: базаСборки(), получить, sha256: async (т) => sha256Hex(т) });
+const загрузчик = создатьЗагрузчикСлов({ манифест: МАНИФЕСТ_СЛОВ, база: базаСборки(), получить, sha256: sha256Быстро });
 export function таймингиСлов(издание: string, сура: number): Promise<ТаймингиСуры | null> {
   return естьТайминги(МАНИФЕСТ_СЛОВ, издание) ? загрузчик.таймингиСуры(издание, сура) : Promise.resolve(null);
 }

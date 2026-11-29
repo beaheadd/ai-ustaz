@@ -259,6 +259,9 @@ function помощники(стр, проблемы, имя, папкаСним
   const экран = async (id, адрес) => {
     await э(id).waitFor({ timeout: 15000 });
     if (адрес) await стр.waitForFunction((а) => location.hash === а, адрес, { timeout: 5000 });
+    // Экран открывается шапкой и заглушкой, содержимое и длинные списки — после кадра (владелец 30.11.2026: «Сайт не
+    // должен зависать вообще»): ждём, пока заглушки нет и списки дорисованы (aria-busy снят).
+    await стр.waitForFunction(() => !document.querySelector('[data-testid="экран-заглушка"], [aria-busy="true"]'), null, { timeout: 15000 });
   };
   const безПроблем = async (что) => {
     const csp = await стр.evaluate(() => window.__csp ?? []);
@@ -381,6 +384,8 @@ export async function коранСквозной(браузер, база, { п�
     await стр.goto(адрес('#/quran'));
     await п.экран('экран-коран', '#/quran');
     await п.э('коран-список').waitFor({ timeout: 10000 });
+    // Список рисуется частями (владелец 30.11.2026: «Сайт не должен зависать вообще») — ждём, пока дорисован (aria-busy снят).
+    await стр.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 15000 });
     const строки = await стр.evaluate(() =>
       [...document.querySelectorAll('[data-testid^="коран-сура-"][data-testid$="-имя"]')].map((е) => ({ id: е.getAttribute('data-testid'), имя: е.textContent })),
     );
@@ -408,6 +413,7 @@ export async function коранСквозной(браузер, база, { п�
       ['Музаммиль', [73], 'без удвоенной буквы (аль-Муззаммиль)'],
     ]) {
       await поиск.fill(запрос);
+      await стр.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 15000 });
       const найдено = await стр.evaluate(() => [...document.querySelectorAll('[data-testid^="коран-сура-"][data-testid$="-имя"]')].map((е) => Number(е.getAttribute('data-testid').split('-')[2])));
       п.проверить(JSON.stringify(найдено) === JSON.stringify(ждём), `поиск «${запрос}» (${что}) → ${найдено.join(', ')}`);
     }

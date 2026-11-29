@@ -944,6 +944,7 @@ export async function главнаяСквозной(браузер, база, {
       п.проверить((await п.хэш()) === хэш, `«${р}» → ${хэш} (${await п.хэш()})`);
       if (р === 'дуа') {
         await п.э('зикры-список').waitFor({ timeout: 20000 });
+        await стр.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 15000 }); // список частями (30.11.2026) — ждём, пока дорисован
         const строк = await стр.locator('[data-testid="зикры-список"] [data-testid^="зикры-строка-"][data-testid$="-название"]').count();
         п.проверить(строк >= 30 && !(await п.есть('зикры-строка-subhanallah')) && (await п.есть('зикры-строка-sayyid-al-istighfar')) && (await п.есть('зикры-строка-mosque-enter')), `«Дуа» — только мольбы: ${строк} (нет «Субханаллах», есть «Сайидуль-истигфар» и «вход в мечеть»)`);
       }

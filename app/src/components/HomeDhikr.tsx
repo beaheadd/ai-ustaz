@@ -26,8 +26,10 @@
  * Без наград и счётчиков, без рейтингов. kk — черновик для редактора-носителя; ar, tr, id, ur — lang-*.json (черновик).
  * testID: главная-разделы, главная-разделы-ряд-<1..3>, главная-раздел-<зикры|дуа|коран|таджвид|намаз|хадисы|время|кибла|закят>,
  *   главная-рисунок-<то же>.
+ * Отклик нажатия сразу — {...НАЖАТИЕ_СРАЗУ} (components/press.ts; владелец 30.11.2026: «Сайт не должен зависать вообще»).
  */
 import { Pressable, View } from 'react-native';
+import { НАЖАТИЕ_СРАЗУ } from './press';
 import { useНавигация } from '../engine/navigation';
 import { ВКЛАДКИ, КОРЕНЬ_ВКЛАДКИ } from '../engine/routes';
 import { создатьСловарь, useСловарь } from '../i18n';
@@ -127,6 +129,7 @@ export function СеткаРазделов() {
           <View key={i} testID={'главная-разделы-ряд-' + (i + 1)} style={{ flexDirection: 'row', columnGap: отступ.s }}>
             {ряд.map((р) => (
               <Pressable
+                {...НАЖАТИЕ_СРАЗУ}
                 key={р.id}
                 accessibilityRole="button"
                 accessibilityLabel={т(р.id)}

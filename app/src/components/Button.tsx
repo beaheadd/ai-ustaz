@@ -11,8 +11,10 @@
  *   эмодзи — только без лиц; растровых картинок нет.
  * - растянуть (по умолчанию true) — на всю ширину колонки.
  * - Высота ≥ 48 px (крупная — 56): удобно пальцем. Нажатие — затемнение, без звука и вибрации.
+ * Отклик нажатия сразу — {...НАЖАТИЕ_СРАЗУ} (components/press.ts; владелец 30.11.2026: «Сайт не должен зависать вообще»).
  */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { НАЖАТИЕ_СРАЗУ } from './press';
 import { useТема } from '../theme';
 import { Значок, этоЗначок } from './Icon';
 import { useЯзыкМягко } from '../i18n';
@@ -66,6 +68,7 @@ export function Кнопка({
   const рамка = вид === 'вторичная' && герой ? цвет.границаЭлемента : 'transparent';
   return (
     <Pressable
+      {...НАЖАТИЕ_СРАЗУ}
       accessibilityRole="button"
       aria-disabled={отключена}
       accessibilityHint={подсказка}

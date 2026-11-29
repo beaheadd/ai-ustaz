@@ -152,6 +152,7 @@ export async function языкиСквозной(браузер, база, { п�
     await п.э('экран-ещё').waitFor({ timeout: 10000 });
     await стр.goto(адрес('#/about'));
     await п.э('кнопка-назад').waitFor({ timeout: 10000 });
+    await стр.waitForFunction(() => !document.querySelector('[data-testid="экран-заглушка"], [aria-busy="true"]'), null, { timeout: 15000 }); // содержимое — после кадра (30.11.2026)
     const назад = await п.рамка('кнопка-назад');
     п.проверить(назад && назад.x + назад.width / 2 > 180, `кнопка «رجوع» — справа (x ${Math.round(назад?.x)})`);
     const отражено = await стр.evaluate(() => getComputedStyle(document.querySelector('[data-testid="кнопка-назад"] svg').parentElement).transform);

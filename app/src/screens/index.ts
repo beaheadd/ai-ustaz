@@ -3,7 +3,7 @@
  * Каждый экран — отдельный файл; компонент получает { параметры } своего маршрута.
  * Новый экран: маршрут в routes.ts → файл здесь → строка в ЭКРАНЫ (typecheck проверит полноту).
  */
-import { lazy, type ComponentType } from 'react';
+import type { ComponentType } from 'react';
 import type { ИмяЭкрана, ПропсыЭкрана } from '../engine/routes';
 import { ОПроекте } from './AboutScreen';
 import { КартаКурса } from './CourseMapScreen';
@@ -30,13 +30,9 @@ import { СчётчикЗикра } from './DhikrCounterScreen';
 import { Махраджи } from './MakharijScreen';
 import { БукваМахраджаЭкран } from './MakharijLetterScreen';
 import { РазделНамаза, УчимсяНамазу } from './NamazLearnScreen';
-
-// Чат AI Ustaz (владелец 27.11.2026) — отдельным чанком: грузится при первом открытии центра меню (App.tsx — Suspense).
-const СпроситьУстаза = lazy(() => import('./AskScreen').then((м) => ({ default: м.СпроситьУстаза })));
-// Закят (владелец 28.11.2026) — тоже отдельным чанком: калькулятор и его словари на 4 языках не утяжеляют главную.
-const Закят = lazy(() => import('./ZakatScreen').then((м) => ({ default: м.Закят })));
-// Вход и прогресс (владелец 28.11.2026) — отдельным чанком вместе с синхронизацией и слиянием (account/).
-const Аккаунт = lazy(() => import('../account/account').then((м) => ({ default: м.Аккаунт })));
+// Чат AI Ustaz, закят, аккаунт — отдельными чанками (владелец 27–28.11.2026); заранее в простое — владелец 30.11.2026
+// («Сайт не должен зависать вообще»): screens/lazy.ts, engine/prefetch.ts.
+import { Аккаунт, Закят, СпроситьУстаза } from './lazy';
 
 export const ЭКРАНЫ: { [K in ИмяЭкрана]: ComponentType<ПропсыЭкрана<K>> } = {
   главная: Главная,

@@ -33,8 +33,10 @@
  *   outline-offset −3 px — у нижнего края окна и у крайних пунктов кольцо не обрезается). Шаблон tablist не берём
  *   (он для панелей внутри страницы). Нативно: tabbar / tab + accessibilityState.selected. Значки декоративные.
  * testID: нижнее-меню, меню-<вкладка> (меню-главная, меню-коран, меню-устаз, меню-хадисы, меню-ещё), круг-устаза.
+ * Отклик нажатия сразу — {...НАЖАТИЕ_СРАЗУ} (components/press.ts; владелец 30.11.2026: «Сайт не должен зависать вообще»).
  */
 import { Platform, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { НАЖАТИЕ_СРАЗУ } from './press';
 import { useНавигация } from '../engine/navigation';
 import { ВКЛАДКИ, КОРЕНЬ_ВКЛАДКИ, ЦЕНТР_МЕНЮ, активнаяВкладка, вХэш, type Вкладка, type Цель } from '../engine/routes';
 import { создатьСловарь, useСловарь } from '../i18n';
@@ -97,6 +99,7 @@ export function НижнееМеню() {
           const центр = в === ЦЕНТР_МЕНЮ;
           return (
             <Pressable
+              {...НАЖАТИЕ_СРАЗУ}
               key={в}
               testID={'меню-' + в}
               {...(ВЕБ

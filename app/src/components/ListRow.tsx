@@ -14,9 +14,11 @@
  * - вид: «карточка» — отдельная плитка с рамкой (по умолчанию), «плоская» — строка в общем списке
  *   (без фона, разделитель снизу).
  * Высота ≥ 56 px. Без лиц и картинок.
+ * Отклик нажатия сразу — {...НАЖАТИЕ_СРАЗУ} (components/press.ts; владелец 30.11.2026: «Сайт не должен зависать вообще»).
  */
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import { НАЖАТИЕ_СРАЗУ } from './press';
 import { useТема } from '../theme';
 import { Значок, этоЗначок } from './Icon';
 import { Текст } from './Text';
@@ -109,6 +111,7 @@ export function СтрокаСписка({
   }
   return (
     <Pressable
+      {...НАЖАТИЕ_СРАЗУ}
       accessibilityRole="button"
       aria-disabled={отключена}
       {...(раскрывашка ? { 'aria-expanded': раскрыт } : null)}

@@ -110,6 +110,9 @@ function помощники(стр, проблемы, имя) {
   const экран = async (id, адрес) => {
     await э(id).waitFor({ timeout: 15000 });
     if (адрес) await стр.waitForFunction((а) => location.hash === а, адрес, { timeout: 5000 });
+    // Экран открывается шапкой и заглушкой, содержимое и длинные списки — после кадра (владелец 30.11.2026: «Сайт не
+    // должен зависать вообще»): ждём, пока заглушки нет и списки дорисованы (aria-busy снят).
+    await стр.waitForFunction(() => !document.querySelector('[data-testid="экран-заглушка"], [aria-busy="true"]'), null, { timeout: 15000 });
   };
   const ждатьТекст = (id, текст) =>
     стр

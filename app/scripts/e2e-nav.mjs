@@ -133,6 +133,9 @@ function помощники(стр, проблемы, имя, папкаСним
   const экран = async (id, адрес) => {
     await э(id).waitFor({ timeout: 15000 });
     if (адрес) await стр.waitForFunction((а) => location.hash === а, адрес, { timeout: 5000 });
+    // Экран открывается шапкой и заглушкой, содержимое и длинные списки — после кадра (владелец 30.11.2026: «Сайт не
+    // должен зависать вообще»): ждём, пока заглушки нет и списки дорисованы (aria-busy снят).
+    await стр.waitForFunction(() => !document.querySelector('[data-testid="экран-заглушка"], [aria-busy="true"]'), null, { timeout: 15000 });
   };
   const безПроблем = async (что) => {
     const csp = await стр.evaluate(() => window.__csp ?? []);
@@ -239,6 +242,7 @@ export async function навигацияСквозной(браузер, баз�
     await п.э('меню-коран').click();
     await п.экран('экран-коран', '#/quran');
     await п.э('коран-список').waitFor({ timeout: 10000 });
+    await стр.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 15000 }); // список частями (30.11.2026) — ждём, пока дорисован
     const сур = await стр.locator('[data-testid^="коран-сура-"][data-testid$="-имя"]').allInnerTexts();
     п.проверить(сур.length === 114 && сур.every((а) => АРАБСКИЙ.test(а)), '«Коран»: список 114 сур (индекс Tanzil, сверен sha256)');
     п.проверить(/Tanzil Uthmani v1\.1/.test(await п.текстЭ('коран-источник')), '«Коран»: строка источника «Tanzil Uthmani v1.1 · сверено по контрольной сумме»');

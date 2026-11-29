@@ -15,9 +15,11 @@
  *   <ХадисыНедоступны состояние /> — «Нет связи» + «Повторить» | «Файл не найден» | «не прошло сверку»
  *   СЛОВАРЬ_ХАДИСОВ — общие строки (kk, uz, en — черновики для редактора-носителя).
  * testID: хадис-строка-<id>, хадисы-нет-связи, хадисы-повторить, хадисы-нет-файла, хадисы-нет-сверки.
+ * Отклик нажатия сразу — {...НАЖАТИЕ_СРАЗУ} (components/press.ts; владелец 30.11.2026: «Сайт не должен зависать вообще»).
  */
 import { memo, useRef, useState, type ComponentRef, type ComponentType } from 'react';
 import { Linking, Platform, Pressable, Text, TextInput, View, type TextProps } from 'react-native';
+import { НАЖАТИЕ_СРАЗУ } from '../../components/press';
 import { Кнопка, Значок, Текст } from '../../components';
 import { useНавигация } from '../../engine/navigation';
 import { вХэш } from '../../engine/routes';
@@ -181,6 +183,7 @@ export const СтрокаХадиса = memo(function СтрокаХадиса({
   return (
     <View {...(ВЕБ ? { role: 'listitem' as const } : {})} style={{ borderBottomWidth: последняя ? 0 : 1, borderBottomColor: цвет.граница }}>
       <Pressable
+        {...НАЖАТИЕ_СРАЗУ}
         accessibilityRole="link"
         accessibilityLabel={`${запись.n}. ${з?.заголовок ?? ''}. ${подпись}`}
         {...(ВЕБ
@@ -253,6 +256,7 @@ export function ПолеПоиска({ значение, изменить, по�
   const поле = useRef<ComponentRef<typeof TextInput>>(null);
   return (
     <Pressable
+      {...НАЖАТИЕ_СРАЗУ}
       onPress={() => поле.current?.focus()}
       accessible={false}
       {...(ВЕБ ? ({ tabIndex: -1 } as object) : null)}

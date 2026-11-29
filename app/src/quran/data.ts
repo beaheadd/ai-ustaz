@@ -18,6 +18,9 @@
  * Нативно (Android/iOS) относительного адреса нет: пока база — EXPO_BASE_URL, запросы не дойдут → «нет связи».
  * TODO: на телефоне — адрес своего домена или файлы в пакете приложения (docs/дизайн/05, «Контракт»).
  * Решение владельца 19.11.2026: «Коран полностью, все аяты…».
+ * Владелец 30.11.2026 («Нажимаешь на Зикры, он зависает… Сайт не должен зависать вообще»): сверка sha256 — sha256Быстро():
+ *   WebCrypto (crypto.subtle, вне основного потока; на 150 КБ зикров чистый JS давал длинную задачу ~100–200 мс на
+ *   медленном телефоне), без WebCrypto (не https) — прежний sha256Hex. Результат тот же — hex в нижнем регистре.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { sha256Hex } from '../engine/lessonEngine';
@@ -60,7 +63,23 @@ async function получить(адрес: string): Promise<ОтветФайл�
   }
 }
 
-const загрузчик = создатьЗагрузчик({ база: базаСборки(), манифест: МАНИФЕСТ_КОРАНА, получить, sha256: sha256Hex });
+/** sha256 строки (UTF-8) в hex: WebCrypto, если есть (https, localhost), иначе чистый JS (sha256Hex). */
+export async function sha256Быстро(текст: string): Promise<string> {
+  const тонко = typeof crypto !== 'undefined' ? crypto.subtle : undefined;
+  if (тонко && typeof TextEncoder === 'function') {
+    try {
+      const байты = new Uint8Array(await тонко.digest('SHA-256', new TextEncoder().encode(текст)));
+      let hex = '';
+      for (let i = 0; i < байты.length; i++) hex += (байты[i] < 16 ? '0' : '') + байты[i].toString(16);
+      return hex;
+    } catch {
+      // ниже — запасной путь
+    }
+  }
+  return sha256Hex(текст);
+}
+
+const загрузчик = создатьЗагрузчик({ база: базаСборки(), манифест: МАНИФЕСТ_КОРАНА, получить, sha256: sha256Быстро });
 
 export const загрузитьИндексСур = загрузчик.загрузитьИндексСур;
 export const загрузитьСуру = загрузчик.загрузитьСуру;

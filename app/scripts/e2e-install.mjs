@@ -131,6 +131,8 @@ export async function установкаСквозной(браузер, баз�
   const вЕщё = async (стр) => {
     await стр.getByTestId('меню-ещё').first().click();
     await ждать(стр, 'экран-ещё');
+    // Содержимое экрана — после первого кадра (владелец 30.11.2026: «Сайт не должен зависать вообще»): ждём без заглушки.
+    await стр.waitForFunction(() => !document.querySelector('[data-testid="экран-заглушка"], [aria-busy="true"]'), null, { timeout: 15000 });
   };
 
   // ── 0. index.html, манифест, значки ──

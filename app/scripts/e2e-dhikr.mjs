@@ -102,6 +102,9 @@ function помощники(стр, проблемы, имя) {
   const экран = async (id, адрес) => {
     await э(id).waitFor({ timeout: 15000 });
     if (адрес) await стр.waitForFunction((а) => location.hash === а, адрес, { timeout: 5000 });
+    // Экран открывается шапкой и заглушкой, содержимое и длинные списки — после кадра (владелец 30.11.2026: «Сайт не
+    // должен зависать вообще»): ждём, пока заглушки нет и списки дорисованы (aria-busy снят).
+    await стр.waitForFunction(() => !document.querySelector('[data-testid="экран-заглушка"], [aria-busy="true"]'), null, { timeout: 15000 });
   };
   const ждатьТекст = (id, текст) =>
     стр.waitForFunction(([id, т]) => document.querySelector(`[data-testid="${id}"]`)?.textContent?.trim() === т, [id, текст], { timeout: 5000 }).then(
@@ -119,7 +122,8 @@ function помощники(стр, проблемы, имя) {
     const лишнее = await стр.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     проверить(лишнее <= 1, `${где}: нет горизонтальной прокрутки (лишние ${лишнее} px)`);
   };
-  const карточек = () => стр.evaluate(() => [...document.querySelectorAll('[data-testid^="зикры-строка-"]')].filter((е) => /^зикры-строка-[a-z0-9-]+$/.test(е.getAttribute('data-testid'))).length);
+  // Список рисуется частями (владелец 30.11.2026: «Сайт не должен зависать вообще») — считаем, когда дорисован (aria-busy снят).
+  const карточек = async () => (await стр.waitForFunction(() => !document.querySelector('[data-testid="зикры-список"][aria-busy="true"]'), null, { timeout: 15000 }), стр.evaluate(() => [...document.querySelectorAll('[data-testid^="зикры-строка-"]')].filter((е) => /^зикры-строка-[a-z0-9-]+$/.test(е.getAttribute('data-testid'))).length));
   return { э, есть, текстЭ, сырой, хэш, проверить, экран, ждатьТекст, безПроблем, безГоризонтальнойПрокрутки, карточек };
 }
 
