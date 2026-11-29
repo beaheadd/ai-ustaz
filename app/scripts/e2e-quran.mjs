@@ -875,6 +875,13 @@ export async function коранСквозной(браузер, база, { п�
     п.проверить(!(await стр.evaluate(() => document.querySelector('[aria-current="true"]'))), 'смена чтеца останавливает прежнее чтение');
     await стр.keyboard.press('Escape');
     await п.э('сура-меню').waitFor({ state: 'detached', timeout: 3000 });
+    // Крестик в листе (владелец 29.11.2026: «кнопка X … чтобы можно было выйти») и крестик на месте значка в шапке.
+    await п.э('сура-вид').click();
+    await п.э('сура-меню').waitFor({ timeout: 3000 });
+    п.проверить((await п.э('сура-вид').getAttribute('aria-label')) === 'Закрыть', 'открыт лист — значок шапки «Закрыть»');
+    await п.э('сура-меню-закрыть').click();
+    await п.э('сура-меню').waitFor({ state: 'detached', timeout: 3000 });
+    п.проверить((await п.э('сура-вид').getAttribute('aria-label')) === 'Вид и размер текста', 'крестик листа закрывает меню вида');
     await слушатьАят(255);
     const айюб = 'https://cdn.islamic.network/quran/audio/128/ar.muhammadayyoub/262.mp3';
     п.проверить(await ждатьCdn(айюб), `снова «Слушать аят» 2:255 → ${айюб}`);
