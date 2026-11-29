@@ -48,7 +48,7 @@
  *     информация сохраняются… пользоваться офлайн»): push-sw.js — единственный файл без хэша кроме
  *     index.html/metadata.json/privacy.html (адрес worker'а должен быть постоянным); обработчики push,
  *     notificationclick, install, activate, fetch, message; Cache API и fetch() — только своих путей (внешних адресов,
- *     importScripts, XMLHttpRequest, indexedDB нет); ≤ 16 КБ; значки — существующие pwa/icon-192 и pwa/icon-mono-512,
+ *     importScripts, XMLHttpRequest, indexedDB нет); ≤ 18 КБ; значки — существующие pwa/icon-192 и pwa/icon-mono-512,
  *     меток __ЗНАЧОК/__ОФЛАЙН нет; адрес списка — существующий offline/files.<хэш>.json, в нём только пути /aiustaz/
  *     существующих файлов с хэшем в имени, оболочка = все файлы _expo/, assets/, pwa/, группы покрывают quran/,
  *     fonts/, dhikr/, makharij/, makharij-index/, hadith/, prayer/, namaz/ целиком; CSP worker-src 'self' (не шире); регистрируют его
@@ -81,6 +81,10 @@
  * 18. Перевод смыслов (владелец 28.11.2026; QuranEnc.com; решение владельца — только en, tr, id, ur, uz, без тафсира) — см. п. 18 ниже: индексы изданий по манифесту
  *     (src/quran/transManifest.generated.ts), 114 сур, sha256 и хэш в имени, других файлов в quran-trans/ нет, HTML-тегов
  *     нет; текста переводов нет в JS-чанках (только fetch); перевода на ru, kk, ar нет.
+ * 19. Google Play (TWA, владелец 29.11.2026): twa/assetlinks.json — одно утверждение handle_all_urls для pro.aiustaz.app,
+ *     отпечатки SHA-256 вида AB:CD:… (пустой список — предупреждение: адресная строка в приложении), других файлов в twa/
+ *     нет; delete-account.html — страница «Как удалить аккаунт» для Play Console: без скриптов, CSP default-src 'none',
+ *     адреса только aiustaz.pro. Оба файла — без хэша в имени (постоянные адреса для Google).
  */
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -88,7 +92,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { ИМЯ_ЗНАЧКА, ИМЯ_МАНИФЕСТА, ПАПКА_PWA, ПРЕДЕЛ_ЗНАЧКА, ПРЕДЕЛ_ЗНАЧКОВ, ЗНАЧКИ_PWA } from './pwa.mjs';
+import { ИМЯ_ЗНАЧКА, ИМЯ_МАНИФЕСТА, ОТПЕЧАТОК_SHA256, ПАКЕТ_ANDROID, ПАПКА_PWA, ПАПКА_TWA, ПРЕДЕЛ_ЗНАЧКА, ПРЕДЕЛ_ЗНАЧКОВ, ФАЙЛ_ASSETLINKS, ЗНАЧКИ_PWA } from './pwa.mjs';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const папка = path.resolve(корень, process.argv[2] ?? 'dist');
@@ -320,7 +324,9 @@ const ПУТЬ_В_BATR = 'web/public/aiustaz/';
 // поворачивалось»): quran/screenRotate.ts (Screen Orientation API), хозяева полноэкранного в quran/pagesFullscreen.ts,
 // components/quran/RotateButton.tsx (кнопка и подсказка iOS, словари ru/kk/uz/en), значок «повернуть». Замер сборками
 // 0827458 и этой ветки (все .js без языковых чанков): 2 389 938 → 2 395 942 байт (+6 004 = 5,9 КБ). 2335 → 2340 КБ.
-const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2340);
+// Ветка ccr-2a2e1f47-0y7nhw на dfa41b9 (баннер ссылки с проверкой голосом и др. после «Повернуть экран») — уже 2341 КБ
+// при бюджете 2340 (замер 29.11.2026 при подготовке Google Play; JS TWA-правка не меняет). 2340 → 2345 КБ.
+const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2345);
 // Один языковой чанк (ur — самый большой: 100 147 байт = 97,8 КБ; арабское письмо — 2 байта на букву). 110 КБ — запас
 // на правки текста; больше — делить словари или ждать решения владельца.
 // Перевод смыслов (владелец 28.11.2026): словари перевода на ar/tr/id/ur — ur 110 797 → 112 836 байт (+2 039;
@@ -396,7 +402,10 @@ const ЧАНК_ЯЗЫКА = /^_expo\/static\/js\/web\/lang-(ar|tr|id|ur)-[0-9a-f
 // байт (+14 092 = 13,8 КБ: JS +12 405, языковые чанки +1 687). Сборка 36105 КБ. 36094 → 36106 КБ.
 // «Повернуть экран» (владелец 28.11.2026): сборки 0827458 и этой ветки — 36 971 076 → 36 978 070 байт (+6 994 = 6,8 КБ:
 // JS +6 004, языковые чанки и список офлайн — остальное). Сборка 36111 КБ. 36106 → 36112 КБ.
-const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36112);
+// Google Play (TWA, владелец 29.11.2026): delete-account.html 13 050 байт (ru/kk/en), twa/assetlinks.json 222, страница
+// «Нет связи» в push-sw.js +1 165: сборки dfa41b9 и этой ветки — 36 978 070 → 36 992 507 байт (+14 437 = 14,1 КБ).
+// Сборка 36126 КБ. 36112 → 36130 КБ.
+const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36130);
 
 const РАСТР = /\.(png|jpe?g|webp|gif|ico|bmp|avif|tiff?)$/i;
 /** Свои видео и аудио партнёров (content/media.json → файл_видео, аудио.файл) — только в media/. */
@@ -409,7 +418,9 @@ const ВСТРАИВАНИЕ = /youtube\.com\/embed|youtube-nocookie\.com|ytimg\
 // постоянным (браузер сверяет его при каждой проверке обновления); кэш SW batr.kz тут не мешает: на batr.kz наш worker
 // не регистрируется, а на aiustaz.pro SW сайта нет и nginx отдаёт /aiustaz/ с no-cache. Что внутри — п. 10 ниже
 // (с 27.11.2026 он же держит приложение без сети: кэширует только свои файлы с хэшем в имени, index.html — сеть, иначе копия).
-const БЕЗ_ХЭША = new Set(['index.html', 'metadata.json', 'privacy.html', 'push-sw.js']);
+// twa/assetlinks.json и delete-account.html (владелец 29.11.2026: «сначала Google Play») — постоянные адреса для Google:
+// nginx aiustaz.pro отдаёт первый как /.well-known/assetlinks.json, второй — ссылка «Удаление аккаунта» в Play Console.
+const БЕЗ_ХЭША = new Set(['index.html', 'metadata.json', 'privacy.html', 'push-sw.js', 'delete-account.html', 'twa/assetlinks.json']);
 const ХЭШ_В_ИМЕНИ = /[.-]([0-9a-f]{20,})\.[a-z0-9]+$/i;
 
 /** Разрешённые URL-строки в коде зависимостей: префикс → почему это не запрос. */
@@ -759,7 +770,8 @@ let строкаSW = 'нет push-sw.js';
   else {
     const текст = fs.readFileSync(путь, 'utf8');
     const код = текст.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-    if (fs.statSync(путь).size > 16 * 1024) ошибка('push-sw.js больше 16 КБ — в нём только уведомления и кэш своих файлов');
+    // 16 → 18 КБ (29.11.2026): встроенная страница «Нет связи» для первого запуска TWA без сети.
+    if (fs.statSync(путь).size > 18 * 1024) ошибка('push-sw.js больше 18 КБ — в нём только уведомления и кэш своих файлов');
     if (/importScripts|XMLHttpRequest|indexedDB|https?:\/\//.test(код)) ошибка('push-sw.js: импорт, XHR, IndexedDB или внешние адреса — нельзя');
     if (/__ЗНАЧОК|__ОФЛАЙН/.test(текст)) ошибка('push-sw.js: не подставлены значки или список офлайн (__ЗНАЧОК__, __ОФЛАЙН__) — запускать сборку через npm run export:web');
     const значки = [...текст.matchAll(/'\/aiustaz\/(pwa\/[^']+\.png)'/g)].map((м) => м[1]);
@@ -1110,6 +1122,40 @@ let строкаПереводов = 'нет quran-trans/';
   }
   if (издания.length) строкаПереводов = `${издания.filter((и) => и.вид === 'переводы').length} переводов (${издания.filter((и) => и.вид === 'переводы').map((и) => и.язык + ' ' + и.ключ).join(', ')}), ${издания.filter((и) => и.вид === 'тафсиры').length} тафсиров (${издания.filter((и) => и.вид === 'тафсиры').map((и) => и.язык + ' ' + и.ключ).join(', ')}), ${нужные.size} файлов, ${кб(байт)} КБ, sha256 сверены`;
 }
+
+// 19. Google Play (TWA, владелец 29.11.2026): twa/assetlinks.json и delete-account.html. См. шапку, п. 19.
+let строкаTwa = 'нет';
+{
+  const отн = `${ПАПКА_TWA}/${ФАЙЛ_ASSETLINKS}`;
+  const абс = path.join(папка, отн);
+  if (!fs.existsSync(абс)) ошибка(`нет ${отн} (scripts/after-export.mjs, п. 9)`);
+  else {
+    try {
+      const а = JSON.parse(fs.readFileSync(абс, 'utf8'));
+      const ц = а?.[0]?.target;
+      if (!Array.isArray(а) || а.length !== 1 || ц?.namespace !== 'android_app' || ц?.package_name !== ПАКЕТ_ANDROID)
+        ошибка(`${отн}: одно утверждение android_app для ${ПАКЕТ_ANDROID}`);
+      else if (JSON.stringify(а[0].relation) !== JSON.stringify(['delegate_permission/common.handle_all_urls'])) ошибка(`${отн}: relation — только handle_all_urls`);
+      else if (!Array.isArray(ц.sha256_cert_fingerprints) || !ц.sha256_cert_fingerprints.every((о) => ОТПЕЧАТОК_SHA256.test(о)))
+        ошибка(`${отн}: отпечатки — SHA-256 вида AB:CD:… (32 пары)`);
+      else строкаTwa = `${отн} для ${ПАКЕТ_ANDROID}, отпечатков ${ц.sha256_cert_fingerprints.length}`;
+      if (!ц?.sha256_cert_fingerprints?.length) предупреждения.push(`${отн}: отпечатков нет — в приложении из Play будет видна адресная строка (twa/README.md, «Отпечатки»)`);
+    } catch (е) {
+      ошибка(`${отн}: не JSON (${е.message})`);
+    }
+  }
+  for (const { отн: о } of файлы) if (о.startsWith(ПАПКА_TWA + '/') && о !== отн) ошибка(`лишний файл в ${ПАПКА_TWA}/: ${о}`);
+  const удаление = path.join(папка, 'delete-account.html');
+  if (!fs.existsSync(удаление)) ошибка('нет delete-account.html (app/public) — ссылка «Удаление аккаунта» для Google Play');
+  else {
+    const html = fs.readFileSync(удаление, 'utf8');
+    if (/<script/i.test(html)) ошибка('delete-account.html: без скриптов');
+    if (!html.includes(`content="default-src 'none'`)) ошибка("delete-account.html: CSP default-src 'none'");
+    const чужие = найтиURL(html).filter((u) => !u.startsWith('https://aiustaz.pro/'));
+    if (чужие.length) ошибка('delete-account.html: только адреса aiustaz.pro: ' + чужие.join(', '));
+  }
+}
+console.log(`Google Play (TWA): ${строкаTwa}`);
 
 console.log(`Зикры (dhikr/): ${строкаЗикров}`);
 console.log(`Учимся намазу (namaz/): ${строкаНамаза}`);

@@ -12,7 +12,8 @@
  *    after-export): «оболочка» (JS, шрифты, значки) кэшируется при установке worker'а; группы данных (коран, зикры,
  *    махраджи, хадисы, намаз) — по сообщению «докачать» со страницы (с ходом загрузки) и по мере открытия.
  *    Кэшируются ТОЛЬКО свои файлы с хэшем в имени (они не меняются) — cache-first; index.html — сеть, при её отсутствии
- *    сохранённая копия. Остальное (api/, media/, аудио кари, privacy.html) — мимо worker'а, как раньше. Ничего не
+ *    сохранённая копия. Копии ещё нет (первый запуск приложения из Google Play без сети) — короткая страница «Нет
+ *    связи» с «Повторить» (НЕТ_СВЯЗИ, владелец 29.11.2026: «сначала Google Play»). Остальное (api/, media/, аудио кари, privacy.html) — мимо worker'а, как раньше. Ничего не
  *    отправляет и не хранит, кроме этих файлов; внешних адресов нет (scripts/check-dist.mjs, п. 10).
  * 3) Скачанное чтение кари (владелец 27.11.2026: «кнопка „Скачать“ по каждому аяту… без интернета слушать»): страница
  *    (src/audio/download.ts) кладёт файлы аятов своего зеркала /aiustaz-audio/… в кэш «aiustaz-аудио-v1»; worker отдаёт
@@ -28,6 +29,10 @@ const АДРЕСА = { prayer: '#/prayer', qibla: '#/qibla', notifications: '#/n
 const КНОПКИ = new Set(['prayer', 'qibla']);
 const ОФЛАЙН = '__ОФЛАЙН__';
 const СТРАНИЦА = ОБЛАСТЬ + 'index.html';
+const НЕТ_СВЯЗИ =
+  '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Ustaz</title>' +
+  '<body style="margin:0;padding:48px 24px;font:17px/1.5 system-ui,sans-serif;background:#F5EFE2;color:#1B2623;text-align:center">' +
+  '<h1 style="font-size:22px">Нет связи</h1><p>Байланыс жоқ · No connection</p><p><a href="/aiustaz/" style="color:#0F4C45">Повторить · Қайталау · Retry</a></p>';
 const КЭШ_ФАЙЛОВ = 'aiustaz-файлы-v1';
 const КЭШ_СТРАНИЦЫ = 'aiustaz-страница-v1';
 const С_ХЭШЕМ = /^\/aiustaz\/(?:_expo|assets|pwa|quran|quran-words|quran-trans|fonts|hadith|dhikr|makharij|makharij-index|prayer|offline)\/[^?#]*[.-][0-9a-f]{16,}\.[a-z0-9]+$/i;
@@ -170,6 +175,8 @@ async function страница(запрос) {
   } catch (ошибка) {
     const сохранённая = await кэш.match(СТРАНИЦА);
     if (сохранённая) return сохранённая;
+    // Первый запуск без сети (копии ещё нет): своя страница «Нет связи» вместо ошибки браузера (TWA, 29.11.2026).
+    if (запрос.mode === 'navigate') return new Response(НЕТ_СВЯЗИ, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
     throw ошибка;
   }
 }

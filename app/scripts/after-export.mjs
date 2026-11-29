@@ -39,6 +39,10 @@
  * пути media/…); чтение Корана — аудио AlQuran Cloud (владелец 27.11.2026, условия: учебное использование, стриминг)
  * и своя запись; YouTube не встраивается (frame-src 'none'), а открывается ссылкой во внешнем приложении.
  *
+ * 9) Android-приложение из Google Play (TWA, владелец 29.11.2026: «сначала Google Play»): dist/twa/assetlinks.json —
+ *    Digital Asset Links для pro.aiustaz.app из поля fingerprints файла twa/twa-manifest.json (scripts/pwa.mjs
+ *    построитьAssetLinks; неверный отпечаток — сборка падает). nginx aiustaz.pro отдаёт его как /.well-known/assetlinks.json.
+ *
  * Контракт: node scripts/after-export.mjs [папка-сборки=dist]; повторный запуск ничего не меняет.
  */
 import fs from 'node:fs';
@@ -46,7 +50,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { ИМЯ_МАНИФЕСТА, ПАПКА_PWA, ЦВЕТ_ТЕМЫ_СВЕТЛАЯ, ЦВЕТ_ТЕМЫ_ТЁМНАЯ, найтиЗначки, построитьМанифест } from './pwa.mjs';
+import { ИМЯ_МАНИФЕСТА, ПАПКА_PWA, ПАПКА_TWA, ФАЙЛ_ASSETLINKS, ЦВЕТ_ТЕМЫ_СВЕТЛАЯ, ЦВЕТ_ТЕМЫ_ТЁМНАЯ, найтиЗначки, построитьAssetLinks, построитьМанифест } from './pwa.mjs';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const папка = path.resolve(корень, process.argv[2] ?? 'dist');
@@ -240,6 +244,17 @@ export const ОБОЛОЧКА_ОФЛАЙН = ['_expo/', 'assets/', 'pwa/'];
   fs.writeFileSync(путьSW, новый);
   const мб = (б) => (б / 1048576).toFixed(1) + ' МБ';
   console.log(`Без сети: ${ПАПКА_ОФЛАЙН}/${имя} — оболочка ${оболочка.length} файлов, ` + Object.entries(группы).map(([и, г]) => `${и} ${г.файлы.length} (${мб(г.байт)})`).join(', '));
+}
+
+// 9. Digital Asset Links для TWA (Google Play, владелец 29.11.2026). Отпечатки — только в twa/twa-manifest.json.
+{
+  const twa = JSON.parse(fs.readFileSync(path.join(корень, '..', 'twa', 'twa-manifest.json'), 'utf8'));
+  const ссылки = построитьAssetLinks(twa);
+  const папкаTwa = path.join(папка, ПАПКА_TWA);
+  fs.mkdirSync(папкаTwa, { recursive: true });
+  fs.writeFileSync(path.join(папкаTwa, ФАЙЛ_ASSETLINKS), JSON.stringify(ссылки, null, 2) + '\n');
+  const число = ссылки[0].target.sha256_cert_fingerprints.length;
+  console.log(`TWA: ${ПАПКА_TWA}/${ФАЙЛ_ASSETLINKS} — ${ссылки[0].target.package_name}, отпечатков: ${число}` + (число ? '' : ' (пока нет — адресная строка в приложении видна)'));
 }
 
 // 8. Коммит сборки — для полосы «Вышло обновление» (владелец 28.11.2026).

@@ -26,8 +26,91 @@
 | Уведомления | **включены** (`enableNotifications: true`, владелец 20.11.2026: уведомления о времени намаза) — Chrome передаёт уведомления сайта aiustaz.pro приложению (раздел «Уведомления о времени намаза» ниже) |
 | Значки | `https://aiustaz.pro/aiustaz/pwa/…png` (рисует `tools/icons/make-icons.mjs`, имена — с md5) |
 | Микрофон | разрешение **сайта** aiustaz.pro в Chrome: при первой записи Chrome спросит сам. Отозвать — долгое нажатие на значок → «Настройки сайта» (`enableSiteSettingsShortcut`) |
+| Поворот экрана | `orientation: default` — как у PWA (`any`; владелец 28.11.2026: «Экран не поворачивается… Добавь, чтобы поворачивалось») |
+| Целевой API | Bubblewrap 1.28 собирает `targetSdkVersion 36` (Android 16), `minSdkVersion 23`. Требование Play на конец 2026: новые приложения и обновления — API 36 (с 31.08.2026). Если Play при загрузке пишет «целевой уровень API устарел» — собрать свежим Bubblewrap / PWABuilder |
+| Отпечатки ключей (assetlinks) | **одно место** — поле `fingerprints` этого `twa-manifest.json` (раздел «Отпечатки» ниже) |
+| Удаление аккаунта (Play) | в приложении: «Ещё» → «Аккаунт» → «Удалить аккаунт»; ссылка для Play: `https://aiustaz.pro/aiustaz/delete-account.html` |
 
 ---
+
+## Как собрать AAB — три пути (владелец 29.11.2026: «сначала Google Play, и максимально быстро»)
+
+| Путь | Компьютер нужен? | Ключ | Когда |
+|---|---|---|---|
+| **А. PWABuilder.com** | нет (можно с телефона, удобнее с компьютера) | создаёт PWABuilder, хранится у вас | **первый выпуск — быстрее всего** |
+| **Б. GitHub Actions** (`.github/workflows/android-twa.yml`) | нет | создаёт workflow (`keygen`) или ключ из пути А; лежит в секретах GitHub | обновления; всё повторяемо и с проверкой AD_ID |
+| В. Bubblewrap на Windows | да | `C:\aiustaz-build\twa\signing.keystore` | шаги 0–5 ниже, как раньше |
+
+Ключ загрузки выбирается **один раз**: какой ключ подписал первый AAB в Play, тем и подписывать дальше (при включённом
+«Подписании приложений Google Play» потерянный ключ загрузки сбрасывают через поддержку Play — приложение не пропадёт).
+Если начали с пути А и хотите дальше собирать путём Б — положите ключ PWABuilder в секреты (Б, шаг 1, вариант 2).
+
+### А. PWABuilder.com — по шагам
+1. Убедитесь, что сайт выкачен: `https://aiustaz.pro/aiustaz/` открывается, «Ещё» работает.
+2. Откройте **https://www.pwabuilder.com** → в поле адреса: `https://aiustaz.pro/aiustaz/` → **Start**. Отчёт: манифест
+   и service worker найдены (предупреждения про скриншоты и «related applications» — не мешают).
+3. **Package for stores** → **Android** → **Generate Package** → откроются **Options** (вкладки «All Settings»). Заполнить:
+   | Поле | Значение |
+   |---|---|
+   | Package ID | `pro.aiustaz.app` (навсегда) |
+   | App name / Short name (launcher) | `AI Ustaz` / `AI Ustaz` |
+   | App version / Version code | `1.0.0` / `1` (каждая следующая загрузка — код больше) |
+   | Host | `aiustaz.pro` |
+   | Start URL | `/aiustaz/?source=twa` |
+   | Theme color / Theme color dark | `#F7F2E8` / `#0C1715` |
+   | Background color | `#F7F2E8` |
+   | Nav color / Nav color dark | `#F7F2E8` / `#0C1715` (Nav divider — `#E2D9C8` / `#2E423D`) |
+   | Splash fade out duration | `300` |
+   | Icon URL | `https://aiustaz.pro/aiustaz/pwa/icon-512.8b67da689b0df8a059a6562f5be4518f.png` |
+   | Maskable icon URL | `https://aiustaz.pro/aiustaz/pwa/icon-maskable-512.d2cc79135fce116d16cef6eb16bc3f01.png` |
+   | Monochrome icon URL | `https://aiustaz.pro/aiustaz/pwa/icon-mono-512.525d816309347a384a949ddfde7490f7.png` |
+   | Manifest URL | как в `webManifestUrl` этого `twa-manifest.json` |
+   | Display mode | `Standalone` |
+   | Orientation | `Default` |
+   | Fallback behavior | `Custom Tabs` |
+   | Notification delegation | **Включить** (уведомления о времени намаза) |
+   | Location delegation | выключить |
+   | Google Play billing | **выключить** (приложение бесплатное) |
+   | Settings shortcut | включить (разрешения сайта: микрофон, уведомления) |
+   | ChromeOS only / Meta Quest | выключить |
+   | Signing key | **Create new** → Key full name `AI Ustaz`, Organization `BATR.KZ`, Organizational unit `AI Ustaz`, Country code `KZ`; пароли — свои или сгенерированные (их покажет `signing-key-info.txt`) |
+   Адреса значков и манифеста — те же, что в этом файле; если PWABuilder подставил свои из манифеста — оставить его.
+4. **Download Package** → zip. Внутри: `app-release-bundle.aab` (в Play), `app-release-signed.apk` (на свой телефон для
+   проверки), `signing.keystore` + `signing-key-info.txt` (**ключ и пароли — храните в двух местах, НЕ в git, не в чат и
+   не в почту**), `assetlinks.json` (в нём SHA-256 вашего ключа — пришлите агенту).
+5. Play Console — `play/checklist.md` (загрузить AAB во внутреннее тестирование).
+6. **AD_ID с телефона:** Play Console → AI Ustaz → **Тестирование и выпуск → Обзор App Bundle (App bundle explorer)** →
+   версия → **Разрешения**: только `INTERNET`, `POST_NOTIFICATIONS` и служебные TWA; `com.google.android.gms.permission.AD_ID`
+   быть не должно. Есть — не выпускать, сказать агенту (сборка путём Б убирает его сама).
+7. Агенту прислать: SHA-256 из `assetlinks.json` zip-файла и (после загрузки) SHA-256 «ключа подписи приложения» —
+   раздел «Отпечатки» ниже.
+
+### Б. GitHub Actions — без компьютера
+Workflow **«Android (TWA) — AAB для Google Play»** (`.github/workflows/android-twa.yml`, ручной запуск): ставит JDK 17,
+Android SDK (build-tools 36.1.0, android-36) и Bubblewrap 1.28, собирает проект из `twa/twa-manifest.json`, убирает AD_ID
+(`twa/ci/twa-ci.mjs`), подписывает, проверяет разрешения APK (`aapt2`) и отдаёт артефакт с AAB и APK.
+1. **Секреты** (GitHub → mugalim → Settings → Secrets and variables → Actions → New repository secret), имена — ровно такие:
+   | Секрет | Что положить |
+   |---|---|
+   | `ANDROID_KEYSTORE_PASSWORD` | пароль хранилища ключа: ≥ 8 знаков, **только латинские буквы и цифры** |
+   | `ANDROID_KEYSTORE_BASE64` | ключ (keystore) в base64 — см. варианты ниже |
+   | `ANDROID_KEY_PASSWORD` | пароль ключа; **не задавать**, если он такой же, как у хранилища (у ключа из `keygen` — такой же) |
+   | `ANDROID_KEY_ALIAS` | alias ключа; не задавать для ключа из `keygen` (`aiustaz`); у ключа PWABuilder — `my-key-alias` (см. `signing-key-info.txt`) |
+   - **Вариант 1 — ключа ещё нет (без компьютера):** задайте `ANDROID_KEYSTORE_PASSWORD` → Actions → workflow → Run
+     workflow → `action = keygen` → в итоге запуска (Summary) — SHA-256 ключа; внизу — артефакт `aiustaz-upload-key` (живёт
+     1 день): скачайте, откройте `ANDROID_KEYSTORE_BASE64.txt`, скопируйте весь текст в секрет `ANDROID_KEYSTORE_BASE64`,
+     zip сохраните у себя в двух местах, артефакт удалите (корзина). Второй раз `keygen` не создаст ключ, пока секрет задан.
+   - **Вариант 2 — ключ PWABuilder (путь А):** нужен компьютер один раз. Windows PowerShell:
+     `[Convert]::ToBase64String([IO.File]::ReadAllBytes("signing.keystore")) | Set-Clipboard` → вставить в
+     `ANDROID_KEYSTORE_BASE64`; пароли и alias — из `signing-key-info.txt` (`ANDROID_KEYSTORE_PASSWORD`,
+     `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_ALIAS`). Пароли с кавычками и `$` не подойдут — тогда путь А и для обновлений.
+2. **Сборка:** Run workflow → `action = build`, `version_code` — `1` для первой загрузки, дальше каждый раз +1
+   (`version_name` по желанию, иначе `1.0.<код>`). Через ~10 минут: Summary — версия и SHA-256 ключа загрузки; артефакт
+   `aiustaz-android-<код>` (30 дней) — `app-release-bundle.aab` в Play, `app-release-signed.apk` — на телефон.
+3. Сборка падает с понятной причиной, если: нет секретов; сайт не выкачен (значки или манифест PWA не отвечают —
+   обновить адреса здесь, `npm run test:install` в `app/` покажет имена); в APK появился AD_ID, реклама или биллинг.
+4. Загрузка в Play — вручную (первая загрузка нового приложения — всегда вручную). Автозагрузку можно добавить позже
+   (сервисный аккаунт Play, секрет JSON) — по решению владельца.
 
 ## Шаг 0. Один раз
 - Должна быть выкачена сборка AI Ustaz со значками: откройте в телефоне
@@ -113,19 +196,29 @@ dir /s /b "%USERPROFILE%\.bubblewrap\android_sdk\build-tools\aapt2.exe"
   уведомление»: в шторке «Проверка уведомлений · AI Ustaz» со значком приложения; нажатие открывает «Время намаза».
 - Своего звука (азана) нет: системный звук уведомлений. Запись азана кари — только по договору, будущая опция.
 
-## Шаг 5. Отпечаток ключа → прислать агенту (для assetlinks)
-```bat
-"<путь к keytool.exe>" -list -v -keystore C:\aiustaz-build\twa\signing.keystore -alias aiustaz
-```
-Строка `SHA256: AB:CD:…:EF` (32 пары знаков) — отпечаток вашего ключа загрузки. После первой загрузки AAB в Play
-(Play Console → AI Ustaz → **Тестирование и выпуск → Целостность приложения → Подписание приложений**) там же
-будет второй отпечаток — «Сертификат ключа подписи приложения» (ключ Google). **Пришлите агенту оба SHA-256**
-(отпечатки — не секрет). Агент впишет их в `https://aiustaz.pro/.well-known/assetlinks.json` (шаблон —
-`twa/assetlinks.template.json`; отдаёт nginx aiustaz.pro, правка — в batr-world `deploy/aiustaz-app.nginx.conf`).
-Пока файла нет, приложение работает, но сверху видна адресная строка (режим Custom Tabs, `fallbackType`).
+## Отпечатки ключей → assetlinks.json (без них сверху видна адресная строка)
+Нужны **два** SHA-256 (вида `AB:CD:…`, 32 пары; это не секрет):
+1. **ключ подписи приложения** (ключ Google) — после первой загрузки AAB: Play Console → AI Ustaz → **Тестирование и
+   выпуск → Целостность приложения → Подписание приложений** → «Сертификат ключа подписи приложения» → SHA-256;
+2. **ключ загрузки** (ваш) — там же «Сертификат ключа загрузки»; он же — в `assetlinks.json` из zip PWABuilder, в Summary
+   запуска GitHub Actions или `keytool -list -v -keystore … -alias aiustaz` (путь В).
 
-Проверка: `https://aiustaz.pro/.well-known/assetlinks.json` открывается и содержит `pro.aiustaz.app` и оба
-отпечатка; поставьте APK — адресной строки сверху нет.
+**Пришлите оба агенту.** Куда они идут — ровно одно место: поле `fingerprints` этого файла:
+```json
+"fingerprints": [
+  { "name": "play-app-signing", "value": "AB:CD:…:EF" },
+  { "name": "upload-key", "value": "12:34:…:56" }
+]
+```
+Дальше само: `npm run export:web` (app/scripts/after-export.mjs, п. 9) пишет `dist/twa/assetlinks.json`, выкладка
+(`tools/release-batr.sh` → batr-world `web/public/aiustaz/twa/assetlinks.json`) и nginx aiustaz.pro отдаёт его по адресу
+`https://aiustaz.pro/.well-known/assetlinks.json` (batr-world `deploy/aiustaz-app.nginx.conf`,
+`location = /.well-known/assetlinks.json`). Неверный отпечаток — сборка падает (`check-dist`, п. 19); пустой список —
+предупреждение. Пересобирать AAB после добавления отпечатков **не нужно**.
+
+Проверка: `https://aiustaz.pro/.well-known/assetlinks.json` открывается, в нём `pro.aiustaz.app` и оба отпечатка;
+переустановите приложение — адресной строки сверху нет. Проверка Google:
+`https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://aiustaz.pro&relation=delegate_permission/common.handle_all_urls`.
 
 ## Шаг 6. Google Play Console
 Пошагово — `twa/play/checklist.md` (создать приложение, внутреннее/закрытое тестирование, анкеты «Безопасность
@@ -152,7 +245,7 @@ dir /s /b "%USERPROFILE%\.bubblewrap\android_sdk\build-tools\aapt2.exe"
 сначала выкатите сайт.
 
 ## Частые проблемы
-- **Сверху адресная строка** — `assetlinks.json` нет или в нём не те отпечатки (нужны оба: Google и ваш).
+- **Сверху адресная строка** — `assetlinks.json` нет или в нём не те отпечатки (нужны оба: Google и ваш; раздел «Отпечатки»).
 - **`bubblewrap update` не скачал значки** — сайт ещё без значков (404 на `…/pwa/icon-512.<md5>.png`).
 - **Play: «целевой уровень API устарел»** — `npm install -g @bubblewrap/cli@latest`, затем `update` и `build`.
 - **Микрофон не работает** — разрешение сайта: долгое нажатие на значок → «Настройки сайта» → Микрофон → Разрешить.

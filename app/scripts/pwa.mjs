@@ -70,3 +70,36 @@ export function построитьМанифест(значки, база = '/ai
     icons: ЗНАЧКИ_PWA.filter((з) => з.purpose).map((з) => ({ src: адрес(з.вид), sizes: `${з.размер}x${з.размер}`, type: 'image/png', purpose: з.purpose })),
   };
 }
+
+// ── Digital Asset Links для Android-приложения (TWA, Google Play) ──
+// Владелец 29.11.2026: «сначала Google Play, и максимально быстро». Chrome открывает pro.aiustaz.app без адресной
+// строки, только если https://aiustaz.pro/.well-known/assetlinks.json называет пакет и SHA-256 ключа подписи.
+// ЕДИНСТВЕННОЕ место отпечатков — поле "fingerprints" в twa/twa-manifest.json (формат Bubblewrap: [{ name, value }];
+// `bubblewrap fingerprint add` пишет туда же). after-export кладёт из него dist/twa/assetlinks.json, nginx aiustaz.pro
+// отдаёт этот файл по адресу /.well-known/assetlinks.json (batr-world deploy/aiustaz-app.nginx.conf).
+// Отпечатки не секрет (их видно в любом APK). Пустой список — валидный файл, просто связь ещё не подтверждена.
+
+export const ПАПКА_TWA = 'twa';
+export const ФАЙЛ_ASSETLINKS = 'assetlinks.json';
+export const ПАКЕТ_ANDROID = 'pro.aiustaz.app';
+export const ОТПЕЧАТОК_SHA256 = /^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$/;
+
+/** twa-manifest.json → массив утверждений assetlinks; бросает при чужом пакете или неверном отпечатке. */
+export function построитьAssetLinks(twa) {
+  if (!twa || twa.packageId !== ПАКЕТ_ANDROID) throw new Error(`twa-manifest.json: packageId должен быть ${ПАКЕТ_ANDROID}`);
+  const список = twa.fingerprints ?? [];
+  if (!Array.isArray(список)) throw new Error('twa-manifest.json: fingerprints — массив [{ name, value }]');
+  const отпечатки = [];
+  for (const о of список) {
+    const значение = String(о?.value ?? '').trim().toUpperCase();
+    if (!ОТПЕЧАТОК_SHA256.test(значение))
+      throw new Error(`twa-manifest.json: отпечаток «${о?.name ?? '?'}» — не SHA-256 вида AB:CD:…(32 пары): «${о?.value}»`);
+    if (!отпечатки.includes(значение)) отпечатки.push(значение);
+  }
+  return [
+    {
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: { namespace: 'android_app', package_name: ПАКЕТ_ANDROID, sha256_cert_fingerprints: отпечатки },
+    },
+  ];
+}

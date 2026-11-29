@@ -8,9 +8,10 @@
  *   app/public/pwa — значки PNG нужных размеров (заголовок PNG), md5 в имени;
  *   twa/twa-manifest.json — пакет pro.aiustaz.app, host aiustaz.pro, startUrl /aiustaz/?source=twa, значки и
  *     манифест — те же имена, что даст сборка; Play Billing и уведомления выключены; ярлыков ≤ 2, без #/quran;
- *   twa/assetlinks.template.json — валидный JSON с пакетом pro.aiustaz.app;
+ *   assetlinks (scripts/pwa.mjs построитьAssetLinks) — из fingerprints twa/twa-manifest.json, шаблона нет (29.11.2026);
  *   app/public/privacy.html — политика для Google Play (ru, kk, en): без скриптов и внешних адресов, CSP, ключевые
- *     обещания (без рекламы, аудио удаляется, сервер в Казахстане, 16+, до 13 — нет).
+ *     обещания (без рекламы, аудио удаляется, сервер в Казахстане, 16+, до 13 — нет);
+ *   app/public/delete-account.html — «как удалить аккаунт» для Google Play (ru, kk, en), надписи — как в приложении.
  * Решение владельца 19.11.2026: TWA и установка на экран «Домой».
  */
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ИМЯ_ЗНАЧКА, ЗНАЧКИ_PWA, найтиЗначки, построитьМанифест } from './pwa.mjs';
+import { ИМЯ_ЗНАЧКА, ЗНАЧКИ_PWA, найтиЗначки, построитьAssetLinks, построитьМанифест } from './pwa.mjs';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { определитьСреду, сценарий, видХоста, этоТелефон, АДРЕС_УСТАНОВКИ } = await import('../src/install/platform.ts');
@@ -169,7 +170,10 @@ const имяМанифеста = `manifest.${crypto.createHash('md5').update(jso
   assert.equal(манифест.short_name, 'AI Ustaz');
   const токены = fs.readFileSync(path.join(корень, 'src', 'theme', 'tokens.ts'), 'utf8');
   assert.ok(токены.includes(`фон: '${манифест.background_color}'`), 'background_color = токен «фон» светлой темы');
-  assert.ok(токены.includes(`акцент: '${манифест.theme_color}'`), 'theme_color = токен «акцент» (изумруд)');
+  // theme_color — изумруд плитки значков (tools/icons/make-icons.mjs, ЦВЕТА.плитка; scripts/pwa.mjs ЦВЕТ_БРЕНДА): с палитрой
+  // дизайна A (28.11.2026) токен «акцент» стал другим (#13574A), а цвет значков и заставки TWA остался прежним.
+  const значкиИсходник = fs.readFileSync(path.join(корень, '..', 'tools', 'icons', 'make-icons.mjs'), 'utf8');
+  assert.ok(значкиИсходник.includes(`плитка: '${манифест.theme_color}'`), 'theme_color = цвет плитки значков (изумруд)');
   assert.deepEqual(
     манифест.icons.map((и) => [и.sizes, и.purpose]),
     [['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable'], ['512x512', 'monochrome']],
@@ -212,10 +216,25 @@ const twa = JSON.parse(fs.readFileSync(path.join(корень, '..', 'twa', 'twa
   assert.equal(twa.webManifestUrl, база + имяМанифеста);
   for (const я of twa.shortcuts ?? []) assert.equal(я.chosenIconUrl, база + значки['icon-192']);
 });
-тест('assetlinks.template.json: JSON, пакет pro.aiustaz.app, связь handle_all_urls', () => {
-  const а = JSON.parse(fs.readFileSync(path.join(корень, '..', 'twa', 'assetlinks.template.json'), 'utf8'));
-  assert.equal(а[0].target.package_name, 'pro.aiustaz.app');
-  assert.deepEqual(а[0].relation, ['delegate_permission/common.handle_all_urls']);
+тест('assetlinks: из fingerprints twa-manifest.json (единственное место отпечатков), пакет pro.aiustaz.app, handle_all_urls', () => {
+  const пусто = построитьAssetLinks({ packageId: 'pro.aiustaz.app', fingerprints: [] });
+  assert.deepEqual(пусто[0].relation, ['delegate_permission/common.handle_all_urls']);
+  assert.equal(пусто[0].target.namespace, 'android_app');
+  assert.equal(пусто[0].target.package_name, 'pro.aiustaz.app');
+  assert.deepEqual(пусто[0].target.sha256_cert_fingerprints, []);
+  const о = Array.from({ length: 32 }, (_, и) => (и * 7).toString(16).padStart(2, '0').slice(-2)).join(':');
+  const два = построитьAssetLinks({ packageId: 'pro.aiustaz.app', fingerprints: [{ name: 'play', value: о }, { name: 'upload', value: о.toUpperCase() }] });
+  assert.deepEqual(два[0].target.sha256_cert_fingerprints, [о.toUpperCase()], 'заглавные, без повторов');
+  assert.throws(() => построитьAssetLinks({ packageId: 'pro.aiustaz.app', fingerprints: [{ name: 'x', value: 'AB:CD' }] }), /SHA-256/);
+  assert.throws(() => построитьAssetLinks({ packageId: 'kz.other', fingerprints: [] }), /packageId/);
+  // Настоящий twa-manifest.json собирается (иначе export:web упадёт).
+  построитьAssetLinks(twa);
+  assert.ok(!fs.existsSync(path.join(корень, '..', 'twa', 'assetlinks.template.json')), 'шаблона больше нет — отпечатки только в twa-manifest.json');
+});
+тест('twa-manifest: поворот как у PWA (orientation default), уведомления, AD_ID не просим', () => {
+  assert.equal(twa.orientation, 'default');
+  assert.ok(!JSON.stringify(twa).includes('AD_ID'));
+  assert.ok(Array.isArray(twa.fingerprints));
 });
 
 console.log('установка: политика конфиденциальности (Google Play)');
@@ -229,6 +248,23 @@ console.log('установка: политика конфиденциально
   for (const я of ['ru', 'kk', 'en']) assert.ok(html.includes(`<section id="${я}" lang="${я}">`), 'раздел ' + я);
   for (const фраза of ['Рекламы нет', 'в Казахстане', 'удаляется сразу после разбора', 'от 16 лет', 'до 13 лет', 'ИИ-предупреждение', 'не продаём'])
     assert.ok(html.includes(фраза), 'нет фразы: ' + фраза);
+});
+
+тест('delete-account.html: ru/kk/en, без скриптов и чужих адресов, CSP default-src none, шаги удаления (Google Play)', () => {
+  const html = fs.readFileSync(path.join(корень, 'public', 'delete-account.html'), 'utf8');
+  assert.ok(html.startsWith('<!doctype html>') && html.indexOf('<meta charset="utf-8"') < 200);
+  assert.ok(html.includes(`content="default-src 'none'`), 'CSP default-src none');
+  assert.ok(!/<script/i.test(html), 'без скриптов');
+  const адреса = [...html.matchAll(/https?:\/\/[^\s"'<>]+/gi)].map((м) => м[0]);
+  assert.ok(адреса.every((а) => а.startsWith('https://aiustaz.pro/')), 'только свой домен: ' + адреса.join(', '));
+  for (const я of ['ru', 'kk', 'en']) assert.ok(html.includes(`<section id="${я}" lang="${я}">`), 'раздел ' + я);
+  for (const фраза of ['AI Ustaz', 'pro.aiustaz.app', 'https://aiustaz.pro/aiustaz/#/account', '«Удалить аккаунт»', 'Delete account', 'сразу'])
+    assert.ok(html.includes(фраза), 'нет фразы: ' + фраза);
+  // Надписи кнопок — те же, что в приложении (экран «Аккаунт» и «Ещё»).
+  const аккаунт = fs.readFileSync(path.join(корень, 'src', 'screens', 'AccountScreen.tsx'), 'utf8');
+  const ещё = fs.readFileSync(path.join(корень, 'src', 'screens', 'MoreScreen.tsx'), 'utf8');
+  for (const н of ["удалить: 'Удалить аккаунт'", "удалить: 'Аккаунтты жою'", "удалить: 'Delete account'"]) assert.ok(аккаунт.includes(н), н);
+  for (const н of ["вход: 'Войти и сохранить прогресс'", "вход: 'Кіру және прогресті сақтау'", "вход: 'Sign in and save progress'"]) assert.ok(ещё.includes(н), н);
 });
 
 console.log(`OK: установка — ${проверок} проверок`);

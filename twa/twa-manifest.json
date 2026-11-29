@@ -32,7 +32,7 @@
     }
   ],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://aiustaz.pro/aiustaz/pwa/manifest.d48ee3c69df7b9ba3c5266694bd95aa0.json",
+  "webManifestUrl": "https://aiustaz.pro/aiustaz/pwa/manifest.3ed4e6340d7697223da47ddda5217e45.json",
   "fallbackType": "customtabs",
   "features": {
     "playBilling": {
@@ -47,7 +47,7 @@
   "isMetaQuest": false,
   "fullScopeUrl": "https://aiustaz.pro/aiustaz/",
   "minSdkVersion": 23,
-  "orientation": "portrait",
+  "orientation": "default",
   "fingerprints": [],
   "appVersion": "1.0.0"
 }

@@ -1,0 +1,205 @@
+# Android-приложение AI Ustaz для Google Play (TWA pro.aiustaz.app) — сборка AAB в GitHub Actions, без компьютера.
+#
+# Владелец 29.11.2026: «Нам нужно срочно выпустить приложение… сначала Google Play, и максимально быстро».
+# Приложение — Trusted Web Activity: Chrome открывает https://aiustaz.pro/aiustaz/ во весь экран (тот же сайт, офлайн,
+# уведомления, микрофон). Собирает Bubblewrap из twa/twa-manifest.json; помощник — twa/ci/twa-ci.mjs.
+# Подробно и по шагам — twa/README.md (раздел «GitHub Actions»).
+#
+# Запуск: GitHub → Actions → «Android (TWA) — AAB для Google Play» → Run workflow:
+#   action = keygen — ОДИН раз в жизни приложения, если ключа ещё нет: создаёт ключ загрузки (keystore) и кладёт его
+#            в артефакт на 1 день (base64-текст для секрета + файл). Скачать, сохранить у себя, артефакт удалить.
+#   action = build  — собрать: артефакт с app-release-bundle.aab (загрузить в Play Console) и app-release-signed.apk.
+#            version_code — каждый раз больше прежнего (1, 2, 3…), version_name — по желанию (по умолчанию 1.0.<код>).
+#
+# Секреты (Settings → Secrets and variables → Actions → New repository secret), имена — ровно такие:
+#   ANDROID_KEYSTORE_PASSWORD — пароль хранилища ключа (только латинские буквы и цифры, ≥ 8 знаков). Нужен и для keygen.
+#   ANDROID_KEYSTORE_BASE64   — keystore целиком в base64 (из артефакта keygen или из ключа PWABuilder — twa/README.md).
+#   ANDROID_KEY_PASSWORD      — пароль ключа; не задан — тот же, что у хранилища (у ключа из keygen они одинаковые).
+#   ANDROID_KEY_ALIAS         — alias ключа; не задан — из twa-manifest.json («aiustaz»). У ключа PWABuilder — «my-key-alias».
+# Ничего секретного в git и в журнал не попадает; отпечаток SHA-256 ключа — не секрет, его печатаем.
+# Без рекламы и трекинга (CLAUDE.md): AD_ID убирается из AndroidManifest.xml и проверяется в готовом APK; Play Billing выключен.
+name: Android (TWA) — AAB для Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'build — собрать AAB; keygen — один раз создать ключ загрузки'
+        type: choice
+        options: [build, keygen]
+        default: build
+      version_code:
+        description: 'versionCode (целое, каждая загрузка в Play — больше прежнего: 1, 2, 3…)'
+        type: string
+        default: '1'
+      version_name:
+        description: 'versionName (по желанию; по умолчанию 1.0.<versionCode>)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-twa
+  cancel-in-progress: false
+
+env:
+  BUBBLEWRAP_VERSION: '1.28.0'
+  BUILD_TOOLS: '36.1.0'
+  PLATFORM: 'android-36'
+
+jobs:
+  keygen:
+    if: inputs.action == 'keygen'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Создать ключ загрузки (PKCS12, RSA 2048, 10000 дней)
+        env:
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          HAVE_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          if [ "$HAVE_KEY" = "true" ]; then
+            echo "::error::Секрет ANDROID_KEYSTORE_BASE64 уже задан — второй ключ не создаю (ключ загрузки — один на всю жизнь приложения)."
+            exit 1
+          fi
+          if [ -z "$STORE_PASS" ] || [ "${#STORE_PASS}" -lt 8 ] || ! [[ "$STORE_PASS" =~ ^[A-Za-z0-9]+$ ]]; then
+            echo "::error::Сначала задайте секрет ANDROID_KEYSTORE_PASSWORD: ≥ 8 знаков, только латинские буквы и цифры."
+            exit 1
+          fi
+          alias="${KEY_ALIAS:-$(node -p "require('./twa/twa-manifest.json').signingKey.alias")}"
+          out="$RUNNER_TEMP/aiustaz-upload-key"
+          mkdir -p "$out"
+          keytool -genkeypair -noprompt -storetype PKCS12 -keystore "$out/aiustaz-upload.keystore" -alias "$alias" \
+            -keyalg RSA -keysize 2048 -validity 10000 -storepass "$STORE_PASS" -keypass "$STORE_PASS" \
+            -dname "CN=AI Ustaz, O=BATR.KZ, L=Almaty, C=KZ"
+          base64 -w0 "$out/aiustaz-upload.keystore" > "$out/ANDROID_KEYSTORE_BASE64.txt"
+          sha=$(keytool -list -v -keystore "$out/aiustaz-upload.keystore" -alias "$alias" -storepass "$STORE_PASS" | sed -n 's/^\s*SHA256: //p')
+          {
+            echo "## Ключ загрузки AI Ustaz создан"
+            echo ""
+            echo "- alias: \`$alias\`; пароль ключа = пароль хранилища (ANDROID_KEYSTORE_PASSWORD)."
+            echo "- SHA-256 ключа загрузки (не секрет, пришлите агенту): \`$sha\`"
+            echo ""
+            echo "Дальше: скачайте артефакт **aiustaz-upload-key** (внизу страницы) → откройте ANDROID_KEYSTORE_BASE64.txt →"
+            echo "скопируйте весь текст в секрет **ANDROID_KEYSTORE_BASE64** → сохраните zip у себя в двух местах →"
+            echo "удалите артефакт (значок корзины). Затем запустите этот workflow с action = build."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "SHA-256 ключа загрузки: $sha"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aiustaz-upload-key
+          path: ${{ runner.temp }}/aiustaz-upload-key/
+          retention-days: 1
+          if-no-files-found: error
+
+  build:
+    if: inputs.action == 'build'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Bubblewrap ${{ env.BUBBLEWRAP_VERSION }}
+        run: npm install -g --no-audit --no-fund "@bubblewrap/cli@${BUBBLEWRAP_VERSION}"
+      - name: Android SDK (build-tools ${{ env.BUILD_TOOLS }}, ${{ env.PLATFORM }}) и настройки Bubblewrap
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          mgr="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$mgr" ] || { echo "::error::нет sdkmanager в $sdk"; exit 1; }
+          yes | "$mgr" --licenses > /dev/null || true
+          "$mgr" --install "build-tools;${BUILD_TOOLS}" "platforms;${PLATFORM}" "platform-tools" > /dev/null
+          # Bubblewrap ищет sdkmanager в <sdk>/bin или <sdk>/tools/bin.
+          if [ ! -e "$sdk/bin" ] && [ ! -e "$sdk/tools" ]; then ln -s "$sdk/cmdline-tools/latest/bin" "$sdk/bin" 2>/dev/null || sudo ln -s "$sdk/cmdline-tools/latest/bin" "$sdk/bin"; fi
+          mkdir -p "$HOME/.bubblewrap"
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$sdk" > "$HOME/.bubblewrap/config.json"
+          echo "AAPT2=$sdk/build-tools/${BUILD_TOOLS}/aapt2" >> "$GITHUB_ENV"
+      - name: Ключ подписи из секретов
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASS" ]; then
+            echo "::error::Нет секретов ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD. Создайте ключ: этот workflow с action = keygen (twa/README.md)."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/upload.keystore"
+          chmod 600 "$RUNNER_TEMP/upload.keystore"
+      - name: twa-manifest для сборки (версия, ключ; сайт выкачен — значки и манифест PWA отвечают)
+        env:
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p build-twa
+          args=(манифест build-twa/twa-manifest.json --код "$VERSION_CODE" --ключ "$RUNNER_TEMP/upload.keystore")
+          [ -n "$VERSION_NAME" ] && args+=(--версия "$VERSION_NAME")
+          [ -n "$KEY_ALIAS" ] && args+=(--алиас "$KEY_ALIAS")
+          node twa/ci/twa-ci.mjs "${args[@]}"
+      - name: Android-проект (bubblewrap update) и без AD_ID
+        working-directory: build-twa
+        run: |
+          set -euo pipefail
+          bubblewrap update --skipVersionUpgrade --manifest="$PWD/twa-manifest.json"
+          node ../twa/ci/twa-ci.mjs без-рекламного-id app/src/main/AndroidManifest.xml
+      - name: Сборка и подпись (bubblewrap build)
+        working-directory: build-twa
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export BUBBLEWRAP_KEY_PASSWORD="${KEY_PASS:-$BUBBLEWRAP_KEYSTORE_PASSWORD}"
+          bubblewrap build --manifest="$PWD/twa-manifest.json"
+          ls -l app-release-bundle.aab app-release-signed.apk
+      - name: Проверка APK — нет AD_ID, рекламы, биллинга
+        working-directory: build-twa
+        run: |
+          set -euo pipefail
+          "$AAPT2" dump permissions app-release-signed.apk > permissions.txt
+          node ../twa/ci/twa-ci.mjs проверить-разрешения permissions.txt
+      - name: Отпечаток SHA-256 ключа загрузки (не секрет) и итог
+        working-directory: build-twa
+        env:
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          alias=$(node -p "require('./twa-manifest.json').signingKey.alias")
+          sha=$(keytool -list -v -keystore "$RUNNER_TEMP/upload.keystore" -alias "$alias" -storepass "$STORE_PASS" | sed -n 's/^\s*SHA256: //p')
+          code=$(node -p "require('./twa-manifest.json').appVersionCode")
+          name=$(node -p "require('./twa-manifest.json').appVersionName")
+          {
+            echo "## AI Ustaz для Google Play: $name ($code)"
+            echo ""
+            echo "- Артефакт **aiustaz-android-$code**: \`app-release-bundle.aab\` — загрузить в Play Console; \`app-release-signed.apk\` — поставить на свой телефон для проверки."
+            echo "- SHA-256 ключа загрузки: \`$sha\`"
+            echo "- После первой загрузки в Play: «Целостность приложения → Подписание приложений» — SHA-256 ключа подписи Google. Оба отпечатка → в \`twa/twa-manifest.json\` → \`fingerprints\` (twa/README.md)."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "SHA-256 ключа загрузки: $sha"
+          rm -f "$RUNNER_TEMP/upload.keystore"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aiustaz-android-${{ inputs.version_code }}
+          path: |
+            build-twa/app-release-bundle.aab
+            build-twa/app-release-signed.apk
+            build-twa/permissions.txt
+          retention-days: 30
+          if-no-files-found: error
