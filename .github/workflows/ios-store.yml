@@ -1,0 +1,62 @@
+# Страница AI Ustaz в App Store Connect — тексты, категории, рейтинг, цена, страны, App Review, скриншоты, сборка.
+#
+# Заполняет всё, что App Store Connect API умеет, из ios-app/store/metadata.json и ios-app/store/screenshots/
+# (скрипт ios-app/store/asc_store.py). Ключ — те же секреты, что у ios-build.yml; значения не печатаются.
+# Вручную остаётся только «Конфиденциальность приложения» (App Privacy) и кнопка «Отправить на проверку».
+# Решения владельца 29.11.2026: «Стиль жизни» + «Образование», все страны, кроме Китая, бесплатно.
+name: iPhone (App Store) — страница приложения
+
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: 'Шаги через запятую: texts,categories,rights,age,price,countries,review,screenshots,build'
+        type: string
+        default: 'texts,categories,rights,age,price,countries,review,screenshots'
+      version:
+        description: 'Версия в App Store (= версия сборки)'
+        type: string
+        default: '1.0.0'
+      build:
+        description: 'Номер сборки для шага build (пусто — самая свежая готовая)'
+        type: string
+        default: ''
+      last_name:
+        description: 'Фамилия контакта для App Review'
+        type: string
+        default: ''
+      phone:
+        description: 'Телефон контакта для App Review (+7 7XX XXX XX XX)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-store
+  cancel-in-progress: false
+
+jobs:
+  store:
+    name: App Store Connect API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Зависимости (PyJWT, cryptography, requests)
+        run: pip install --disable-pip-version-check -q 'PyJWT==2.10.1' 'cryptography==44.0.2' 'requests==2.32.3'
+      - name: Заполнить страницу
+        env:
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          REVIEW_LAST_NAME: ${{ inputs.last_name }}
+          REVIEW_PHONE: ${{ inputs.phone }}
+          STEPS: ${{ inputs.steps }}
+          VERSION: ${{ inputs.version }}
+          BUILD: ${{ inputs.build }}
+        run: python ios-app/store/asc_store.py --steps "$STEPS" --version "$VERSION" --build "$BUILD"
