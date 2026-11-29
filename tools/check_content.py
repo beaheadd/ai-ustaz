@@ -63,6 +63,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'hadith'))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'dhikr'))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'namaz'))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'names'))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'umra'))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'makharij'))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'quran_words'))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'quran_trans'))
@@ -70,6 +71,7 @@ import build_translations as перевод_смыслов  # noqa: E402
 import build_dhikr  # noqa: E402
 import build_namaz  # noqa: E402
 import build_names  # noqa: E402
+import build_umra  # noqa: E402
 import build_words as тайминги_слов  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'kb'))
 import build_from_site as база_сайта  # noqa: E402
@@ -413,6 +415,12 @@ def main():
         ошибки_и, счёт_и = build_names.проверить()
         отчёт.ошибки.extend(ошибки_и)
         for к, в in счёт_и.items():
+            отчёт.счёт(к, в)
+        # Умра — пошаговый гид (владелец 29.11.2026): арабский = «Хисн» и Tanzil побайтно; с выгрузкой HadeethEnc — = свежей сборке.
+        ошибки_у, счёт_у, предупреждения_у = build_umra.проверить()
+        отчёт.ошибки.extend(ошибки_у)
+        предупреждения_хадисов.extend(предупреждения_у)
+        for к, в in счёт_у.items():
             отчёт.счёт(к, в)
         # Индекс махраджей для экранов «Как произносить буквы» (владелец 26.11.2026): = свежей сборке.
         ошибки_м, счёт_м = индекс_махраджей.проверить()

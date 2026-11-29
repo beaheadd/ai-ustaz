@@ -52,7 +52,7 @@
  *     importScripts, XMLHttpRequest, indexedDB нет); ≤ 20 КБ; значки — существующие pwa/icon-192 и pwa/icon-mono-512,
  *     меток __ЗНАЧОК/__ОФЛАЙН нет; адрес списка — существующий offline/files.<хэш>.json, в нём только пути от корня «/»
  *     существующих файлов с хэшем в имени, оболочка = все файлы _expo/, assets/, pwa/, группы покрывают quran/,
- *     fonts/, dhikr/, names/, makharij/, makharij-index/, hadith/, prayer/, namaz/ целиком; CSP worker-src 'self' (не шире); регистрируют его
+ *     fonts/, dhikr/, names/, umra/, makharij/, makharij-index/, hadith/, prayer/, namaz/ целиком; CSP worker-src 'self' (не шире); регистрируют его
  *     app/src/offline/offline.ts и app/src/notify/push.ts (scope /aiustaz/) и только на aiustaz.pro — на batr.kz у
  *     сайта свой SW со scope «/».
  * 11. Места для времени намаза (владелец 20.11.2026: «Мы мировое приложение»; tools/prayer/build_world.py →
@@ -73,6 +73,10 @@
  *     началу sha256, имён = манифесту (99); других файлов в names/ нет; текста имён нет в JS-чанках (ни одно значение
  *     ≥ 25 знаков, ни одно арабское имя ≥ 12 знаков) — имена грузятся fetch'ем (src/names/data.ts); файл — в группе
  *     «зикры» списка без сети.
+ * 13б. Умра — пошаговый гид (владелец 29.11.2026: «Все обряды умры… И эти дуа…»; tools/umra/build_umra.py →
+ *     app/public/umra → dist/umra): файл из src/umra/manifest.generated.ts есть, sha256 = манифесту, хэш в имени = началу
+ *     sha256, шагов и дуа = манифесту; других файлов в umra/ нет; текста умры нет в JS-чанках (ни один арабский абзац
+ *     ≥ 12 знаков, ни один пункт шага ≥ 40 знаков) — грузится fetch'ем (src/umra/data.ts); файл — в группе «зикры».
  * 14. Махраджи — «Как произносить буквы» (владелец 19.11.2026: «картинку произношения каждой буквы»; 26.11.2026: «Почему
  *     их нету в нашем приложении?»; tools/makharij/build_index.py → app/public/makharij-index → dist/makharij-index):
  *     индекс из src/makharij/manifest.generated.ts есть, sha256 = манифесту, хэш в имени = началу sha256; буквы индекса =
@@ -368,7 +372,11 @@ const ПУТЬ_В_BATR = 'web/public/aiustaz/';
 // предзагрузке сверх раздельных замеров). 2507 → 2515 КБ.
 // Када, 29.11.2026 (владелец: «На первый экран… только расчёты намазов», «Не должно быть… на главном экране, када
 // намаз»): экран упрощён, строка главной components/HomeQada.tsx удалена — JS 2512 → 2501 КБ; бюджет не меняли.
-const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2515);
+// Умра — пошаговый гид (владелец 29.11.2026): ленивый чанк UmraScreen (словари 8 языков, схемы Каабы и Сафа–Марва,
+// счётчики, проба GPS) 52 349 байт, строки входа umra/entry.ts на 8 языках и широкая плитка главной, маршруты, предзагрузка.
+// Текста умры в JS нет (п. 13б). Замер сборками 0e13757 и этой ветки (все .js в _expo без языковых чанков): 2 542 977 →
+// 2 599 861 байт (+56 884 = 55,6 КБ); check-dist 2501 → 2557 КБ. 2515 → 2560 КБ.
+const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2560);
 // Один языковой чанк (ur — самый большой: 100 147 байт = 97,8 КБ; арабское письмо — 2 байта на букву). 110 КБ — запас
 // на правки текста; больше — делить словари или ждать решения владельца.
 // Перевод смыслов (владелец 28.11.2026): словари перевода на ar/tr/id/ur — ur 110 797 → 112 836 байт (+2 039;
@@ -466,7 +474,9 @@ const ЧАНК_ЯЗЫКА = /^_expo\/static\/js\/web\/lang-(ar|tr|id|ur)-[0-9a-f
 // «Ещё» и «Зикров»), список офлайн. Сборки c9810d3 и этой ветки — 37 043 881 → 37 108 801 байт (+64 920 = 63,4 КБ).
 // Сборка 36239 КБ. 36190 → 36245 КБ.
 // Вместе (када + 99 имён, 29.11.2026): замер общей сборки 604cd48 — 36331 КБ. 36323 → 36335 КБ.
-const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36335);
+// Умра (владелец 29.11.2026): umra/umra.<хэш>.json ≈ 45 КБ + JS +55,6 КБ (выше). Сборки 0e13757 и этой ветки —
+// 37 191 094 → 37 293 817 байт (+102 723 = 100,3 КБ); check-dist 36319 → 36420 КБ. 36335 → 36425 КБ.
+const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36425);
 
 const РАСТР = /\.(png|jpe?g|webp|gif|ico|bmp|avif|tiff?)$/i;
 /** Свои видео и аудио партнёров (content/media.json → файл_видео, аудио.файл) — только в media/. */
@@ -858,7 +868,7 @@ let строкаSW = 'нет push-sw.js';
       }
       const вСписке = new Set(все);
       for (const ф of файлы) {
-        if (['_expo/', 'assets/', 'pwa/', 'quran/', 'quran-words/', 'quran-trans/', 'fonts/', 'dhikr/', 'names/', 'makharij/', 'makharij-index/', 'hadith/', 'prayer/', 'namaz/'].some((н) => ф.отн.startsWith(н)) && !вСписке.has(БАЗА + ф.отн))
+        if (['_expo/', 'assets/', 'pwa/', 'quran/', 'quran-words/', 'quran-trans/', 'fonts/', 'dhikr/', 'names/', 'umra/', 'makharij/', 'makharij-index/', 'hadith/', 'prayer/', 'namaz/'].some((н) => ф.отн.startsWith(н)) && !вСписке.has(БАЗА + ф.отн))
           ошибка(`offline: файл сборки не в списке: ${ф.отн}`);
       }
       for (const г of ['коран', 'зикры', 'махраджи', 'хадисы', 'намаз', 'учимсяНамазу']) if (!список.группы?.[г]?.файлы?.length) ошибка(`offline: пустая группа «${г}»`);
@@ -1013,6 +1023,40 @@ let строкаИмён = 'нет names/';
       if (найдено) ошибка(`текст имён в JS-чанке ${отн}: «${найдено}…» — только статический файл names/`);
     }
     строкаИмён = `${имена.length} имён, ${кб(б.length)} КБ, sha256 сверен, текста имён в JS нет`;
+  }
+}
+
+// 13б. Умра (владелец 29.11.2026): см. шапку, п. 13б.
+let строкаУмры = 'нет umra/';
+{
+  const путьМанифеста = path.join(корень, 'src', 'umra', 'manifest.generated.ts');
+  const манифест = fs.existsSync(путьМанифеста) ? fs.readFileSync(путьМанифеста, 'utf8') : '';
+  const файлМ = манифест.match(/файл: '([^']+)'/)?.[1];
+  const shaМ = манифест.match(/sha256: '([0-9a-f]{64})'/)?.[1];
+  const шаговМ = Number(манифест.match(/шагов: (\d+)/)?.[1] ?? NaN);
+  const дуаМ = Number(манифест.match(/дуа: (\d+)/)?.[1] ?? NaN);
+  if (!файлМ || !shaМ || !(шаговМ > 0) || !(дуаМ > 0)) ошибка('нет src/umra/manifest.generated.ts (python3 -I -B tools/umra/build_umra.py)');
+  else if (!fs.existsSync(path.join(папка, файлМ))) ошибка(`нет файла умры ${файлМ} в сборке (app/public/umra → dist/umra)`);
+  else {
+    const б = fs.readFileSync(path.join(папка, файлМ));
+    const хэш = crypto.createHash('sha256').update(б).digest('hex');
+    if (хэш !== shaМ) ошибка(`умра: sha256 ${файлМ} ≠ манифесту`);
+    if (!path.basename(файлМ).includes('.' + хэш.slice(0, 20) + '.')) ошибка(`умра: хэш в имени ${файлМ} ≠ началу sha256`);
+    const набор = JSON.parse(б.toString('utf8'));
+    const шаги = Array.isArray(набор.шаги) ? набор.шаги : [];
+    const дуа = Array.isArray(набор.дуа) ? набор.дуа : [];
+    if (шаги.length !== шаговМ || дуа.length !== дуаМ) ошибка(`умра: в файле ${шаги.length} шагов и ${дуа.length} дуа, в манифесте ${шаговМ} и ${дуаМ}`);
+    for (const { отн } of файлы) if (отн.startsWith('umra/') && отн !== файлМ) ошибка(`лишний файл в umra/: ${отн}`);
+    const куски = [];
+    for (const д of дуа) for (const а of д.ar ?? []) if (typeof а === 'string' && а.length >= 12) куски.push(а.slice(0, 12));
+    for (const ш of шаги) for (const ч of ш.части ?? []) for (const п of ч.пункты ?? []) for (const т of Object.values(п)) if (typeof т === 'string' && т.length >= 40) куски.push(т.slice(0, 40));
+    for (const { абс, отн } of файлы) {
+      if (!отн.endsWith('.js')) continue;
+      const код = fs.readFileSync(абс, 'utf8');
+      const найдено = куски.find((к) => код.includes(к));
+      if (найдено) ошибка(`текст умры в JS-чанке ${отн}: «${найдено}…» — только статический файл umra/`);
+    }
+    строкаУмры = `${шаги.length} шагов, ${дуа.length} дуа, ${кб(б.length)} КБ, sha256 сверен, текста умры в JS нет`;
   }
 }
 
@@ -1261,6 +1305,7 @@ console.log(`Google Play (TWA): ${строкаTwa}`);
 
 console.log(`Зикры (dhikr/): ${строкаЗикров}`);
 console.log(`99 имён Аллаха (names/): ${строкаИмён}`);
+console.log(`Умра (umra/): ${строкаУмры}`);
 console.log(`Учимся намазу (namaz/): ${строкаНамаза}`);
 console.log(`Тайминги слов (quran-words/): ${строкаСлов}`);
 console.log(`Перевод смыслов (quran-trans/): ${строкаПереводов}`);
