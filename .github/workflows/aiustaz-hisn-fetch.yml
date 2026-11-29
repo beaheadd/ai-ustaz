@@ -1,0 +1,34 @@
+# «Хисн аль-муслим» с самого сайта hisnmuslim.com — сверка сырья зикров и страницы условий сайта.
+#
+# Владелец 29–30.11.2026 после проверки устазом Харисом: «на всех наших дуа везде должен быть харакат» — арабский текст
+# зикров с огласовками берём из «Хисн аль-муслим» (content/dhikr/hisn-ar/, tools/dhikr/build_dhikr.py). Из облачной
+# сессии сайт закрыт, поэтому сырьё взято из открытой копии и сверено с независимой квитанцией (content/sources.json,
+# «hisn-almuslim»). Этот прогон на раннере GitHub скачивает те же адреса с hisnmuslim.com, сравнивает sha256 с
+# content/dhikr/hisn-ar/SHA256SUMS и сохраняет главную и страницы «права / условия / о сайте» — чтобы записать условия
+# дословно в licenses/data/HisnAlMuslim-terms.txt. Сервер, SSH, базы и секреты не трогаются; ничего не пушит.
+# Итог — артефакт aiustaz-hisn (14 дней). Только кнопкой: Actions → «AI Ustaz — Хисн аль-муслим (сверка)» → Run workflow.
+name: AI Ustaz — Хисн аль-муслим (сверка)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: aiustaz-hisn-fetch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Скачать и сверить
+        run: python3 -I -B tools/dhikr/hisn_fetch.py "$RUNNER_TEMP/hisn" || echo "::warning::есть расхождения или ошибки — смотрите manifest.json в артефакте"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aiustaz-hisn
+          path: ${{ runner.temp }}/hisn
+          retention-days: 14

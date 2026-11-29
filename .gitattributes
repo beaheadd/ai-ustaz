@@ -1,0 +1,2 @@
+# «Хисн аль-муслим» (hisnmuslim.com API): файлы хранятся побайтно, со своими концами строк (CRLF и LF вперемешку) — sha256 сверяется.
+content/dhikr/hisn-ar/*.json -text

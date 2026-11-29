@@ -1,8 +1,8 @@
 {
-  "версия": "2026.11-черновик-1",
+  "версия": "2026.11-черновик-2",
   "решение": "Владелец 26.11.2026: «Добавь все эти зикры с переводом и с счётчиком, чтобы можно было нажать и считать» и «Арабский, произношение на нашем языке и перевод — так же, как здесь».",
   "дуа": "Владелец 27.11.2026: на главной — раздел «Дуа». Это мольбы из того же набора (поле вид_списка: дуа): обращение к Аллаху с просьбой или прибеганием к защите; тасбих, тахмид, тахлиль, такбир, салават, истигфар-формулы и заявления (радыту, хасбияллах) — зикры.",
-  "правила": "Арабский текст — только дословно из проверенной базы: HadeethEnc (фрагмент хадиса, сборка вырезает его посимвольно по тексту без огласовок) или Tanzil Uthmani v1.1 (аят или слова аята). Произношение и перевод — наш черновик, проверяет устаз (правило 11); казахский — черновик для редактора-носителя. Количество — цель по умолчанию; пользователь меняет её сам.",
+  "правила": "Арабский текст — только дословно из проверенной базы: «Хисн аль-муслим» (Са‘ид аль-Кахтани; API hisnmuslim.com, полные огласовки — владелец 29–30.11.2026: «на всех наших дуа везде должен быть харакат»), HadeethEnc (фрагмент хадиса, сборка вырезает его посимвольно по тексту без огласовок) или Tanzil Uthmani v1.1 (аят или слова аята, в том числе внутри дуа). Огласовки сами не расставляем. Степень и такхридж — из HadeethEnc (тот же хадис); если формулировка «Хисн» отличается от HadeethEnc — поле «лафз» (что и почему). Произношение и перевод — наш черновик, проверяет устаз (правило 11); казахский — черновик для редактора-носителя. Количество — цель по умолчанию; пользователь меняет её сам.",
   "зикры": [
     {
       "id": "tahlil",
@@ -46,9 +46,11 @@
       "раз": 10,
       "источник": {
         "hadeethenc": 5377,
+        "хисн": 53,
         "фрагменты": [
-          "اللهم صل علي محمد وعلي ال محمد كما صليت علي ال ابراهيم انك حميد مجيد اللهم بارك علي محمد وعلي ال محمد كما باركت علي ال ابراهيم انك حميد مجيد"
-        ]
+          "اللهم صل علي محمد وعلي ال محمد كما صليت علي ابراهيم وعلي ال ابراهيم انك حميد مجيد اللهم بارك علي محمد وعلي ال محمد كما باركت علي ابراهيم وعلي ال ابراهيم انك حميد مجيد"
+        ],
+        "лафз": "Владелец 29–30.11.2026 после проверки устазом Харисом: правильный вариант — «كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ … كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ» (хадис Ка‘ба ибн ‘Уджры, аль-Бухари 3370, Муслим 406). В HadeethEnc №5377 тот же хадис в другой передаче — без «عَلَى إِبْرَاهِيمَ وَ». Текст — «Хисн аль-муслим» №53."
       },
       "название": {
         "kk": "Салауат",
@@ -57,16 +59,16 @@
         "en": "Salawat"
       },
       "произношение": {
-        "kk": "Аллаһуммә салли ‘алә Мухаммадин уә ‘алә әли Мухаммад, кәмә саллайтә ‘алә әли Ибраһим, иннәкә хамидум-мәжид. Аллаһуммә бәрик ‘алә Мухаммадин уә ‘алә әли Мухаммад, кәмә бәрактә ‘алә әли Ибраһим, иннәкә хамидум-мәжид.",
-        "ru": "Аллахумма салли ‘аля Мухаммадин ва ‘аля али Мухаммад, кама салляйта ‘аля али Ибрахим, иннака Хамидум-Маджид. Аллахумма барик ‘аля Мухаммадин ва ‘аля али Мухаммад, кама баракта ‘аля али Ибрахим, иннака Хамидум-Маджид.",
-        "uz": "Allohumma solli ‘ala Muhammadin va ‘ala ali Muhammad, kama sollayta ‘ala ali Ibrohim, innaka Hamidum-Majid. Allohumma barik ‘ala Muhammadin va ‘ala ali Muhammad, kama barakta ‘ala ali Ibrohim, innaka Hamidum-Majid.",
-        "en": "Allahumma salli ‘ala Muhammadin wa ‘ala ali Muhammad, kama sallayta ‘ala ali Ibrahim, innaka Hamidum-Majid. Allahumma barik ‘ala Muhammadin wa ‘ala ali Muhammad, kama barakta ‘ala ali Ibrahim, innaka Hamidum-Majid."
+        "kk": "Аллаһуммә солли ‘алә Мухаммадин уә ‘алә әли Мухаммад, кәмә соллайтә ‘алә Ибраһимә уә ‘алә әли Ибраһим, иннәкә хамидум-мәжид. Аллаһуммә бәрик ‘алә Мухаммадин уә ‘алә әли Мухаммад, кәмә бәрактә ‘алә Ибраһимә уә ‘алә әли Ибраһим, иннәкә хамидум-мәжид.",
+        "ru": "Аллахумма салли ‘аля Мухаммадин ва ‘аля али Мухаммад, кама салляйта ‘аля Ибрахима ва ‘аля али Ибрахим, иннака Хамидум-Маджид. Аллахумма барик ‘аля Мухаммадин ва ‘аля али Мухаммад, кама баракта ‘аля Ибрахима ва ‘аля али Ибрахим, иннака Хамидум-Маджид.",
+        "uz": "Allohumma solli ‘ala Muhammadin va ‘ala ali Muhammad, kama sollayta ‘ala Ibrohima va ‘ala ali Ibrohim, innaka Hamidum-Majid. Allohumma barik ‘ala Muhammadin va ‘ala ali Muhammad, kama barakta ‘ala Ibrohima va ‘ala ali Ibrohim, innaka Hamidum-Majid.",
+        "en": "Allahumma salli ‘ala Muhammadin wa ‘ala ali Muhammad, kama sallayta ‘ala Ibrahima wa ‘ala ali Ibrahim, innaka Hamidum-Majid. Allahumma barik ‘ala Muhammadin wa ‘ala ali Muhammad, kama barakta ‘ala Ibrahima wa ‘ala ali Ibrahim, innaka Hamidum-Majid."
       },
       "перевод": {
-        "kk": "Уа, Алла! Ибраһимнің әулетіне салауат еткеніңдей, Мұхаммедке және Мұхаммедтің әулетіне салауат ет. Шын мәнінде, Сен мақтауға лайықты, ұлықсың. Уа, Алла! Ибраһимнің әулетіне береке бергеніңдей, Мұхаммедке және Мұхаммедтің әулетіне береке бер. Шын мәнінде, Сен мақтауға лайықты, ұлықсың.",
-        "ru": "О Аллах, благослови Мухаммада и семейство Мухаммада, как Ты благословил семейство Ибрахима, — поистине, Ты Достохвальный, Славный. О Аллах, ниспошли благодать Мухаммаду и семейству Мухаммада, как Ты ниспослал благодать семейству Ибрахима, — поистине, Ты Достохвальный, Славный.",
-        "uz": "Allohim, Ibrohimning oilasiga salovat yo‘llaganingdek, Muhammadga va Muhammadning oilasiga salovat yo‘lla. Albatta, Sen maqtovga loyiq, ulug‘sen. Allohim, Ibrohimning oilasiga baraka berganingdek, Muhammadga va Muhammadning oilasiga baraka ber. Albatta, Sen maqtovga loyiq, ulug‘sen.",
-        "en": "O Allah, send prayers upon Muhammad and the family of Muhammad, as You sent prayers upon the family of Ibrahim; You are indeed Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed the family of Ibrahim; You are indeed Praiseworthy, Glorious."
+        "kk": "Уа, Алла! Ибраһимге және Ибраһимнің әулетіне салауат еткеніңдей, Мұхаммедке және Мұхаммедтің әулетіне салауат ет. Шын мәнінде, Сен мақтауға лайықты, ұлықсың. Уа, Алла! Ибраһимге және Ибраһимнің әулетіне береке бергеніңдей, Мұхаммедке және Мұхаммедтің әулетіне береке бер. Шын мәнінде, Сен мақтауға лайықты, ұлықсың.",
+        "ru": "О Аллах, благослови Мухаммада и семейство Мухаммада, как Ты благословил Ибрахима и семейство Ибрахима, — поистине, Ты Достохвальный, Славный. О Аллах, ниспошли благодать Мухаммаду и семейству Мухаммада, как Ты ниспослал благодать Ибрахиму и семейству Ибрахима, — поистине, Ты Достохвальный, Славный.",
+        "uz": "Allohim, Ibrohimga va Ibrohimning oilasiga salovat yo‘llaganingdek, Muhammadga va Muhammadning oilasiga salovat yo‘lla. Albatta, Sen maqtovga loyiq, ulug‘sen. Allohim, Ibrohimga va Ibrohimning oilasiga baraka berganingdek, Muhammadga va Muhammadning oilasiga baraka ber. Albatta, Sen maqtovga loyiq, ulug‘sen.",
+        "en": "O Allah, send prayers upon Muhammad and the family of Muhammad, as You sent prayers upon Ibrahim and the family of Ibrahim; You are indeed Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Ibrahim; You are indeed Praiseworthy, Glorious."
       },
       "время": [
         "любое"
@@ -222,27 +224,29 @@
       "раз": 33,
       "источник": {
         "hadeethenc": 5507,
+        "хисн": 256,
         "фрагменты": [
-          "سبحان الله العظيم سبحان الله وبحمده"
-        ]
+          "سبحان الله وبحمده سبحان الله العظيم"
+        ],
+        "лафз": "Владелец 29–30.11.2026 после проверки устазом Харисом: «по правильности первым — бихамдиһ, потом ‘азым» — «سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ» (аль-Бухари 6682, 7563; Муслим 2694). В HadeethEnc №5507 слова в обратном порядке. Текст — «Хисн аль-муслим» №256."
       },
       "название": {
-        "kk": "Субханаллаһил-‘азым, субханаллаһи уә бихамдиһ",
-        "ru": "Субханаллахиль-‘Азым, субханаллахи ва бихамдихи",
-        "uz": "Subhanallohil-‘azim, subhanallohi va bihamdihi",
-        "en": "Subhanallahil-‘Azim, subhanallahi wa bihamdihi"
+        "kk": "Субханаллаһи уә бихамдиһ, субханаллаһил-‘азым",
+        "ru": "Субханаллахи ва бихамдихи, субханаллахиль-‘Азым",
+        "uz": "Subhanallohi va bihamdihi, subhanallohil-‘azim",
+        "en": "Subhanallahi wa bihamdihi, subhanallahil-‘Azim"
       },
       "произношение": {
-        "kk": "Субханаллаһил-‘азым, субханаллаһи уә бихамдиһ.",
-        "ru": "Субханаллахиль-‘Азым, субханаллахи ва бихамдихи.",
-        "uz": "Subhanallohil-‘azim, subhanallohi va bihamdihi.",
-        "en": "Subhanallahil-‘Azim, subhanallahi wa bihamdihi."
+        "kk": "Субханаллаһи уә бихамдиһ, субханаллаһил-‘азым.",
+        "ru": "Субханаллахи ва бихамдихи, субханаллахиль-‘Азым.",
+        "uz": "Subhanallohi va bihamdihi, subhanallohil-‘azim.",
+        "en": "Subhanallahi wa bihamdihi, subhanallahil-‘Azim."
       },
       "перевод": {
-        "kk": "Ұлы Алла пәк. Аллаға мадақ айтып, Оны пәктеймін.",
-        "ru": "Пречист Аллах Великий, пречист Аллах, и хвала Ему.",
-        "uz": "Ulug‘ Alloh pokdir. Allohni hamd ila poklab yod etaman.",
-        "en": "Glory be to Allah the Magnificent; glory and praise be to Allah."
+        "kk": "Аллаға мадақ айтып, Оны пәктеймін. Ұлы Алла пәк.",
+        "ru": "Пречист Аллах, и хвала Ему; пречист Аллах Великий.",
+        "uz": "Allohni hamd ila poklab yod etaman. Ulug‘ Alloh pokdir.",
+        "en": "Glory and praise be to Allah; glory be to Allah the Magnificent."
       },
       "примечание": {
         "kk": "Хадисте: тілге жеңіл, таразыда ауыр, Рахманға сүйікті екі сөз.",
@@ -329,27 +333,29 @@
       "раз": 33,
       "источник": {
         "hadeethenc": 10576,
+        "хисн": 250,
         "фрагменты": [
-          "استغفر الله الذي لا اله الا هو الحي القيوم واتوب اليه"
-        ]
+          "استغفر الله العظيم الذي لا اله الا هو الحي القيوم واتوب اليه"
+        ],
+        "лафз": "Огласовки (владелец 29–30.11.2026: харакат на всех дуа). В «Хисн аль-муслим» №250 — «أَسْتَغْفِرُ اللَّهَ الْعَظيمَ … الْحَيُّ القَيّوُمُ» (с «аль-‘Азым»); в HadeethEnc №10576 тот же хадис без «الْعَظِيمَ», «الحَيَّ القيَّومَ» и почти без огласовок. Нужна сверка устаза."
       },
       "название": {
-        "kk": "Астағфируллаһал-ләзи лә иләһә иллә һуә",
-        "ru": "Астагфируллахаль-лязи ля иляха илля хуа",
-        "uz": "Astag‘firullohallazi la ilaha illa huva",
-        "en": "Astaghfirullahal-ladhi la ilaha illa huwa"
+        "kk": "Астағфируллаһал-‘азымәл-ләзи лә иләһә иллә һуә",
+        "ru": "Астагфируллахаль-‘Азымаль-лязи ля иляха илля хуа",
+        "uz": "Astag‘firullohal-‘azimallazi la ilaha illa huva",
+        "en": "Astaghfirullahal-‘Azimal-ladhi la ilaha illa huwa"
       },
       "произношение": {
-        "kk": "Астағфируллаһал-ләзи лә иләһә иллә һуәл-хаййәл-қаййумә уә әтубу иләйһ.",
-        "ru": "Астагфируллахаль-лязи ля иляха илля хуваль-Хаййаль-Каййума ва атубу иляйх.",
-        "uz": "Astag‘firullohallazi la ilaha illa huval-Hayyal-Qayyuma va atubu ilayh.",
-        "en": "Astaghfirullahal-ladhi la ilaha illa huwal-Hayyal-Qayyuma wa atubu ilayh."
+        "kk": "Астағфируллаһал-‘азымәл-ләзи лә иләһә иллә һуәл-хаййул-қаййуму уә әтубу иләйһ.",
+        "ru": "Астагфируллахаль-‘Азымаль-лязи ля иляха илля хуваль-Хаййуль-Каййуму ва атубу иляйх.",
+        "uz": "Astag‘firullohal-‘azimallazi la ilaha illa huval-Hayyul-Qayyumu va atubu ilayh.",
+        "en": "Astaghfirullahal-‘Azimal-ladhi la ilaha illa huwal-Hayyul-Qayyumu wa atubu ilayh."
       },
       "перевод": {
-        "kk": "Өзінен басқа құдай жоқ, Тірі, бәрін басқарушы Алладан кешірім сұраймын және Оған тәубе етемін.",
-        "ru": "Прошу прощения у Аллаха, кроме Которого нет божества, Живого, Вседержителя, и приношу Ему покаяние.",
-        "uz": "O‘zidan boshqa iloh yo‘q, Tirik va Qoyim bo‘lgan Allohdan mag‘firat so‘rayman va Unga tavba qilaman.",
-        "en": "I seek the forgiveness of Allah, besides whom there is no god, the Ever-Living, the Sustainer, and I repent to Him."
+        "kk": "Өзінен басқа құдай жоқ, Тірі, бәрін басқарушы Ұлы Алладан кешірім сұраймын және Оған тәубе етемін.",
+        "ru": "Прошу прощения у Аллаха Великого, кроме Которого нет божества, Живого, Вседержителя, и приношу Ему покаяние.",
+        "uz": "O‘zidan boshqa iloh yo‘q, Tirik va Qoyim bo‘lgan Ulug‘ Allohdan mag‘firat so‘rayman va Unga tavba qilaman.",
+        "en": "I seek the forgiveness of Allah the Magnificent, besides whom there is no god, the Ever-Living, the Sustainer, and I repent to Him."
       },
       "время": [
         "любое"
@@ -575,27 +581,29 @@
       "раз": 1,
       "источник": {
         "hadeethenc": 3006,
+        "хисн": 109,
         "фрагменты": [
-          "اللهم فاطر السماوات والارض عالم الغيب والشهاده رب كل شيء ومليكه اشهد ان لا اله الا انت اعوذ بك من شر نفسي وشر الشيطان وشركه وان اقترف علي نفسي سوءا او اجره الي مسلم"
-        ]
+          "اللهم عالم الغيب والشهاده فاطر السموات والارض رب كل شيء ومليكه اشهد ان لا اله الا انت اعوذ بك من شر نفسي ومن شر الشيطان وشركه وان اقترف علي نفسي سوءا او اجره الي مسلم"
+        ],
+        "лафз": "Огласовки (владелец 29–30.11.2026: харакат на всех дуа; в HadeethEnc №3006 их почти нет). В «Хисн аль-муслим» №109 «عَالِمَ الغَيْبِ وَالشَّهَادَةِ» стоит перед «فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ», есть «وَمِنْ شَرِّ الشَّيْطانِ», написание «السَّمَوَاتِ»; в HadeethEnc №3006 — «فاطر السماوات والأرض عالم الغيب…», без «ومن». То же дуа в «Хисн» №85 (утро и вечер) — с «وَشَرَكِهِ»; взят №109 — «وَشِرْكِهِ», как в HadeethEnc. Нужна сверка устаза."
       },
       "название": {
-        "kk": "Аллаһуммә фатирас-сәмәуәти уәл-ард",
-        "ru": "Аллахумма Фатирас-самавати валь-ард",
-        "uz": "Allohumma Fotiros-samavati val-arz",
-        "en": "Allahumma Fatiras-samawati wal-ard"
+        "kk": "Аллаһуммә ‘әлимәл-ғайби, фатирас-сәмәуәти",
+        "ru": "Аллахумма ‘Алималь-гайби, Фатирас-самавати",
+        "uz": "Allohumma ‘Olimal-g‘oybi, Fotiros-samavati",
+        "en": "Allahumma ‘Alimal-ghaybi, Fatiras-samawati"
       },
       "произношение": {
-        "kk": "Аллаһуммә фатирас-сәмәуәти уәл-арди, ‘әлимәл-ғайби уәш-шәһәдати, роббә кулли шәй’ин уә мәликәһу, әшһәду ән лә иләһә иллә әнт, ә‘узу бикә мин шарри нәфси уә шарриш-шайтони уә ширкиһи, уә ән әқтарифә ‘алә нәфси су’ән әу әжуррәһу илә муслим.",
-        "ru": "Аллахумма Фатирас-самавати валь-арди, ‘Алималь-гайби ваш-шахада, Рабба кулли шай’ин ва маликаху, ашхаду ан ля иляха илля Анта, а‘узу бика мин шарри нафси ва шарриш-шайтани ва ширкихи, ва ан актарифа ‘аля нафси су’ан ау аджурраху иля муслим.",
-        "uz": "Allohumma Fotiros-samavati val-arzi, ‘Olimal-g‘oybi vash-shahadati, Robba kulli shay’in va malikahu, ashhadu an la ilaha illa Anta, a‘uzu bika min sharri nafsiy va sharrish-shaytoni va shirkihi, va an aqtarifa ‘ala nafsiy su’an av ajurrahu ila muslim.",
-        "en": "Allahumma Fatiras-samawati wal-ardi, ‘Alimal-ghaybi wash-shahadati, Rabba kulli shay'in wa malikahu, ash-hadu an la ilaha illa Anta, a‘udhu bika min sharri nafsi wa sharrish-shaytani wa shirkihi, wa an aqtarifa ‘ala nafsi su'an aw ajurrahu ila muslim."
+        "kk": "Аллаһуммә ‘әлимәл-ғайби уәш-шәһәдати, фатирас-сәмәуәти уәл-арди, роббә кулли шәй’ин уә мәликәһу, әшһәду ән лә иләһә иллә әнт, ә‘узу бикә мин шарри нәфси, уә мин шарриш-шайтони уә ширкиһи, уә ән әқтарифә ‘алә нәфси су’ән, әу әжуррәһу илә муслим.",
+        "ru": "Аллахумма ‘Алималь-гайби ваш-шахадати, Фатирас-самавати валь-арди, Рабба кулли шай’ин ва маликаху, ашхаду ан ля иляха илля Анта, а‘узу бика мин шарри нафси, ва мин шарриш-шайтани ва ширкихи, ва ан актарифа ‘аля нафси су’ан, ау аджурраху иля муслим.",
+        "uz": "Allohumma ‘Olimal-g‘oybi vash-shahadati, Fotiros-samavati val-arzi, Robba kulli shay’in va malikahu, ashhadu an la ilaha illa Anta, a‘uzu bika min sharri nafsiy, va min sharrish-shaytoni va shirkihi, va an aqtarifa ‘ala nafsiy su’an, av ajurrahu ila muslim.",
+        "en": "Allahumma ‘Alimal-ghaybi wash-shahadati, Fatiras-samawati wal-ardi, Rabba kulli shay'in wa malikahu, ash-hadu an la ilaha illa Anta, a‘udhu bika min sharri nafsi, wa min sharrish-shaytani wa shirkihi, wa an aqtarifa ‘ala nafsi su'an, aw ajurrahu ila muslim."
       },
       "перевод": {
-        "kk": "Уа, Алла! Көктер мен жерді жаратушы, көмескі мен айқынды білуші, әр нәрсенің Раббысы және Иесі! Сенен басқа құдай жоқ екеніне куәлік беремін. Нәпсімнің жамандығынан, шайтанның жамандығынан және оның серік қосуға шақыруынан, өзіме жамандық жасаудан немесе оны мұсылманға тигізуден Саған сиынамын.",
-        "ru": "О Аллах, Творец небес и земли, Знающий сокрытое и явное, Господь и Владыка всякой вещи! Свидетельствую, что нет божества, кроме Тебя. Прибегаю к Тебе от зла моей души, от зла шайтана и его призыва к многобожию, и от того, чтобы причинить зло себе или навлечь его на мусульманина.",
-        "uz": "Allohim, osmonlar va yerni yaratgan, g‘ayb va zohirni biluvchi, har narsaning Robbi va Egasi! Sendan o‘zga iloh yo‘q ekaniga guvohlik beraman. Nafsimning yomonligidan, shaytonning yomonligidan va uning shirkka chorlashidan, o‘zimga yomonlik qilishdan yoki uni musulmonga yetkazishdan Senga panoh so‘rayman.",
-        "en": "O Allah, Creator of the heavens and the earth, Knower of the unseen and the seen, Lord and Sovereign of all things! I bear witness that there is no god but You. I seek refuge in You from the evil of my soul, from the evil of Satan and his call to associate partners with You, and from committing evil against myself or bringing it upon a Muslim."
+        "kk": "Уа, Алла! Көмескі мен айқынды білуші, көктер мен жерді жаратушы, әр нәрсенің Раббысы және Иесі! Сенен басқа құдай жоқ екеніне куәлік беремін. Нәпсімнің жамандығынан, шайтанның жамандығынан және оның серік қосуға шақыруынан, өзіме жамандық жасаудан немесе оны мұсылманға тигізуден Саған сиынамын.",
+        "ru": "О Аллах, Знающий сокрытое и явное, Творец небес и земли, Господь и Владыка всякой вещи! Свидетельствую, что нет божества, кроме Тебя. Прибегаю к Тебе от зла моей души, от зла шайтана и его призыва к многобожию, и от того, чтобы причинить зло себе или навлечь его на мусульманина.",
+        "uz": "Allohim, g‘ayb va zohirni biluvchi, osmonlar va yerni yaratgan, har narsaning Robbi va Egasi! Sendan o‘zga iloh yo‘q ekaniga guvohlik beraman. Nafsimning yomonligidan, shaytonning yomonligidan va uning shirkka chorlashidan, o‘zimga yomonlik qilishdan yoki uni musulmonga yetkazishdan Senga panoh so‘rayman.",
+        "en": "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things! I bear witness that there is no god but You. I seek refuge in You from the evil of my soul, from the evil of Satan and his call to associate partners with You, and from committing evil against myself or bringing it upon a Muslim."
       },
       "примечание": {
         "kk": "Хадисте: таңертең, кешке және ұйықтар алдында.",
@@ -735,6 +743,7 @@
       "раз": 33,
       "источник": {
         "hadeethenc": 4949,
+        "хисн": 128,
         "фрагменты": [
           "حسبنا الله ونعم الوكيل"
         ]
@@ -1350,6 +1359,7 @@
       "раз": 1,
       "источник": {
         "hadeethenc": 3504,
+        "хисн": 16,
         "фрагменты": [
           "بسم الله توكلت علي الله ولا حول ولا قوه الا بالله"
         ]
@@ -1470,8 +1480,19 @@
       "раз": 1,
       "источник": {
         "hadeethenc": 6003,
+        "хисн": 207,
         "фрагменты": [
-          "سبحان الذي سخر لنا هذا وما كنا له مقرنين وانا الي ربنا لمنقلبون اللهم انا نسالك في سفرنا هذا البر والتقوي ومن العمل ما ترضي اللهم هون علينا سفرنا هذا واطو عنا بعده اللهم انت الصاحب في السفر والخليفه في الاهل اللهم اني اعوذ بك من وعثاء السفر وكابه المنظر وسوء المنقلب في المال والاهل والولد"
+          {
+            "коран": "43:13",
+            "слова": [
+              12,
+              20
+            ]
+          },
+          {
+            "коран": "43:14"
+          },
+          "اللهم انا نسالك في سفرنا هذا البر والتقوي ومن العمل ما ترضي اللهم هون علينا سفرنا هذا واطو عنا بعده اللهم انت الصاحب في السفر والخليفه في الاهل اللهم اني اعوذ بك من وعثاء السفر وكابه المنظر وسوء المنقلب في المال والاهل"
         ]
       },
       "вид_списка": "дуа",
@@ -1487,16 +1508,16 @@
         "en": "Setting out on a journey"
       },
       "произношение": {
-        "kk": "Субханәл-ләзи саххара ләнә һәзә уә мә куннә ләһу муқринин, уә иннә илә роббинә ләмунқалибун. Аллаһуммә иннә нәс’әлукә фи сәфәринә һәзәл-бирра уәт-тақуә, уә минәл-‘амали мә тарда. Аллаһуммә хаууин ‘аләйнә сәфәранә һәзә уатуи ‘аннә бу‘дәһ. Аллаһуммә әнтәс-сахибу фис-сәфәр, уәл-халифәту фил-әһл. Аллаһуммә инни ә‘узу бикә мин уә‘сә’ис-сәфәр, уә кә’әбәтил-манзар, уә су’ил-мунқалаби фил-мәли уәл-әһли уәл-уәләд.",
-        "ru": "Субханаллязи саххара ляна хаза ва ма кунна ляху мукринин, ва инна иля Раббина лямункалибун. Аллахумма инна нас’алюка фи сафарина хазаль-бирра ват-таква, ва миналь-‘амали ма тарда. Аллахумма хаввин ‘аляйна сафарана хаза ватви ‘анна бу‘дах. Аллахумма Антас-сахибу фис-сафар, валь-халифату филь-ахль. Аллахумма инни а‘узу бика мин ва‘са’ис-сафар, ва кя’абатиль-манзар, ва су’иль-мункалаби филь-мали валь-ахли валь-валяд.",
-        "uz": "Subhanallazi saxxoro lana haza va ma kunna lahu muqrinin, va inna ila Robbina lamunqolibun. Allohumma inna nas’aluka fi safarina hazal-birra vat-taqvo, va minal-‘amali ma tarzo. Allohumma havvin ‘alayna safarana haza vatvi ‘anna bu‘dah. Allohumma Antas-sohibu fis-safar, val-xolifatu fil-ahl. Allohumma inni a‘uzu bika min va‘sa’is-safar, va ka’abatil-manzar, va su’il-munqolabi fil-mali val-ahli val-valad.",
-        "en": "Subhanalladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun. Allahumma inna nas'aluka fi safarina hadhal-birra wat-taqwa, wa minal-‘amali ma tarda. Allahumma hawwin ‘alayna safarana hadha watwi ‘anna bu‘dah. Allahumma Antas-sahibu fis-safar, wal-khalifatu fil-ahl. Allahumma inni a‘udhu bika min wa‘tha'is-safar, wa ka'abatil-manzar, wa su'il-munqalabi fil-mali wal-ahli wal-walad."
+        "kk": "Субханәл-ләзи саххара ләнә һәзә уә мә куннә ләһу муқринин, уә иннә илә роббинә ләмунқалибун. Аллаһуммә иннә нәс’әлукә фи сәфәринә һәзәл-бирра уәт-тақуә, уә минәл-‘амали мә тарда. Аллаһуммә хаууин ‘аләйнә сәфәранә һәзә уатуи ‘аннә бу‘дәһ. Аллаһуммә әнтәс-сахибу фис-сәфәр, уәл-халифәту фил-әһл. Аллаһуммә инни ә‘узу бикә мин уә‘сә’ис-сәфәр, уә кә’әбәтил-манзар, уә су’ил-мунқалаби фил-мәли уәл-әһл.",
+        "ru": "Субханаллязи саххара ляна хаза ва ма кунна ляху мукринин, ва инна иля Раббина лямункалибун. Аллахумма инна нас’алюка фи сафарина хазаль-бирра ват-таква, ва миналь-‘амали ма тарда. Аллахумма хаввин ‘аляйна сафарана хаза ватви ‘анна бу‘дах. Аллахумма Антас-сахибу фис-сафар, валь-халифату филь-ахль. Аллахумма инни а‘узу бика мин ва‘са’ис-сафар, ва кя’абатиль-манзар, ва су’иль-мункалаби филь-мали валь-ахль.",
+        "uz": "Subhanallazi saxxoro lana haza va ma kunna lahu muqrinin, va inna ila Robbina lamunqolibun. Allohumma inna nas’aluka fi safarina hazal-birra vat-taqvo, va minal-‘amali ma tarzo. Allohumma havvin ‘alayna safarana haza vatvi ‘anna bu‘dah. Allohumma Antas-sohibu fis-safar, val-xolifatu fil-ahl. Allohumma inni a‘uzu bika min va‘sa’is-safar, va ka’abatil-manzar, va su’il-munqolabi fil-mali val-ahl.",
+        "en": "Subhanalladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun. Allahumma inna nas'aluka fi safarina hadhal-birra wat-taqwa, wa minal-‘amali ma tarda. Allahumma hawwin ‘alayna safarana hadha watwi ‘anna bu‘dah. Allahumma Antas-sahibu fis-safar, wal-khalifatu fil-ahl. Allahumma inni a‘udhu bika min wa‘tha'is-safar, wa ka'abatil-manzar, wa su'il-munqalabi fil-mali wal-ahl."
       },
       "перевод": {
-        "kk": "Мұны бізге бағындырған Алла пәк, әйтпесе біз оған күшіміз жетпес еді, біз Раббымызға қайтамыз. Уа, Алла! Осы сапарымызда Сенен ізгілік пен тақуалықты және Өзің разы болатын амалды сұраймыз. Уа, Алла! Бұл сапарымызды жеңілдет, алыстығын жақындат. Уа, Алла! Сен — сапардағы серік, отбасыдағы қамқоршысың. Уа, Алла! Сапардың машақатынан, жағымсыз көріністен, мал-мүлікке, отбасыға және балаларға жаман жағдайда оралудан Саған сиынамын.",
-        "ru": "Пречист Тот, Кто подчинил нам это, а сами мы не смогли бы этого сделать, и, поистине, к Господу нашему мы вернёмся. О Аллах, просим Тебя в этой поездке о благочестии и богобоязненности и о делах, которыми Ты доволен. О Аллах, облегчи нам эту поездку и сократи её расстояние. О Аллах, Ты — Спутник в пути и Заместитель в семье. О Аллах, прибегаю к Тебе от тягот пути, от печального зрелища и от дурного возвращения к имуществу, семье и детям.",
-        "uz": "Buni bizga bo‘ysundirgan Zot pokdir, biz bunga qodir emas edik, albatta, biz Robbimizga qaytuvchimiz. Allohim, ushbu safarimizda Sendan yaxshilik va taqvoni hamda O‘zing rozi bo‘ladigan amalni so‘raymiz. Allohim, bu safarimizni yengil qil va uzoqligini qisqartir. Allohim, Sen safardagi hamroh va ahldagi o‘rinbosarsan. Allohim, safar mashaqqatidan, yoqimsiz manzaradan va mol-mulk, ahl va bolalarga yomon holatda qaytishdan Senga panoh so‘rayman.",
-        "en": "Glory be to the One who has subjected this to us, for we could not have done it ourselves, and to our Lord we will surely return. O Allah, we ask You on this journey of ours for righteousness and piety, and for deeds that please You. O Allah, make this journey easy for us and shorten its distance. O Allah, You are the Companion on the journey and the Guardian of the family. O Allah, I seek refuge in You from the hardships of travel, from a distressing sight, and from an evil return to wealth, family and children."
+        "kk": "Мұны бізге бағындырған Алла пәк, әйтпесе біз оған күшіміз жетпес еді, біз Раббымызға қайтамыз. Уа, Алла! Осы сапарымызда Сенен ізгілік пен тақуалықты және Өзің разы болатын амалды сұраймыз. Уа, Алла! Бұл сапарымызды жеңілдет, алыстығын жақындат. Уа, Алла! Сен — сапардағы серік, отбасыдағы қамқоршысың. Уа, Алла! Сапардың машақатынан, жағымсыз көріністен, мал-мүлікке және отбасыға жаман жағдайда оралудан Саған сиынамын.",
+        "ru": "Пречист Тот, Кто подчинил нам это, а сами мы не смогли бы этого сделать, и, поистине, к Господу нашему мы вернёмся. О Аллах, просим Тебя в этой поездке о благочестии и богобоязненности и о делах, которыми Ты доволен. О Аллах, облегчи нам эту поездку и сократи её расстояние. О Аллах, Ты — Спутник в пути и Заместитель в семье. О Аллах, прибегаю к Тебе от тягот пути, от печального зрелища и от дурного возвращения к имуществу и семье.",
+        "uz": "Buni bizga bo‘ysundirgan Zot pokdir, biz bunga qodir emas edik, albatta, biz Robbimizga qaytuvchimiz. Allohim, ushbu safarimizda Sendan yaxshilik va taqvoni hamda O‘zing rozi bo‘ladigan amalni so‘raymiz. Allohim, bu safarimizni yengil qil va uzoqligini qisqartir. Allohim, Sen safardagi hamroh va ahldagi o‘rinbosarsan. Allohim, safar mashaqqatidan, yoqimsiz manzaradan va mol-mulk va ahlga yomon holatda qaytishdan Senga panoh so‘rayman.",
+        "en": "Glory be to the One who has subjected this to us, for we could not have done it ourselves, and to our Lord we will surely return. O Allah, we ask You on this journey of ours for righteousness and piety, and for deeds that please You. O Allah, make this journey easy for us and shorten its distance. O Allah, You are the Companion on the journey and the Guardian of the family. O Allah, I seek refuge in You from the hardships of travel, from a distressing sight, and from an evil return to wealth and family."
       },
       "примечание": {
         "kk": "Хадисте: сапарға шығарда көлікке мінген соң үш рет «Аллаһу әкбар» деп, содан кейін осы дұға.",
@@ -1516,6 +1537,7 @@
       "раз": 1,
       "источник": {
         "hadeethenc": 6003,
+        "хисн": 207,
         "фрагменты": [
           "ايبون تائبون عابدون لربنا حامدون"
         ]
@@ -1682,6 +1704,7 @@
       "раз": 1,
       "источник": {
         "hadeethenc": 65511,
+        "хисн": 176,
         "фрагменты": [
           "ذهب الظما وابتلت العروق وثبت الاجر ان شاء الله"
         ]
@@ -1922,6 +1945,7 @@
       "раз": 1,
       "источник": {
         "hadeethenc": 3433,
+        "хисн": 188,
         "фрагменты": [
           "الحمد لله",
           "يرحمك الله",
@@ -2044,6 +2068,7 @@
       "раз": 1,
       "источник": {
         "hadeethenc": 6009,
+        "хисн": 147,
         "фрагменты": [
           "لا باس طهور ان شاء الله"
         ]
@@ -2204,6 +2229,7 @@
       "раз": 1,
       "источник": {
         "hadeethenc": 65527,
+        "хисн": 172,
         "фрагменты": [
           "اللهم صيبا نافعا"
         ]
@@ -2244,6 +2270,7 @@
       "раз": 1,
       "источник": {
         "hadeethenc": 8956,
+        "хисн": 167,
         "фрагменты": [
           "اللهم اني اسالك خيرها وخير ما فيها وخير ما ارسلت به واعوذ بك من شرها وشر ما فيها وشر ما ارسلت به"
         ]
@@ -2386,6 +2413,16 @@
     {
       "название": "Истихара",
       "почему": "есть в HadeethEnc №3293, но текст длинный со вставками рассказчика — подачу утверждает устаз"
+    }
+  ],
+  "огласовки_ждут_устаза": [
+    {
+      "зикр": "amsayna",
+      "почему": "В HadeethEnc №3008 огласовок почти нет. В «Хисн аль-муслим» №77 огласован только утренний текст «أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ…»; вечерние слова («أمسينا وأمسى الملك لله», «هذه الليلة… بعدها») даны в скобках без огласовок. Варианты: (а) показывать утренний текст №77 с огласовками и пометкой, что вечером — «амсайна…» (вечерний арабский — без огласовок); (б) огласованный вечерний текст из другого проверенного источника; (в) оставить как есть. Сами огласовки не расставляем."
+    },
+    {
+      "зикр": "new-moon",
+      "почему": "В HadeethEnc №6177 огласовки неполные. В «Хисн аль-муслим» №175 огласовано, но это другая передача: «اللَّهُ أَكْبَرُ، … وَالتَّوْفِيقِ لِمَا تُحِبُّ رَبَّنَا وَتَرْضَى، رَبُّنَا وَرَبُّكَ اللَّهُ» (у нас «ربي وربك الله», такхридж ат-Тирмизи). Взять ли текст «Хисн» №175 целиком (тогда и такхридж его — ад-Дарими), решает устаз."
     }
   ],
   "не_добавляем": [

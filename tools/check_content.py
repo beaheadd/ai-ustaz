@@ -339,6 +339,8 @@ def main():
     файлы = sorted(КОНТЕНТ.rglob('*.json'))
     for ф in файлы:
         имя = str(ф.relative_to(КОНТЕНТ))
+        if имя.startswith('dhikr/hisn-ar/'):
+            continue  # сырьё «Хисн аль-муслим» побайтно (BOM, CRLF источника) — сверяет build_dhikr.проверить() по sha256
         try:
             данные = json.loads(ф.read_text(encoding='utf-8'))
         except json.JSONDecodeError as е:
