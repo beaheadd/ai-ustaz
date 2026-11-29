@@ -38,7 +38,7 @@ const НЕТ_СВЯЗИ =
   '<h1 style="font-size:22px">Нет связи</h1><p>Байланыс жоқ · No connection</p><p><a href="/" style="color:#0F4C45">Повторить · Қайталау · Retry</a></p>';
 const КЭШ_ФАЙЛОВ = 'aiustaz-файлы-v1';
 const КЭШ_СТРАНИЦЫ = 'aiustaz-страница-v1';
-const С_ХЭШЕМ = /^\/(?:_expo|assets|pwa|quran|quran-words|quran-trans|fonts|hadith|dhikr|makharij|makharij-index|prayer|offline)\/[^?#]*[.-][0-9a-f]{16,}\.[a-z0-9]+$/i;
+const С_ХЭШЕМ = /^\/(?:_expo|assets|pwa|quran|quran-words|quran-trans|fonts|hadith|dhikr|names|makharij|makharij-index|prayer|offline)\/[^?#]*[.-][0-9a-f]{16,}\.[a-z0-9]+$/i;
 const ПОТОКОВ = 4;
 const КЭШ_АУДИО = 'aiustaz-аудио-v1';
 const АУДИО = /^\/aiustaz-audio\/\d+\/[a-z]{2}\.[a-z0-9-]+\/\d+\.mp3$/;

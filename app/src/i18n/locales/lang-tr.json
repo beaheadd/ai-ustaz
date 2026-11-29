@@ -762,7 +762,9 @@
    "т.разное": "Diğer",
    "пусто": "Burada henüz bir şey yok. Eklemek için zikrin yanındaki yıldıza dokunun.",
    "вИзбранное": "Favorilere ekle: {название}",
-   "изИзбранного": "Favorilerden çıkar: {название}"
+   "изИзбранного": "Favorilerden çıkar: {название}",
+   "имена": "Allah'ın 99 İsmi",
+   "именаПодпись": "Esmâü'l-Hüsnâ: Arapça, okunuş ve anlam"
   },
   "screens/HadithCategoryScreen": {
    "раздел": "Hadis bölümü",
@@ -1024,6 +1026,8 @@
    "махраджи": "Harfler nasıl okunur",
    "махраджиПодпись": "Mahreçler: her harf için ağız ve boğaz şeması",
    "зикрыПодпись": "Arapça, okunuş, anlam ve sayaç",
+   "имена": "Allah'ın 99 İsmi",
+   "именаПодпись": "Esmâü'l-Hüsnâ: Arapça, okunuş ve anlam",
    "таджвид": "Tecvid",
    "таджвидПодпись": "Kur'an okuma dersleri: ilk harften tecvide",
    "установка": "Uygulamayı kur",

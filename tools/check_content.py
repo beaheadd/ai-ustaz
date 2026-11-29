@@ -62,12 +62,14 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'audio'))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'hadith'))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'dhikr'))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'namaz'))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'names'))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'makharij'))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'quran_words'))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'quran_trans'))
 import build_translations as перевод_смыслов  # noqa: E402
 import build_dhikr  # noqa: E402
 import build_namaz  # noqa: E402
+import build_names  # noqa: E402
 import build_words as тайминги_слов  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'kb'))
 import build_from_site as база_сайта  # noqa: E402
@@ -341,6 +343,8 @@ def main():
         имя = str(ф.relative_to(КОНТЕНТ))
         if имя.startswith('dhikr/hisn-ar/'):
             continue  # сырьё «Хисн аль-муслим» побайтно (BOM, CRLF источника) — сверяет build_dhikr.проверить() по sha256
+        if имя.startswith('names/tirmidhi-ar/'):
+            continue  # сырьё ат-Тирмизи № 3507 побайтно — сверяет build_names.проверить() по sha256
         try:
             данные = json.loads(ф.read_text(encoding='utf-8'))
         except json.JSONDecodeError as е:
@@ -404,6 +408,11 @@ def main():
         отчёт.ошибки.extend(ошибки_н)
         предупреждения_хадисов.extend(предупреждения_н)
         for к, в in счёт_н.items():
+            отчёт.счёт(к, в)
+        # 99 имён Аллаха (владелец 29.11.2026): сырьё ат-Тирмизи № 3507 в git — файлы = свежей сборке побайтно.
+        ошибки_и, счёт_и = build_names.проверить()
+        отчёт.ошибки.extend(ошибки_и)
+        for к, в in счёт_и.items():
             отчёт.счёт(к, в)
         # Индекс махраджей для экранов «Как произносить буквы» (владелец 26.11.2026): = свежей сборке.
         ошибки_м, счёт_м = индекс_махраджей.проверить()

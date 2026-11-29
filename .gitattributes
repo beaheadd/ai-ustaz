@@ -1,2 +1,4 @@
 # «Хисн аль-муслим» (hisnmuslim.com API): файлы хранятся побайтно, со своими концами строк (CRLF и LF вперемешку) — sha256 сверяется.
 content/dhikr/hisn-ar/*.json -text
+# «Джами‘ ат-Тирмизи» № 3507 (fawazahmed0/hadith-api): ответ хранится побайтно — sha256 сверяет tools/names/build_names.py.
+content/names/tirmidhi-ar/*.json -text

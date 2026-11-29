@@ -1,0 +1,39 @@
+# Источник: «Джами‘ ат-Тирмизи», хадис № 3507 (Абу Хурайра: «У Аллаха девяносто девять имён…» с перечнем имён) —
+# арабский текст издания sunnah.com в открытом наборе fawazahmed0/hadith-api (github.com/fawazahmed0/hadith-api@df57907,
+# editions/ara-tirmidhi/3507.json); сырьё побайтно — content/names/tirmidhi-ar/3507.json (sha256 — content/sources.json,
+# запись «tirmidhi-3507»). Сверено с независимой копией того же издания: AhmedBaset/hadith-json@70b83d6 (99 имён совпали).
+# Где в приложении: «99 имён Аллаха» (#/names) — только арабские имена с огласовками, вырезанные посимвольно
+# (tools/names/build_names.py). Сам хадис и оценки набора (grades) не показываются.
+# Как соблюдаем: текст — без изменений (огласовки не меняем и не добавляем), подпись «по передаче ат-Тирмизи (№ 3507)»,
+# в «Лицензиях» — набор и издание; приложение бесплатное, без рекламы.
+
+УСЛОВИЯ sunnah.com — НЕ ПРОЧИТАНЫ (29.11.2026): сайт закрыт из облачной сессии (Cloudflare, 403). Нужно: сохранить
+страницу условий sunnah.com (раздел «About» / «Terms») с раннера GitHub и записать сюда дословно; до этого — решение
+владельца. Классический текст ат-Тирмизи (III в. х.) — общее достояние; вопрос только к оформлению издания (огласовки).
+
+Лицензия набора fawazahmed0/hadith-api (файл LICENSE @df57907, дословно):
+
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <https://unlicense.org>

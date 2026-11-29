@@ -762,7 +762,9 @@
    "т.разное": "Lain-lain",
    "пусто": "Belum ada apa-apa. Ketuk bintang di samping zikir untuk menambahkannya.",
    "вИзбранное": "Tambahkan ke favorit: {название}",
-   "изИзбранного": "Hapus dari favorit: {название}"
+   "изИзбранного": "Hapus dari favorit: {название}",
+   "имена": "99 Nama Allah",
+   "именаПодпись": "Asmaul Husna: Arab, lafal, dan makna"
   },
   "screens/HadithCategoryScreen": {
    "раздел": "Bagian hadis",
@@ -1024,6 +1026,8 @@
    "махраджи": "Cara melafalkan huruf",
    "махраджиПодпись": "Makharij: diagram mulut dan tenggorokan untuk setiap huruf",
    "зикрыПодпись": "Arab, lafal, terjemahan, dan penghitung",
+   "имена": "99 Nama Allah",
+   "именаПодпись": "Asmaul Husna: Arab, lafal, dan makna",
    "таджвид": "Tajwid",
    "таджвидПодпись": "Pelajaran membaca Al-Qur'an: dari huruf pertama hingga tajwid",
    "установка": "Pasang aplikasi",

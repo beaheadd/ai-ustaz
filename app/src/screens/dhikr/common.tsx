@@ -80,9 +80,9 @@ export const СЛОВАРЬ_ЗИКРОВ = создатьСловарь({
 }, 'screens/dhikr/common');
 
 /** Атрибуты HTML для react-native-web (Text их поддерживает, в типах RN их нет). */
-const АРАБСКИЙ_ВЕБ = (ВЕБ ? { lang: 'ar', dir: 'rtl' } : {}) as object;
-/** Обычный арабский шрифт системы для хадисов (не Amiri Quran — это не Коран). */
-const ШРИФТ_АРАБСКИЙ_ТЕКСТ = ВЕБ ? "'Noto Naskh Arabic', 'Geeza Pro', 'Segoe UI', Tahoma, 'Arial', sans-serif" : undefined;
+export const АРАБСКИЙ_ВЕБ = (ВЕБ ? { lang: 'ar', dir: 'rtl' } : {}) as object;
+/** Обычный арабский шрифт системы для хадисов (не Amiri Quran — это не Коран); им же — 99 имён Аллаха (screens/NamesScreen.tsx). */
+export const ШРИФТ_АРАБСКИЙ_ТЕКСТ = ВЕБ ? "'Noto Naskh Arabic', 'Geeza Pro', 'Segoe UI', Tahoma, 'Arial', sans-serif" : undefined;
 
 /** Арабский текст зикра: каждый абзац ar[] отдельно, по центру. */
 export function АрабскийЗикра({ зикр, крупный = true, testID }: { зикр: Зикр; крупный?: boolean; testID?: string }) {

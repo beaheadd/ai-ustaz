@@ -45,7 +45,7 @@ export function имяМеста(место: string | null): string {
   if (м) return `сура ${м[1]}, аят ${м[2]}`;
   if (/^\d{1,3}$/.test(место)) return `сура ${место}`;
   м = /^([a-z]+):(\d+)$/.exec(место);
-  const виды: Record<string, string> = { hadith: 'хадис HadeethEnc', dhikr: 'зикр №', lesson: 'урок', namaz: 'раздел намаза', letter: 'буква №' };
+  const виды: Record<string, string> = { hadith: 'хадис HadeethEnc', dhikr: 'зикр №', name: 'имя Аллаха №', lesson: 'урок', namaz: 'раздел намаза', letter: 'буква №' };
   return м ? `${виды[м[1]] ?? м[1]} ${м[2]}` : место;
 }
 
