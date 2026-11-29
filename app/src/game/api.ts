@@ -9,10 +9,11 @@
 export type Ответ<T> = { ок: true; данные: T } | { ок: false; код: string; данные?: Record<string, unknown> };
 
 export type Вариант = string | { t?: string; ar?: string };
-export type Вопрос = { i: number; из: number; q: string; n?: string; ar?: string; o: Вариант[]; секунд: number; прошло_мс?: number; счёт?: number; верных?: number };
+export type Вопрос = { i: number; из: number; q: string; n?: string; ar?: string; o: Вариант[]; секунд: number; уровень?: number; база?: number; серия?: number; прошло_мс?: number; счёт?: number; верных?: number };
 export type Начало = { раунд: string; рейтинг: boolean; осталось: number; вопрос: Вопрос };
-export type ИтогРаунда = { счёт: number; верных: number; из: number; рейтинг: boolean; ник?: boolean; место_недели?: number | null };
-export type ОтветНаВопрос = { верно: boolean; правильный: number; очки: number; мс: number; счёт: number; верных: number; далее: number | null; итог: ИтогРаунда | null };
+export type ИтогУровня = { из: number; верных: number; очки: number };
+export type ИтогРаунда = { счёт: number; верных: number; из: number; рейтинг: boolean; ник?: boolean; место_недели?: number | null; по_уровням?: Partial<Record<'1' | '2' | '3', ИтогУровня>> };
+export type ОтветНаВопрос = { верно: boolean; правильный: number; очки: number; база: number; скорость: number; серия: number; уровень: number; мс: number; счёт: number; верных: number; далее: number | null; итог: ИтогРаунда | null };
 export type СтрокаЛидера = { место: number; ник: string; очки?: number; верных?: number; приглашено?: number; я: boolean };
 export type Лидеры = { период: 'week' | 'all'; с?: string; по?: string; топ: СтрокаЛидера[]; я: { место: number | null; очки: number; верных: number; ник: string | null } | null };
 export type Конкурс = { с: string; по: string; вид: string; мест: number; призы: Partial<Record<string, string>>; дней_осталось: number; идёт: boolean; условия: string };

@@ -9,10 +9,12 @@
  * Серверная часть (очки, раунд, лимиты, засчитывание, фильтр ников) — server/tests/test_quiz.py, test_referral.py.
  */
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 
 const р = await import('../src/game/refLogic.ts');
 const к = await import('../src/game/core.ts');
 
+const await_fs = (await import('node:fs')).default;
 let проверок = 0;
 function тест(имя, ф) {
   ф();
@@ -99,6 +101,52 @@ console.log('экраны: чистые функции');
   assert.equal(к.никЛокально('x'.repeat(21)), 'nick_len');
   assert.equal(к.никЛокально('a@b.kz'), 'nick_chars');
   assert.equal(к.никЛокально('12345'), 'nick_chars');
+});
+
+тест('цена ответа (показ; считает сервер): база × скорость × серия, ×1,0 в первую секунду → ×0,3 к концу', () => {
+  assert.equal(к.ценаОтвета(50, 0, 10, 1), 50);
+  assert.equal(к.ценаОтвета(100, 1000, 15, 1), 100);
+  assert.equal(к.ценаОтвета(100, 8000, 15, 1), 65);
+  assert.equal(к.ценаОтвета(200, 20000, 20, 1), 60);
+  assert.equal(к.ценаОтвета(100, 500, 15, 1.5), 150);
+  assert.equal(к.ценаОтвета(50, 3000, 10, 1.1), 46);
+  for (let мс = 0; мс < 20000; мс += 250) assert.ok(к.ценаОтвета(200, мс, 20, 1) >= к.ценаОтвета(200, мс + 250, 20, 1));
+});
+тест('множитель подписью: «1,0», «0,85», «1,2» (ru), «0.85» (en)', () => {
+  assert.equal(к.множитель(1, 'ru'), '1,0');
+  assert.equal(к.множитель(0.85, 'ru'), '0,85');
+  assert.equal(к.множитель(1.2, 'kk'), '1,2');
+  assert.equal(к.множитель(0.85, 'en'), '0.85');
+});
+
+console.log('название: «Мусабака», не «викторина»');
+тест('страж: «викторин…» нет в видимых строках ru (src, public/*.html) — владелец 29.11.2026: «не викторина… как будто не по-мусульмански»', () => {
+  const fs = await_fs;
+  const найдено = [];
+  // Строковые литералы (разбор компилятором TypeScript): видимая строка — с пробелом или с заглавной буквы; ключи,
+  // маршруты и testID — одним словом со строчной ('викторина', 'лидерыВикторины', 'главная-викторина') — их не меняем.
+  const ts = createRequire(import.meta.url)('typescript');
+  const обойти = (папка) => {
+    for (const и of fs.readdirSync(папка, { withFileTypes: true })) {
+      const п = папка + '/' + и.name;
+      if (и.isDirectory()) обойти(п);
+      else if (/\.tsx?$/.test(и.name)) {
+        const ф = ts.createSourceFile(п, fs.readFileSync(п, 'utf8'), ts.ScriptTarget.Latest, true, п.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+        const посетить = (у) => {
+          if ((ts.isStringLiteral(у) || ts.isNoSubstitutionTemplateLiteral(у) || ts.isJsxText(у)) && /(^|[^а-яё])[Вв]икторин/.test(у.text)
+            && (/\s/.test(у.text.trim()) || /^[А-ЯЁ]/.test(у.text.trim()))) найдено.push(п + ': ' + у.text);
+          ts.forEachChild(у, посетить);
+        };
+        посетить(ф);
+      }
+    }
+  };
+  обойти(new URL('../src', import.meta.url).pathname);
+  for (const имя of ['privacy.html', 'contest.html']) {
+    const html = fs.readFileSync(new URL('../public/' + имя, import.meta.url), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    if (/[Вв]икторин/.test(html)) найдено.push('public/' + имя);
+  }
+  assert.deepEqual(найдено, []);
 });
 
 console.log(`\nВсего проверок: ${проверок} — всё прошло.`);
