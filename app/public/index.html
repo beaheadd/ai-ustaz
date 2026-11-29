@@ -10,7 +10,8 @@
       коммит в npm-пакете не указан (нет gitHead) — запись в docs/источники-кода.md делает ведущий.
       Изменено: язык из app.json, встроенный SVG-значок вместо favicon.png, фон до загрузки (светлая/тёмная — токен «фон»
       дизайн-системы, app/src/theme/tokens.ts),
-      строка «загружается» в #root до загрузки JS, noscript по-русски и по-казахски, referrer.
+      строка «загружается» в #root до загрузки JS, noscript по-русски и по-казахски, referrer, отступы iPhone-приложения
+      (html.aiustaz-ios, 30.11.2026).
       CSP добавляет scripts/after-export.mjs (не здесь — мешала бы дев-серверу).
     -->
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -44,6 +45,12 @@
         display: flex;
         height: 100%;
         flex: 1;
+      }
+      /* iPhone-приложение (оболочка ios-app/, 30.11.2026): WKWebView во весь экран — отступ под строку состояния и вырез
+         (в браузере и на экране «Домой» класса нет; низ — у нижнего меню свой env(safe-area-inset-bottom)). */
+      html.aiustaz-ios body {
+        box-sizing: border-box;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
       }
       /* Строка до загрузки JS и шрифта; react-native-web заменит её при монтировании. */
       #aiustaz-zagruzka {

@@ -991,7 +991,9 @@
    "нетИсточников": "Kaynak listesi yüklenmedi.",
    "нетТекста": "Pakette lisans dosyası yok — package.json'daki license alanı geçerlidir.",
    "сервер": "AI Ustaz sunucusu",
-   "серверПояснение": "Namaz vakti bildirim sunucusunun paketleri (Kazakistan'da). Uygulamaya dahil değildir ve değiştirilmeden kullanılır. Lisansların tam metinleri deponun licenses/server klasöründedir."
+   "серверПояснение": "Namaz vakti bildirim sunucusunun paketleri (Kazakistan'da). Uygulamaya dahil değildir ve değiştirilmeden kullanılır. Lisansların tam metinleri deponun licenses/server klasöründedir.",
+   "айфон": "iPhone uygulaması",
+   "айфонПояснение": "AI Ustaz iPhone uygulamasının kabuğu (App Store) ve yerel modülleri: telefonda namaz bildirimleri, dokunsal geri bildirim, “Paylaş”. Değiştirilmeden kullanılır. Lisansların tam metinleri deponun licenses/ios klasöründedir."
   },
   "screens/MakharijLetterScreen": {
    "позиция": "Harf {n} / {всего}",
@@ -1028,6 +1030,8 @@
    "установкаПояснение": "Ana ekranda bir simge, adres çubuğu olmadan",
    "установкаЕсть": "Bu telefonda zaten kurulu",
    "установкаBatr": "aiustaz.pro sitesinden kurulur",
+   "поделиться": "AI Ustaz'ı paylaş",
+   "поделитьсяПодпись": "“Paylaş” ile uygulama bağlantısı",
    "настройки": "Ayarlar",
    "язык": "Arayüz dili",
    "тема": "Görünüm",

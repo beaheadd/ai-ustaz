@@ -991,7 +991,9 @@
    "нетИсточников": "Daftar sumber tidak termuat.",
    "нетТекста": "Paket tidak memiliki berkas lisensi — berlaku kolom license di package.json-nya.",
    "сервер": "Server AI Ustaz",
-   "серверПояснение": "Paket server notifikasi waktu salat (di Kazakhstan). Tidak termasuk dalam aplikasi dan digunakan tanpa perubahan. Teks lengkap lisensi ada di folder licenses/server di repositori."
+   "серверПояснение": "Paket server notifikasi waktu salat (di Kazakhstan). Tidak termasuk dalam aplikasi dan digunakan tanpa perubahan. Teks lengkap lisensi ada di folder licenses/server di repositori.",
+   "айфон": "Aplikasi iPhone",
+   "айфонПояснение": "Cangkang aplikasi AI Ustaz untuk iPhone (App Store) dan modul nativenya: notifikasi salat di ponsel, umpan balik haptik, “Bagikan”. Dipakai tanpa perubahan. Teks lengkap lisensi ada di folder licenses/ios repositori."
   },
   "screens/MakharijLetterScreen": {
    "позиция": "Huruf {n} dari {всего}",
@@ -1028,6 +1030,8 @@
    "установкаПояснение": "Ikon di Layar Utama, tanpa bilah alamat",
    "установкаЕсть": "Sudah terpasang di ponsel ini",
    "установкаBatr": "Dipasang dari situs aiustaz.pro",
+   "поделиться": "Bagikan AI Ustaz",
+   "поделитьсяПодпись": "Tautan aplikasi lewat “Bagikan”",
    "настройки": "Pengaturan",
    "язык": "Bahasa antarmuka",
    "тема": "Tampilan",

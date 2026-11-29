@@ -564,3 +564,21 @@ npm run web            # дев-сервер Expo (http://localhost:8081/aiustaz
 - До загрузки JS в `#root` стоит строка «AI Ustaz загружается… / жүктелуде…» (react-native-web заменяет её при монтировании).
 - Текст интерфейса со вставками арабского (названия уроков, вопросы, теория, пояснения) — через `СмешанныйТекст` (`components/info/MixedText.tsx`): арабские куски — Amiri Quran и изоляция направления (`ا/ء` не переворачивается).
 - `docs/`, `CLAUDE.md`, `README.md` не трогать без задания. Не коммитить и не пушить — это делает ведущий.
+
+## iPhone-приложение (оболочка Capacitor, `ios-app/`; владелец 30.11.2026 «оболочка + нативное»)
+- Приложение App Store `pro.aiustaz.app` открывает этот же сайт (https://aiustaz.pro/?source=ios) в WKWebView и
+  вставляет мост `window.Capacitor`; `@capacitor/core` в бандл не входит. Устройство, сборка, шаги владельца — `ios-app/README.md`.
+- `native/iosShell.ts` — `мостIOS()` (только `isNativePlatform()` + платформа `ios`), `естьМодуль(LocalNotifications|Haptics|Share)`,
+  `вызвать`, `слушать`, `отклик`, `поделиться`, `внутриПриложенияIOS()`, `подготовитьОболочку()` (класс `aiustaz-ios` на
+  `<html>` → отступы под вырез, `public/index.html`). `install/platform.ts`: `Среда.оболочка` ('ios' по метке userAgent
+  `AIUstazIOS/`, `?source=ios` или мосту) → «установлено».
+- Уведомления: `notify/push.ts` внутри приложения отдаёт всё `notify/local.ts` (LocalNotifications: разрешение iOS, кнопки
+  «Время намаза»/«Кибла», cancelAll + schedule, пробное через 5 с, нажатие → `location.hash`); план и тексты —
+  `notify/localPlan.ts` (≤ 64 — предел iOS: 63 ближайших + тихое «обновите»; тексты = server/push.py), тексты экрана —
+  `notify/iosTexts.ts`; оба — чанки `import()`, только в приложении. `<СинхронизацияУведомлений>` переставляет окно при
+  запуске и при возвращении (≥ 6 ч). На сервер ничего не уходит.
+- Без «Установить приложение» и баннера, без «Войти через Google» (правило 4.8), без полосы «Вышло обновление» —
+  `update.ts` `обновитьПриВозврате()` (пауза ≥ 10 мин). «Поделиться AI Ustaz» в «Ещё», Haptics на счётчике зикров.
+- Тесты: `scripts/test-notify-ios.mjs` (в `npm run test:notify`), `scripts/e2e-ios.mjs` (в `e2e.mjs`, `E2E_IOS=0` — пропустить),
+  `ios-app/scripts/check-ios.mjs`.
+

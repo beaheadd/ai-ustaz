@@ -6,6 +6,8 @@
  *   3) все пакеты, реально попавшие в веб-бандл, с текстами лицензий — src/legal/licenses.json;
  *   4) пакеты сервера AI Ustaz (уведомления о времени намаза, владелец 20.11.2026: pywebpush — MPL-2.0 и др.) —
  *      src/legal/server-licenses.json = server/requirements.txt; полные тексты — licenses/server/.
+ *   «Приложение для iPhone» (владелец 30.11.2026, оболочка ios-app/) — src/legal/ios-licenses.json = ios-app/package.json
+ *      (сверяет ios-app/scripts/check-ios.mjs); полные тексты — licenses/ios/.
  * Всё грузится отдельными чанками (import() / require.context lazy) только при открытии экрана; нет связи —
  * «Нет связи» и «Повторить» (testID лицензии-нет-связи, лицензии-повторить), а не вечная «Загрузка…».
  * Ссылки источников — обычные ссылки (условие Tanzil: «a link is made to tanzil.net»): переход только
@@ -58,6 +60,8 @@ const СЛОВАРЬ = создатьСловарь({
     нетТекста: 'Файла лицензии в пакете нет — действует поле license в его package.json.',
     сервер: 'Сервер AI Ustaz',
     серверПояснение: 'Пакеты сервера уведомлений о времени намаза (в Казахстане). В приложение не попадают; используются без изменений. Полные тексты лицензий — в папке licenses/server репозитория.',
+    айфон: 'Приложение для iPhone',
+    айфонПояснение: 'Оболочка приложения AI Ustaz для iPhone (App Store) и её нативные модули: уведомления о намазе на телефоне, тактильный отклик, «Поделиться». Используются без изменений. Полные тексты лицензий — в папке licenses/ios репозитория.',
   },
   kk: {
     источники: 'Мазмұн дереккөздері',
@@ -80,6 +84,8 @@ const СЛОВАРЬ = создатьСловарь({
     нетТекста: 'Пакетте лицензия файлы жоқ — оның package.json ішіндегі license өрісі қолданылады.',
     сервер: 'AI Ustaz сервері',
     серверПояснение: 'Намаз уақыты хабарландыруы серверінің пакеттері (Қазақстанда). Қосымшаға кірмейді; өзгеріссіз қолданылады. Лицензиялардың толық мәтіні — репозиторийдің licenses/server қалтасында.',
+    айфон: 'iPhone қолданбасы',
+    айфонПояснение: 'iPhone-ға арналған AI Ustaz қолданбасының қабығы (App Store) және оның нативті модульдері: телефондағы намаз хабарландырулары, тактильді жауап, «Бөлісу». Өзгеріссіз қолданылады. Лицензиялардың толық мәтіні — репозиторийдің licenses/ios қалтасында.',
   },
   uz: {
     источники: 'Kontent manbalari',
@@ -102,6 +108,8 @@ const СЛОВАРЬ = создатьСловарь({
     нетТекста: 'Paketda litsenziya fayli yoʻq — uning package.json faylidagi license maydoni amal qiladi.',
     сервер: 'AI Ustaz serveri',
     серверПояснение: 'Namoz vaqti haqidagi bildirishnomalar serveri paketlari (Qozogʻistonda). Ilovaga kirmaydi; oʻzgartirishsiz ishlatiladi. Litsenziyalarning toʻliq matnlari — repozitoriydagi licenses/server papkasida.',
+    айфон: 'iPhone uchun ilova',
+    айфонПояснение: 'iPhone uchun AI Ustaz ilovasi qobigʻi (App Store) va uning nativ modullari: telefondagi namoz bildirishnomalari, taktil javob, «Ulashish». Oʻzgartirishsiz ishlatiladi. Litsenziyalarning toʻliq matnlari — repozitoriydagi licenses/ios papkasida.',
   },
   en: {
     источники: 'Content sources',
@@ -124,6 +132,8 @@ const СЛОВАРЬ = создатьСловарь({
     нетТекста: "The package has no license file — the license field in its package.json applies.",
     сервер: 'AI Ustaz server',
     серверПояснение: 'Packages of the prayer time notification server (in Kazakhstan). They are not part of the app and are used unchanged. Full license texts are in the licenses/server folder of the repository.',
+    айфон: 'iPhone app',
+    айфонПояснение: 'The AI Ustaz iPhone app shell (App Store) and its native modules: prayer notifications on the phone, haptic feedback, “Share”. Used unchanged. Full license texts are in the licenses/ios folder of the repository.',
   },
 }, 'screens/LicensesScreen');
 
@@ -257,6 +267,7 @@ export function Лицензии(_: ПропсыЭкрана<'лицензии'>
   const [прямые, установитьПрямые] = useState<ПрямаяЗависимость[] | null>(null);
   const [список, установитьСписок] = useState<ЛицензияПакета[] | null>(null);
   const [сервер, установитьСервер] = useState<ПакетСервера[] | null>(null);
+  const [айфон, установитьАйфон] = useState<ПакетСервера[] | null>(null);
   const [открыт, установитьОткрыт] = useState<string | null>(null);
   const [нетСвязи, установитьНетСвязи] = useState(false);
   const [попытка, установитьПопытку] = useState(0);
@@ -274,6 +285,9 @@ export function Лицензии(_: ПропсыЭкрана<'лицензии'>
     }, неудача);
     import('../legal/server-licenses.json').then((модуль) => {
       if (живой) установитьСервер((модуль.default ?? модуль) as unknown as ПакетСервера[]);
+    }, неудача);
+    import('../legal/ios-licenses.json').then((модуль) => {
+      if (живой) установитьАйфон((модуль.default ?? модуль) as unknown as ПакетСервера[]);
     }, неудача);
     return () => {
       живой = false;
@@ -366,6 +380,17 @@ export function Лицензии(_: ПропсыЭкрана<'лицензии'>
           <Список>
             {сервер.map((п) => (
               <СтрокаСписка key={п.пакет} вид="плоская" заголовок={п.пакет} подпись={`${п.версия} · ${п.лицензия}`} testID={'сервер-' + п.пакет} />
+            ))}
+          </Список>
+        </Карточка>
+      ) : null}
+
+      <ЗаголовокРаздела значок="телефон" заголовок={т('айфон')} пояснение={т('айфонПояснение')} />
+      {айфон != null ? (
+        <Карточка>
+          <Список>
+            {айфон.map((п) => (
+              <СтрокаСписка key={п.пакет} вид="плоская" заголовок={п.пакет} подпись={`${п.версия} · ${п.лицензия}`} testID={'айфон-' + п.пакет} />
             ))}
           </Список>
         </Карточка>

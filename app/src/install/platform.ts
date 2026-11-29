@@ -15,7 +15,11 @@
  *     встроенный — имя встроенного браузера ('Instagram', 'Facebook', 'Telegram', 'WhatsApp', 'TikTok', …) или null;
  *     версияIOS — [старшая, младшая] или null;
  *     установлено — открыто как приложение: display-mode standalone / navigator.standalone (iOS) / TWA
- *       (реферер android-app://) / запуск со start_url (?source=pwa|twa);
+ *       (реферер android-app://) / запуск со start_url (?source=pwa|twa) / iPhone-приложение из App Store;
+ *     оболочка — 'ios', если страница открыта внутри iPhone-приложения AI Ustaz (оболочка Capacitor, ios-app/; решение
+ *       владельца 30.11.2026 «оболочка + нативное»): метка МЕТКА_UA_IOS в userAgent (ios.appendUserAgent), ?source=ios
+ *       или мост Capacitor (мостIOS); иначе null. Метка — только чтобы прятать «Установить приложение»; нативные
+ *       функции зовут модуль native/iosShell.ts, и только когда мост есть на самом деле;
  *     хост — видХоста(хост).
  *   сценарий(среда, естьПредложение) → какой блок показать:
  *     'установлено' → 'batr' (ставить с aiustaz.pro) → 'встроенный' → Android: 'кнопка' (пришло beforeinstallprompt)
@@ -29,6 +33,8 @@
 
 export const АДРЕС_САЙТА = 'https://aiustaz.pro/';
 export const АДРЕС_УСТАНОВКИ = 'https://aiustaz.pro/#/install';
+/** Метка iPhone-приложения в userAgent WKWebView (ios-app/capacitor.config.json → ios.appendUserAgent «AIUstazIOS/1»). */
+export const МЕТКА_UA_IOS = 'AIUstazIOS';
 
 export type ВидХоста = 'свой' | 'batr' | 'другой';
 export type ОС = 'android' | 'ios' | 'другая';
@@ -56,6 +62,8 @@ export type ВходСреды = {
   /** document.referrer (TWA открывает страницу с android-app://<пакет>). */
   реферер?: string;
   хост?: string;
+  /** Есть мост Capacitor iOS (window.Capacitor.getPlatform() === 'ios', сообщения к нативному коду). */
+  мостIOS?: boolean;
 };
 
 export type Среда = {
@@ -64,6 +72,7 @@ export type Среда = {
   встроенный: string | null;
   версияIOS: [number, number] | null;
   установлено: boolean;
+  оболочка: 'ios' | null;
   хост: ВидХоста;
 };
 
@@ -141,10 +150,17 @@ export function определитьСреду(вход: ВходСреды): С
   }
 
   const источник = String(вход.источник ?? '').toLowerCase();
+  const оболочка = вход.мостIOS === true || источник === 'ios' || new RegExp(`\\b${МЕТКА_UA_IOS}/`).test(ua) ? 'ios' : null;
+  // WKWebView приложения — не встроенный браузер чужого приложения и не Safari: своё приложение.
+  if (оболочка) встроенный = null;
   const установлено =
-    вход.автономно === true || источник === 'pwa' || источник === 'twa' || String(вход.реферер ?? '').startsWith('android-app://');
+    оболочка !== null ||
+    вход.автономно === true ||
+    источник === 'pwa' ||
+    источник === 'twa' ||
+    String(вход.реферер ?? '').startsWith('android-app://');
 
-  return { ос, браузер, встроенный, версияIOS: ios ? версияIOSИз(ua) : null, установлено, хост: видХоста(вход.хост) };
+  return { ос: оболочка ? 'ios' : ос, браузер, встроенный, версияIOS: ios ? версияIOSИз(ua) : null, установлено, оболочка, хост: видХоста(вход.хост) };
 }
 
 export function этоТелефон(среда: Среда): boolean {

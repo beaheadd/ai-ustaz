@@ -1,0 +1,8 @@
+[
+  { "пакет": "@capacitor/ios", "версия": "8.6.2", "лицензия": "MIT" },
+  { "пакет": "capacitor-swift-pm (Capacitor, Cordova)", "версия": "8.6.2", "лицензия": "MIT; Cordova iOS — Apache-2.0" },
+  { "пакет": "@capacitor/core", "версия": "8.6.2", "лицензия": "MIT" },
+  { "пакет": "@capacitor/local-notifications", "версия": "8.3.1", "лицензия": "MIT" },
+  { "пакет": "@capacitor/haptics", "версия": "8.0.2", "лицензия": "MIT" },
+  { "пакет": "@capacitor/share", "версия": "8.0.3", "лицензия": "MIT" }
+]

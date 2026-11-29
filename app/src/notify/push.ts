@@ -22,10 +22,23 @@
  *     на worker'е «/» делает обычная синхронизация (<СинхронизацияУведомлений> → обновить(), разрешение уже есть).
  *     Кэш (CacheStorage — общий у origin) не трогаем: старые файлы уберёт activate нового worker'а, скачанные аяты
  *     «aiustaz-аудио-v1» остаются. localStorage — тот же origin, на месте.
+ * iPhone-приложение (оболочка ios-app/, решение владельца 30.11.2026): Web Push в WKWebView не работает — внутри
+ *   оболочки с модулем LocalNotifications каждая функция ниже отдаёт работу notify/local.ts (локальные уведомления
+ *   по расписанию на самом телефоне; на сервер ничего не уходит). проверить(данные) — там нужны язык и город.
+ *   обновитьРазрешение() → свежее разрешение (в оболочке — асинхронный запрос к iOS; в браузере — то же, что разрешение()).
  * Адреса относительные (/api/push/…, CSP connect-src 'self'): только свой домен aiustaz.pro; без cookie и Referer.
  * Service worker — только на своём домене (на batr.kz у сайта свой SW со scope «/»: наш там не регистрируем — экран и
  * синхронизация вызывают эти функции только при поддержкаУведомлений() === 'можно').
  */
+import {
+  включитьЛокально,
+  выключитьЛокально,
+  можноЛокально,
+  обновитьЛокально,
+  обновитьРазрешениеЛокально,
+  проверитьЛокально,
+  разрешениеЛокально,
+} from './local';
 import type { ПунктРасписания } from './schedule';
 import type { ЕстьВБраузере } from './support';
 
@@ -48,12 +61,18 @@ function окно(): Окно | null {
 export function естьВБраузере(): ЕстьВБраузере {
   const о = окно();
   if (!о) return { sw: false, push: false, уведомления: false };
-  return { sw: 'serviceWorker' in navigator, push: 'PushManager' in о, уведомления: 'Notification' in о };
+  return { sw: 'serviceWorker' in navigator, push: 'PushManager' in о, уведомления: 'Notification' in о, локальные: можноЛокально() };
 }
 
 export function разрешение(): 'granted' | 'denied' | 'default' | 'нет' {
+  if (можноЛокально()) return разрешениеЛокально();
   const п = окно()?.Notification?.permission;
   return п === 'granted' || п === 'denied' || п === 'default' ? п : 'нет';
+}
+
+export async function обновитьРазрешение(): Promise<'granted' | 'denied' | 'default' | 'нет'> {
+  if (можноЛокально()) return обновитьРазрешениеЛокально();
+  return разрешение();
 }
 
 async function запрос(путь: string, тело?: unknown): Promise<Response> {
@@ -149,6 +168,7 @@ async function подписатьИОтправить(данные: Данные
 }
 
 export async function включить(данные: ДанныеРасписания): Promise<ИтогВключения> {
+  if (можноЛокально()) return включитьЛокально(данные);
   const о = окно();
   const есть = естьВБраузере();
   if (!о || !есть.sw || !есть.push || !есть.уведомления || !о.Notification) return 'нет-поддержки';
@@ -167,6 +187,7 @@ export async function включить(данные: ДанныеРасписа�
 }
 
 export async function обновить(данные: ДанныеРасписания): Promise<ИтогВключения> {
+  if (можноЛокально()) return обновитьЛокально(данные);
   const есть = естьВБраузере();
   if (!есть.sw || !есть.push || !есть.уведомления) return 'нет-поддержки';
   if (разрешение() !== 'granted') return 'нет-разрешения';
@@ -181,6 +202,7 @@ async function текущаяПодписка(): Promise<{ рег: ServiceWorker
 }
 
 export async function выключить(): Promise<'выключено' | 'нет-сети'> {
+  if (можноЛокально()) return выключитьЛокально();
   try {
     const { п } = await текущаяПодписка();
     let итог: 'выключено' | 'нет-сети' = 'выключено';
@@ -201,7 +223,8 @@ export async function выключить(): Promise<'выключено' | 'не
   }
 }
 
-export async function проверить(): Promise<'отправлено' | 'нет-подписки' | 'часто' | 'нет-сети' | 'ошибка'> {
+export async function проверить(данные?: Pick<ДанныеРасписания, 'язык' | 'город'>): Promise<'отправлено' | 'нет-подписки' | 'часто' | 'нет-сети' | 'ошибка'> {
+  if (можноЛокально()) return данные ? проверитьЛокально(данные) : 'ошибка';
   try {
     const { п } = await текущаяПодписка();
     if (!п) return 'нет-подписки';

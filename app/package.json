@@ -22,7 +22,7 @@
     "test:audio": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-audio.mjs && node --disable-warning=ExperimentalWarning scripts/e2e-audio.mjs",
     "test:download": "node scripts/e2e-download.mjs",
     "test:install": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-install.mjs",
-    "test:notify": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-notify.mjs",
+    "test:notify": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-notify.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-notify-ios.mjs",
     "test:ask": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-ask.mjs",
     "test:words": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-word-timings.mjs",
     "test:account": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-account.mjs",

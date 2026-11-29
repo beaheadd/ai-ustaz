@@ -33,6 +33,9 @@
  *   разобратьВерсию(json) → коммит | null; другаяВерсия(свой, серверный) → boolean;
  *   запуститьПроверку(приНовой) → отписка; скрытьВерсию(коммит); скрытаВерсия() → коммит | null;
  *   обновитьПриложение() → Promise<void> (в конце — перезагрузка страницы).
+ *   обновитьПриВозврате(пауза?) → отписка — iPhone-приложение (оболочка ios-app/, владелец 30.11.2026: обновления сайта
+ *     приходят сами — полосы «Вышло обновление» там нет): новая версия ставится тихо, когда человек вернулся в
+ *     приложение после паузы ≥ ПАУЗА_ТИХО_МС (для него это как новый запуск; посреди урока не перезагружаем).
  */
 import { Platform } from 'react-native';
 import { видХоста } from '../install/platform';
@@ -48,6 +51,7 @@ const ЧАЩЕ_НЕ_МС = 60 * 1000;
 const ОТВЕТ_МС = 10_000;
 const ЖДАТЬ_WORKER_МС = 5000;
 const КОММИТ = /^[0-9a-f]{7,40}$/;
+export const ПАУЗА_ТИХО_МС = 10 * 60 * 1000;
 
 let кэшКоммита: string | null | undefined;
 
@@ -200,4 +204,23 @@ export async function обновитьПриложение(): Promise<void> {
     // что-то не вышло — всё равно перезагружаем: index.html у сайта и у worker'а — из сети
   }
   window.location.reload();
+}
+
+export function обновитьПриВозврате(пауза: number = ПАУЗА_ТИХО_МС): () => void {
+  if (typeof document === 'undefined') return () => {};
+  let скрыто: number | null = document.visibilityState === 'hidden' ? Date.now() : null;
+  let идёт = false;
+  const приСмене = () => {
+    if (document.visibilityState === 'hidden') {
+      скрыто = Date.now();
+      return;
+    }
+    if (скрыто !== null && Date.now() - скрыто >= пауза && !идёт) {
+      идёт = true;
+      void обновитьПриложение();
+    }
+    скрыто = null;
+  };
+  document.addEventListener('visibilitychange', приСмене);
+  return () => document.removeEventListener('visibilitychange', приСмене);
 }
