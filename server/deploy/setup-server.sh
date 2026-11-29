@@ -117,7 +117,8 @@ fi
 # Первая база мест по IP — сейчас, до перезапуска служб (DB-IP City Lite ≈ 60 МБ, проверка и атомарная замена в geo.py).
 # Не скачалась (сеть) — выкладку не роняем: статистика работает без страны и города, mugalim-jobs попробует снова.
 GEO="/opt/mugalim/geo/dbip-city-lite.mmdb"
-if [ ! -s "$GEO" ]; then
+# GEO_UPDATE=1 (workflow, вход geo_update) — проверить базу нового месяца сейчас, не дожидаясь mugalim-jobs.
+if [ ! -s "$GEO" ] || [ "${GEO_UPDATE:-}" = 1 ]; then
   ( cd "$APP" && sudo -u mugalim timeout 600 .venv/bin/python -I geo.py --update /opt/mugalim/geo ) || echo "ВНИМАНИЕ: база мест по IP не скачана — повторит mugalim-jobs"
 fi
 if [ -s "$GEO" ]; then echo "OK: база мест по IP: $(head -c 300 /opt/mugalim/geo/dbip-city-lite.json 2>/dev/null | tr -d '\n')"; else echo "ВНИМАНИЕ: базы мест по IP нет — страна и город в статистике не определяются"; fi
