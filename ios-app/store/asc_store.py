@@ -18,6 +18,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 
@@ -132,6 +133,9 @@ def шаг_тексты(кт):
         else:
             создать('appInfoLocalizations', dict(поля_инфо, locale=лок), {'appInfo': ('appInfos', кт['инфо']['id'])})
         поля_версии = {к: т[к] for к in ('description', 'keywords', 'promotionalText', 'supportUrl', 'marketingUrl')}
+        if лок not in лок_версии:  # новая локаль в appInfo сама создаёт локаль версии — перечитать
+            лок_версии = {л['attributes']['locale']: л for л in
+                          все(f"/v1/appStoreVersions/{кт['версия']['id']}/appStoreVersionLocalizations")}
         if лок in лок_версии:
             ид = лок_версии[лок]['id']
             исправить('appStoreVersionLocalizations', ид, поля_версии)
@@ -171,19 +175,32 @@ def шаг_права(кт):
 
 def шаг_возраст(кт):
     ид = api('GET', f"/v1/appInfos/{кт['инфо']['id']}/ageRatingDeclaration")['data']['id']
-    поля = dict(ВОЗРАСТ)
-    for _ in range(len(поля)):
+    поля, пробовали_NONE = dict(ВОЗРАСТ), set()
+    for _ in range(3 * len(поля)):
         try:
             исправить('ageRatingDeclarations', ид, поля)
             print(f'  все ответы «нет» ({len(поля)} полей)')
             return
         except ОшибкаAPI as о:
-            лишние = {е.get('source', {}).get('pointer', '').rsplit('/', 1)[-1] for е in о.ошибки} & set(поля)
-            if not лишние:
+            нужные = {м.group(1) for е in о.ошибки if 'missing' in (е.get('title', '') + е.get('detail', '')).lower()
+                      for м in [re.search(r"attribute '(\w+)'", е.get('detail', ''))] if м} - set(поля)
+            if нужные:  # Apple добавила вопрос в анкету — у нас такого нет: «нет»
+                for к in нужные:
+                    print(f'  новое поле {к} → нет')
+                    поля[к] = False
+                continue
+            плохие = {е.get('source', {}).get('pointer', '').rsplit('/', 1)[-1] for е in о.ошибки} & set(поля)
+            if not плохие:
                 raise
-            for к in лишние:  # Apple меняет анкету — поле, которого больше нет, пропускаем
-                print(f'  поле {к} не принято, пропускаю')
-                поля.pop(к)
+            for к in плохие:
+                if поля[к] is False and к not in пробовали_NONE:  # «нет» не подошло по типу — уровень NONE
+                    пробовали_NONE.add(к)
+                    поля[к] = 'NONE'
+                    print(f'  поле {к} → NONE')
+                else:  # Apple убрала вопрос из анкеты — пропускаем
+                    print(f'  поле {к} не принято, пропускаю')
+                    поля.pop(к)
+    raise RuntimeError('анкета возраста не принята')
 
 
 def шаг_цена(кт):
