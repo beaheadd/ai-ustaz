@@ -277,7 +277,8 @@ export async function уведомленияСквозной(браузер, { �
     const первый = { версия: 1, язык: null, предупреждениеПоказано: false, пояснениеМикрофонаПоказано: false, согласиеПроверкиГолосом: false, уроки: {}, дниЗанятий: [] };
     const { контекст, стр, проблемы, api } = await открыть({ сайт: 'https://aiustaz.pro', путь: '#/', начальный: первый });
     await ждать(стр, 'онбординг-шаг-1', 20000);
-    for (let n = 1; n <= 3; n++) await стр.getByTestId('онбординг-далее').first().click();
+    // Шаг 2 «Местоположение» — без «Далее» (владелец 30.11.2026): пропускаем.
+    for (let n = 1; n <= 3; n++) await стр.getByTestId(n === 2 ? 'онбординг-пропустить' : 'онбординг-далее').first().click();
     await ждать(стр, 'онбординг-шаг-4');
     const намазы = await стр.locator('[data-testid^="онбординг-намаз-"]').evaluateAll((э) => э.map((х) => [х.getAttribute('data-testid').slice('онбординг-намаз-'.length), х.getAttribute('aria-checked')]));
     проверить(JSON.stringify(намазы) === JSON.stringify(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map((к) => [к, 'true'])), `шаг 4: Фаджр, Зухр, Аср, Магриб, Иша — все включены, восхода нет (${JSON.stringify(намазы)})`);
