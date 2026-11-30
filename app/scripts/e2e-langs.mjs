@@ -36,7 +36,9 @@ const { ВКЛ_ХАДИСЫ, ВКЛ_УСТАЗ } = await import('../src/engine/f
 const require = createRequire(import.meta.url);
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ВРЕМЯ = '2026-11-21T12:40:00+05:00';
-const КИРИЛЛИЦА = /[а-яёәіңғүұқөһ]/i;
+const КИРИЛЛИЦА_ВСЯ = /[а-яёәіңғүұқөһ]/i;
+// «Әліппе» — название раздела на всех языках (владелец 01.12.2026), его кириллица не считается.
+const КИРИЛЛИЦА = { test: (т) => КИРИЛЛИЦА_ВСЯ.test(String(т).replace(/Әліппе/g, '')) };
 const ПРОГРЕСС = (язык) => ({
   версия: 1,
   язык,

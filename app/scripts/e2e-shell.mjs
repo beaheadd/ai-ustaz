@@ -35,7 +35,8 @@ const ПРОГРЕСС = (язык) => ({ версия: 1, язык, онбор�
 // Владелец 01.12.2026: «Пока из сайта отключи эти 2 блока. AI Ustaz и Хадисы», «Вместо Хадиса подключи 40 парыз» — флаги
 // app/src/engine/features.ts. Каркас public/index.html статичный: включив раздел, вернуть и его плитку/пункт меню там.
 const { ВКЛ_ХАДИСЫ, ВКЛ_УСТАЗ } = await import('../src/engine/features.ts');
-const ПЛИТКИ = ['зикры', 'дуа', 'имена', 'таджвид', 'коран', ВКЛ_ХАДИСЫ ? 'хадисы' : 'парыз', 'намаз', 'закят', 'умра'];
+// Владелец 01.12.2026: 4-й ряд — «Әліппе» и «Мусабака» (плитки сетки; у «Мусабаки» прежний testID главная-викторина, в каркасе — data-k «игра»).
+const ПЛИТКИ = ['зикры', 'дуа', 'имена', 'таджвид', 'коран', ВКЛ_ХАДИСЫ ? 'хадисы' : 'парыз', 'намаз', 'закят', 'умра', 'алифба'];
 // Пункты меню с подписью в каркасе (у круга AI Ustaz своей data-k нет).
 const МЕНЮ = ['главная', 'коран', ...(ВКЛ_УСТАЗ ? [] : ['таджвид']), ...(ВКЛ_ХАДИСЫ ? ['хадисы'] : []), 'ещё'];
 const НАМАЗЫ = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -91,12 +92,8 @@ function подписиReact(стр) {
       for (const п of ПЛИТКИ) итог[п] = (document.querySelector(`[data-testid="главная-раздел-${п}"]`)?.innerText ?? '').replace(/\s+/g, ' ').trim();
       for (const м of МЕНЮ) итог['меню-' + м] = (document.querySelector(`[data-testid="меню-${м}"]`)?.innerText ?? '').trim();
       for (const н of НАМАЗЫ) итог[н] = текст(`[data-testid="намаз-блок-${н}"] [dir]`);
-      // Широкая плитка «Мусабака»: название и подпись («Умра» с 30.11.2026 — плитка сетки).
-      for (const [ключ, id] of [['игра', 'главная-викторина']]) {
-        const т = [...(document.querySelector(`[data-testid="${id}"]`)?.querySelectorAll('[dir]') ?? [])].map((э) => э.textContent.trim());
-        итог[ключ] = т[0] ?? null;
-        итог[ключ + '-п'] = т[1] ?? null;
-      }
+      // «Мусабака» — плитка 4-го ряда (владелец 01.12.2026; прежний testID главная-викторина).
+      итог['игра'] = (document.querySelector('[data-testid="главная-викторина"]')?.innerText ?? '').replace(/\s+/g, ' ').trim();
       return итог;
     },
     { ПЛИТКИ, МЕНЮ, НАМАЗЫ },
@@ -112,7 +109,7 @@ function подписиКаркаса(стр) {
       for (const п of ПЛИТКИ) итог[п] = текст(`.k-r[data-k="${п}"]`);
       for (const м of МЕНЮ) итог['меню-' + м] = текст(`.k-m[data-k="м-${м}"]`);
       for (const н of НАМАЗЫ) итог[н] = текст(`[data-n="${н}"]`);
-      for (const к of ['игра', 'игра-п']) итог[к] = текст(`.k-shir [data-k="${к}"]`);
+      итог['игра'] = текст('.k-r[data-k="игра"]');
       return итог;
     },
     { ПЛИТКИ, МЕНЮ, НАМАЗЫ },
@@ -176,9 +173,14 @@ export async function каркасСквозной(браузер, база, { �
     // Без AI Ustaz (владелец 01.12.2026) круга нет: третий ряд — над линией меню; пунктов меню — столько же, сколько в React.
     const низ = await стр.evaluate(() => {
       const круг = document.querySelector('#aiustaz-karkas .k-m.k-ustaz');
-      return { ряд3: document.querySelector('#aiustaz-karkas .k-r:nth-child(9)').getBoundingClientRect().bottom, круг: круг ? круг.getBoundingClientRect().top - 24 : document.querySelector('#aiustaz-karkas .k-menyu').getBoundingClientRect().top, естьКруг: !!круг, пунктов: document.querySelectorAll('#aiustaz-karkas .k-m').length, плиток: document.querySelectorAll('#aiustaz-karkas .k-r').length, широких: document.querySelectorAll('#aiustaz-karkas .k-shir').length };
+      const рамка = (с) => {
+        const р = document.querySelector('#aiustaz-karkas ' + с).getBoundingClientRect();
+        return { left: Math.round(р.left), width: Math.round(р.width) };
+      };
+      return { ряд3: document.querySelector('#aiustaz-karkas .k-r:nth-child(9)').getBoundingClientRect().bottom, круг: круг ? круг.getBoundingClientRect().top - 24 : document.querySelector('#aiustaz-karkas .k-menyu').getBoundingClientRect().top, естьКруг: !!круг, пунктов: document.querySelectorAll('#aiustaz-karkas .k-m').length, плиток: document.querySelectorAll('#aiustaz-karkas .k-r').length, ряд4: рамка('.k-r:nth-child(11)'), первая: рамка('.k-r:nth-child(2)') };
     });
-    проверить(низ.плиток === 9 && низ.широких === 1 && низ.ряд3 <= низ.круг && низ.естьКруг === ВКЛ_УСТАЗ && низ.пунктов === МЕНЮ.length + (ВКЛ_УСТАЗ ? 1 : 0), `${язык}: каркас — 9 плиток и одна широкая («Мусабака»), ${низ.пунктов} пунктов меню${ВКЛ_УСТАЗ ? ', третий ряд над кругом AI Ustaz' : ' без круга AI Ustaz, третий ряд над меню'} (${JSON.stringify(низ)})`);
+    // 4-й ряд: «Әліппе» и «Мусабака» — первые две колонки (11-я плитка — под второй колонкой).
+    проверить(низ.плиток === 11 && Math.abs(низ.ряд4.left - низ.первая.left) <= 1 && Math.abs(низ.ряд4.width - низ.первая.width) <= 1 && низ.ряд3 <= низ.круг && низ.естьКруг === ВКЛ_УСТАЗ && низ.пунктов === МЕНЮ.length + (ВКЛ_УСТАЗ ? 1 : 0), `${язык}: каркас — 11 плиток (4-й ряд «Әліппе» и «Мусабака» в колонках сетки, широкой нет), ${низ.пунктов} пунктов меню${ВКЛ_УСТАЗ ? ', третий ряд над кругом AI Ustaz' : ' без круга AI Ustaz, третий ряд над меню'} (${JSON.stringify(низ)})`);
     await снимок(стр, `static-${язык}-${схема}`);
     await чисто(стр, проблемы, `${язык}: статичный каркас`);
     // Те же подписи, что у главной React.
@@ -214,7 +216,7 @@ export async function каркасСквозной(браузер, база, { �
     await стр.waitForSelector('[data-testid="главная-разделы"]');
     await стр.waitForFunction(() => !!localStorage.getItem('aiustaz:karkas.v1'), null, { timeout: 20000 });
     const сохранён = await стр.evaluate(() => JSON.parse(localStorage.getItem('aiustaz:karkas.v1')));
-    проверить(сохранён.в === 2 && сохранён.схема === схема && сохранён.язык === 'ru' && сохранён.ширина === 390 && сохранён.дни.length === 8, `${схема}: снимок записан (${сохранён.схема}, ${сохранён.ширина}, дней ${сохранён.дни.length})`);
+    проверить(сохранён.в === 3 && сохранён.схема === схема && сохранён.язык === 'ru' && сохранён.ширина === 390 && сохранён.дни.length === 8, `${схема}: снимок записан (${сохранён.схема}, ${сохранён.ширина}, дней ${сохранён.дни.length})`);
     проверить(!/data-testid=/.test(сохранён.html) && /data-k-id="намаз-время-fajr"/.test(сохранён.html), `${схема}: в снимке нет data-testid`);
     проверить(!/data-k-id="(обновление|мини-плеер|ошибка-чип|намаз-замер)"/.test(сохранён.html), `${схема}: в снимке нет полосы, плеера, чипа и замера`);
     const хранилище = await к.storageState();

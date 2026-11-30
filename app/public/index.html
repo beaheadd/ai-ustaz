@@ -113,20 +113,12 @@
       #aiustaz-karkas .k-sled::before { content: ''; width: 76px; height: 16px; border-radius: 8px; background: var(--k-g-lin); }
       #aiustaz-karkas .k-sled::after { content: ''; width: 120px; height: 20px; border-radius: 10px; background: var(--k-g-lin); }
       #aiustaz-karkas .k-setka { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; }
-      #aiustaz-karkas .k-r, #aiustaz-karkas .k-shir {
-        background: var(--k-pov); border: 1px solid var(--k-gran); border-radius: 22px; box-shadow: 0 1px 3px var(--k-ten); box-sizing: border-box;
-      }
       #aiustaz-karkas .k-r {
+        background: var(--k-pov); border: 1px solid var(--k-gran); border-radius: 22px; box-shadow: 0 1px 3px var(--k-ten); box-sizing: border-box;
         min-height: 106px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px;
         font-weight: 600; font-size: 15px; line-height: 20px; text-align: center; overflow-wrap: anywhere;
       }
       #aiustaz-karkas .k-r::before { content: ''; width: 46px; height: 58px; border-radius: 23px 23px 4px 4px; background: var(--k-akc-m); flex: none; }
-      #aiustaz-karkas .k-shir { min-height: 82px; display: flex; align-items: center; gap: 16px; padding: 10px 16px; }
-      #aiustaz-karkas .k-shir::before { content: ''; width: 46px; height: 58px; margin: 0 7px; border-radius: 23px 23px 4px 4px; background: var(--k-akc-m); flex: none; }
-      #aiustaz-karkas .k-shir > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-      #aiustaz-karkas .k-shir b { font-size: 17px; line-height: 22px; font-weight: 600; }
-      #aiustaz-karkas .k-shir i { font-style: normal; font-size: 15px; line-height: 20px; color: var(--k-vtor); }
-      #aiustaz-karkas .k-shir .k-polosa { width: 45%; height: 16px; }
       #aiustaz-karkas .k-menyu { flex: none; height: 64px; border-top: 1px solid var(--k-gran); background: var(--k-pov); position: relative; }
       #aiustaz-karkas .k-menyu .k-kol { height: 100%; display: flex; padding: 0; }
       #aiustaz-karkas .k-m {
@@ -162,8 +154,7 @@
               <div class="k-ryad"><span class="k-pl" data-n="fajr"></span><span class="k-pl" data-n="sunrise"></span><span class="k-pl" data-n="dhuhr"></span><span class="k-pl" data-n="asr"></span><span class="k-pl" data-n="maghrib"></span><span class="k-pl" data-n="isha"></span></div>
               <div class="k-sled"></div>
             </div>
-            <div class="k-setka"><span class="k-r" data-k="зикры"></span><span class="k-r" data-k="дуа"></span><span class="k-r" data-k="имена"></span><span class="k-r" data-k="таджвид"></span><span class="k-r" data-k="коран"></span><span class="k-r" data-k="парыз"></span><span class="k-r" data-k="намаз"></span><span class="k-r" data-k="закят"></span><span class="k-r" data-k="умра"></span></div>
-            <div class="k-shir"><span><b data-k="игра"></b><i data-k="игра-п"></i></span></div>
+            <div class="k-setka"><span class="k-r" data-k="зикры"></span><span class="k-r" data-k="дуа"></span><span class="k-r" data-k="имена"></span><span class="k-r" data-k="таджвид"></span><span class="k-r" data-k="коран"></span><span class="k-r" data-k="парыз"></span><span class="k-r" data-k="намаз"></span><span class="k-r" data-k="закят"></span><span class="k-r" data-k="умра"></span><span class="k-r" data-k="алифба"></span><span class="k-r" data-k="игра"></span></div>
           </div>
         </div>
         <div class="k-menyu"><div class="k-kol"><span class="k-m k-tek" data-k="м-главная"></span><span class="k-m" data-k="м-коран"></span><span class="k-m" data-k="м-таджвид"></span><span class="k-m" data-k="м-ещё"></span></div></div>
@@ -195,7 +186,7 @@
     var хэш = location.hash;
     if (хэш && хэш !== '#' && хэш !== '#/') { к.className = 'k-pusto'; return; }
     var с = взять('aiustaz:karkas.v1'), сейчас = Date.now(), день = -1;
-    if (с && с.в === 2 && с.ширина === window.innerWidth && с.схема === схема && с.язык === язык && typeof с.html === 'string' && с.дни && с.дни.length) {
+    if (с && с.в === 3 && с.ширина === window.innerWidth && с.схема === схема && с.язык === язык && typeof с.html === 'string' && с.дни && с.дни.length) {
       for (i = 0; i < с.дни.length; i++) if (с.дни[i].с <= сейчас) день = i;
     }
     if (день >= 0 && день < с.дни.length - 1) {
@@ -254,10 +245,10 @@
     }
     // Первый визит (или снимок не подходит): статичный каркас — подписи на языке (ar, tr, id, ur — без подписей).
     var С = {
-      ru: { умра: 'Умра', игра: 'Мусабака', 'игра-п': 'Состязание в знаниях', яз: 'Рус', зикры: 'Зикры', дуа: 'Дуа', коран: 'Коран', таджвид: 'Таджвид', намаз: 'Намаз', имена: '99 имён Аллаха', хадисы: 'Хадисы', закят: 'Закят', 'м-главная': 'Главная', 'м-коран': 'Коран', 'м-хадисы': 'Хадисы', парыз: '40 парыз', 'м-таджвид': 'Таджвид', 'м-ещё': 'Ещё', fajr: 'Фаджр', sunrise: 'Восход', dhuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша' },
-      kk: { умра: 'Умра', игра: 'Мүсәбақа', 'игра-п': 'Білім сайысы', яз: 'Қаз', зикры: 'Зікірлер', дуа: 'Дұғалар', коран: 'Құран', таджвид: 'Тәжуид', намаз: 'Намаз', имена: 'Алланың 99 есімі', хадисы: 'Хадистер', закят: 'Зекет', 'м-главная': 'Басты', 'м-коран': 'Құран', 'м-хадисы': 'Хадис', парыз: '40 парыз', 'м-таджвид': 'Тәжуид', 'м-ещё': 'Тағы', fajr: 'Таң', sunrise: 'Күн', dhuhr: 'Бесін', asr: 'Екінті', maghrib: 'Ақшам', isha: 'Құптан' },
-      uz: { умра: 'Umra', игра: 'Musobaqa', 'игра-п': 'Bilim bellashuvi', яз: 'Oʻz', зикры: 'Zikrlar', дуа: 'Duolar', коран: 'Qurʼon', таджвид: 'Tajvid', намаз: 'Namoz', имена: 'Allohning 99 ismi', хадисы: 'Hadislar', закят: 'Zakot', 'м-главная': 'Bosh sahifa', 'м-коран': 'Qurʼon', 'м-хадисы': 'Hadislar', парыз: '40 farz', 'м-таджвид': 'Tajvid', 'м-ещё': 'Yana', fajr: 'Bomdod', sunrise: 'Quyosh', dhuhr: 'Peshin', asr: 'Asr', maghrib: 'Shom', isha: 'Xufton' },
-      en: { умра: 'Umrah', игра: 'Musabaqa', 'игра-п': 'A contest of knowledge', яз: 'Eng', зикры: 'Dhikr', дуа: 'Duas', коран: 'Quran', таджвид: 'Tajweed', намаз: 'Salah', имена: '99 Names of Allah', хадисы: 'Hadith', закят: 'Zakat', 'м-главная': 'Home', 'м-коран': 'Quran', 'м-хадисы': 'Hadith', парыз: '40 fard', 'м-таджвид': 'Tajweed', 'м-ещё': 'More', fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
+      ru: { алифба: 'Әліппе', умра: 'Умра', игра: 'Мусабака', яз: 'Рус', зикры: 'Зикры', дуа: 'Дуа', коран: 'Коран', таджвид: 'Таджвид', намаз: 'Намаз', имена: '99 имён Аллаха', хадисы: 'Хадисы', закят: 'Закят', 'м-главная': 'Главная', 'м-коран': 'Коран', 'м-хадисы': 'Хадисы', парыз: '40 парыз', 'м-таджвид': 'Таджвид', 'м-ещё': 'Ещё', fajr: 'Фаджр', sunrise: 'Восход', dhuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша' },
+      kk: { алифба: 'Әліппе', умра: 'Умра', игра: 'Мүсәбақа', яз: 'Қаз', зикры: 'Зікірлер', дуа: 'Дұғалар', коран: 'Құран', таджвид: 'Тәжуид', намаз: 'Намаз', имена: 'Алланың 99 есімі', хадисы: 'Хадистер', закят: 'Зекет', 'м-главная': 'Басты', 'м-коран': 'Құран', 'м-хадисы': 'Хадис', парыз: '40 парыз', 'м-таджвид': 'Тәжуид', 'м-ещё': 'Тағы', fajr: 'Таң', sunrise: 'Күн', dhuhr: 'Бесін', asr: 'Екінті', maghrib: 'Ақшам', isha: 'Құптан' },
+      uz: { алифба: 'Әліппе', умра: 'Umra', игра: 'Musobaqa', яз: 'Oʻz', зикры: 'Zikrlar', дуа: 'Duolar', коран: 'Qurʼon', таджвид: 'Tajvid', намаз: 'Namoz', имена: 'Allohning 99 ismi', хадисы: 'Hadislar', закят: 'Zakot', 'м-главная': 'Bosh sahifa', 'м-коран': 'Qurʼon', 'м-хадисы': 'Hadislar', парыз: '40 farz', 'м-таджвид': 'Tajvid', 'м-ещё': 'Yana', fajr: 'Bomdod', sunrise: 'Quyosh', dhuhr: 'Peshin', asr: 'Asr', maghrib: 'Shom', isha: 'Xufton' },
+      en: { алифба: 'Әліппе', умра: 'Umrah', игра: 'Musabaqa', яз: 'Eng', зикры: 'Dhikr', дуа: 'Duas', коран: 'Quran', таджвид: 'Tajweed', намаз: 'Salah', имена: '99 Names of Allah', хадисы: 'Hadith', закят: 'Zakat', 'м-главная': 'Home', 'м-коран': 'Quran', 'м-хадисы': 'Hadith', парыз: '40 fard', 'м-таджвид': 'Tajweed', 'м-ещё': 'More', fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
     }[язык];
     if (!С) return;
     var метки = к.querySelectorAll('[data-k],[data-n]');
