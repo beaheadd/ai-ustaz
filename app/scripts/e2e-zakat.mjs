@@ -481,7 +481,8 @@ export async function закятСквозной(браузер, база) {
     const всего = await стр.locator('[data-testid^="закят-валюта-"][role="radio"]').count();
     п.проверить(всего === 154, `в списке все 154 валюты ISO 4217 (${всего})`);
     const первые = await стр.evaluate(() => [...document.querySelectorAll('[data-testid^="закят-валюта-"][role="radio"]')].slice(0, 5).map((е) => е.getAttribute('data-testid').slice(13)));
-    п.проверить(JSON.stringify(первые) === JSON.stringify(['KZT', 'UZS', 'RUB', 'USD', 'EUR']), `сверху — KZT, UZS, RUB, USD, EUR (владелец 28.11.2026; ${первые})`);
+    п.проверить(JSON.stringify(первые) === JSON.stringify(['KZT', 'UZS', 'USD', 'RUB', 'EUR']), `сверху — KZT, UZS, USD, RUB, EUR (владелец 01.12.2026; ${первые})`);
+    п.проверить(!/^UZS$/.test((await п.сырой('закят-валюта-UZS')).replace(/^UZS\s*/, '').trim() || 'UZS'), 'у UZS есть название, не только код');
     п.проверить((await п.атр('закят-валюта-KZT', 'aria-checked')) === 'true', 'выбранная отмечена (aria-checked)');
     await п.э('закят-валюта-поиск').fill('usd');
     п.проверить((await стр.locator('[data-testid^="закят-валюта-"][role="radio"]').count()) === 1 && (await п.есть('закят-валюта-USD')), 'поиск «usd» — только USD');

@@ -105,12 +105,22 @@ export function названиеВалюты(код: string, локаль_: stri
       названия.set(локаль, null);
     }
   }
+  let имя = код;
   try {
-    return названия.get(локаль)?.of(код) ?? код;
+    имя = названия.get(локаль)?.of(код) ?? код;
   } catch {
-    return код;
+    имя = код;
   }
+  // Владелец 01.12.2026 (скрин: у UZS вместо названия код): в данных Intl части телефонов (Android Chrome) нет имени
+  // сума — подставляем своё.
+  if (имя === код) имя = ЗАПАСНЫЕ_ИМЕНА[код]?.[локаль.slice(0, 2)] ?? имя;
+  return имя;
 }
+
+const ЗАПАСНЫЕ_ИМЕНА: Record<string, Record<string, string>> = {
+  UZS: { ru: 'узбекский сум', kk: 'өзбек сомы', uz: 'oʻzbek soʻmi', en: 'Uzbekistani som', tr: 'Özbekistan somu', id: 'Som Uzbekistan', ar: 'سوم أوزبكستاني', ur: 'ازبکستانی سوم' },
+  KGS: { ru: 'киргизский сом', kk: 'қырғыз сомы', uz: 'qirgʻiz somi', en: 'Kyrgystani som', tr: 'Kırgızistan somu', id: 'Som Kirgistan', ar: 'سوم قيرغيزستاني', ur: 'کرغیزستانی سوم' },
+};
 
 const форматы = new Map<string, Intl.NumberFormat | null>();
 
