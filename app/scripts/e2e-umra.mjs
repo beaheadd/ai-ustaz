@@ -314,7 +314,7 @@ export async function умраСквозной(браузер, база) {
       await стр.goto(б + '/index.html' + `#/umra/step?n=${шагДуа('talbiya')}`);
       await п.экран('экран-шаг-умры');
       await п.э('дуа-talbiya-аудио-слушать').waitFor({ timeout: 10000 });
-      п.проверить(await п.есть('дуа-talbiya-аудио-повторять') && (await п.текст('дуа-talbiya-аудио-источник')) === 'Аудио — hisnmuslim.com', 'тальбия («Хисн» № 233): «Слушать», «Слушать и повторять», «Аудио — hisnmuslim.com»');
+      п.проверить(await п.есть('дуа-talbiya-аудио-повторять') && (await п.текст('дуа-talbiya-аудио-источник')) === 'Читает Хамад ад-Дурейхим · hisnmuslim.com', 'тальбия («Хисн» № 233): «Слушать», «Слушать и повторять», «Читает Хамад ад-Дурейхим · hisnmuslim.com»');
       await п.э('дуа-talbiya-аудио-повторять').click();
       п.проверить(await ждатьЗапрос('/aiustaz-audio/hisn/233.mp3'), 'запрос — свой домен /aiustaz-audio/hisn/233.mp3');
       await п.э('дуа-talbiya-аудио-очередь').waitFor({ timeout: 8000 });
