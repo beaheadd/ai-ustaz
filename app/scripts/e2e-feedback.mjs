@@ -27,6 +27,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ЗАГЛУШКА_BATR } from './serve-test.mjs';
 
+// Владелец 01.12.2026: «Пока из сайта отключи эти 2 блока. AI Ustaz и Хадисы» (app/src/engine/features.ts).
+const { ВКЛ_ХАДИСЫ } = await import('../src/engine/features.ts');
 const require = createRequire(import.meta.url);
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ТИПЫ = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.css': 'text/css', '.png': 'image/png' };
@@ -44,6 +46,11 @@ export async function сообщитьСквозной(браузер, { пап�
   if (снимки) fs.mkdirSync(снимки, { recursive: true });
   const индекс = JSON.parse(fs.readFileSync(path.join(папка, 'hadith', fs.readdirSync(path.join(папка, 'hadith')).find((ф) => /^index\.[0-9a-f]{20}\.json$/.test(ф))), 'utf8'));
   const хадис = индекс.хадисы[0].id;
+  // Где выделять текст: хадис, а пока хадисы выключены (владелец 01.12.2026, app/src/engine/features.ts) — пункт «40 парыз»
+  // (экран длинный — есть что прокрутить; места ref у него нет, раздел по экрану — «Другое»).
+  const ЦЕЛЬ = ВКЛ_ХАДИСЫ
+    ? { путь: '#/hadith/item?n=' + хадис, текст: 'хадис-перевод', где: /^Где: Хадис № \d+$/, раздел: 'hadith', ref: 'hadith:' + хадис, что: 'хадис', слово: { x: 40, y: 10 } }
+    : { путь: '#/farz', текст: 'парыз-пункт-текст', где: /^Где: 40 парыз$/, раздел: 'other', ref: undefined, что: '«40 парыз»', слово: { x: 15, y: 10 } };
   const коммит = /name="aiustaz-commit" content="([0-9a-f]+)"/.exec(fs.readFileSync(path.join(папка, 'index.html'), 'utf8'))?.[1] ?? '';
 
   async function открыть({ сайт = 'https://aiustaz.pro', путь = '#/', язык = 'ru', профиль = ТЕЛЕФОН, ответ = () => 200 } = {}) {
@@ -120,10 +127,10 @@ export async function сообщитьСквозной(браузер, { пап�
   // 1. Выделение в хадисе → чип → лист → отправка.
   console.log('\n══ «Сообщить об ошибке»: выделение в хадисе (aiustaz.pro, 360×780) ══');
   {
-    const { контекст, стр, журнал, проблемы } = await открыть({ путь: '#/hadith/item?n=' + хадис });
-    await э(стр, 'хадис-перевод').waitFor({ timeout: 20000 });
+    const { контекст, стр, журнал, проблемы } = await открыть({ путь: ЦЕЛЬ.путь });
+    await э(стр, ЦЕЛЬ.текст).waitFor({ timeout: 20000 });
     проверить((await стр.getByTestId('ошибка-чип').count()) === 0, 'без выделения чипа нет');
-    const в = await выделить(стр, 'хадис-перевод');
+    const в = await выделить(стр, ЦЕЛЬ.текст);
     await э(стр, 'ошибка-чип').waitFor({ timeout: 5000 });
     const ч = await э(стр, 'ошибка-чип').boundingBox();
     проверить(ч && ч.x >= 0 && ч.x + ч.width <= 360 && ч.y >= 0 && ч.y + ч.height <= 780, 'чип «⚠ Ошибка» — в окне');
@@ -132,11 +139,11 @@ export async function сообщитьСквозной(браузер, { пап�
     проверить(журнал.чанки.length === 0, 'до нажатия лист не загружен (отдельный чанк)');
     await снимок(стр, 'feedback-chip.png');
     // Прокрутка: чип едет за выделением.
-    await стр.evaluate(() => {
-      let эл = document.querySelector('[data-testid="хадис-перевод"]');
+    await стр.evaluate((id) => {
+      let эл = document.querySelector(`[data-testid="${id}"]`);
       while (эл && !(эл.scrollHeight > эл.clientHeight + 10 && /auto|scroll/.test(getComputedStyle(эл).overflowY))) эл = эл.parentElement;
       if (эл) эл.scrollTop += 80;
-    });
+    }, ЦЕЛЬ.текст);
     await стр.waitForTimeout(300);
     const ч2 = await э(стр, 'ошибка-чип').boundingBox();
     проверить(ч2 && Math.abs(ч.y - ч2.y - 80) <= 4, `прокрутили на 80 px — чип за выделением (${Math.round(ч.y)} → ${Math.round(ч2?.y ?? -1)})`);
@@ -145,8 +152,8 @@ export async function сообщитьСквозной(браузер, { пап�
     проверить(журнал.чанки.length === 1, 'чанк FeedbackSheet загружен при открытии');
     проверить((await стр.getByTestId('ошибка-чип').count()) === 0, 'чип ушёл');
     проверить((await текст(стр, 'ошибка-цитата')) === в.текст, `цитата = выделенному («${в.текст.slice(0, 30)}…»)`);
-    проверить(/^Где: Хадис № \d+$/.test(await текст(стр, 'ошибка-где')), 'где: ' + (await текст(стр, 'ошибка-где')));
-    проверить((await э(стр, 'ошибка-раздел-hadith').getAttribute('aria-checked')) === 'true', 'раздел «Хадис» выбран по экрану');
+    проверить(ЦЕЛЬ.где.test(await текст(стр, 'ошибка-где')), 'где: ' + (await текст(стр, 'ошибка-где')));
+    проверить((await э(стр, 'ошибка-раздел-' + ЦЕЛЬ.раздел).getAttribute('aria-checked')) === 'true', `раздел «${ЦЕЛЬ.раздел}» выбран по экрану`);
     проверить((await э(стр, 'ошибка-контакт').inputValue()) === '', 'контакт по умолчанию пуст');
     await э(стр, 'ошибка-текст').fill('Ош');
     await э(стр, 'ошибка-отправить').click();
@@ -167,7 +174,7 @@ export async function сообщитьСквозной(браузер, { пап�
     проверить(журнал.сообщения.length === 1 && с.метод === 'POST' && !с.заголовки.cookie, 'POST /api/feedback, один, без cookie');
     проверить(Object.keys(с.тело).every((к) => ПОЛЯ.includes(к)), 'только разрешённые поля: ' + Object.keys(с.тело).join(', '));
     проверить(с.тело.cat === 'translation' && с.тело.text === 'В переводе пропущено слово «только».' && с.тело.quote === в.текст, 'раздел, текст и цитата');
-    проверить(с.тело.route === '#/hadith/item?n=' + хадис && с.тело.ref === 'hadith:' + хадис, `экран ${с.тело.route}, место ${с.тело.ref}`);
+    проверить(с.тело.route === ЦЕЛЬ.путь && с.тело.ref === ЦЕЛЬ.ref, `экран ${с.тело.route}, место ${с.тело.ref}`);
     проверить(с.тело.contact === '@brat_test', 'контакт — только тот, что оставили');
     проверить(с.тело.ver === коммит && /^[0-9a-f]{7,40}$/.test(с.тело.ver), 'версия — коммит сборки из <meta>');
     проверить(с.тело.lang === 'ru' && с.тело.theme === 'light' && с.тело.dev === 'phone', 'язык ru, тема light, устройство phone');
@@ -181,7 +188,7 @@ export async function сообщитьСквозной(браузер, { пап�
     await стр.getByTestId('главная-нашли-ошибку').first().click();
     проверить(await стр.getByTestId('ошибка-текст').first().waitFor({ timeout: 10000 }).then(() => true, () => false), 'главная: «Нашли ошибку?» → лист сообщения');
     await э(стр, 'ошибка-закрыть').click().catch(() => стр.keyboard.press('Escape'));
-    await безПроблем(стр, проблемы, 'хадис');
+    await безПроблем(стр, проблемы, ЦЕЛЬ.что);
 
     // 2. «Ещё» → «Сообщить об ошибке».
     console.log('\n══ «Сообщить об ошибке»: из «Ещё», ⚙ суры, лист аята, ⚙ хадиса ══');
@@ -227,7 +234,8 @@ export async function сообщитьСквозной(браузер, { пап�
     await э(стр, 'ошибка-спасибо').waitFor();
     проверить(журнал.сообщения[3].тело.ref === '2:7', 'лист аята: место 2:7');
     await э(стр, 'ошибка-закрыть').click();
-    // ⚙ хадиса.
+    // ⚙ хадиса (пока хадисы включены).
+    if (ВКЛ_ХАДИСЫ) {
     await стр.evaluate((id) => { location.hash = '#/hadith/item?n=' + id; }, хадис);
     await э(стр, 'хадис-меню-кнопка').waitFor({ timeout: 20000 });
     await э(стр, 'хадис-меню-кнопка').click();
@@ -239,6 +247,7 @@ export async function сообщитьСквозной(браузер, { пап�
     await э(стр, 'ошибка-спасибо').waitFor();
     проверить(журнал.сообщения[4].тело.ref === 'hadith:' + хадис && журнал.сообщения[4].тело.cat === 'hadith', '⚙ хадиса: место hadith:' + хадис);
     await э(стр, 'ошибка-закрыть').click();
+    }
     await безПроблем(стр, проблемы, 'меню и «Ещё»');
     await контекст.close();
   }
@@ -270,9 +279,9 @@ export async function сообщитьСквозной(браузер, { пап�
   // 5. Казахский.
   console.log('\n══ «Сообщить об ошибке»: kk ══');
   {
-    const { контекст, стр, журнал, проблемы } = await открыть({ путь: '#/hadith/item?n=' + хадис, язык: 'kk' });
-    await э(стр, 'хадис-перевод').waitFor({ timeout: 20000 });
-    await выделить(стр, 'хадис-перевод', 30);
+    const { контекст, стр, журнал, проблемы } = await открыть({ путь: ЦЕЛЬ.путь, язык: 'kk' });
+    await э(стр, ЦЕЛЬ.текст).waitFor({ timeout: 20000 });
+    await выделить(стр, ЦЕЛЬ.текст, 30);
     await э(стр, 'ошибка-чип').waitFor({ timeout: 5000 });
     проверить((await текст(стр, 'ошибка-чип')) === '⚠ Қате', 'kk: чип «⚠ Қате»');
     await э(стр, 'ошибка-чип').click();
@@ -292,9 +301,9 @@ export async function сообщитьСквозной(браузер, { пап�
   // 6. Компьютер: двойной щелчок по слову; в полях листа выделение чип не вызывает.
   console.log('\n══ «Сообщить об ошибке»: компьютер 1280×800 ══');
   {
-    const { контекст, стр, журнал, проблемы } = await открыть({ путь: '#/hadith/item?n=' + хадис, профиль: { viewport: { width: 1280, height: 800 } } });
-    await э(стр, 'хадис-перевод').waitFor({ timeout: 20000 });
-    await э(стр, 'хадис-перевод').dblclick({ position: { x: 40, y: 10 } });
+    const { контекст, стр, журнал, проблемы } = await открыть({ путь: ЦЕЛЬ.путь, профиль: { viewport: { width: 1280, height: 800 } } });
+    await э(стр, ЦЕЛЬ.текст).waitFor({ timeout: 20000 });
+    await э(стр, ЦЕЛЬ.текст).dblclick({ position: ЦЕЛЬ.слово }); // посреди первого слова («Вера» — x 15)
     await э(стр, 'ошибка-чип').waitFor({ timeout: 5000 });
     проверить(true, 'двойной щелчок по слову — чип');
     await э(стр, 'ошибка-чип').click();
@@ -313,9 +322,9 @@ export async function сообщитьСквозной(браузер, { пап�
   // 7. batr.kz — без отправки.
   console.log('\n══ «Сообщить об ошибке»: batr.kz ══');
   {
-    const { контекст, стр, журнал, проблемы } = await открыть({ сайт: 'https://batr.kz', путь: '#/hadith/item?n=' + хадис });
-    await э(стр, 'хадис-перевод').waitFor({ timeout: 20000 });
-    await выделить(стр, 'хадис-перевод');
+    const { контекст, стр, журнал, проблемы } = await открыть({ сайт: 'https://batr.kz', путь: ЦЕЛЬ.путь });
+    await э(стр, ЦЕЛЬ.текст).waitFor({ timeout: 20000 });
+    await выделить(стр, ЦЕЛЬ.текст);
     await э(стр, 'ошибка-чип').waitFor({ timeout: 5000 });
     await э(стр, 'ошибка-чип').click();
     await э(стр, 'ошибка-не-свой').waitFor({ timeout: 10000 });
@@ -329,7 +338,7 @@ export async function сообщитьСквозной(браузер, { пап�
     ]);
     const адрес = открыто ? открыто.url() : '';
     if (открыто) await открыто.close();
-    проверить(адрес === 'https://aiustaz.pro/#/hadith/item?n=' + хадис, 'batr.kz: «Открыть на aiustaz.pro» — это же место: ' + адрес);
+    проверить(адрес === 'https://aiustaz.pro/' + ЦЕЛЬ.путь, 'batr.kz: «Открыть на aiustaz.pro» — это же место: ' + адрес);
     await стр.evaluate(() => { location.hash = '#/more'; });
     await стр.waitForTimeout(300);
     проверить((await стр.getByTestId('ошибка-лист').count()) === 0, 'сменили экран — лист закрылся');

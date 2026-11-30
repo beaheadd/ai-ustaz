@@ -32,8 +32,12 @@ const { devices } = require('playwright');
 
 const ПРОГРЕСС = (язык) => ({ версия: 1, язык, онбордингПройден: true, предупреждениеПоказано: true, пояснениеМикрофонаПоказано: false, согласиеПроверкиГолосом: false, уроки: {}, дниЗанятий: [] });
 // Сетка главной — владелец 30.11.2026: Зикры, Дуа, 99 имён / Таджвид, Коран, Хадисы / Намаз, Закят, Умра.
-const ПЛИТКИ = ['зикры', 'дуа', 'имена', 'таджвид', 'коран', 'хадисы', 'намаз', 'закят', 'умра'];
-const МЕНЮ = ['главная', 'коран', 'хадисы', 'ещё'];
+// Владелец 01.12.2026: «Пока из сайта отключи эти 2 блока. AI Ustaz и Хадисы», «Вместо Хадиса подключи 40 парыз» — флаги
+// app/src/engine/features.ts. Каркас public/index.html статичный: включив раздел, вернуть и его плитку/пункт меню там.
+const { ВКЛ_ХАДИСЫ, ВКЛ_УСТАЗ } = await import('../src/engine/features.ts');
+const ПЛИТКИ = ['зикры', 'дуа', 'имена', 'таджвид', 'коран', ВКЛ_ХАДИСЫ ? 'хадисы' : 'парыз', 'намаз', 'закят', 'умра'];
+// Пункты меню с подписью в каркасе (у круга AI Ustaz своей data-k нет).
+const МЕНЮ = ['главная', 'коран', ...(ВКЛ_УСТАЗ ? [] : ['таджвид']), ...(ВКЛ_ХАДИСЫ ? ['хадисы'] : []), 'ещё'];
 const НАМАЗЫ = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const ФОН = { light: 'rgb(245, 239, 226)', dark: 'rgb(18, 23, 21)' };
 /** 30.11.2026 по Астане (UTC+5): 03:00 — до фаджра; 13:00 — после зухра; 19:30 — после иши. */
@@ -169,8 +173,12 @@ export async function каркасСквозной(браузер, база, { �
     проверить(к1.тема === схема && к1.фон === ФОН[схема], `${язык}: тема каркаса ${к1.тема}, фон ${к1.фон}`);
     const каркас = await подписиКаркаса(стр);
     // Третий ряд каркаса — над нижним меню и кругом AI Ustaz (владелец 30.11.2026), как у главной React (e2e-home 9а).
-    const низ = await стр.evaluate(() => ({ ряд3: document.querySelector('#aiustaz-karkas .k-r:nth-child(9)').getBoundingClientRect().bottom, круг: document.querySelector('#aiustaz-karkas .k-m.k-ustaz').getBoundingClientRect().top - 24, плиток: document.querySelectorAll('#aiustaz-karkas .k-r').length, широких: document.querySelectorAll('#aiustaz-karkas .k-shir').length }));
-    проверить(низ.плиток === 9 && низ.широких === 1 && низ.ряд3 <= низ.круг, `${язык}: каркас — 9 плиток и одна широкая («Мусабака»), третий ряд над кругом AI Ustaz (${JSON.stringify(низ)})`);
+    // Без AI Ustaz (владелец 01.12.2026) круга нет: третий ряд — над линией меню; пунктов меню — столько же, сколько в React.
+    const низ = await стр.evaluate(() => {
+      const круг = document.querySelector('#aiustaz-karkas .k-m.k-ustaz');
+      return { ряд3: document.querySelector('#aiustaz-karkas .k-r:nth-child(9)').getBoundingClientRect().bottom, круг: круг ? круг.getBoundingClientRect().top - 24 : document.querySelector('#aiustaz-karkas .k-menyu').getBoundingClientRect().top, естьКруг: !!круг, пунктов: document.querySelectorAll('#aiustaz-karkas .k-m').length, плиток: document.querySelectorAll('#aiustaz-karkas .k-r').length, широких: document.querySelectorAll('#aiustaz-karkas .k-shir').length };
+    });
+    проверить(низ.плиток === 9 && низ.широких === 1 && низ.ряд3 <= низ.круг && низ.естьКруг === ВКЛ_УСТАЗ && низ.пунктов === МЕНЮ.length + (ВКЛ_УСТАЗ ? 1 : 0), `${язык}: каркас — 9 плиток и одна широкая («Мусабака»), ${низ.пунктов} пунктов меню${ВКЛ_УСТАЗ ? ', третий ряд над кругом AI Ustaz' : ' без круга AI Ustaz, третий ряд над меню'} (${JSON.stringify(низ)})`);
     await снимок(стр, `static-${язык}-${схема}`);
     await чисто(стр, проблемы, `${язык}: статичный каркас`);
     // Те же подписи, что у главной React.
@@ -206,7 +214,7 @@ export async function каркасСквозной(браузер, база, { �
     await стр.waitForSelector('[data-testid="главная-разделы"]');
     await стр.waitForFunction(() => !!localStorage.getItem('aiustaz:karkas.v1'), null, { timeout: 20000 });
     const сохранён = await стр.evaluate(() => JSON.parse(localStorage.getItem('aiustaz:karkas.v1')));
-    проверить(сохранён.в === 1 && сохранён.схема === схема && сохранён.язык === 'ru' && сохранён.ширина === 390 && сохранён.дни.length === 8, `${схема}: снимок записан (${сохранён.схема}, ${сохранён.ширина}, дней ${сохранён.дни.length})`);
+    проверить(сохранён.в === 2 && сохранён.схема === схема && сохранён.язык === 'ru' && сохранён.ширина === 390 && сохранён.дни.length === 8, `${схема}: снимок записан (${сохранён.схема}, ${сохранён.ширина}, дней ${сохранён.дни.length})`);
     проверить(!/data-testid=/.test(сохранён.html) && /data-k-id="намаз-время-fajr"/.test(сохранён.html), `${схема}: в снимке нет data-testid`);
     проверить(!/data-k-id="(обновление|мини-плеер|ошибка-чип|намаз-замер)"/.test(сохранён.html), `${схема}: в снимке нет полосы, плеера, чипа и замера`);
     const хранилище = await к.storageState();
@@ -290,18 +298,20 @@ export async function каркасСквозной(браузер, база, { �
   {
     const { к, проблемы } = await контекст(браузер, база, { язык: 'ru' });
     const стр = await к.newPage();
-    const чанк = /\/_expo\/static\/js\/web\/scr-hadith-[0-9a-f]+\.js$/;
+    // С хадисами — чанк хадисов (пункт меню); без них (владелец 01.12.2026) — чанк «Таджвида» (пункт меню на месте AI Ustaz).
+    const [имяЧанка, пункт, экранЧанка, что] = ВКЛ_ХАДИСЫ ? ['scr-hadith', 'меню-хадисы', 'экран-хадисы', 'хадисов'] : ['scr-course', 'меню-таджвид', 'экран-карта', '«Таджвида»'];
+    const чанк = new RegExp(`/_expo/static/js/web/${имяЧанка}-[0-9a-f]+\\.js$`);
     await стр.route(чанк, (з) => з.abort('internetdisconnected'));
     await стр.goto(база + '/');
     await стр.waitForSelector('[data-testid="главная-разделы"]');
-    await стр.getByTestId('меню-хадисы').click();
+    await стр.getByTestId(пункт).click();
     await стр.getByTestId('экран-чанк-нет-связи').waitFor({ timeout: 15000 });
     проверить(/Нет связи/.test(await стр.getByTestId('экран-чанк-нет-связи').innerText()) && (await стр.getByTestId('нижнее-меню').count()) === 1, 'чанк не загрузился: «Нет связи», меню на месте');
     await стр.unroute(чанк);
     await стр.getByTestId('экран-чанк-повторить').click();
-    await стр.getByTestId('экран-хадисы').first().waitFor({ timeout: 15000 });
-    проверить(true, '«Повторить» — экран хадисов открылся');
-    проблемы.splice(0, проблемы.length, ...проблемы.filter((п) => !/scr-hadith|ERR_INTERNET_DISCONNECTED/.test(п)));
+    await стр.getByTestId(экранЧанка).first().waitFor({ timeout: 15000 });
+    проверить(true, `«Повторить» — экран ${что} открылся`);
+    проблемы.splice(0, проблемы.length, ...проблемы.filter((п) => !п.includes(имяЧанка) && !/ERR_INTERNET_DISCONNECTED/.test(п)));
     await чисто(стр, проблемы, 'чанк без связи');
     await к.close();
   }

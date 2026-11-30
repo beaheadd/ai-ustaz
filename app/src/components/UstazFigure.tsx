@@ -10,15 +10,17 @@
  *   - белая тюбетейка-куфи с тонким узором; светлая джубба (камис) с воротом; поверх — зелёный плащ (бишт) с золотой
  *     каймой; в руках — раскрытая книга (учитель объясняет по книге), ладони — простые овалы без пальцев;
  *   - фон — круг (поверхностьАкцент темы) или без фона.
- * Решение владельца 28.11.2026 (дизайн A): силуэт тот же (узнаваемость), геометрия — design/illustrations.ts «устаз»,
+ * Решение владельца 28.11.2026 (дизайн A): силуэт тот же (узнаваемость), геометрия — design/ustazFigure.ts (до 01.12.2026 —
+ *   design/illustrations.ts «устаз»),
  * цвета — роли ПАЛИТРА_ИЛЛЮСТРАЦИЙ темы (в тёмной — приглушённые: аудит P2-18, светлое пятно в меню ночью).
  * Контракт: <ОбразУстаза размер={32|48|96|160} фон? testID? /> — inline SVG (primitives/svg), viewBox 64×64, декоративный
  *   (подпись даёт место, где он стоит: «AI Ustaz» в меню, имя в пузыре чата). Без анимации.
  */
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { ПАЛИТРА_ИЛЛЮСТРАЦИЙ, useТема } from '../theme';
 import { Circle, Svg } from './primitives/svg';
 import { ФигурыИллюстрации } from './SectionArt';
+import { ФИГУРЫ_УСТАЗА } from '../design/ustazFigure';
 
 export function ОбразУстаза({ размер = 48, фон = true, testID }: { размер?: number; фон?: boolean; testID?: string }) {
   const { цвет, тёмная } = useТема();
@@ -32,8 +34,32 @@ export function ОбразУстаза({ размер = 48, фон = true, testI
     >
       <Svg width={размер} height={размер} viewBox="0 0 64 64">
         {фон ? <Circle cx={32} cy={32} r={32} fill={цвет.поверхностьАкцент} /> : null}
-        <ФигурыИллюстрации имя="устаз" п={п} />
+        <ФигурыИллюстрации фигуры={ФИГУРЫ_УСТАЗА} п={п} />
       </Svg>
+    </View>
+  );
+}
+
+/**
+ * Круг AI Ustaz в центре нижнего меню (до 01.12.2026 — в components/BottomNav.tsx; перенесён сюда, в ленивый чанк, когда
+ * владелец скрыл AI Ustaz: «Пока из сайта отключи эти 2 блока»). Круг 56 px приподнят над линией меню на 18 px
+ * (7 поле + −26 = −19), фон «поверхностьАкцент», обводка «акцент» (выбран — 3 px); тонкое кольцо цвета меню отделяет его
+ * от содержимого экрана. testID круг-устаза; декоративный (подпись пункта — «AI Ustaz — задать вопрос»).
+ */
+export function КругУстазаМеню({ выбрана }: { выбрана: boolean }) {
+  const { цвет } = useТема();
+  const веб = Platform.OS === 'web';
+  return (
+    <View
+      testID="круг-устаза"
+      {...((веб ? { 'aria-hidden': true } : { importantForAccessibility: 'no-hide-descendants' }) as object)}
+      style={[
+        { width: 56, height: 56, borderRadius: 28, marginTop: -26, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+        { backgroundColor: цвет.поверхностьАкцент, borderColor: цвет.акцент, borderWidth: выбрана ? 3 : 1.5 },
+        веб ? ({ boxShadow: `0 0 0 4px ${цвет.поверхность}` } as object) : null,
+      ]}
+    >
+      <ОбразУстаза размер={52} фон={false} />
     </View>
   );
 }

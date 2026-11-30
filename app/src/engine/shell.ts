@@ -37,7 +37,12 @@ export type ДеньКаркаса = { с: number; дата: string; т: Record<
 /** Вид плитки ряда: фон, рамка, толщина рамки, цвет текста (как ПлиткаРяда в components/prayer/PrayerCard.tsx). */
 export type ВидПлиткиКаркаса = { фон: string; рамка: string; толщина: number; текст: string };
 export type СнимокКаркаса = {
-  в: 1;
+  /**
+   * Версия снимка: встроенный скрипт index.html берёт только свою (с.в === 2). 2 — с 01.12.2026 (владелец: «Пока из
+   * сайта отключи эти 2 блока. AI Ustaz и Хадисы»): снимки прошлых сборок с плиткой «Хадисы» и кругом AI Ustaz
+   * не показываются — до нового снимка виден статичный каркас.
+   */
+  в: 2;
   /** Ширина окна при снимке — другой ширине снимок не подходит (разметка с размерами под неё). */
   ширина: number;
   схема: 'light' | 'dark';
@@ -105,7 +110,7 @@ export function снятьКаркас(данные: Omit<СнимокКарка
     const классы = new Set<string>();
     for (const у of Array.from(копия.querySelectorAll('[class]'))) for (const к of Array.from(у.classList)) классы.add(к);
     const css = правилаДляКлассов(правилаСтраницы(), классы);
-    const снимок: СнимокКаркаса = { в: 1, ширина: window.innerWidth, html, css, сохранено: Date.now(), ...данные };
+    const снимок: СнимокКаркаса = { в: 2, ширина: window.innerWidth, html, css, сохранено: Date.now(), ...данные };
     localStorage.setItem(КЛЮЧ_КАРКАСА, JSON.stringify(снимок));
     return true;
   } catch {

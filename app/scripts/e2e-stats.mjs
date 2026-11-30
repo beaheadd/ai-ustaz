@@ -30,6 +30,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ЗАГЛУШКА_BATR } from './serve-test.mjs';
 
+// Владелец 01.12.2026: «Пока из сайта отключи эти 2 блока. AI Ustaz и Хадисы» (app/src/engine/features.ts).
+const { ВКЛ_ХАДИСЫ } = await import('../src/engine/features.ts');
 const require = createRequire(import.meta.url);
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ТИПЫ = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.css': 'text/css', '.png': 'image/png' };
@@ -151,6 +153,9 @@ export async function статистикаСквозной(браузер, { п�
     // изредка не открывался (отладка 28.11.2026: адрес снова #/quran/sura?n=2). Ждём экран суры и тишину истории.
     await стр.getByTestId('экран-сура').first().waitFor({ state: 'visible', timeout: 20000 });
     await стр.waitForFunction(() => new Promise((готово) => { const д = history.length; setTimeout(() => готово(history.length === д), 700); }), null, { timeout: 15000 });
+    // Раздел «Хадисы» выключен владельцем 01.12.2026 (app/src/engine/features.ts) — экраны хадисов не открываются, проверка
+    // их отметок из админки пропускается (настройки при этом приходят — проверено выше).
+    if (ВКЛ_ХАДИСЫ) {
     await стр.evaluate((id) => { location.hash = '#/hadith/item?n=' + id; }, скрытый);
     const нетХадиса = await стр.getByTestId('хадис-нет').first().waitFor({ state: 'visible', timeout: 20000 }).then(() => true, () => false);
     if (!нетХадиса) console.log('    отладка: ' + (await стр.evaluate(() => location.hash + ' | настройки: ' + (localStorage.getItem('aiustaz:content-config.v1') || '—').slice(0, 200) + ' | ' + document.body.innerText.slice(0, 300))));
@@ -161,6 +166,7 @@ export async function статистикаСквозной(браузер, { п�
     проверить(есть, `проверенный устазом в админке хадис ${проверенный} — «Проверил устаз»`);
     проверить((await стр.getByTestId('хадис-одобрено').first().innerText()).includes('Устаз Тест'), 'имя устаза из админки');
     проверить((await стр.getByTestId('хадис-черновик').count()) === 0, 'у проверенного нет плашки «Черновик»');
+    }
 
     // 3. Выключить статистику в «Ещё».
     await стр.evaluate(() => { location.hash = '#/more'; });

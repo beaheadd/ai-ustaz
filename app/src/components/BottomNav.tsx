@@ -33,8 +33,12 @@
  *   outline-offset −3 px — у нижнего края окна и у крайних пунктов кольцо не обрезается). Шаблон tablist не берём
  *   (он для панелей внутри страницы). Нативно: tabbar / tab + accessibilityState.selected. Значки декоративные.
  * testID: нижнее-меню, меню-<вкладка> (меню-главная, меню-коран, меню-устаз, меню-хадисы, меню-ещё), круг-устаза.
+ * Владелец 01.12.2026: «Пока из сайта отключи эти 2 блока. AI Ustaz и Хадисы.» (engine/features.ts) — без них четыре
+ *   пункта: Главная · Коран · Таджвид · Ещё (меню-таджвид → #/course; значок — как у плитки «Таджвид», линия «таджвид»);
+ *   круга AI Ustaz нет. Код круга остаётся — вернётся флагом ВКЛ_УСТАЗ.
  * Отклик нажатия сразу — {...НАЖАТИЕ_СРАЗУ} (components/press.ts; владелец 30.11.2026: «Сайт не должен зависать вообще»).
  */
+import { Suspense, lazy } from 'react';
 import { Platform, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { НАЖАТИЕ_СРАЗУ } from './press';
 import { useНавигация } from '../engine/navigation';
@@ -45,7 +49,12 @@ import type { ИмяЗначка } from '../design/icons';
 import { Значок } from './Icon';
 import { Текст } from './Text';
 import { прокрутитьЭкранВверх } from './Screen';
-import { ОбразУстаза } from './UstazFigure';
+
+/**
+ * Круг AI Устаза — ленивым чанком (владелец 01.12.2026: «Пока из сайта отключи… AI Ustaz»): пока центра меню нет
+ * (routes.ts ЦЕНТР_МЕНЮ = null), круг и рисунок не грузятся и не занимают главный чанк; включат — подгрузятся с меню.
+ */
+const КругУстазаМеню = lazy(() => import('./UstazFigure').then((м) => ({ default: м.КругУстазаМеню })));
 
 const СЛОВАРЬ = создатьСловарь({
   ru: { меню: 'Основные разделы', главная: 'Главная', таджвид: 'Таджвид', устаз: 'AI Ustaz', коран: 'Коран', хадисы: 'Хадисы', ещё: 'Ещё', устазПодпись: 'AI Ustaz — задать вопрос' },
@@ -54,7 +63,7 @@ const СЛОВАРЬ = создатьСловарь({
   en: { меню: 'Main sections', главная: 'Home', таджвид: 'Tajweed', устаз: 'AI Ustaz', коран: 'Quran', хадисы: 'Hadith', ещё: 'More', устазПодпись: 'AI Ustaz — ask a question' },
 }, 'components/BottomNav');
 
-const ЗНАЧОК: Record<Exclude<Вкладка, typeof ЦЕНТР_МЕНЮ>, ИмяЗначка> = { главная: 'главная', таджвид: 'таджвид', коран: 'коранМеню', хадисы: 'хадис', ещё: 'ещё' };
+const ЗНАЧОК: Record<Exclude<Вкладка, 'устаз'>, ИмяЗначка> = { главная: 'главная', таджвид: 'таджвид', коран: 'коранМеню', хадисы: 'хадис', ещё: 'ещё' };
 
 /** Высота ряда пунктов без безопасной зоны (px). */
 export const ВЫСОТА_МЕНЮ = 64;
@@ -110,18 +119,10 @@ export function НижнееМеню() {
               style={({ pressed }) => [стили.пункт, { opacity: pressed ? 0.7 : 1 }]}
             >
               {центр ? (
-                // Центр — круг AI Ustaz над линией меню; тонкое кольцо цвета меню отделяет его от содержимого экрана.
-                <View
-                  testID="круг-устаза"
-                  {...((ВЕБ ? { 'aria-hidden': true } : { importantForAccessibility: 'no-hide-descendants' }) as object)}
-                  style={[
-                    стили.круг,
-                    { backgroundColor: цвет.поверхностьАкцент, borderColor: цвет.акцент, borderWidth: выбрана ? 3 : 1.5 },
-                    ВЕБ ? ({ boxShadow: `0 0 0 4px ${цвет.поверхность}` } as object) : null,
-                  ]}
-                >
-                  <ОбразУстаза размер={52} фон={false} />
-                </View>
+                // Центр — круг AI Ustaz над линией меню (components/UstazFigure.tsx КругУстазаМеню, ленивый чанк).
+                <Suspense fallback={<View style={стили.круг} />}>
+                  <КругУстазаМеню выбрана={выбрана} />
+                </Suspense>
               ) : (
                 <View
                   style={[
@@ -158,8 +159,8 @@ const стили = StyleSheet.create({
     gap: 4,
   },
   таблетка: { width: 56, height: 30, borderRadius: 15, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  // Центр (AI Ustaz): верх круга на 18 px над линией меню (7 поле + −26 = −19); подпись — на уровне остальных.
-  круг: { width: 56, height: 56, borderRadius: 28, marginTop: -26, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  // Место круга AI Ustaz, пока его чанк грузится (сам круг — components/UstazFigure.tsx КругУстазаМеню).
+  круг: { width: 56, height: 56, marginTop: -26 },
   // Подпись не шире пункта; слово, которое не влезает (крупный текст, масштаб страницы), переносится, а не налезает.
   подпись: {
     // 13 px — минимум шкалы C (28.11.2026; было 12). Самая длинная подпись в 320 px — kk «Басты» (600).

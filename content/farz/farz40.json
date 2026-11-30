@@ -1,0 +1,96 @@
+{
+  "_о": "«40 парыз» — группы обязательного (фарз) по ханафитскому мазхабу. Владелец 01.12.2026: «Вместо Хадиса подключи 40 парыз». ЧЕРНОВИК: текст проверяет устаз (CLAUDE.md, правило 11), пока не проверен — на экране плашка «Черновик». kk, uz, en — черновик для редактора-носителя; ar, tr, id, ur — показывается en. Здесь 35 пунктов; оставшиеся 5 в разных пособиях считают по-разному — уточняются у устаза.",
+  "версия": "2026-12-01-черновик",
+  "черновик": true,
+  "группы": [
+    {
+      "id": "иман",
+      "название": { "ru": "Иман", "kk": "Иманның парызы", "uz": "Iymon", "en": "Faith (iman)" },
+      "пункты": [
+        { "ru": "Вера в Аллаха", "kk": "Аллаһқа иман келтіру", "uz": "Allohga iymon keltirish", "en": "Belief in Allah" },
+        { "ru": "Вера в ангелов", "kk": "Періштелерге иман келтіру", "uz": "Farishtalarga iymon keltirish", "en": "Belief in the angels" },
+        { "ru": "Вера в Писания", "kk": "Кітаптарға иман келтіру", "uz": "Kitoblarga iymon keltirish", "en": "Belief in the revealed Books" },
+        { "ru": "Вера в пророков", "kk": "Пайғамбарларға иман келтіру", "uz": "Paygʻambarlarga iymon keltirish", "en": "Belief in the prophets" },
+        { "ru": "Вера в Последний день", "kk": "Ақырет күніне иман келтіру", "uz": "Oxirat kuniga iymon keltirish", "en": "Belief in the Last Day" },
+        { "ru": "Вера в предопределение: добро и зло — от Аллаха", "kk": "Тағдырға иман келтіру: жақсылық та, жамандық та Алладан", "uz": "Taqdirga iymon keltirish: yaxshilik ham, yomonlik ham Allohdan", "en": "Belief in predestination: good and evil are from Allah" },
+        { "ru": "Вера в воскрешение после смерти", "kk": "Өлгеннен кейін қайта тірілуге иман келтіру", "uz": "Oʻlimdan keyin qayta tirilishga iymon keltirish", "en": "Belief in resurrection after death" }
+      ]
+    },
+    {
+      "id": "ислам",
+      "название": { "ru": "Ислам", "kk": "Исламның парызы", "uz": "Islom", "en": "Islam" },
+      "пункты": [
+        { "ru": "Шахада — свидетельство веры", "kk": "Шаһадат келтіру", "uz": "Shahodat kalimasi", "en": "The shahada — testimony of faith" },
+        { "ru": "Намаз", "kk": "Намаз оқу", "uz": "Namoz oʻqish", "en": "Prayer (salah)" },
+        { "ru": "Пост (ораза)", "kk": "Ораза ұстау", "uz": "Roʻza tutish", "en": "Fasting (sawm)" },
+        { "ru": "Закят", "kk": "Зекет беру", "uz": "Zakot berish", "en": "Zakat" },
+        { "ru": "Хадж — при возможности", "kk": "Қажылық — шамасы келсе", "uz": "Haj — imkoni boʻlsa", "en": "Hajj — for those who are able" }
+      ]
+    },
+    {
+      "id": "дәрет",
+      "название": { "ru": "Омовение (дәрет)", "kk": "Дәреттің парызы", "uz": "Tahorat", "en": "Ablution (wudu)" },
+      "пункты": [
+        { "ru": "Умыть лицо", "kk": "Бетті жуу", "uz": "Yuzni yuvish", "en": "Washing the face" },
+        { "ru": "Вымыть руки вместе с локтями", "kk": "Қолды шынтақпен қоса жуу", "uz": "Qoʻllarni tirsaklari bilan yuvish", "en": "Washing the arms including the elbows" },
+        { "ru": "Протереть (масх) четверть головы", "kk": "Бастың төрттен біріне мәсіх тарту", "uz": "Boshning toʻrtdan biriga mash tortish", "en": "Wiping (masah) a quarter of the head" },
+        { "ru": "Вымыть ноги вместе со щиколотками", "kk": "Аяқты тобықпен қоса жуу", "uz": "Oyoqlarni toʻpiqlari bilan yuvish", "en": "Washing the feet including the ankles" }
+      ]
+    },
+    {
+      "id": "ғұсыл",
+      "название": { "ru": "Полное омовение (ғұсыл)", "kk": "Ғұсылдың парызы", "uz": "Gʻusl", "en": "Full ablution (ghusl)" },
+      "пункты": [
+        { "ru": "Прополоскать рот", "kk": "Ауызды шаю", "uz": "Ogʻizni chayish", "en": "Rinsing the mouth" },
+        { "ru": "Промыть нос", "kk": "Мұрынды шаю", "uz": "Burunni chayish", "en": "Rinsing the nose" },
+        { "ru": "Омыть всё тело", "kk": "Бүкіл денені жуу", "uz": "Butun badanni yuvish", "en": "Washing the whole body" }
+      ]
+    },
+    {
+      "id": "тәйәммум",
+      "название": { "ru": "Таяммум", "kk": "Тәйәммумның парызы", "uz": "Tayammum", "en": "Dry ablution (tayammum)" },
+      "пункты": [
+        { "ru": "Ниет (намерение)", "kk": "Ниет ету", "uz": "Niyat qilish", "en": "Intention (niyyah)" },
+        { "ru": "Чистая земля", "kk": "Таза топырақ", "uz": "Pok tuproq", "en": "Clean earth" },
+        { "ru": "Протереть (масх) лицо", "kk": "Бетке мәсіх тарту", "uz": "Yuzga mash tortish", "en": "Wiping the face" },
+        { "ru": "Протереть (масх) руки вместе с локтями", "kk": "Қолға шынтақпен қоса мәсіх тарту", "uz": "Qoʻllarga tirsaklari bilan mash tortish", "en": "Wiping the arms including the elbows" }
+      ]
+    },
+    {
+      "id": "намаз",
+      "название": { "ru": "Намаз", "kk": "Намаздың парызы", "uz": "Namoz", "en": "Prayer (salah)" },
+      "подгруппы": [
+        {
+          "id": "шарты",
+          "название": { "ru": "Условия (снаружи)", "kk": "Шарттары (сыртындағы)", "uz": "Shartlari (tashqarisidagi)", "en": "Conditions (outside the prayer)" },
+          "пункты": [
+            { "ru": "Чистота от хадаса", "kk": "Хадастан тазалық", "uz": "Hadasdan poklik", "en": "Purity from hadath" },
+            { "ru": "Чистота тела, одежды и места от нечистот", "kk": "Дененің, киімнің және орынның нәжістен тазалығы", "uz": "Badan, kiyim va joyning najosatdan pokligi", "en": "Cleanliness of body, clothes and place from impurity" },
+            { "ru": "Закрыть аурат", "kk": "Әуретті жабу", "uz": "Avratni yopish", "en": "Covering the awrah" },
+            { "ru": "Повернуться к кибле", "kk": "Құбылаға бет бұру", "uz": "Qiblaga yuzlanish", "en": "Facing the qibla" },
+            { "ru": "Время намаза", "kk": "Намаз уақыты", "uz": "Namoz vaqti", "en": "The prayer time" },
+            { "ru": "Ниет (намерение)", "kk": "Ниет", "uz": "Niyat", "en": "Intention (niyyah)" }
+          ]
+        },
+        {
+          "id": "рукны",
+          "название": { "ru": "Столпы (внутри)", "kk": "Рүкіндері (ішіндегі)", "uz": "Ruknlari (ichidagi)", "en": "Pillars (inside the prayer)" },
+          "пункты": [
+            { "ru": "Тахрима-такбир", "kk": "Тахрима тәкбірі", "uz": "Takbiri tahrima", "en": "The opening takbir (tahrima)" },
+            { "ru": "Стояние (кыям)", "kk": "Қиям (тұру)", "uz": "Qiyom (tik turish)", "en": "Standing (qiyam)" },
+            { "ru": "Чтение (кыраат)", "kk": "Қырағат (оқу)", "uz": "Qiroat (oʻqish)", "en": "Recitation (qira'ah)" },
+            { "ru": "Поясной поклон (руку‘)", "kk": "Рүкуғ", "uz": "Rukuʼ", "en": "Bowing (ruku')" },
+            { "ru": "Земной поклон (саджда)", "kk": "Сәжде", "uz": "Sajda", "en": "Prostration (sajda)" },
+            { "ru": "Последнее сидение (ка‘да ахира)", "kk": "Соңғы отырыс (қағда ахира)", "uz": "Oxirgi qaʼda", "en": "The final sitting (qa'da akhira)" }
+          ]
+        }
+      ]
+    }
+  ],
+  "сноска": {
+    "ru": "Оставшиеся 5 парызов в разных пособиях считают по-разному — уточняем у устаза ДУМК.",
+    "kk": "Қалған 5 парыз әр кітапта әртүрлі саналады — ҚМДБ ұстазымен нақтылап жатырмыз.",
+    "uz": "Qolgan 5 farz turli qoʻllanmalarda turlicha sanaladi — ustoz bilan aniqlashtiryapmiz.",
+    "en": "The remaining 5 fard are counted differently in different manuals — we are confirming them with an ustaz."
+  }
+}
