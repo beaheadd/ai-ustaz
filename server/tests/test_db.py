@@ -218,3 +218,26 @@ def test_официальное_время_намаза(база, pg_адрес)
     убрано = база.убрать_старое(СЕЙЧАС + 8 * push.ДЕНЬ_МС)
     assert убрано['намаз'] == 2, 'таблица 2024 года и просьба старше недели'
     assert база.таблица_намаза('dumk', 'almaty', 2026) is not None
+
+
+def test_звук_подписки_и_диагностика_в_журнале(база, pg_адрес):
+    """Миграция 032 (владелец 01.12.2026): вид уведомления у подписки, подробность события в журнале (без IP и адреса)."""
+    import psycopg
+
+    з = push.разобрать_подписку(тело(), СЕЙЧАС)
+    база.сохранить(з, СЕЙЧАС)
+    assert база.подписка(з.хэш)['звук'] == 'phone'  # клиенты до 01.12.2026 — звук телефона
+    т = push.разобрать_подписку(dict(тело(), sound='silent'), СЕЙЧАС)
+    база.сохранить(т, СЕЙЧАС)
+    assert база.подписка(т.хэш)['звук'] == 'silent'
+    пары = база.взять_наступившие(момент('2026-11-20', '14:40'))
+    assert пары and пары[0][0]['звук'] == 'silent'
+    база.записать('-', 'diag', None, 'subscribe|AbortError|twa|granted')
+    база.записать('-', 'reject:subscribe', 400, 'items.empty')
+    база.записать(з.хэш, 'prayer', 201)
+    with psycopg.connect(pg_адрес) as с:
+        строки = с.execute("SELECT endpoint_hash, event, status, detail FROM push_log WHERE event <> 'subscribe' ORDER BY id").fetchall()
+        assert строки == [('-', 'diag', None, 'subscribe|AbortError|twa|granted'), ('-', 'reject:subscribe', 400, 'items.empty'),
+                          (з.хэш, 'prayer', 201, None)]
+        with pytest.raises(psycopg.errors.CheckViolation):
+            с.execute("UPDATE push_subscriptions SET sound = 'loud'")

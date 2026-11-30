@@ -196,7 +196,7 @@ function песочница() {
     событие.waitUntil = (п) => обещания.push(п);
     return { событие, готово: () => Promise.all(обещания) };
   };
-  return { обработчики, показано, открыто, навигация, окна, ждать };
+  return { обработчики, показано, открыто, навигация, окна, ждать, контекст: self };
 }
 const данные = (объект) => ({ json: () => (typeof объект === 'string' ? JSON.parse(объект) : объект) });
 
@@ -249,14 +249,56 @@ for (const [имя, ф] of Object.entries({
     const { заголовок, параметры } = п.показано[0];
     assert.equal(заголовок, 'Аср · 14:39');
     assert.equal(параметры.body, НАГРУЗКА.body);
-    assert.equal(параметры.tag, 'aiustaz-asr-2026-11-20');
+    // Владелец 30.11.2026: одно живое уведомление — общий тег, замена со звуком (renotify).
+    assert.equal(параметры.tag, 'aiustaz-namaz');
     assert.equal(параметры.icon, '__ЗНАЧОК__', 'исходник: метку подставит after-export');
     assert.equal(параметры.badge, '__ЗНАЧОК_МОНО__');
     assert.equal(параметры.silent, false);
-    assert.equal(параметры.renotify, false);
+    assert.equal(параметры.renotify, true);
     assert.equal(параметры.timestamp, НАГРУЗКА.ts);
     assert.deepEqual(параметры.actions.map((к) => к.action), ['prayer', 'qibla'], 'чужая кнопка отброшена');
     assert.deepEqual({ ...параметры.data }, { адрес: '#/prayer' });
+  },
+  'SW: одно живое уведомление — намаз, напоминание, «включены» под одним тегом; тихо; азан и такбир — метка для приложения': async () => {
+    const п = песочница();
+    const нагрузки = [
+      { ...НАГРУЗКА, kind: 'soon', tag: 'aiustaz-soon-asr-2026-11-20' },
+      { ...НАГРУЗКА, kind: 'test', tag: 'aiustaz-test', url: '#/notifications' },
+      { ...НАГРУЗКА, silent: true, sound: 'silent' },
+      { ...НАГРУЗКА, sound: 'adhan' },
+      { ...НАГРУЗКА, kind: 'test', sound: 'takbir' },
+      { ...НАГРУЗКА, kind: 'refresh', silent: true, tag: 'aiustaz-refresh' },
+      { ...НАГРУЗКА, sound: 'evil' },
+    ];
+    for (const д of нагрузки) {
+      const { событие, готово } = await п.ждать({ data: данные(д) });
+      п.обработчики.push(событие);
+      await готово();
+    }
+    assert.deepEqual(п.показано.map((у) => [у.параметры.tag, у.параметры.renotify, у.параметры.silent]), [
+      ['aiustaz-namaz', true, false],
+      ['aiustaz-namaz', true, false],
+      ['aiustaz-namaz', false, true],
+      ['aiustaz-namaz:adhan', true, false],
+      ['aiustaz-namaz:takbir', true, false],
+      ['aiustaz-refresh', false, true],
+      ['aiustaz-namaz', true, false],
+    ]);
+  },
+  'SW: браузер не принял параметры — уведомление всё равно показано (проще)': async () => {
+    const п = песочница();
+    let раз = 0;
+    п.контекст.registration.showNotification = async (заголовок, параметры) => {
+      раз += 1;
+      if (раз === 1) throw new TypeError('renotify');
+      п.показано.push({ заголовок, параметры });
+    };
+    const { событие, готово } = await п.ждать({ data: данные(НАГРУЗКА) });
+    п.обработчики.push(событие);
+    await готово();
+    assert.equal(раз, 2);
+    assert.deepEqual(Object.keys(п.показано[0].параметры).sort(), ['body', 'data', 'icon', 'tag']);
+    assert.equal(п.показано[0].параметры.tag, 'aiustaz-namaz');
   },
   'SW: тихое «обновите время», чужой адрес → #/prayer, мусор не показывается': async () => {
     const п = песочница();

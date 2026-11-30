@@ -13,7 +13,9 @@
         в той же транзакции (FOR UPDATE SKIP LOCKED): второй процесс их не возьмёт — не отправляем дважды
   .для_обновления(сейчас, порог_мс) -> list[dict]; .отметить_обновление(id)
   .учесть(ключ, окно_сек, предел, сейчас) -> bool — лимит запросов (состояние — в БД, не в памяти)
-  .записать(хэш, событие, статус=None)      — журнал без адреса целиком
+  .записать(хэш, событие, статус=None, подробно=None) — журнал без адреса целиком; подробно — push_log.detail (миграция
+        032: диагностика включения «шаг|ошибка|браузер|разрешение» и коды отказов сервера; владелец 01.12.2026)
+  Подписка хранит вид уведомления sound ('phone' | 'silent'; миграция 032) — в словаре подписки ключ 'звук'.
   .убрать_старое(сейчас) -> dict             — взятые пункты старше суток, лимиты старше часа, журнал старше 90 дней,
         подписки, у которых расписание кончилось больше 30 дней назад (человек не открывал приложение месяц);
         официальное время намаза: журнал старше года, очередь старше недели, таблицы прошлых лет (кроме прошлого года)
@@ -99,12 +101,13 @@ class Хранилище:
             ид = с.execute(
                 """
                 INSERT INTO push_subscriptions (endpoint, endpoint_hash, p256dh, auth, lang, lang_ui, lang_code, lang_tag, city,
-                                                schedule_end, refresh_sent, updated_at)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, FALSE, %s)
+                                                schedule_end, refresh_sent, updated_at, sound)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, FALSE, %s, %s)
                 ON CONFLICT (endpoint_hash) DO UPDATE SET
                     endpoint = EXCLUDED.endpoint, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, lang = EXCLUDED.lang,
                     lang_ui = EXCLUDED.lang_ui, lang_code = EXCLUDED.lang_code, lang_tag = EXCLUDED.lang_tag, city = EXCLUDED.city,
-                    schedule_end = EXCLUDED.schedule_end, refresh_sent = FALSE, updated_at = EXCLUDED.updated_at
+                    schedule_end = EXCLUDED.schedule_end, refresh_sent = FALSE, updated_at = EXCLUDED.updated_at,
+                    sound = EXCLUDED.sound
                 RETURNING id
                 """,
                 # Старые столбцы — с запасными значениями в пределах своих ограничений: lang (001) — ru/kk, иначе 'ru';
@@ -113,7 +116,7 @@ class Хранилище:
                 (запрос.адрес, запрос.хэш, запрос.p256dh, запрос.auth, запрос.язык if запрос.язык in ('ru', 'kk') else 'ru',
                  запрос.язык if запрос.язык in ('ru', 'kk', 'uz') else 'ru',
                  запрос.язык if запрос.язык in ('ru', 'kk', 'uz', 'en') else 'en', запрос.язык,
-                 запрос.город, _вр(запрос.конец or сейчас), _вр(сейчас)),
+                 запрос.город, _вр(запрос.конец or сейчас), _вр(сейчас), запрос.звук),
             ).fetchone()[0]
             # Невзятые пункты заменяем целиком (новый город, другие намазы, напоминание). Взятые (уже отправленные)
             # остаются до уборки: если новый пункт совпал с отправленным — он не вставится второй раз (PRIMARY KEY).
@@ -138,7 +141,7 @@ class Хранилище:
     def подписка(self, хэш: str) -> dict | None:
         with self._соединение() as с:
             р = с.execute(
-                'SELECT id, endpoint, endpoint_hash, p256dh, auth, COALESCE(lang_tag, lang_code, lang_ui, lang), city, schedule_end, refresh_sent FROM push_subscriptions WHERE endpoint_hash = %s',
+                'SELECT id, endpoint, endpoint_hash, p256dh, auth, COALESCE(lang_tag, lang_code, lang_ui, lang), city, schedule_end, refresh_sent, sound FROM push_subscriptions WHERE endpoint_hash = %s',
                 (хэш,),
             ).fetchone()
         return self._подписка(р) if р else None
@@ -146,7 +149,7 @@ class Хранилище:
     @staticmethod
     def _подписка(р) -> dict:
         return {'id': р[0], 'endpoint': р[1], 'хэш': р[2], 'p256dh': р[3], 'auth': р[4], 'язык': р[5], 'город': р[6],
-                'конец': _мс(р[7]), 'обновление_отправлено': р[8]}
+                'конец': _мс(р[7]), 'обновление_отправлено': р[8], 'звук': р[9] or 'phone'}
 
     # ───────────── отправка ─────────────
     def взять_наступившие(self, сейчас: int, предел: int = 500) -> list[tuple[dict, Пункт]]:
@@ -169,7 +172,7 @@ class Хранилище:
             подписки = {
                 р[0]: self._подписка(р)
                 for р in с.execute(
-                    'SELECT id, endpoint, endpoint_hash, p256dh, auth, COALESCE(lang_tag, lang_code, lang_ui, lang), city, schedule_end, refresh_sent FROM push_subscriptions WHERE id = ANY(%s)',
+                    'SELECT id, endpoint, endpoint_hash, p256dh, auth, COALESCE(lang_tag, lang_code, lang_ui, lang), city, schedule_end, refresh_sent, sound FROM push_subscriptions WHERE id = ANY(%s)',
                     (ид,),
                 ).fetchall()
             }
@@ -193,7 +196,7 @@ class Хранилище:
     def для_обновления(self, сейчас: int, порог_мс: int) -> list[dict]:
         with self._соединение() as с:
             строки = с.execute(
-                """SELECT id, endpoint, endpoint_hash, p256dh, auth, COALESCE(lang_tag, lang_code, lang_ui, lang), city, schedule_end, refresh_sent FROM push_subscriptions
+                """SELECT id, endpoint, endpoint_hash, p256dh, auth, COALESCE(lang_tag, lang_code, lang_ui, lang), city, schedule_end, refresh_sent, sound FROM push_subscriptions
                    WHERE refresh_sent = FALSE AND schedule_end < %s ORDER BY id LIMIT 500""",
                 (_вр(сейчас + порог_мс),),
             ).fetchall()
@@ -214,9 +217,13 @@ class Хранилище:
             ).fetchone()[0]
         return раз <= предел
 
-    def записать(self, хэш: str, событие: str, статус: int | None = None) -> None:
+    def записать(self, хэш: str, событие: str, статус: int | None = None, подробно: str | None = None) -> None:
         with self._соединение() as с:
-            с.execute('INSERT INTO push_log (endpoint_hash, event, status) VALUES (%s, %s, %s)', (хэш, событие[:40], статус))
+            if подробно is None:  # без detail — как до миграции 032
+                с.execute('INSERT INTO push_log (endpoint_hash, event, status) VALUES (%s, %s, %s)', (хэш, событие[:40], статус))
+            else:
+                с.execute('INSERT INTO push_log (endpoint_hash, event, status, detail) VALUES (%s, %s, %s, %s)',
+                          (хэш, событие[:40], статус, подробно[:120]))
 
     def убрать_старое(self, сейчас: int) -> dict:
         with self._соединение() as с:

@@ -46,9 +46,13 @@ service-account*.json
 recordings/
 # Исключение: азан и такбир для уведомлений о намазе (владелец 30.11.2026) — публичная запись живого муэдзина с открытой
 # лицензией, не записи пользователей; источник, автор, лицензия и sha256 — content/sounds/sources.json.
-!content/sounds/azan-*.caf
-!content/sounds/azan-*.wav
-!content/sounds/azan-*.ogg
+# Имена — общие для iPhone и Android: adhan.*, takbir.* (и исходник adhan-source.*).
+!content/sounds/adhan*.caf
+!content/sounds/adhan*.wav
+!content/sounds/adhan*.ogg
+!content/sounds/takbir.caf
+!content/sounds/takbir.wav
+!content/sounds/takbir.ogg
 
 # Тестовые артефакты (Playwright, скриншоты прогонов, покрытие)
 test-results/

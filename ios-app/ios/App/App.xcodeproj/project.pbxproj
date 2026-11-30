@@ -289,7 +289,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Prayer notification sounds (owner 30.11.2026: Azan, Takbir, default sound): live muezzin recordings with an open license live in content/sounds/ (sources.json). If a file is there, copy it to the bundle root under the name AiUstazPlugin.sounds() looks for; otherwise do nothing (options hidden, default iOS sound).\nset -e\nSRC=\"${SRCROOT}/../../../content/sounds\"\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor pair in \"azan-full:namaz-azan\" \"azan-takbir:namaz-takbir\"; do\n  from=\"${pair%%:*}\"; to=\"${pair##*:}\"\n  for ext in caf wav; do\n    if [ -f \"$SRC/$from.$ext\" ]; then cp \"$SRC/$from.$ext\" \"$DST/$to.$ext\"; echo \"notification sound: $to.$ext\"; fi\n  done\ndone\n";
+			shellScript = "# Prayer notification sounds (owner 30.11.2026: Azan, Takbir, default sound): live muezzin recordings with an open license live in content/sounds/ as adhan.* and takbir.* (sources.json; shared with Android). If a file is there, copy it to the bundle root under the name AiUstazPlugin.sounds() looks for; otherwise do nothing (options hidden, default iOS sound).\nset -e\nSRC=\"${SRCROOT}/../../../content/sounds\"\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor pair in \"adhan:namaz-azan\" \"takbir:namaz-takbir\"; do\n  from=\"${pair%%:*}\"; to=\"${pair##*:}\"\n  for ext in caf wav; do\n    if [ -f \"$SRC/$from.$ext\" ]; then cp \"$SRC/$from.$ext\" \"$DST/$to.$ext\"; echo \"notification sound: $to.$ext\"; fi\n  done\ndone\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */

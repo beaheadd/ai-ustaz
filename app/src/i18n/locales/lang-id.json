@@ -1107,7 +1107,19 @@
    "итог.ошибка": "Notifikasi tidak bisa dinyalakan. Silakan coba nanti.",
    "итог.отправлено": "Notifikasi akan datang dalam beberapa detik.",
    "итог.часто": "Anda bisa mengulang uji dalam beberapa menit.",
-   "итог.нетПодписки": "Tidak berhasil — matikan lalu nyalakan lagi notifikasi."
+   "итог.нетПодписки": "Tidak berhasil — matikan lalu nyalakan lagi notifikasi.",
+   "вид": "Suara",
+   "звук.азан": "Azan",
+   "звук.такбир": "Takbir",
+   "звук.обычный": "Biasa",
+   "звук.тихо": "Senyap",
+   "причина.разрешение": "Izin tidak diberikan.",
+   "причина.sw": "Layanan notifikasi browser tidak berjalan. Tunggu beberapa detik.",
+   "причина.subscribe": "Ponsel tidak menyambungkan notifikasi. Periksa apakah notifikasi untuk {где} diizinkan di pengaturan ponsel.",
+   "причина.ключ": "Notifikasi sedang tidak tersedia. Coba lagi beberapa menit lagi.",
+   "причина.сеть": "Tidak ada koneksi. Periksa internet.",
+   "причина.сервер": "Jadwal tidak dapat dikirim.",
+   "ещёРаз": "Coba lagi"
   },
   "screens/OnboardingScreen": {
    "шаг": "Langkah {номер} dari {всего}",

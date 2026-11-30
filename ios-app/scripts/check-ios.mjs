@@ -154,9 +154,12 @@ for (const ф of ['PrayerWidget.swift', 'PrayerWidgetData.swift', 'AiUstazPlugin
 const скрипты = Object.values(объекты.PBXShellScriptBuildPhase ?? {}).filter((ф) => typeof ф === 'object');
 const звукиСборки = скрипты.find((ф) => ф.name === '"Copy notification sounds"');
 проверить(
-  !!звукиСборки && JSON.stringify(цельПриложения?.buildPhases ?? []).includes('Copy notification sounds') && /content\/sounds/.test(звукиСборки.shellScript) && /namaz-azan/.test(звукиСборки.shellScript) && /namaz-takbir/.test(звукиСборки.shellScript),
-  'App: фаза «Copy notification sounds» — азан и такбир из content/sounds/ в пакет (нет файла — ничего)',
+  !!звукиСборки && JSON.stringify(цельПриложения?.buildPhases ?? []).includes('Copy notification sounds') && /content\/sounds/.test(звукиСборки.shellScript) && /adhan:namaz-azan/.test(звукиСборки.shellScript) && /takbir:namaz-takbir/.test(звукиСборки.shellScript),
+  'App: фаза «Copy notification sounds» — content/sounds/adhan.*, takbir.* → namaz-azan.*, namaz-takbir.* (нет файла — ничего)',
 );
+// Одни имена записей с Android (twa/ci/twa-ci.mjs звуки): adhan.*, takbir.*.
+const twaCi = fs.readFileSync(path.join(КОРЕНЬ, 'twa', 'ci', 'twa-ci.mjs'), 'utf8');
+проверить(twaCi.includes("найти('adhan')") && twaCi.includes("найти('takbir')"), 'записи звуков — те же имена, что у Android (twa-ci.mjs: adhan.*, takbir.*)');
 проверить(настройки.every((н) => String(н.buildSettings.ENABLE_USER_SCRIPT_SANDBOXING) === 'NO'), 'App: фаза звуков читает content/sounds/ — без песочницы скриптов');
 const инфоВиджета = plist.parse(читать('ios/App/PrayerWidget/Info.plist'));
 проверить(инфоВиджета.NSExtension?.NSExtensionPointIdentifier === 'com.apple.widgetkit-extension', 'виджет: NSExtensionPointIdentifier = com.apple.widgetkit-extension');
@@ -208,14 +211,14 @@ const звуки = JSON.parse(fs.readFileSync(path.join(ЗВУКИ_ПАПКА, '
 проверить(Array.isArray(звуки.файлы), 'content/sounds/sources.json: список «файлы»');
 for (const з of звуки.файлы ?? []) {
   const п = path.join(ЗВУКИ_ПАПКА, String(з.файл ?? ''));
-  проверить(/^azan-[a-z0-9-]+\.(caf|wav|ogg|mp3|flac|oga|opus)$/.test(з.файл ?? '') && fs.existsSync(п), `content/sounds/${з.файл}: есть`);
+  проверить(/^(adhan|takbir)(-source)?\.(caf|wav|ogg|mp3|m4a|flac|oga|opus)$/.test(з.файл ?? '') && fs.existsSync(п), `content/sounds/${з.файл}: есть`);
   if (!fs.existsSync(п)) continue;
   const байты = fs.readFileSync(п);
   проверить(createHash('sha256').update(байты).digest('hex') === з.sha256, `content/sounds/${з.файл}: sha256 = sources.json`);
   проверить(!!з.автор && /^https:\/\//.test(з.ссылка ?? '') && /^(CC0|CC BY(-SA)? [0-9.]+|Public domain)/i.test(з.лицензия ?? '') && !/NC|ND/.test(з.лицензия ?? ''), `content/sounds/${з.файл}: автор, ссылка, открытая лицензия без NC/ND`);
-  if (/^azan-(full|takbir)\.(caf|wav)$/.test(з.файл)) {
+  if (/^(adhan|takbir)\.(caf|wav)$/.test(з.файл)) {
     const длина = длинаPCM(байты);
-    const предел = з.файл.startsWith('azan-takbir') ? 6 : 30;
+    const предел = з.файл.startsWith('takbir') ? 6 : 30;
     проверить(длина !== null && длина > 1 && длина <= предел, `content/sounds/${з.файл}: PCM, ${длина?.toFixed(1)} с ≤ ${предел} с (предел звука уведомления iOS — 30 с)`);
   }
 }

@@ -53,7 +53,7 @@ const КЛЮЧ_VAPID = Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).to
 const ДЕНЬ = 86_400_000;
 
 /** Подмена Notification, PushManager и service worker (состояние — в sessionStorage, переживает перезагрузку). */
-function подменаPush({ ответ }) {
+function подменаPush({ ответ, сбой = null }) {
   const ss = window.sessionStorage;
   const читать = (к, д) => {
     try {
@@ -95,6 +95,8 @@ function подменаPush({ ответ }) {
     },
     async subscribe(о) {
       window.__push.подписок += 1;
+      // Владелец 01.12.2026 («сколько я включаю — не приходит»): push-сервис телефона отказывает (AbortError).
+      if (сбой) throw new DOMException('Registration failed - push service error', сбой);
       const ключ = Array.from(new Uint8Array(о.applicationServerKey));
       window.__push.ключ = ключ;
       window.__push.userVisibleOnly = о.userVisibleOnly;
@@ -182,7 +184,7 @@ export async function уведомленияСквозной(браузер, { �
     console.log('  ✓ ' + что);
   };
 
-  async function открыть({ сайт, профиль = { ...ТЕЛЕФОН, userAgent: UA.android }, язык = 'ru', путь = '#/', ответ = 'granted', подменить = true, начальный = null }) {
+  async function открыть({ сайт, профиль = { ...ТЕЛЕФОН, userAgent: UA.android }, язык = 'ru', путь = '#/', ответ = 'granted', подменить = true, начальный = null, сбой = null, поиск = '' }) {
     const контекст = await браузер.newContext({ ...профиль, locale: 'ru-RU', colorScheme: 'light' });
     await контекст.addInitScript(
       ({ ключ, значение }) => {
@@ -194,7 +196,7 @@ export async function уведомленияСквозной(браузер, { �
       },
       { ключ: КЛЮЧ, значение: начальный ?? прогресс(язык) },
     );
-    if (подменить) await контекст.addInitScript(подменаPush, { ответ });
+    if (подменить) await контекст.addInitScript(подменаPush, { ответ, сбой });
     const api = [];
     await контекст.route(сайт + '/**', async (маршрут) => {
       const запрос = маршрут.request();
@@ -225,7 +227,7 @@ export async function уведомленияСквозной(браузер, { �
       if (с.type() === 'error') проблемы.push('ошибка в консоли: ' + с.text());
     });
     стр.on('pageerror', (о) => проблемы.push('исключение на странице: ' + о.message));
-    await стр.goto(сайт + '/index.html' + путь);
+    await стр.goto(сайт + '/index.html' + поиск + путь);
     return { контекст, стр, проблемы, api };
   }
   const ждать = (стр, id, мс = 15000) => стр.getByTestId(id).first().waitFor({ state: 'visible', timeout: мс });
@@ -365,14 +367,24 @@ export async function уведомленияСквозной(браузер, { �
     await ждатьЗапросов(стр, api, '/api/push/subscribe', 4);
     await стр.getByTestId('заранее-0').first().click();
     await ждатьЗапросов(стр, api, '/api/push/subscribe', 5);
+    // Владелец 01.12.2026: выбор звука. На сайте (без Android-приложения со звуками) — «Обычный» и «Тихо», азана нет.
+    const звуки = await стр.locator('[data-testid^="звук-"]').evaluateAll((э) => э.map((х) => х.getAttribute('data-testid')));
+    проверить(JSON.stringify(звуки) === JSON.stringify(['звук-обычный', 'звук-тихо']), `звук на сайте: «Обычный», «Тихо» (${JSON.stringify(звуки)})`);
+    await стр.getByTestId('звук-тихо').first().click();
+    проверить(await ждатьЗапросов(стр, api, '/api/push/subscribe', 6), '«Тихо» — новое расписание');
+    проверить(подписки(api)[5].тело.sound === 'silent', 'в подписке sound: silent');
+    await стр.getByTestId('звук-обычный').first().click();
+    проверить(await ждатьЗапросов(стр, api, '/api/push/subscribe', 7), '«Обычный» — новое расписание');
+    проверитьТело(подписки(api)[6].тело, { город: 'Астана', язык: 'ru' }, 'обычный звук (без поля sound — как у клиентов до 01.12)');
+    проверить(!api.some((з) => з.путь === '/api/push/diag'), 'всё вышло — диагностика не отправлялась');
     await безПроблем(стр, проблемы, 'aiustaz.pro, включение');
 
     // Главная: колокольчик у следующего намаза (включено) — высоту карточки не меняет.
     await стр.goto(сайт + '/index.html#/');
     await стр.reload(); // новое открытие приложения (смена только hash — не перезагрузка)
     await ждать(стр, 'карточка-намаза');
-    проверить(await ждатьЗапросов(стр, api, '/api/push/subscribe', 6), 'открытие приложения заново — расписание отправлено снова (обновление при каждом открытии)');
-    проверитьТело(подписки(api)[5].тело, { город: 'Астана', язык: 'ru' }, 'при открытии');
+    проверить(await ждатьЗапросов(стр, api, '/api/push/subscribe', 8), 'открытие приложения заново — расписание отправлено снова (обновление при каждом открытии)');
+    проверитьТело(подписки(api)[7].тело, { город: 'Астана', язык: 'ru' }, 'при открытии');
     // Переезд на корень (владелец 29.11.2026): у человека ещё стоит worker прежней сборки /aiustaz/ со своей подпиской.
     await стр.evaluate(() => sessionStorage.setItem('__e2e_старая', 'true'));
     await стр.reload();
@@ -382,7 +394,7 @@ export async function уведомленияСквозной(браузер, { �
     const старыеОтписки = api.filter((з) => з.путь === '/api/push/unsubscribe' && з.тело?.endpoint === 'https://fcm.googleapis.com/fcm/send/e2e-старая');
     проверить(пС.снятоСтарых === 1 && пС.отписокСтарых === 1 && старыеОтписки.length === 1 && Object.keys(старыеОтписки[0].тело).length === 1,
       'переезд на корень: worker /aiustaz/ снят, его подписка отписана в браузере и POST /api/push/unsubscribe — без двойных уведомлений');
-    проверить(await ждатьЗапросов(стр, api, '/api/push/subscribe', 7), 'переезд: подписка на worker\'е «/» отправлена сама (разрешение уже есть, окна нет)');
+    проверить(await ждатьЗапросов(стр, api, '/api/push/subscribe', 9), 'переезд: подписка на worker\'е «/» отправлена сама (разрешение уже есть, окна нет)');
     проверить((await push(стр)).запросов === 0 && (await стр.evaluate(() => JSON.parse(localStorage.getItem('aiustaz:notify.v1') ?? 'null')?.включено)) === true, 'переезд: системного запроса нет, настройки уведомлений на месте (localStorage)');
     await ждать(стр, 'намаз-колокол');
     const колокол = стр.getByTestId('намаз-колокол').first();
@@ -435,7 +447,10 @@ export async function уведомленияСквозной(браузер, { �
     проверить(т === 'Уведомления запрещены. Включите: значок слева от адреса → «Уведомления» → «Разрешить».', `отказ: одна строка, как включить (${т})`);
     проверить((await push(стр)).запросов === 1, 'отказ: системный запрос был один — по нажатию переключателя');
     const п = await push(стр);
-    проверить(п.подписок === 0 && api.length === 0 && п.регистраций.every(([а, о]) => а === '/push-sw.js' && о === '/'), 'при отказе — ни подписки, ни запросов к серверу (worker — только свой, для работы без сети, 27.11.2026)');
+    // Только анонимная диагностика «разрешение · denied» (владелец 01.12.2026: понять, почему не включается).
+    проверить(п.подписок === 0 && api.length === 1 && api[0].путь === '/api/push/diag'
+      && JSON.stringify(api[0].тело) === JSON.stringify({ step: 'разрешение', error: 'denied', browser: 'chrome-android', perm: 'denied' })
+      && п.регистраций.every(([а, о]) => а === '/push-sw.js' && о === '/'), 'при отказе — ни подписки, ни расписания; на сервер — только диагностика «разрешение · denied» (worker — свой, для работы без сети)');
     await снимок(стр, 'отказ-ru');
     await стр.reload();
     await ждать(стр, 'уведомления-переключатель');
@@ -443,6 +458,45 @@ export async function уведомленияСквозной(браузер, { �
     await ждать(стр, 'уведомления-отказ');
     проверить((await push(стр)).запросов === 0 && (await стр.getByTestId('уведомления-переключатель').first().getAttribute('aria-checked')) === 'false', 'браузер уже запретил — сразу строка, без повторного запроса; переключатель «Выключены»');
     await безПроблем(стр, проблемы, 'отказ');
+    await контекст.close();
+  }
+
+  // ── 2б. Не включилось (владелец 01.12.2026: «Сколько я включаю, уведомление не приходит»): причина и «ещё раз» ──
+  console.log('2б. aiustaz.pro: push-сервис телефона отказал — строка с причиной, «Попробовать ещё раз», диагностика без адреса');
+  {
+    const { контекст, стр, проблемы, api } = await открыть({ сайт: 'https://aiustaz.pro', путь: '#/notifications', сбой: 'AbortError' });
+    await ждать(стр, 'экран-уведомления');
+    await стр.getByTestId('уведомления-переключатель').first().click();
+    await ждать(стр, 'уведомления-сбой', 15000);
+    const строка = await текст(стр, 'уведомления-сбой');
+    проверить(строка.includes('Телефон не подключил уведомления') && строка.includes('Chrome') && строка.includes('subscribe · AbortError'), `сбой: «${строка.replace(/\s+/g, ' ')}»`);
+    проверить((await push(стр)).подписок === 2, 'AbortError push-сервиса — вторая попытка подписки сама');
+    проверить(await есть(стр, 'уведомления-ещё-раз'), 'кнопка «Попробовать ещё раз»');
+    проверить((await стр.getByTestId('уведомления-переключатель').first().getAttribute('aria-checked')) === 'false', 'переключатель остался выключен — не обманываем «Включены»');
+    const д = api.filter((з) => з.путь === '/api/push/diag');
+    проверить(д.length === 1 && JSON.stringify(д[0].тело) === JSON.stringify({ step: 'subscribe', error: 'AbortError', browser: 'chrome-android', perm: 'granted' }),
+      `диагностика: POST /api/push/diag ${JSON.stringify(д[0]?.тело)} — без адреса подписки и текста ошибки`);
+    проверить(подписки(api).length === 0, 'до сервера подписка не дошла — POST /api/push/subscribe не было');
+    await снимок(стр, 'сбой-ru', true);
+    await стр.getByTestId('уведомления-ещё-раз').first().click();
+    await стр.waitForFunction(() => window.__push.подписок === 4, null, { timeout: 15000 });
+    проверить(api.filter((з) => з.путь === '/api/push/diag').length === 2, '«Попробовать ещё раз» — снова включение (и снова диагностика)');
+    await безПроблем(стр, проблемы, 'aiustaz.pro, сбой подписки');
+    await контекст.close();
+  }
+  // Android-приложение со звуками (?snd=1 — twa/ci/twa-ci.mjs манифест): «Азан» · «Такбир» · «Обычный» · «Тихо».
+  {
+    const { контекст, стр, проблемы, api } = await открыть({ сайт: 'https://aiustaz.pro', путь: '#/notifications', поиск: '?source=twa&snd=1' });
+    await ждать(стр, 'экран-уведомления');
+    const звуки = await стр.locator('[data-testid^="звук-"]').evaluateAll((э) => э.map((х) => х.getAttribute('data-testid')));
+    проверить(JSON.stringify(звуки) === JSON.stringify(['звук-азан', 'звук-такбир', 'звук-обычный', 'звук-тихо']), `приложение со звуками: Азан, Такбир, Обычный, Тихо (${JSON.stringify(звуки)})`);
+    await стр.getByTestId('звук-азан').first().click();
+    await стр.getByTestId('уведомления-переключатель').first().click();
+    await ждать(стр, 'уведомления-итог');
+    проверить(подписки(api).length === 1 && подписки(api)[0].тело.sound === 'adhan', 'включили с «Азан» — в подписке sound: adhan');
+    проверить((await стр.evaluate(() => localStorage.getItem('aiustaz:twa-sounds'))) === '1', 'метка приложения со звуками запомнена (дальше страница бывает без ?snd=1)');
+    await снимок(стр, 'звук-азан-ru', true);
+    await безПроблем(стр, проблемы, 'приложение со звуками');
     await контекст.close();
   }
 
@@ -536,18 +590,27 @@ export async function уведомленияСквозной(браузер, { �
       });
       await cdp.send('ServiceWorker.enable');
       for (let i = 0; i < 50 && ид === null; i++) await стр.waitForTimeout(50);
-      const нагрузка = { v: 1, kind: 'prayer', title: 'Аср · 14:39', body: 'Алматы', tag: 'aiustaz-asr-2026-11-20', url: '#/prayer', actions: [{ action: 'prayer', title: 'Время намаза' }, { action: 'qibla', title: 'Кибла' }], silent: false, lang: 'ru', ts: Date.now() };
-      await cdp.send('ServiceWorker.deliverPushMessage', { origin: 'https://aiustaz.pro', registrationId: String(ид), data: JSON.stringify(нагрузка) });
-      let показано = [];
-      for (let i = 0; i < 40 && !показано.length; i++) {
-        await стр.waitForTimeout(100);
-        показано = await стр.evaluate(async () => {
+      // Владелец 30.11.2026: «одно живое уведомление» — напоминание, затем намаз: в шторке остаётся одно, последнее.
+      const напоминание = { v: 2, kind: 'soon', title: 'Через 10 мин — Аср 14:39', body: 'Алматы', tag: 'aiustaz-soon-asr-2026-11-20', live: 'aiustaz-namaz', renotify: true, url: '#/prayer', actions: [], silent: false, sound: 'phone', lang: 'ru', ts: Date.now() };
+      const нагрузка = { v: 2, kind: 'prayer', title: 'Аср · 14:39', body: 'Далее: Магриб 16:16 · Алматы', tag: 'aiustaz-asr-2026-11-20', live: 'aiustaz-namaz', renotify: true, url: '#/prayer', actions: [{ action: 'prayer', title: 'Время намаза' }, { action: 'qibla', title: 'Кибла' }], silent: false, sound: 'phone', lang: 'ru', ts: Date.now() };
+      const уведомления = () =>
+        стр.evaluate(async () => {
           const р = await navigator.serviceWorker.getRegistration('/');
-          return (await р.getNotifications()).map((н) => ({ title: н.title, body: н.body, icon: н.icon, badge: н.badge, tag: н.tag, actions: н.actions.map((а) => а.title), silent: н.silent }));
+          return (await р.getNotifications()).map((н) => ({ title: н.title, body: н.body, icon: н.icon, badge: н.badge, tag: н.tag, actions: н.actions.map((а) => а.title), silent: н.silent, renotify: н.renotify }));
         });
+      let показано = [];
+      for (const [i, д] of [напоминание, нагрузка].entries()) {
+        await cdp.send('ServiceWorker.deliverPushMessage', { origin: 'https://aiustaz.pro', registrationId: String(ид), data: JSON.stringify(д) });
+        for (let j = 0; j < 40; j++) {
+          await стр.waitForTimeout(100);
+          показано = await уведомления();
+          if (показано.length && показано.at(-1).title === д.title) break;
+        }
+        if (i === 0) проверить(показано.length === 1 && показано[0].tag === 'aiustaz-namaz' && показано[0].renotify === true, `напоминание — под живым тегом aiustaz-namaz (${JSON.stringify(показано.map((х) => х.tag))})`);
       }
       const н = показано[0];
-      проверить(показано.length === 1 && н.title === 'Аср · 14:39' && н.body === нагрузка.body && н.tag === нагрузка.tag, `push → уведомление «${н?.title}» — «${н?.body}»`);
+      проверить(показано.length === 1 && н.title === 'Аср · 14:39' && н.body === нагрузка.body && н.tag === 'aiustaz-namaz' && н.renotify === true,
+        `намаз заменил напоминание: одно уведомление «${н?.title}» — «${н?.body}», тег ${н?.tag}, со звуком (renotify) — всего ${показано.length}`);
       проверить(/\/pwa\/icon-192\.[0-9a-f]{32}\.png$/.test(н.icon) && /\/pwa\/icon-mono-512\.[0-9a-f]{32}\.png$/.test(н.badge), 'значок — эмблема-фонарь (icon-192), badge — монохромный (icon-mono-512)');
       проверить(JSON.stringify(н.actions) === JSON.stringify(['Время намаза', 'Кибла']) && н.silent === false, 'кнопки «Время намаза» и «Кибла», звук — системный');
       const csp = await стр.evaluate(() => window.__csp);

@@ -12,6 +12,13 @@ aiustaz.pro (/api/push/, /api/prayer/).
   POST /api/push/test         {endpoint} -> {ок: true}  — «Уведомления включены · следующий намаз»: сервер шлёт сразу
                               (клиент — сразу после включения и по «Проверить уведомление»; владелец 30.11.2026)
   GET  /api/push/health       -> {ок, ключ}            — жив ли API и есть ли VAPID-ключ
+  POST /api/push/diag         {step, error, browser, perm} -> {ок: true} — почему на телефоне не включилось (владелец
+                              01.12.2026: «уведомление не приходит… реши этот вопрос»): шаг ('разрешение' | 'sw' |
+                              'subscribe' | 'ключ' | 'сеть' | 'сервер'), имя исключения или код ответа, вид браузера
+                              ('twa', 'pwa-chrome', 'samsung'…), разрешение → push_log (event 'diag', detail; без IP и
+                              адреса подписки). 20 в минуту с IP. Отказы subscribe/test/unsubscribe (400, 403, 413, 429)
+                              тоже пишутся в push_log: event 'reject:<путь>', код ответа, detail — код ошибки.
+                              Читает workflow batr-world «AI Ustaz push (read)» (только счётчики).
 Лимиты (в БД, не в памяти; ключ — хэш IP из X-Real-IP nginx или хэш адреса): subscribe — 10 в минуту с IP;
 unsubscribe — 20 в минуту с IP; test — 3 за 10 минут на подписку и 10 в минуту с IP. Превышение — 429.
 Тело — не больше 64 КБ (413). Origin, если есть, — только свой домен (MUGALIM_PUSH_ORIGINS), иначе 403.
@@ -119,21 +126,32 @@ def register(
     def сейчас() -> int:
         return int(часы() * 1000)
 
-    async def тело(запрос: Request) -> dict | JSONResponse:
+    async def отказ(путь: str, код: int, что: str) -> JSONResponse:
+        """Отказ сервера — в журнал (владелец 01.12.2026: раньше в push_log попадали только удачные подписки, и отказ
+        400/403 нельзя было отличить от «телефон не дошёл до сервера»). Без IP и адреса: путь, код ответа, код ошибки."""
+        try:
+            await run_in_threadpool(хранилище.записать, '-', 'reject:' + путь, код, что)
+        except Exception:  # noqa: BLE001 — журнал не должен ронять ответ
+            журнал.warning('push: отказ не записан в журнал')
+        return _ошибка(код, что)
+
+    async def тело(запрос: Request, путь: str = '') -> dict | JSONResponse:
         источник = запрос.headers.get('origin')
         if источник is not None and источник.rstrip('/') not in разрешённые:
-            return _ошибка(403, 'origin')
+            return await отказ(путь, 403, 'origin') if путь else _ошибка(403, 'origin')
         длина = запрос.headers.get('content-length')
         if длина is not None and (not длина.isdigit() or int(длина) > МАКС_ТЕЛО):
-            return _ошибка(413, 'size')
+            return await отказ(путь, 413, 'size') if путь else _ошибка(413, 'size')
         сырое = await запрос.body()
         if len(сырое) > МАКС_ТЕЛО:
-            return _ошибка(413, 'size')
+            return await отказ(путь, 413, 'size') if путь else _ошибка(413, 'size')
         try:
             данные = json.loads(сырое)
         except (ValueError, UnicodeDecodeError):
-            return _ошибка(400, 'json')
-        return данные if isinstance(данные, dict) else _ошибка(400, 'body')
+            return await отказ(путь, 400, 'json') if путь else _ошибка(400, 'json')
+        if not isinstance(данные, dict):
+            return await отказ(путь, 400, 'body') if путь else _ошибка(400, 'body')
+        return данные
 
     async def лимит(ключ: str, окно: int, предел: int) -> bool:
         return await run_in_threadpool(хранилище.учесть, ключ, окно, предел, сейчас())
@@ -151,50 +169,51 @@ def register(
     @app.post('/api/push/subscribe')
     async def подписаться(запрос: Request):
         if not await лимит(хэш_ip(запрос), 60, 10):
-            return _ошибка(429, 'rate')
-        данные = await тело(запрос)
+            return await отказ('subscribe', 429, 'rate')
+        данные = await тело(запрос, 'subscribe')
         if isinstance(данные, JSONResponse):
             return данные
         try:
             з = push.разобрать_подписку(данные, сейчас())
         except push.ОшибкаЗапроса as е:
-            return _ошибка(400, е.код)
+            return await отказ('subscribe', 400, е.код)
         await run_in_threadpool(хранилище.сохранить, з, сейчас())
         return _ок({'ок': True, 'пунктов': len(з.пункты), 'до': з.конец})
 
     @app.post('/api/push/unsubscribe')
     async def отписаться(запрос: Request):
         if not await лимит(хэш_ip(запрос), 60, 20):
-            return _ошибка(429, 'rate')
-        данные = await тело(запрос)
+            return await отказ('unsubscribe', 429, 'rate')
+        данные = await тело(запрос, 'unsubscribe')
         if isinstance(данные, JSONResponse):
             return данные
         try:
             адрес = push.разобрать_адрес(данные)
         except push.ОшибкаЗапроса as е:
-            return _ошибка(400, е.код)
+            return await отказ('unsubscribe', 400, е.код)
         await run_in_threadpool(хранилище.удалить, push.хэш_адреса(адрес))
         return _ок({'ок': True})
 
     @app.post('/api/push/test')
     async def проверить(запрос: Request):
         if not await лимит(хэш_ip(запрос), 60, 10):
-            return _ошибка(429, 'rate')
-        данные = await тело(запрос)
+            return await отказ('test', 429, 'rate')
+        данные = await тело(запрос, 'test')
         if isinstance(данные, JSONResponse):
             return данные
         try:
             хэш = push.хэш_адреса(push.разобрать_адрес(данные))
         except push.ОшибкаЗапроса as е:
-            return _ошибка(400, е.код)
+            return await отказ('test', 400, е.код)
         подписка = await run_in_threadpool(хранилище.подписка, хэш)
         if подписка is None:
-            return _ошибка(404, 'not_subscribed')
+            return await отказ('test', 404, 'not_subscribed')
         if not await лимит('test:' + хэш, 600, 3):
-            return _ошибка(429, 'rate')
+            return await отказ('test', 429, 'rate')
         # «Уведомления включены» и следующий намаз (владелец 30.11.2026): клиент шлёт это сразу после включения.
         ближайший = await run_in_threadpool(хранилище.ближайший, подписка['id'], сейчас())
-        данные_уведомления = push.уведомление_проверка(подписка['язык'], подписка['город'], сейчас(), ближайший)
+        данные_уведомления = push.уведомление_проверка(подписка['язык'], подписка['город'], сейчас(), ближайший,
+                                                       подписка.get('звук', 'phone'))
         код = await run_in_threadpool(отправить, подписка, данные_уведомления, 120, 'high')
         if код in (404, 410):
             await run_in_threadpool(хранилище.удалить, хэш)
@@ -202,6 +221,21 @@ def register(
         await run_in_threadpool(хранилище.записать, хэш, 'test', код or None)
         if код not in (200, 201, 202):
             return _ошибка(502, 'push_service')
+        return _ок({'ок': True})
+
+    @app.post('/api/push/diag')
+    async def диагностика(запрос: Request):
+        # Владелец 01.12.2026: «Сколько я включаю, уведомление не приходит» — телефон сообщает, на каком шаге не вышло.
+        if not await лимит('diag:' + хэш_ip(запрос), 60, 20):
+            return _ошибка(429, 'rate')  # отказ лимита диагностики в журнал не пишем (иначе журнал можно засорить)
+        данные = await тело(запрос)
+        if isinstance(данные, JSONResponse):
+            return данные
+        try:
+            подробно = push.разобрать_диагностику(данные)
+        except push.ОшибкаЗапроса as е:
+            return _ошибка(400, е.код)
+        await run_in_threadpool(хранилище.записать, '-', 'diag', None, подробно)
         return _ок({'ок': True})
 
 

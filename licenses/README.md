@@ -31,7 +31,7 @@
 
 Значки приложения (PWA, экран «Домой», 19.11.2026) — свои PNG из своей эмблемы (`tools/icons/make-icons.mjs`, Playwright только рисует, в сборку не входит). Новых пакетов в веб-бандле нет.
 
-**Android-приложение (TWA, `twa/`, Google Play)** собирает владелец Bubblewrap (`@bubblewrap/cli`, Apache-2.0) на своём компьютере. В APK попадают библиотеки Google `com.google.androidbrowserhelper:androidbrowserhelper` и `androidx.browser` (обе Apache-2.0) — они только открывают сайт aiustaz.pro в Chrome; рекламы и аналитики в них нет, `AD_ID` проверяется перед загрузкой (`twa/README.md`, шаг 4). Сам сайт внутри — тот же веб-бандл (лицензии — на экране «Лицензии»).
+**Android-приложение (TWA, `twa/`, Google Play)** собирает владелец Bubblewrap (`@bubblewrap/cli`, Apache-2.0) на своём компьютере. В APK попадают библиотеки Google `com.google.androidbrowserhelper:androidbrowserhelper` и `androidx.browser` (обе Apache-2.0) — они только открывают сайт aiustaz.pro в Chrome и показывают его уведомления; рекламы и аналитики в них нет; `twa/ci/delegation-sounds.java` (звуки азана и такбира) — по примеру android-browser-helper (Apache-2.0, `docs/источники-кода.md`); `AD_ID` проверяется перед загрузкой (`twa/README.md`, шаг 4). Сам сайт внутри — тот же веб-бандл (лицензии — на экране «Лицензии»).
 
 **iPhone-приложение (оболочка Capacitor, `ios-app/`, App Store; решение владельца 30.11.2026 «оболочка + нативное»).**
 Внутри — тот же сайт aiustaz.pro в WKWebView и нативные модули. Версии закреплены точно (`ios-app/package.json`,

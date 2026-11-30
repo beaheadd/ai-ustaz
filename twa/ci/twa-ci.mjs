@@ -16,7 +16,18 @@
  *       CLAUDE.md: никакого AD_ID; так же — twa/README.md, шаг 4). Повторный запуск ничего не меняет.
  *   node twa/ci/twa-ci.mjs проверить-разрешения <вывод aapt2 dump permissions>
  *     — код 1, если в APK есть AD_ID, реклама или биллинг; печатает список разрешений.
+ *   node twa/ci/twa-ci.mjs звуки <папка Android-проекта>
+ *     — азан и такбир в уведомлениях о намазе (владелец 01.12.2026: «чтобы азан звучал, обычное уведомление и… между
+ *       азаном и этим. Голос. Аллаху Акбар»). Если в content/sounds/ есть ОБЕ записи (adhan.*, takbir.*: ogg, mp3, wav
+ *       или m4a; ≤ 5 МБ; имена общие с iPhone-приложением) и content/sounds/sources.json с их sha256, автором, лицензией
+ *       и ссылкой — копирует их в app/src/main/res/raw
+ *       (aiustaz_adhan.*, aiustaz_takbir.*) и вставляет в сгенерированный Bubblewrap DelegationService.java методы из
+ *       twa/ci/delegation-sounds.java: по метке «:adhan» / «:takbir» в конце тега уведомления — канал со своим звуком.
+ *       Записей нет — ничего не меняет (приложение как раньше, код 0). Повторный запуск ничего не меняет.
+ *   манифест … — если записи есть (то же условие), к startUrl и адресам ярлыков добавляется snd=1: сайт по нему узнаёт,
+ *     что на телефоне приложение со звуками, и показывает «Азан» и «Такбир» (app/src/notify/push.ts своиЗвуки).
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,6 +78,12 @@ async function манифест() {
   await проверитьАдрес(twa.monochromeIconUrl, 'image/png');
   await проверитьАдрес(twa.webManifestUrl, 'application/json');
   for (const я of twa.shortcuts ?? []) await проверитьАдрес(я.chosenIconUrl, 'image/png');
+  if (звукиЕсть()) {
+    const сМеткой = (адрес) => (/[?&]snd=1(?:[&#]|$)/.test(адрес) ? адрес : адрес.replace(/^([^#]*?)(\?[^#]*)?(#.*)?$/, (_, п, з, х) => п + (з ? з + '&' : '?') + 'snd=1' + (х ?? '')));
+    twa.startUrl = сМеткой(twa.startUrl || '/');
+    for (const я of twa.shortcuts ?? []) я.url = сМеткой(я.url);
+    console.log('звуки азана и такбира есть: startUrl ' + twa.startUrl);
+  }
   twa.appVersionCode = код;
   twa.appVersionName = версия;
   twa.appVersion = версия;
@@ -104,8 +121,79 @@ function проверитьРазрешения() {
   console.log('OK: AD_ID, рекламы и биллинга нет');
 }
 
+// ── Азан и такбир (владелец 01.12.2026) ──
+const ПАПКА_ЗВУКОВ = path.join(корень, 'content', 'sounds');
+const РАСШИРЕНИЯ = ['ogg', 'mp3', 'wav', 'm4a'];
+const МАКС_ЗВУК = 5 * 1024 * 1024;
+const МЕТКА_ВСТАВКИ = 'AI Ustaz: азан и такбир';
+
+/** { adhan: путь, takbir: путь } — обе записи с источником и sha256 в sources.json; нет обеих — null; одна или без источника — ошибка. */
+function записи() {
+  const найти = (имя) => РАСШИРЕНИЯ.map((р) => path.join(ПАПКА_ЗВУКОВ, `${имя}.${р}`)).find((ф) => fs.existsSync(ф));
+  const з = { adhan: найти('adhan'), takbir: найти('takbir') };
+  if (!з.adhan && !з.takbir) return null;
+  if (!з.adhan || !з.takbir) выйти('в content/sounds/ нужны обе записи — adhan.* и takbir.* (или ни одной)');
+  let источники;
+  try {
+    источники = JSON.parse(fs.readFileSync(path.join(ПАПКА_ЗВУКОВ, 'sources.json'), 'utf8'));
+  } catch {
+    выйти('нет content/sounds/sources.json — у каждой записи: файл, sha256, автор, лицензия, ссылка (общая схема с iPhone)');
+  }
+  for (const [имя, файл] of Object.entries(з)) {
+    const размер = fs.statSync(файл).size;
+    if (размер < 1000 || размер > МАКС_ЗВУК) выйти(`${path.basename(файл)}: ${размер} байт — нужно 1 КБ…5 МБ`);
+    const sha = crypto.createHash('sha256').update(fs.readFileSync(файл)).digest('hex');
+    const и = (источники.файлы ?? []).find((ф) => ф.файл === path.basename(файл));
+    if (!и || и.sha256 !== sha || !и.автор || !и.лицензия || /NC|ND/.test(и.лицензия) || !/^https:\/\//.test(и.ссылка ?? ''))
+      выйти(`${path.basename(файл)}: в sources.json нет записи с этим sha256, автором, открытой лицензией (без NC/ND) и ссылкой (${имя})`);
+  }
+  return з;
+}
+
+function звукиЕсть() {
+  return записи() !== null;
+}
+
+function звуки() {
+  const проект = process.argv[3];
+  if (!проект || !fs.existsSync(path.join(проект, 'app', 'src', 'main'))) выйти(`нет Android-проекта: ${проект}`);
+  const з = записи();
+  if (!з) {
+    console.log('content/sounds/: записей азана и такбира нет — приложение без своих звуков (обычный звук уведомлений)');
+    return;
+  }
+  const raw = path.join(проект, 'app', 'src', 'main', 'res', 'raw');
+  fs.mkdirSync(raw, { recursive: true });
+  for (const [имя, файл] of Object.entries(з)) {
+    for (const р of РАСШИРЕНИЯ) fs.rmSync(path.join(raw, `aiustaz_${имя}.${р}`), { force: true });
+    fs.copyFileSync(файл, path.join(raw, `aiustaz_${имя}${path.extname(файл)}`));
+  }
+  const найтиСервис = (папка) => {
+    for (const ф of fs.readdirSync(папка, { withFileTypes: true })) {
+      const п = path.join(папка, ф.name);
+      if (ф.isDirectory()) {
+        const н = найтиСервис(п);
+        if (н) return н;
+      } else if (ф.name === 'DelegationService.java') return п;
+    }
+    return null;
+  };
+  const сервис = найтиСервис(path.join(проект, 'app', 'src', 'main', 'java'));
+  if (!сервис) выйти('нет DelegationService.java — включены ли уведомления (enableNotifications) в twa-manifest.json?');
+  let код = fs.readFileSync(сервис, 'utf8');
+  if (!код.includes(МЕТКА_ВСТАВКИ)) {
+    if (!/extends\s+com\.google\.androidbrowserhelper\.trusted\.DelegationService/.test(код)) выйти(`${сервис}: не наследует DelegationService android-browser-helper`);
+    const вставка = fs.readFileSync(path.join(корень, 'twa', 'ci', 'delegation-sounds.java'), 'utf8');
+    const конец = код.lastIndexOf('}');
+    код = код.slice(0, конец) + '\n' + вставка + код.slice(конец);
+    fs.writeFileSync(сервис, код);
+  }
+  console.log(`звуки: ${path.basename(з.adhan)}, ${path.basename(з.takbir)} → res/raw; каналы «Азан» и «Такбир» — в ${path.relative(проект, сервис)}`);
+}
+
 const команда = process.argv[2];
 if (команда === 'манифест') await манифест();
 else if (команда === 'без-рекламного-id') безРекламногоId();
 else if (команда === 'проверить-разрешения') проверитьРазрешения();
-else выйти('команда: манифест | без-рекламного-id | проверить-разрешения');
+else if (команда === 'звуки') звуки();
+else выйти('команда: манифест | без-рекламного-id | проверить-разрешения | звуки');

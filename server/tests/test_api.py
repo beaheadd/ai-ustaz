@@ -122,3 +122,39 @@ def test_без_ключа_503(хранилище):
     app = FastAPI()
     register(app, хранилище=хранилище, публичный_ключ='', отправить=lambda *_: 0)
     assert TestClient(app).get('/api/push/key').status_code == 503
+
+
+def test_диагностика_в_журнал_без_ip_и_адреса(мир):
+    """Владелец 01.12.2026: «Сколько я включаю, уведомление не приходит» — телефон сообщает шаг и имя ошибки."""
+    клиент, хранилище, *_ = мир
+    о = клиент.post('/api/push/diag', json={'step': 'subscribe', 'error': 'AbortError', 'browser': 'twa', 'perm': 'granted'},
+                    headers={**СВОЙ, 'X-Real-IP': '10.1.1.1'})
+    assert о.status_code == 200 and о.json() == {'ок': True}
+    assert хранилище.журнал[-1] == ('-', 'diag', None, 'subscribe|AbortError|twa|granted')
+    assert '10.1.1.1' not in json.dumps(хранилище.журнал, ensure_ascii=False)
+    assert клиент.post('/api/push/diag', json={'step': 'sw', 'error': 'Ошибка +7701'}, headers=СВОЙ).status_code == 400
+    assert клиент.post('/api/push/diag', json={'step': 'sw'}, headers={'Origin': 'https://evil.kz'}).status_code == 403
+    коды = [клиент.post('/api/push/diag', json={'step': 'sw'}, headers={**СВОЙ, 'X-Real-IP': '10.1.1.2'}).status_code for _ in range(21)]
+    assert коды[:20] == [200] * 20 and коды[20] == 429
+
+
+def test_отказы_сервера_в_журнале(мир):
+    """Раньше в push_log попадали только удачные подписки — отказ 400/403 нельзя было отличить от «не дошло»."""
+    клиент, хранилище, *_ = мир
+    assert клиент.post('/api/push/subscribe', json=тело([]), headers=СВОЙ).status_code == 400
+    assert хранилище.журнал[-1] == ('-', 'reject:subscribe', 400, 'items.empty')
+    assert клиент.post('/api/push/subscribe', json=тело(), headers={'Origin': 'https://batr.kz'}).status_code == 403
+    assert хранилище.журнал[-1] == ('-', 'reject:subscribe', 403, 'origin')
+    assert клиент.post('/api/push/test', json={'endpoint': АДРЕС_FCM}, headers=СВОЙ).status_code == 404
+    assert хранилище.журнал[-1] == ('-', 'reject:test', 404, 'not_subscribed')
+    assert АДРЕС_FCM not in json.dumps(хранилище.журнал, ensure_ascii=False)
+
+
+def test_звук_подписки_в_проверочном(мир):
+    клиент, хранилище, отправлено, _ = мир
+    assert клиент.post('/api/push/subscribe', json=dict(тело(), sound='silent'), headers=СВОЙ).status_code == 200
+    assert клиент.post('/api/push/test', json={'endpoint': АДРЕС_FCM}, headers=СВОЙ).status_code == 200
+    у = отправлено[-1][1]
+    assert у['silent'] is True and у['live'] == 'aiustaz-namaz' and у['kind'] == 'test'
+    assert у['body'] == 'Следующий намаз: Аср · 14:39 · Алматы'
+    assert клиент.post('/api/push/subscribe', json=dict(тело(), sound='loud'), headers=СВОЙ).json() == {'ошибка': 'sound'}

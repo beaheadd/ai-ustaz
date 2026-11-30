@@ -9,7 +9,7 @@
 // window.Capacitor.Plugins.AiUstaz до загрузки страницы; старые сборки модуля не знают — веб-часть сначала проверяет
 // естьМодуль('AiUstaz') (app/src/native/iosShell.ts).
 //
-// Контракт (вызовы из app/src/notify/widget.ts и app/src/notify/soundIOS.ts):
+// Контракт (вызовы из app/src/notify/widget.ts и app/src/notify/localPlan.ts):
 //   writeWidget({ json }) → { ok: true } — расписание на 30 дней (строка JSON-объекта ≤ 256 КБ) в файл
 //     group.pro.aiustaz.app/prayer-widget.v1.json (защита «до первой разблокировки» — виджет экрана блокировки читает
 //     его и при заблокированном телефоне), затем WidgetCenter.reloadAllTimelines(). Отказ: bad-json, no-group, write-failed.

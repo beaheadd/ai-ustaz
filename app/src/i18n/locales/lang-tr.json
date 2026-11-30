@@ -1107,7 +1107,19 @@
    "итог.ошибка": "Bildirimler açılamadı. Lütfen daha sonra deneyin.",
    "итог.отправлено": "Bildirim birkaç saniye içinde gelecek.",
    "итог.часто": "Denemeyi birkaç dakika sonra tekrarlayabilirsiniz.",
-   "итог.нетПодписки": "Olmadı — bildirimleri kapatıp yeniden açın."
+   "итог.нетПодписки": "Olmadı — bildirimleri kapatıp yeniden açın.",
+   "вид": "Ses",
+   "звук.азан": "Ezan",
+   "звук.такбир": "Tekbir",
+   "звук.обычный": "Normal",
+   "звук.тихо": "Sessiz",
+   "причина.разрешение": "İzin verilmedi.",
+   "причина.sw": "Tarayıcının bildirim hizmeti başlamadı. Birkaç saniye bekleyin.",
+   "причина.subscribe": "Telefon bildirimleri bağlamadı. Telefon ayarlarında {где} için bildirimlere izin verildiğini kontrol edin.",
+   "причина.ключ": "Bildirimler şu anda kullanılamıyor. Birkaç dakika sonra deneyin.",
+   "причина.сеть": "Bağlantı yok. İnterneti kontrol edin.",
+   "причина.сервер": "Program gönderilemedi.",
+   "ещёРаз": "Tekrar dene"
   },
   "screens/OnboardingScreen": {
    "шаг": "Adım {номер} / {всего}",

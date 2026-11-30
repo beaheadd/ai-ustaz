@@ -17,7 +17,21 @@
  *     расписание сразу); service worker остаётся — он же работает без сети (offline/offline.ts, 27.11.2026).
  *   проверить() → 'отправлено' | 'нет-подписки' | 'часто' | 'нет-сети' | 'ошибка' — POST /api/push/test: сервер сразу
  *     шлёт «Уведомления включены» и следующий намаз своего расписания (владелец 30.11.2026).
- *   данные = { язык, город, пункты } — пункты из notify/schedule.ts; КООРДИНАТ НЕТ.
+ *   данные = { язык, город, пункты, звук? } — пункты из notify/schedule.ts; КООРДИНАТ НЕТ. звук (notify/schedule.ts:
+ *     'азан' | 'такбир' | 'обычный' | 'тихо') уходит полем sound = ЗВУК_СЕРВЕРА[звук] ('adhan' | 'takbir' | 'silent';
+ *     'phone' — без поля); сервер до 01.12.2026 ответит 400 'fields' — повтор без него.
+ *   своиЗвуки() → есть ли на телефоне Android-приложение AI Ustaz со звуками азана и такбира: его сборка со звуками
+ *     открывает сайт с ?snd=1 (twa/ci/twa-ci.mjs манифест) — метка запоминается (aiustaz:twa-sounds). Уведомления
+ *     сайта Chrome отдаёт этому приложению (делегирование), поэтому и вкладке Chrome на том же телефоне — тоже да.
+ *   причина() → { шаг, ошибка } | null — где не вышло последнее включение/обновление (владелец 01.12.2026: «уведомление не
+ *     приходит… реши этот вопрос»): шаг 'разрешение' | 'sw' | 'subscribe' | 'ключ' | 'сеть' | 'сервер', ошибка — имя
+ *     исключения (DOMException.name), код ответа сервера или 'sw-timeout'. Тот же итог анонимно уходит на сервер:
+ *     POST /api/push/diag { step, error, browser: видБраузера(), perm } (без адреса подписки; сервер не хранит IP).
+ *   видБраузера() → 'twa' | 'pwa-chrome' | 'pwa-samsung' | 'samsung' | 'chrome-android' | 'firefox-android' | 'other-android'
+ *     | 'ios' | 'desktop' — для диагностики и подсказки на экране.
+ *   Особые случаи: worker ещё ставится (первый запуск: install кэширует оболочку ≈ 3 МБ) — ждём его активации до
+ *     ЖДАТЬ_SW_МС; подписка с другим ключом (InvalidStateError) — отписаться и подписаться снова; AbortError push-сервиса
+ *     (бывает на Samsung и при первом подключении к FCM) — ещё одна попытка через 2 с.
  *   снятьСтарыйWorker() → число снятых — переезд на корень (владелец 29.11.2026: приложение на https://aiustaz.pro/, без
  *     /aiustaz): регистрации worker'а со scope …/aiustaz/ (прежние сборки) снимаются; если у такой была push-подписка —
  *     отписка в браузере и POST /api/push/unsubscribe (иначе сервер слал бы каждое уведомление дважды). Новую подписку
@@ -41,7 +55,7 @@ import {
   проверитьЛокально,
   разрешениеЛокально,
 } from './local';
-import type { ЗвукУведомления, ПунктРасписания } from './schedule';
+import { ЗВУК_СЕРВЕРА, type ЗвукУведомления, type ПунктРасписания } from './schedule';
 import type { ЕстьВБраузере } from './support';
 
 export const АДРЕС_SW = '/push-sw.js';
@@ -51,9 +65,13 @@ export const СТАРАЯ_ОБЛАСТЬ_SW = '/aiustaz/';
 const API = '/api/push/';
 const ТАЙМАУТ_МС = 15_000;
 
-/** звук — выбор человека (notify/schedule.ts ЗвукУведомления); Web Push его пока не передаёт, iPhone-приложение — да. */
+/** звук — выбор человека (notify/schedule.ts ЗвукУведомления): Web Push — полем sound (ЗВУК_СЕРВЕРА), iPhone-приложение — само. */
 export type ДанныеРасписания = { язык: import('../i18n/languages').Язык; город: string; пункты: readonly ПунктРасписания[]; звук?: ЗвукУведомления };
 export type ИтогВключения = 'включено' | 'отказ' | 'закрыто' | 'нет-поддержки' | 'нет-сети' | 'ошибка' | 'нет-разрешения';
+export type ШагОшибки = 'разрешение' | 'sw' | 'subscribe' | 'ключ' | 'сеть' | 'сервер';
+export type Причина = { шаг: ШагОшибки; ошибка: string };
+/** Сколько ждать активации worker'а: при первом запуске он сначала кэширует оболочку (≈ 3 МБ) — на мобильной сети это дольше 10 с. */
+const ЖДАТЬ_SW_МС = 45_000;
 
 type Окно = typeof globalThis & { PushManager?: unknown; Notification?: { permission: string; requestPermission: () => Promise<string> } };
 
@@ -106,67 +124,183 @@ function изBase64url(строка: string): Uint8Array<ArrayBuffer> {
 
 function тотЖеКлюч(подписка: PushSubscription, ключ: Uint8Array): boolean {
   const был = подписка.options?.applicationServerKey;
-  if (!был) return true; // браузер не сообщает ключ — не трогаем
+  if (!был) return true; // браузер не сообщает ключ — не трогаем (InvalidStateError ниже переподпишет)
   const б = new Uint8Array(был);
   return б.length === ключ.length && б.every((х, i) => х === ключ[i]);
 }
 
-async function регистрация(): Promise<ServiceWorkerRegistration> {
-  const sw = navigator.serviceWorker;
-  const есть = await sw.getRegistration(ОБЛАСТЬ_SW);
-  if (!есть || !(есть.active || есть.waiting || есть.installing)?.scriptURL.endsWith(АДРЕС_SW)) {
-    await sw.register(АДРЕС_SW, { scope: ОБЛАСТЬ_SW, updateViaCache: 'none' });
-  }
-  // subscribe() нужен активный worker: ждём готовности (не дольше 10 с).
-  return await Promise.race([
-    sw.ready,
-    new Promise<never>((_, нет) => setTimeout(() => нет(new Error('sw-timeout')), 10_000)),
-  ]);
+let последняя: Причина | null = null;
+
+/** Где не вышло последнее включение или обновление (null — вышло). */
+export function причина(): Причина | null {
+  return последняя;
 }
 
-async function подписка(рег: ServiceWorkerRegistration): Promise<PushSubscription | 'нет-сети' | 'ошибка'> {
+const МЕТКА_ЗВУКОВ = 'aiustaz:twa-sounds';
+
+export function своиЗвуки(): boolean {
+  try {
+    if (/[?&]snd=1(?:&|$)/.test(location.search)) localStorage.setItem(МЕТКА_ЗВУКОВ, '1');
+    return localStorage.getItem(МЕТКА_ЗВУКОВ) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Вид браузера для диагностики (без версии и модели телефона). */
+export function видБраузера(): string {
+  if (typeof navigator === 'undefined') return 'other';
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) return 'ios';
+  if (!/Android/.test(ua)) return 'desktop';
+  let пв = false;
+  try {
+    if (/source=twa/.test(location.search) || document.referrer.startsWith('android-app://')) return 'twa';
+    пв = matchMedia('(display-mode: standalone)').matches;
+  } catch {
+    // нет matchMedia — обычный браузер
+  }
+  const б = /SamsungBrowser/.test(ua) ? 'samsung' : /Firefox/.test(ua) ? 'firefox' : /Chrome\//.test(ua) ? 'chrome' : 'other';
+  return пв ? 'pwa-' + б : б + '-android';
+}
+
+function имя(е: unknown): string {
+  const и = (е as { name?: unknown })?.name;
+  const м = (е as { message?: unknown })?.message;
+  return м === 'sw-timeout' ? м : typeof и === 'string' && /^[A-Za-z]\w{0,39}$/.test(и) ? и : 'Error';
+}
+
+/** Запомнить, где не вышло, и анонимно сообщить серверу (ответ не ждём). Возвращает итог для экрана. */
+function не_вышло(шаг: ШагОшибки, ошибка: string, итог: ИтогВключения): ИтогВключения {
+  последняя = { шаг, ошибка };
+  const perm = окно()?.Notification?.permission ?? 'нет';
+  void запрос('diag', { step: шаг, error: ошибка, browser: видБраузера(), perm }).catch(() => null);
+  return итог;
+}
+
+class ОшибкаШага extends Error {
+  шаг: ШагОшибки;
+  код: string;
+  итог: ИтогВключения;
+  constructor(шаг: ШагОшибки, код: string, итог: ИтогВключения = 'ошибка') {
+    super(код);
+    this.шаг = шаг;
+    this.код = код;
+    this.итог = итог;
+  }
+}
+
+/** Активный worker регистрации: ждём установку и активацию (не дольше ЖДАТЬ_SW_МС). */
+function активный(рег: ServiceWorkerRegistration): Promise<ServiceWorkerRegistration> {
+  if (рег.active) return Promise.resolve(рег);
+  return new Promise((готово, нет) => {
+    const таймер = setTimeout(() => нет(new Error('sw-timeout')), ЖДАТЬ_SW_МС);
+    const w = рег.installing ?? рег.waiting;
+    w?.addEventListener('statechange', () => {
+      if (рег.active) {
+        clearTimeout(таймер);
+        готово(рег);
+      } else if (w.state === 'redundant') {
+        clearTimeout(таймер);
+        нет(new Error('sw-timeout'));
+      }
+    });
+    // На случай, если worker сменился, пока ставились слушатели, — общий ready (у страницы он тот же «/»).
+    void navigator.serviceWorker.ready.then(() => {
+      if (рег.active) {
+        clearTimeout(таймер);
+        готово(рег);
+      }
+    });
+  });
+}
+
+async function регистрация(): Promise<ServiceWorkerRegistration> {
+  const sw = navigator.serviceWorker;
+  let рег = await sw.getRegistration(ОБЛАСТЬ_SW);
+  const скрипт = рег && (рег.active || рег.waiting || рег.installing)?.scriptURL;
+  // Нет нашего worker'а в области «/» (или там чужой скрипт) — ставим свой; он заменит прежний.
+  if (!рег || !скрипт?.endsWith(АДРЕС_SW)) рег = await sw.register(АДРЕС_SW, { scope: ОБЛАСТЬ_SW, updateViaCache: 'none' });
+  return активный(рег);
+}
+
+const пауза = (мс: number) => new Promise((готово) => setTimeout(готово, мс));
+
+async function подписка(рег: ServiceWorkerRegistration): Promise<PushSubscription> {
   let ответ: Response;
   try {
     ответ = await запрос('key');
   } catch {
-    return 'нет-сети';
+    throw new ОшибкаШага('сеть', 'key', 'нет-сети');
   }
-  if (!ответ.ok) return 'ошибка';
+  if (!ответ.ok) throw new ОшибкаШага('ключ', 'http-' + ответ.status);
   const { key } = (await ответ.json().catch(() => ({}))) as { key?: string };
-  if (typeof key !== 'string' || key.length < 80) return 'ошибка';
+  if (typeof key !== 'string' || key.length < 80) throw new ОшибкаШага('ключ', 'bad-key');
   const ключ = изBase64url(key);
-  let п = await рег.pushManager.getSubscription();
+  const pm = рег.pushManager;
+  let п = await pm.getSubscription().catch(() => null);
   if (п && !тотЖеКлюч(п, ключ)) {
     await п.unsubscribe().catch(() => false); // ключ сервера сменился — старая подписка недействительна
     п = null;
   }
-  return п ?? (await рег.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: ключ }));
+  if (п) return п;
+  const новая = () => pm.subscribe({ userVisibleOnly: true, applicationServerKey: ключ });
+  try {
+    return await новая();
+  } catch (е) {
+    const и = имя(е);
+    // Подписка с другим ключом (браузер не сообщил его выше) — снять и подписаться заново; AbortError push-сервиса — ещё раз.
+    if (и === 'InvalidStateError') await (await pm.getSubscription().catch(() => null))?.unsubscribe().catch(() => false);
+    else if (и === 'AbortError') await пауза(2000);
+    else throw new ОшибкаШага('subscribe', и);
+    try {
+      return await новая();
+    } catch (е2) {
+      throw new ОшибкаШага('subscribe', имя(е2));
+    }
+  }
 }
 
 async function отправить(п: PushSubscription, данные: ДанныеРасписания): Promise<ИтогВключения> {
   const json = п.toJSON();
-  const тело = {
+  const тело: Record<string, unknown> = {
     subscription: { endpoint: json.endpoint, keys: json.keys, expirationTime: json.expirationTime ?? null },
     lang: данные.язык,
     city: данные.город,
     items: данные.пункты,
   };
+  const звук = данные.звук ? ЗВУК_СЕРВЕРА[данные.звук] : 'phone';
+  if (звук !== 'phone') тело.sound = звук;
+  let ответ: Response;
   try {
-    const ответ = await запрос('subscribe', тело);
-    return ответ.ok ? 'включено' : 'ошибка';
+    ответ = await запрос('subscribe', тело);
+    // Сервер до 01.12.2026 не знает поля sound (400 'fields') — подписываемся без него (звук телефона).
+    if (ответ.status === 400 && тело.sound && (await ответ.clone().json().catch(() => ({}))).ошибка === 'fields') {
+      delete тело.sound;
+      ответ = await запрос('subscribe', тело);
+    }
   } catch {
-    return 'нет-сети';
+    return не_вышло('сеть', 'subscribe', 'нет-сети');
   }
+  if (ответ.ok) {
+    последняя = null;
+    return 'включено';
+  }
+  const код = String(((await ответ.json().catch(() => ({}))) as { ошибка?: unknown }).ошибка ?? '');
+  return не_вышло('сервер', /^[a-z][a-z._]{0,30}$/.test(код) ? код : 'http-' + ответ.status, 'ошибка');
 }
 
 async function подписатьИОтправить(данные: ДанныеРасписания): Promise<ИтогВключения> {
+  let рег: ServiceWorkerRegistration;
   try {
-    const рег = await регистрация();
-    const п = await подписка(рег);
-    if (typeof п === 'string') return п;
-    return await отправить(п, данные);
-  } catch {
-    return 'ошибка';
+    рег = await регистрация();
+  } catch (е) {
+    return не_вышло('sw', имя(е), 'ошибка');
+  }
+  try {
+    return await отправить(await подписка(рег), данные);
+  } catch (е) {
+    return е instanceof ОшибкаШага ? не_вышло(е.шаг, е.код, е.итог) : не_вышло('subscribe', имя(е), 'ошибка');
   }
 }
 
@@ -175,16 +309,17 @@ export async function включить(данные: ДанныеРасписа�
   const о = окно();
   const есть = естьВБраузере();
   if (!о || !есть.sw || !есть.push || !есть.уведомления || !о.Notification) return 'нет-поддержки';
-  if (о.Notification.permission === 'denied') return 'отказ';
+  if (о.Notification.permission === 'denied') return не_вышло('разрешение', 'denied-before', 'отказ');
   if (о.Notification.permission !== 'granted') {
     let ответ: string;
     try {
       ответ = await о.Notification.requestPermission();
-    } catch {
-      return 'ошибка';
+    } catch (е) {
+      return не_вышло('разрешение', имя(е), 'ошибка');
     }
-    if (ответ === 'denied') return 'отказ';
-    if (ответ !== 'granted') return 'закрыто';
+    // TWA (Android 13+): ответ даёт приложение (делегирование, POST_NOTIFICATIONS) — 'denied' бывает и без окна.
+    if (ответ === 'denied') return не_вышло('разрешение', 'denied', 'отказ');
+    if (ответ !== 'granted') return не_вышло('разрешение', ответ || 'default', 'закрыто');
   }
   return подписатьИОтправить(данные);
 }

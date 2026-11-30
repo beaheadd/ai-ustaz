@@ -141,8 +141,10 @@ def test_текст_намаза_ru():
     п = push.Пункт(момент('2026-11-20', '14:39'), 'asr', '14:39', 0, 'maghrib', '16:28')
     у = push.уведомление(п, 'ru', 'Алматы')
     assert у['title'] == 'Аср · 14:39'
-    assert у['body'] == 'Алматы'  # владелец 28.11.2026: как Sajda — только место
+    # Владелец 30.11.2026: одно живое уведомление — текст — следующий намаз и место.
+    assert у['body'] == 'Далее: Магриб 16:28 · Алматы'
     assert у['tag'] == 'aiustaz-asr-2026-11-20' and у['url'] == '#/prayer' and у['silent'] is False
+    assert у['live'] == 'aiustaz-namaz' and у['renotify'] is True and у['sound'] == 'phone' and у['v'] == 2
     assert [к['action'] for к in у['actions']] == ['prayer', 'qibla'] and у['actions'][0]['title'] == 'Время намаза'
 
 
@@ -151,7 +153,7 @@ def test_текст_kk_и_джума():
     assert push.уведомление(п, 'ru', 'Алматы')['title'] == 'Джума · 13:05'
     у = push.уведомление(п, 'kk', 'Алматы')
     assert у['title'] == 'Жұма намазы · 13:05'
-    assert у['body'] == 'Алматы'
+    assert у['body'] == 'Келесі: Екінті 15:20 · Алматы'
     п2 = push.Пункт(момент('2026-11-21', '13:05'), 'dhuhr', '13:05', 0, 'asr', '15:20')  # суббота
     assert push.уведомление(п2, 'ru', 'Алматы')['title'] == 'Зухр · 13:05'
 
@@ -161,10 +163,10 @@ def test_текст_uz():
     п = push.Пункт(момент('2026-11-20', '13:05'), 'dhuhr', '13:05', 0, 'asr', '15:20')  # пятница
     у = push.уведомление(п, 'uz', 'Toshkent')
     assert у['title'] == 'Juma namozi · 13:05' and у['lang'] == 'uz'
-    assert у['body'] == 'Toshkent'
+    assert у['body'] == 'Keyingi: Asr 15:20 · Toshkent'
     assert [к['title'] for к in у['actions']] == ['Namoz vaqti', 'Qibla']
     п2 = push.Пункт(момент('2026-11-21', '05:50'), 'fajr', '06:00', 10, 'sunrise', '07:30')
-    assert push.уведомление(п2, 'uz', 'Toshkent')['title'] == '10 daqiqadan keyin — Bomdod (06:00)'
+    assert push.уведомление(п2, 'uz', 'Toshkent')['title'] == '10 daqiqadan keyin — Bomdod 06:00'
     assert push.уведомление_обновить('uz', СЕЙЧАС)['body'] == 'Namoz vaqtini yangilash uchun AI Ustazni oching'
     assert set(push.НАЗВАНИЯ['uz'].values()) == {'Bomdod', 'Quyosh', 'Peshin', 'Asr', 'Shom', 'Xufton'}
     for с in [*push.ТЕКСТЫ['uz'].values(), *push.НАЗВАНИЯ['uz'].values(), push.ДЖУМА['uz']]:
@@ -178,10 +180,10 @@ def test_текст_en():
     п = push.Пункт(момент('2026-11-20', '13:05'), 'dhuhr', '13:05', 0, 'asr', '15:20')  # пятница
     у = push.уведомление(п, 'en', 'Almaty')
     assert у['title'] == "Jumu'ah prayer · 13:05" and у['lang'] == 'en'
-    assert у['body'] == 'Almaty'
+    assert у['body'] == 'Next: Asr 15:20 · Almaty'
     assert [к['title'] for к in у['actions']] == ['Prayer times', 'Qibla']
     п2 = push.Пункт(момент('2026-11-21', '05:50'), 'fajr', '06:00', 10, 'sunrise', '07:30')
-    assert push.уведомление(п2, 'en', 'Almaty')['title'] == 'In 10 min — Fajr (06:00)'
+    assert push.уведомление(п2, 'en', 'Almaty')['title'] == 'In 10 min — Fajr 06:00'
     assert push.уведомление_обновить('en', СЕЙЧАС)['body'] == 'Open AI Ustaz to update the prayer times'
     assert set(push.НАЗВАНИЯ['en'].values()) == {'Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'}
     for с in [*push.ТЕКСТЫ['en'].values(), *push.НАЗВАНИЯ['en'].values(), push.ДЖУМА['en']]:
@@ -192,13 +194,15 @@ def test_текст_en():
 def test_напоминание_и_восход():
     п = push.Пункт(момент('2026-11-20', '14:29'), 'asr', '14:39', 10, 'maghrib', '16:28')
     у = push.уведомление(п, 'ru', 'Алматы')
-    assert у['title'] == 'Через 10 мин — Аср (14:39)' and у['body'] == 'Алматы'
+    assert у['title'] == 'Через 10 мин — Аср 14:39' and у['body'] == 'Алматы'
     assert у['tag'] == 'aiustaz-soon-asr-2026-11-20' and у['kind'] == 'soon'
-    assert push.уведомление(п, 'kk', 'Алматы')['title'] == '10 минуттан кейін — Екінті (14:39)'
+    assert push.уведомление(п, 'kk', 'Алматы')['title'] == '10 минуттан кейін — Екінті 14:39'
     в = push.уведомление(push.Пункт(момент('2026-11-21', '07:40'), 'sunrise', '07:40', 0, 'dhuhr', '12:45'), 'ru', 'Астана')
-    assert в['title'] == 'Восход · 07:40' and в['body'] == 'Астана'
+    assert в['title'] == 'Восход · 07:40' and в['body'] == 'Далее: Зухр 12:45 · Астана'
     и = push.уведомление(push.Пункт(момент('2026-11-19', '19:00'), 'isha', '19:00', 0, 'fajr', '06:13'), 'ru', 'Алматы')
-    assert и['title'] == 'Иша · 19:00' and и['body'] == 'Алматы'
+    # После иши — фаджр завтра (владелец 30.11.2026: «Далее: Фаджр 06:14 (завтра)»).
+    assert и['title'] == 'Иша · 19:00' and и['body'] == 'Далее: Фаджр 06:13 (завтра) · Алматы'
+    assert push.уведомление(push.Пункт(момент('2026-11-19', '19:00'), 'isha', '19:00'), 'ru', 'Алматы')['body'] == 'Алматы'
 
 
 def test_служебные_тексты():
@@ -309,11 +313,68 @@ def test_текст_новые_языки():
         assert push.разобрать_подписку(тело(город='Makkah', язык=язык), СЕЙЧАС).язык == язык
         у = push.уведомление(п, язык, 'Makkah')
         assert у['title'] == f'{джума} · 13:05' and у['lang'] == язык
-        assert у['body'] == тело_
+        assert у['body'].endswith(' · ' + тело_) and '15:20' in у['body']
         assert set(push.ТЕКСТЫ[язык]) == set(push.ТЕКСТЫ['ru']) and set(push.НАЗВАНИЯ[язык]) == set(push.НАЗВАНИЯ['ru'])
         for с in [*push.ТЕКСТЫ[язык].values(), *push.НАЗВАНИЯ[язык].values(), push.ДЖУМА[язык]]:
             assert not re.search(r'[а-яёәіңғүұқөһ]', re.sub(r'\{[^}]+\}', '', с), re.I), с  # кроме {подстановок}
             # Правило 9: без текста Корана в уведомлениях — нет слов «сура/аят» и цитат.
             assert not re.search(r'(?i)sure|surah|ayet|ayat|سورة|آية', с), с
     п2 = push.Пункт(момент('2026-11-21', '05:50'), 'fajr', '06:00', 10, 'sunrise', '07:30')
-    assert push.уведомление(п2, 'tr', 'İstanbul')['title'] == '10 dk sonra — İmsak (06:00)'
+    assert push.уведомление(п2, 'tr', 'İstanbul')['title'] == '10 dk sonra — İmsak 06:00'
+
+
+# ───────────── одно живое уведомление и вид звука (владелец 30.11 и 01.12.2026) ─────────────
+
+def test_одно_живое_уведомление_и_звук():
+    п = push.Пункт(момент('2026-11-20', '14:39'), 'asr', '14:39', 0, 'maghrib', '16:28')
+    н = push.Пункт(момент('2026-11-20', '14:29'), 'asr', '14:39', 10)
+    for у in (push.уведомление(п, 'ru', 'Алматы'), push.уведомление(н, 'ru', 'Алматы'),
+              push.уведомление_проверка('ru', 'Алматы', СЕЙЧАС, п)):
+        assert у['live'] == push.ЖИВОЙ_ТЕГ == 'aiustaz-namaz' and у['renotify'] is True and у['silent'] is False
+    assert push.уведомление(н, 'ru', 'Алматы')['tag'] == 'aiustaz-soon-asr-2026-11-20'  # для worker'а до 01.12.2026
+    т = push.уведомление(п, 'ru', 'Алматы', 'silent')
+    assert т['silent'] is True and т['renotify'] is False and т['sound'] == 'silent' and т['live'] == 'aiustaz-namaz'
+    assert push.уведомление_проверка('ru', 'Алматы', СЕЙЧАС, п, 'silent')['silent'] is True
+    # Азан и такбир (Android-приложение): у намаза и проверочного — свой звук, у напоминания — обычный.
+    for з in ('adhan', 'takbir'):
+        а = push.уведомление(п, 'ru', 'Алматы', з)
+        assert а['silent'] is False and а['sound'] == з and а['live'] == 'aiustaz-namaz' and а['renotify'] is True
+        assert push.уведомление_проверка('ru', 'Алматы', СЕЙЧАС, п, з)['sound'] == з
+        assert push.уведомление(н, 'ru', 'Алматы', з)['sound'] == 'phone'
+    assert push.уведомление(п, 'ru', 'Алматы', 'loud')['sound'] == 'phone'
+    о = push.уведомление_обновить('ru', СЕЙЧАС)
+    assert 'live' not in о and о['tag'] == 'aiustaz-refresh' and о['silent'] is True
+
+
+def test_джума_в_далее():
+    ф = push.Пункт(момент('2026-11-20', '06:00'), 'fajr', '06:00', 0, 'dhuhr', '12:45')  # пятница
+    assert push.уведомление(ф, 'ru', 'Алматы')['body'] == 'Далее: Джума 12:45 · Алматы'
+    assert push.уведомление(ф, 'en', 'Almaty')['body'] == "Next: Jumu'ah prayer 12:45 · Almaty"
+
+
+def test_звук_в_подписке():
+    assert push.разобрать_подписку(тело(), СЕЙЧАС).звук == 'phone'  # клиенты до 01.12.2026
+    for з in push.ЗВУКИ:
+        assert push.разобрать_подписку(dict(тело(), sound=з), СЕЙЧАС).звук == з
+    for кривое in ('loud', '', None, 1, True):
+        ошибка(dict(тело(), sound=кривое), 'sound')
+
+
+def test_диагностика():
+    assert push.разобрать_диагностику({'step': 'subscribe', 'error': 'AbortError', 'browser': 'twa', 'perm': 'granted'}) \
+        == 'subscribe|AbortError|twa|granted'
+    assert push.разобрать_диагностику({'step': 'сервер', 'error': 'items.empty', 'browser': 'pwa-samsung', 'perm': 'granted', 'v': 1}) \
+        == 'сервер|items.empty|pwa-samsung|granted'
+    assert push.разобрать_диагностику({'step': 'разрешение'}) == 'разрешение|-|other|нет'
+    for плохое, код in (
+        ({'step': 'x'}, 'step'),
+        ({'step': 'sw', 'error': 'Не удалось: +77011234567'}, 'error'),  # текст сообщения с личными данными — нет
+        ({'step': 'sw', 'error': 'a' * 41}, 'error'),
+        ({'step': 'sw', 'browser': 'Mozilla/5.0 (Linux; Android 14)'}, 'browser'),
+        ({'step': 'sw', 'perm': 'yes'}, 'perm'),
+        ({'step': 'sw', 'endpoint': 'https://fcm.googleapis.com/x'}, 'fields'),
+        (['sw'], 'fields'),
+    ):
+        with pytest.raises(push.ОшибкаЗапроса) as е:
+            push.разобрать_диагностику(плохое)
+        assert е.value.код == код

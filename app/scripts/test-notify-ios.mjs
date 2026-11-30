@@ -116,7 +116,7 @@ await тест('план iOS: напоминание за 10 мин — тоже
   const конец = Math.max(...сНапоминанием.filter((х) => х.kind !== 'refresh').map((х) => х.at));
   assert.ok((конец - сейчас) / СУТКИ > 5.5 && (конец - сейчас) / СУТКИ < 7.5);
   const напоминание = сНапоминанием.find((х) => х.kind === 'soon');
-  assert.match(напоминание.title, /^Через 10 мин — (Зухр|Джума|Аср|Магриб|Иша|Фаджр) \(\d\d:\d\d\)$/);
+  assert.match(напоминание.title, /^Через 10 мин — (Зухр|Джума|Аср|Магриб|Иша|Фаджр) \d\d:\d\d$/);
   assert.equal(напоминание.body, 'Алматы');
   const один = план.планIOS({ пункты: пункты(сейчас, { fajr: false, sunrise: false, dhuhr: false, asr: false, maghrib: false, isha: true }), язык: 'ru', город: 'Алматы' });
   assert.equal(один.length, 31);

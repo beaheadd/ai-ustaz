@@ -159,6 +159,9 @@ jobs:
           set -euo pipefail
           bubblewrap update --skipVersionUpgrade --manifest="$PWD/twa-manifest.json"
           node ../twa/ci/twa-ci.mjs без-рекламного-id app/src/main/AndroidManifest.xml
+          # Азан и такбир (владелец 01.12.2026): записи из content/sounds/ → res/raw и каналы со звуком в DelegationService;
+          # записей нет — приложение как раньше.
+          node ../twa/ci/twa-ci.mjs звуки .
       - name: Сборка и подпись (bubblewrap build)
         working-directory: build-twa
         env:
