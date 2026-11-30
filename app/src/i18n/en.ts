@@ -60,13 +60,6 @@ export const en: Record<КлючСтроки, string> = {
   'экран.ещё': 'More',
 
   'главная.подзаголовок': 'A trainer for correct Quran reading using the method of Ahmadhadi Maksudi',
-  'главная.прототип.заголовок': 'This is a prototype',
-  'главная.прототип.вступление': 'We are showing the first steps of the future app. What it has so far and what it does not:',
-  'главная.прототип.голос': 'There is no artificial intelligence voice check yet. You record yourself and listen — without a “correct” or “mistake” verdict.',
-  'главная.прототип.кари': 'There is no qari voice yet — it will appear once the reference recording is made.',
-  'главная.прототип.черновик': 'The lessons are a draft: an ustaz is reviewing them, and we correct them as we go.',
-  'главная.прототип.данные': 'Progress is stored only on this device. No sign-in, no server and no data sending.',
-  'главная.прототип.бесплатно': 'Free, with no ads and no tracking.',
   'главная.начать': 'Start',
   'главная.продолжить': 'Continue',
   'главная.картаКурса': 'Course map',

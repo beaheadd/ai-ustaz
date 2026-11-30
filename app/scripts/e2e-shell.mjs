@@ -31,7 +31,8 @@ const require = createRequire(import.meta.url);
 const { devices } = require('playwright');
 
 const ПРОГРЕСС = (язык) => ({ версия: 1, язык, онбордингПройден: true, предупреждениеПоказано: true, пояснениеМикрофонаПоказано: false, согласиеПроверкиГолосом: false, уроки: {}, дниЗанятий: [] });
-const ПЛИТКИ = ['зикры', 'дуа', 'коран', 'таджвид', 'намаз', 'хадисы', 'время', 'кибла', 'закят'];
+// Сетка главной — владелец 30.11.2026: Зикры, Дуа, 99 имён / Таджвид, Коран, Хадисы / Намаз, Закят, Умра.
+const ПЛИТКИ = ['зикры', 'дуа', 'имена', 'таджвид', 'коран', 'хадисы', 'намаз', 'закят', 'умра'];
 const МЕНЮ = ['главная', 'коран', 'хадисы', 'ещё'];
 const НАМАЗЫ = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const ФОН = { light: 'rgb(245, 239, 226)', dark: 'rgb(18, 23, 21)' };
@@ -86,8 +87,8 @@ function подписиReact(стр) {
       for (const п of ПЛИТКИ) итог[п] = (document.querySelector(`[data-testid="главная-раздел-${п}"]`)?.innerText ?? '').replace(/\s+/g, ' ').trim();
       for (const м of МЕНЮ) итог['меню-' + м] = (document.querySelector(`[data-testid="меню-${м}"]`)?.innerText ?? '').trim();
       for (const н of НАМАЗЫ) итог[н] = текст(`[data-testid="намаз-блок-${н}"] [dir]`);
-      // Широкие плитки «Умра» и «Мусабака»: название и подпись.
-      for (const [ключ, id] of [['умра', 'главная-умра'], ['игра', 'главная-викторина']]) {
+      // Широкая плитка «Мусабака»: название и подпись («Умра» с 30.11.2026 — плитка сетки).
+      for (const [ключ, id] of [['игра', 'главная-викторина']]) {
         const т = [...(document.querySelector(`[data-testid="${id}"]`)?.querySelectorAll('[dir]') ?? [])].map((э) => э.textContent.trim());
         итог[ключ] = т[0] ?? null;
         итог[ключ + '-п'] = т[1] ?? null;
@@ -107,7 +108,7 @@ function подписиКаркаса(стр) {
       for (const п of ПЛИТКИ) итог[п] = текст(`.k-r[data-k="${п}"]`);
       for (const м of МЕНЮ) итог['меню-' + м] = текст(`.k-m[data-k="м-${м}"]`);
       for (const н of НАМАЗЫ) итог[н] = текст(`[data-n="${н}"]`);
-      for (const к of ['умра', 'умра-п', 'игра', 'игра-п']) итог[к] = текст(`.k-shir [data-k="${к}"]`);
+      for (const к of ['игра', 'игра-п']) итог[к] = текст(`.k-shir [data-k="${к}"]`);
       return итог;
     },
     { ПЛИТКИ, МЕНЮ, НАМАЗЫ },
@@ -133,7 +134,7 @@ function ряд(стр, атрибут) {
 async function рамки(стр, атрибут) {
   return стр.evaluate((а) => {
     const итог = {};
-    for (const id of ['карточка-намаза', 'главная-разделы', 'нижнее-меню', 'главная-город', 'намаз-ряд', 'главная-умра', 'главная-викторина']) {
+    for (const id of ['карточка-намаза', 'главная-разделы', 'главная-разделы-ряд-3', 'нижнее-меню', 'главная-город', 'намаз-ряд', 'главная-викторина']) {
       const р = document.querySelector(`[${а}="${id}"]`)?.getBoundingClientRect();
       итог[id] = р ? [р.x, р.y, р.width, р.height].map((ч) => Math.round(ч)) : null;
     }
@@ -167,6 +168,9 @@ export async function каркасСквозной(браузер, база, { �
     проверить(к1.lang === (язык === 'uz' ? 'uz-Latn' : язык) && к1.dir === 'ltr', `${язык}: <html lang=${к1.lang} dir=${к1.dir}>`);
     проверить(к1.тема === схема && к1.фон === ФОН[схема], `${язык}: тема каркаса ${к1.тема}, фон ${к1.фон}`);
     const каркас = await подписиКаркаса(стр);
+    // Третий ряд каркаса — над нижним меню и кругом AI Ustaz (владелец 30.11.2026), как у главной React (e2e-home 9а).
+    const низ = await стр.evaluate(() => ({ ряд3: document.querySelector('#aiustaz-karkas .k-r:nth-child(9)').getBoundingClientRect().bottom, круг: document.querySelector('#aiustaz-karkas .k-m.k-ustaz').getBoundingClientRect().top - 24, плиток: document.querySelectorAll('#aiustaz-karkas .k-r').length, широких: document.querySelectorAll('#aiustaz-karkas .k-shir').length }));
+    проверить(низ.плиток === 9 && низ.широких === 1 && низ.ряд3 <= низ.круг, `${язык}: каркас — 9 плиток и одна широкая («Мусабака»), третий ряд над кругом AI Ustaz (${JSON.stringify(низ)})`);
     await снимок(стр, `static-${язык}-${схема}`);
     await чисто(стр, проблемы, `${язык}: статичный каркас`);
     // Те же подписи, что у главной React.

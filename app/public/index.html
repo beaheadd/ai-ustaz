@@ -56,7 +56,9 @@
         padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
       }
       /* ── Каркас главной до загрузки JS (29.11.2026). Цвета — токены app/src/theme/tokens.ts (светлая / тёмная),
-         размеры — как у главной на 390 px (components/Screen, PrayerCard «простая», HomeDhikr, BottomNav). ── */
+         размеры — как у главной на 390 px (components/Screen, PrayerCard «простая», HomeDhikr, BottomNav). С 30.11.2026 (владелец:
+         «9 блоков… Зикры, Дуа, 99 имён Аллаха / Таджвид, Коран, Хадисы / Намаз, Закят, Умра»; «расстояние между временем намаза
+         и шапкой чуть сократи») — сетка в этом порядке, поле над аркой 8, промежутки 10 (HomeScreen ПОЛЕ_СВЕРХУ/ПРОМЕЖУТОК). ── */
       :root {
         --k-fon: #f5efe2; --k-pov: #fffcf5; --k-gran: #e4d9c4; --k-tekst: #1b2520; --k-vtor: #54605a; --k-akc: #13574a;
         --k-akc-m: #d5e6dd; --k-g-fon: #11493e; --k-g-tekst: #f6eedc; --k-g-lin: #3d6e62; --k-zoloto: #eacb86; --k-ten: rgba(59, 47, 26, 0.06);
@@ -89,7 +91,7 @@
       #aiustaz-karkas .k-kompas { width: 24px; height: 24px; margin: 0 8px; flex: none; }
       #aiustaz-karkas .k-gorod { width: 64px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; }
       #aiustaz-karkas .k-polosa { display: block; height: 12px; border-radius: 6px; background: var(--k-gran); }
-      #aiustaz-karkas .k-telo { padding: 16px 16px 0; display: flex; flex-direction: column; gap: 16px; }
+      #aiustaz-karkas .k-telo { padding: 8px 16px 0; display: flex; flex-direction: column; gap: 10px; }
       #aiustaz-karkas .k-arka {
         height: 141px; box-sizing: border-box; border-radius: 22px 22px 18px 18px; background: var(--k-g-fon); color: var(--k-g-tekst);
         padding: 22px 10px 0; display: flex; flex-direction: column; gap: 4px; box-shadow: inset 0 0 0 1px var(--k-g-lin);
@@ -105,7 +107,7 @@
       #aiustaz-karkas .k-sled { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
       #aiustaz-karkas .k-sled::before { content: ''; width: 76px; height: 16px; border-radius: 8px; background: var(--k-g-lin); }
       #aiustaz-karkas .k-sled::after { content: ''; width: 120px; height: 20px; border-radius: 10px; background: var(--k-g-lin); }
-      #aiustaz-karkas .k-setka { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+      #aiustaz-karkas .k-setka { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; }
       #aiustaz-karkas .k-r, #aiustaz-karkas .k-shir {
         background: var(--k-pov); border: 1px solid var(--k-gran); border-radius: 22px; box-shadow: 0 1px 3px var(--k-ten); box-sizing: border-box;
       }
@@ -155,8 +157,7 @@
               <div class="k-ryad"><span class="k-pl" data-n="fajr"></span><span class="k-pl" data-n="sunrise"></span><span class="k-pl" data-n="dhuhr"></span><span class="k-pl" data-n="asr"></span><span class="k-pl" data-n="maghrib"></span><span class="k-pl" data-n="isha"></span></div>
               <div class="k-sled"></div>
             </div>
-            <div class="k-setka"><span class="k-r" data-k="зикры"></span><span class="k-r" data-k="дуа"></span><span class="k-r" data-k="коран"></span><span class="k-r" data-k="таджвид"></span><span class="k-r" data-k="намаз"></span><span class="k-r" data-k="хадисы"></span><span class="k-r" data-k="время"></span><span class="k-r" data-k="кибла"></span><span class="k-r" data-k="закят"></span></div>
-            <div class="k-shir"><span><b data-k="умра"></b><i data-k="умра-п"></i></span></div>
+            <div class="k-setka"><span class="k-r" data-k="зикры"></span><span class="k-r" data-k="дуа"></span><span class="k-r" data-k="имена"></span><span class="k-r" data-k="таджвид"></span><span class="k-r" data-k="коран"></span><span class="k-r" data-k="хадисы"></span><span class="k-r" data-k="намаз"></span><span class="k-r" data-k="закят"></span><span class="k-r" data-k="умра"></span></div>
             <div class="k-shir"><span><b data-k="игра"></b><i data-k="игра-п"></i></span></div>
           </div>
         </div>
@@ -248,10 +249,10 @@
     }
     // Первый визит (или снимок не подходит): статичный каркас — подписи на языке (ar, tr, id, ur — без подписей).
     var С = {
-      ru: { умра: 'Умра', 'умра-п': 'Пошаговый гид: ихрам, таваф, са‘й и дуа', игра: 'Мусабака', 'игра-п': 'Состязание в знаниях', яз: 'Рус', зикры: 'Зикры', дуа: 'Дуа', коран: 'Коран', таджвид: 'Таджвид', намаз: 'Учимся намазу', хадисы: 'Хадисы', время: 'Время намаза', кибла: 'Кибла', закят: 'Закят', 'м-главная': 'Главная', 'м-коран': 'Коран', 'м-хадисы': 'Хадисы', 'м-ещё': 'Ещё', fajr: 'Фаджр', sunrise: 'Восход', dhuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша' },
-      kk: { умра: 'Умра', 'умра-п': 'Қадамдық нұсқаулық: ихрам, тауап, сағи және дұғалар', игра: 'Мүсәбақа', 'игра-п': 'Білім сайысы', яз: 'Қаз', зикры: 'Зікірлер', дуа: 'Дұғалар', коран: 'Құран', таджвид: 'Тәжуид', намаз: 'Намаз оқып үйрену', хадисы: 'Хадистер', время: 'Намаз уақыты', кибла: 'Құбыла', закят: 'Зекет', 'м-главная': 'Басты', 'м-коран': 'Құран', 'м-хадисы': 'Хадис', 'м-ещё': 'Тағы', fajr: 'Таң', sunrise: 'Күн', dhuhr: 'Бесін', asr: 'Екінті', maghrib: 'Ақшам', isha: 'Құптан' },
-      uz: { умра: 'Umra', 'умра-п': 'Bosqichma-bosqich: ehrom, tavof, saʼy va duolar', игра: 'Musobaqa', 'игра-п': 'Bilim bellashuvi', яз: 'Oʻz', зикры: 'Zikrlar', дуа: 'Duolar', коран: 'Qurʼon', таджвид: 'Tajvid', намаз: 'Namozni oʻrganish', хадисы: 'Hadislar', время: 'Namoz vaqtlari', кибла: 'Qibla', закят: 'Zakot', 'м-главная': 'Bosh sahifa', 'м-коран': 'Qurʼon', 'м-хадисы': 'Hadislar', 'м-ещё': 'Yana', fajr: 'Bomdod', sunrise: 'Quyosh', dhuhr: 'Peshin', asr: 'Asr', maghrib: 'Shom', isha: 'Xufton' },
-      en: { умра: 'Umrah', 'умра-п': 'Step-by-step guide: ihram, tawaf, sa‘y and duas', игра: 'Musabaqa', 'игра-п': 'A contest of knowledge', яз: 'Eng', зикры: 'Dhikr', дуа: 'Duas', коран: 'Quran', таджвид: 'Tajweed', намаз: 'Learn salah', хадисы: 'Hadith', время: 'Prayer times', кибла: 'Qibla', закят: 'Zakat', 'м-главная': 'Home', 'м-коран': 'Quran', 'м-хадисы': 'Hadith', 'м-ещё': 'More', fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
+      ru: { умра: 'Умра', игра: 'Мусабака', 'игра-п': 'Состязание в знаниях', яз: 'Рус', зикры: 'Зикры', дуа: 'Дуа', коран: 'Коран', таджвид: 'Таджвид', намаз: 'Намаз', имена: '99 имён Аллаха', хадисы: 'Хадисы', закят: 'Закят', 'м-главная': 'Главная', 'м-коран': 'Коран', 'м-хадисы': 'Хадисы', 'м-ещё': 'Ещё', fajr: 'Фаджр', sunrise: 'Восход', dhuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша' },
+      kk: { умра: 'Умра', игра: 'Мүсәбақа', 'игра-п': 'Білім сайысы', яз: 'Қаз', зикры: 'Зікірлер', дуа: 'Дұғалар', коран: 'Құран', таджвид: 'Тәжуид', намаз: 'Намаз', имена: 'Алланың 99 есімі', хадисы: 'Хадистер', закят: 'Зекет', 'м-главная': 'Басты', 'м-коран': 'Құран', 'м-хадисы': 'Хадис', 'м-ещё': 'Тағы', fajr: 'Таң', sunrise: 'Күн', dhuhr: 'Бесін', asr: 'Екінті', maghrib: 'Ақшам', isha: 'Құптан' },
+      uz: { умра: 'Umra', игра: 'Musobaqa', 'игра-п': 'Bilim bellashuvi', яз: 'Oʻz', зикры: 'Zikrlar', дуа: 'Duolar', коран: 'Qurʼon', таджвид: 'Tajvid', намаз: 'Namoz', имена: 'Allohning 99 ismi', хадисы: 'Hadislar', закят: 'Zakot', 'м-главная': 'Bosh sahifa', 'м-коран': 'Qurʼon', 'м-хадисы': 'Hadislar', 'м-ещё': 'Yana', fajr: 'Bomdod', sunrise: 'Quyosh', dhuhr: 'Peshin', asr: 'Asr', maghrib: 'Shom', isha: 'Xufton' },
+      en: { умра: 'Umrah', игра: 'Musabaqa', 'игра-п': 'A contest of knowledge', яз: 'Eng', зикры: 'Dhikr', дуа: 'Duas', коран: 'Quran', таджвид: 'Tajweed', намаз: 'Salah', имена: '99 Names of Allah', хадисы: 'Hadith', закят: 'Zakat', 'м-главная': 'Home', 'м-коран': 'Quran', 'м-хадисы': 'Hadith', 'м-ещё': 'More', fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
     }[язык];
     if (!С) return;
     var метки = к.querySelectorAll('[data-k],[data-n]');

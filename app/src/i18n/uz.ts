@@ -59,13 +59,6 @@ export const uz: Record<КлючСтроки, string> = {
   'экран.ещё': 'Yana',
 
   'главная.подзаголовок': 'Ahmadhodiy Maqsudiy uslubi boʻyicha Qurʼonni toʻgʻri oʻqish murabbiyi',
-  'главная.прототип.заголовок': 'Bu — prototip',
-  'главная.прототип.вступление': 'Kelajakdagi ilovaning ilk qadamlarini koʻrsatyapmiz. Hozir unda nima bor va nima yoʻq:',
-  'главная.прототип.голос': 'Ovozni sunʼiy intellekt hali tekshirmaydi. Siz oʻzingizni yozib olib, tinglaysiz — «toʻgʻri» yoki «xato» degan baho yoʻq.',
-  'главная.прототип.кари': 'Qori ovozi hali yoʻq — u namuna yozib olingandan keyin qoʻshiladi.',
-  'главная.прототип.черновик': 'Darslar — qoralama: ularni ustoz koʻrib chiqyapti, biz yoʻl-yoʻlakay tuzatamiz.',
-  'главная.прототип.данные': 'Natijalaringiz faqat shu qurilmada saqlanadi. Roʻyxatdan oʻtish, server va maʼlumot yuborish yoʻq.',
-  'главная.прототип.бесплатно': 'Bepul, reklamasiz va kuzatuvsiz.',
   'главная.начать': 'Boshlash',
   'главная.продолжить': 'Davom etish',
   'главная.картаКурса': 'Kurs xaritasi',
