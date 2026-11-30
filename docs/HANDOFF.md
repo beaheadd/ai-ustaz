@@ -2,6 +2,36 @@
 
 Читать перед работой, обновлять после крупного куска.
 
+## iPad в версии 1.0.1 — 30.11.2026, ветка ccr-2a2e1f47-0y7nhw, НЕ выпущено
+- **Владелец 30.11.2026:** «для айпад не адаптируется приложение, сделай чтобы приложение было и для айпада». Версия 1.0.0
+  (сборка 2, на проверке App Review) — только iPhone: на iPad открывается «увеличенным iPhone». Её не трогаем; iPad —
+  версией **1.0.1**.
+- **Оболочка** (`ios-app/`): `TARGETED_DEVICE_FAMILY = "1,2"` (Debug и Release), `MARKETING_VERSION` 1.0.1;
+  `UISupportedInterfaceOrientations~ipad` — все четыре, без `UIRequiresFullScreen` (Split View, Slide Over); iPhone — как
+  было; значок 1024 universal и заставка 2732 iPad покрывают; строки разрешений — «устройство» вместо «iPhone» (8 языков);
+  `SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO`. Проверки: `check-ios.mjs` (111) и проверка .ipa в ios-build.yml
+  (`UIDeviceFamily = [1, 2]`, ориентации iPad, без UIRequiresFullScreen). Входы `version` в ios-build/ios-store — 1.0.1.
+- **Сайт на iPad** (выпускать сайт до или вместе с 1.0.1): колонка по центру на планшете 640 вместо 480
+  (`theme/tokens.ts` ШИРИНА_КОЛОНКИ: сенсорный экран и обе стороны окна при запуске ≥ 744; каркас главной
+  `public/index.html` — тот же порог в @media; телефон и компьютер с мышью — 480, как было); «Страницами» на планшете
+  и компьютере в альбомной — лист целиком (книжная раскладка; «во всю ширину, крупно, прокрутка» — только телефон на
+  боку, высота окна < 700, `MushafPages` ВЫСОТА_АЛЬБОМА_ДО) — раньше на iPad в альбомной было ~6 строк по 60 px.
+  Тест `scripts/e2e-tablet.mjs` (в e2e.mjs, E2E_TABLET=0 — пропустить; 175 проверок: iPad 13" и 10" × книжная/альбом ×
+  светлая/тёмная — главная, Коран, сура, «Страницами», Мусабака, Умра, Ещё без горизонтальной прокрутки; колонка 640 по
+  центру, плитки 197×106; каркас = главной; Split View 507/320; телефон 390, телефон на боку, компьютер 1280 — как было).
+  Проверки: tsc, test-theme, export:web, check-dist (JS 2694 ≤ 2695 КБ — запас 1 КБ, бюджет не поднимал), полный
+  `E2E_UPDATE=1 E2E_STATS=1 e2e.mjs` — 5297 проверок, OK. Safe area: на iPad без выреза верх — строка
+  состояния (`env(safe-area-inset-top)`, класс `aiustaz-ios`), низ — у меню.
+- **Скриншоты App Store iPad 13"** (2064×2752, JPEG): `ios-app/store/screenshots-ipad/ru|en-US/*.jpg` — те же сюжеты, что
+  у iPhone; сняты со сборки этой ветки (scratchpad `appstore/tools/shoot-ipad.mjs` + `frames-ipad.mjs`). Шаг
+  `screenshots` в `asc_store.py` заливает их в набор `APP_IPAD_PRO_3GEN_129` (старые в наборе удаляются).
+- **Порядок выпуска** (после решения Apple по 1.0.0 — пока версия на проверке, новую не создать):
+  1. сайт этой ветки — `tools/release-batr.sh` → PR batr-world;
+  2. Actions → «iPhone (App Store) — сборка и TestFlight», `version=1.0.1`;
+  3. Actions → «iPhone (App Store) — страница приложения», `steps=texts,screenshots,build`, `version=1.0.1`;
+  4. владелец в App Store Connect — «Добавить для проверки» (проверить на iPad в TestFlight — чек-лист `ios-app/README.md`).
+- **Не проверено (нужен Mac/iPad):** реальная вёрстка в WKWebView iPad, Split View, поворот, микрофон на iPad.
+
 ## iPhone: «Скачать через TestFlight» на сайте — 30.11.2026, ветка ccr-2a2e1f47-0y7nhw, НЕ выкачено
 - **Владелец 30.11.2026:** Apple одобрила внешнее тестирование; публичная ссылка TestFlight
   **https://testflight.apple.com/join/SWDbPsHk** — «с сайта iPhone-пользователи должны скачать приложение».

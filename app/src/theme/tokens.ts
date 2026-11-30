@@ -355,7 +355,21 @@ export const ГОРИЗОНТ = {
   иша: '#2E5E73',
 } as const;
 
-/** Максимальная ширина колонки на десктопе (по центру). */
-export const ШИРИНА_КОЛОНКИ = 480;
+/** Планшет (iPad и др.): сенсорный экран, обе стороны окна при запуске ≥ ПЛАНШЕТ_ОТ (iPad mini — 744). */
+export const ПЛАНШЕТ_ОТ = 744;
+function планшетПриЗапуске(): boolean {
+  try {
+    const о = globalThis as { innerWidth?: number; innerHeight?: number; matchMedia?: (з: string) => { matches: boolean } };
+    return Math.min(о.innerWidth ?? 0, о.innerHeight ?? 0) >= ПЛАНШЕТ_ОТ && о.matchMedia?.('(pointer: coarse)').matches === true;
+  } catch {
+    return false;
+  }
+}
+/**
+ * Максимальная ширина колонки по центру: телефон и десктоп — 480; планшет — 640 (владелец 30.11.2026 «сделай, чтобы
+ * приложение было и для айпада»: на iPad 480 px — узкая полоса посередине). Считается один раз при запуске; в Split
+ * View колонка и так во всю ширину окна. Каркас главной (public/index.html, .k-kol) — тот же порог в @media.
+ */
+export const ШИРИНА_КОЛОНКИ = планшетПриЗапуске() ? 640 : 480;
 /** Минимальная цель нажатия (px). */
 export const ЦЕЛЬ_НАЖАТИЯ = 48;

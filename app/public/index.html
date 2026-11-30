@@ -82,6 +82,8 @@
       #aiustaz-karkas.k-pusto > * { visibility: hidden; }
       #aiustaz-karkas .k-ekran { flex: 1; min-height: 0; overflow: hidden; }
       #aiustaz-karkas .k-kol { width: 100%; max-width: 480px; margin: 0 auto; box-sizing: border-box; }
+      /* Планшет (iPad, 30.11.2026) — колонка 640, как ШИРИНА_КОЛОНКИ в app/src/theme/tokens.ts (тот же порог 744). */
+      @media (min-width: 744px) and (min-height: 744px) and (pointer: coarse) { #aiustaz-karkas .k-kol { max-width: 640px; } }
       #aiustaz-karkas .k-shapka { border-bottom: 1px solid var(--k-gran); }
       #aiustaz-karkas .k-shapka .k-kol { height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; }
       #aiustaz-karkas .k-emb { width: 20px; height: 28px; border-radius: 8px 8px 5px 5px; background: var(--k-akc); opacity: 0.85; flex: none; }
