@@ -2,7 +2,8 @@
 """Страница AI Ustaz в App Store Connect — заполнение через App Store Connect API (без ручного ввода).
 
 Назначение: тексты (ru, en-US), категории, авторское право, права на контент, возрастной рейтинг, цена «бесплатно»,
-страны (все, кроме Китая), сведения для проверки App Review, скриншоты iPhone 6,9", привязка сборки к версии.
+страны (все, кроме Китая), сведения для проверки App Review, скриншоты iPhone 6,9" и iPad 13" (screenshots-ipad/, с 1.0.1 —
+владелец 30.11.2026 «и для айпада»), привязка сборки к версии.
 Запуск — только из workflow .github/workflows/ios-store.yml: ключ API приходит из секретов GitHub в окружение
 (ASC_ISSUER_ID, ASC_KEY_ID, ASC_KEY_P8) и нигде не печатается.
 
@@ -273,24 +274,38 @@ def загрузить_снимок(ид_набора, путь):
     исправить('appScreenshots', снимок['id'], {'uploaded': True, 'sourceFileChecksum': hashlib.md5(данные).hexdigest()})
 
 
+# Наборы скриншотов: папка → тип экрана в App Store Connect. iPhone 6,9" (1320×2868) — обязателен; iPad 13"
+# (2064×2752) — обязателен, когда приложение поддерживает iPad (владелец 30.11.2026 «и для айпада», версия 1.0.1).
+# Папки нет — набор не трогаем.
+НАБОРЫ = (('screenshots', 'APP_IPHONE_67', 'iPhone 6,9"'), ('screenshots-ipad', 'APP_IPAD_PRO_3GEN_129', 'iPad 13"'))
+
+
+def заменить_набор(ид_лок, наборы, тип, файлы):
+    """Набор типа `тип` у локали версии: старые скриншоты удалить, залить `файлы` по порядку."""
+    набор = next((н for н in наборы if н['attributes']['screenshotDisplayType'] == тип), None)
+    if набор:
+        for с in все(f"/v1/appScreenshotSets/{набор['id']}/appScreenshots"):
+            api('DELETE', f"/v1/appScreenshots/{с['id']}")
+    else:
+        набор = создать('appScreenshotSets', {'screenshotDisplayType': тип},
+                        {'appStoreVersionLocalization': ('appStoreVersionLocalizations', ид_лок)})
+    for ф in файлы:
+        загрузить_снимок(набор['id'], ф)
+
+
 def шаг_скриншоты(кт):
     лок_версии = кт.get('лок_версии') or {л['attributes']['locale']: л['id'] for л in
                                          все(f"/v1/appStoreVersions/{кт['версия']['id']}/appStoreVersionLocalizations")}
     for лок, ид_лок in лок_версии.items():
-        файлы = sorted(glob.glob(os.path.join(ЗДЕСЬ, 'screenshots', лок, '*.jpg')))
-        if not файлы:
-            continue
-        наборы = все(f'/v1/appStoreVersionLocalizations/{ид_лок}/appScreenshotSets')
-        набор = next((н for н in наборы if н['attributes']['screenshotDisplayType'] == 'APP_IPHONE_67'), None)
-        if набор:
-            for с in все(f"/v1/appScreenshotSets/{набор['id']}/appScreenshots"):
-                api('DELETE', f"/v1/appScreenshots/{с['id']}")
-        else:
-            набор = создать('appScreenshotSets', {'screenshotDisplayType': 'APP_IPHONE_67'},
-                            {'appStoreVersionLocalization': ('appStoreVersionLocalizations', ид_лок)})
-        for ф in файлы:
-            загрузить_снимок(набор['id'], ф)
-        print(f'  {лок}: {len(файлы)} скриншотов iPhone 6,9"')
+        наборы = None
+        for папка, тип, имя in НАБОРЫ:
+            файлы = sorted(glob.glob(os.path.join(ЗДЕСЬ, папка, лок, '*.jpg')))
+            if not файлы:
+                continue
+            if наборы is None:
+                наборы = все(f'/v1/appStoreVersionLocalizations/{ид_лок}/appScreenshotSets')
+            заменить_набор(ид_лок, наборы, тип, файлы)
+            print(f'  {лок}: {len(файлы)} скриншотов {имя}')
 
 
 def шаг_сборка(кт):
