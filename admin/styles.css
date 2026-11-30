@@ -26,8 +26,31 @@
   --чернила: #1f1a14;
   --радиус: 14px;
 }
+/* Тёмная тема: по системе или по выбору приложения — ?theme=dark|light во встроенном режиме (владелец 30.11.2026:
+   админка внутри приложения, тема — как у приложения): data-theme на <html>. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --фон: #12110e;
+  --поверхность: #1c1a16;
+  --текст: #efe9dc;
+  --второй: #a9a294;
+  --граница: #34302a;
+  --акцент: #7cc4b6;
+  --акцент-мягкий: #1f3a35;
+  --на-акценте: #0b1f1c;
+  --хорошо: #7fd39a;
+  --хорошо-фон: #1b3324;
+  --плохо: #f08b8f;
+  --плохо-фон: #3a1d1e;
+  --черновик: #f0cf74;
+  --черновик-фон: #3a3015;
+  --серия: #338ced;
+  --сетка: #2a2721;
+  --бумага: #17140f;
+  --чернила: #d8c9a8;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     color-scheme: dark;
     --фон: #12110e;
     --поверхность: #1c1a16;
@@ -84,6 +107,17 @@ code { font-size: 0.85em; background: var(--акцент-мягкий); padding:
   .меню { position: static; flex-direction: column; overflow: visible; border-bottom: 0; border-right: 1px solid var(--граница); padding: 16px; }
   .пункт { border-radius: 10px; border-color: transparent; }
 }
+/* Встроенный режим (?embed=1 во фрейме приложения, владелец 30.11.2026: «админ-панель должна открыться как новые страницы
+   здесь»): своей шапки нет — её место у приложения («‹ Назад · Админ-панель»), разделы — «таблетки» сверху и на любой
+   ширине, «Выйти» — последней таблеткой. Прокрутка — только внутри фрейма. */
+.встроена .шапка { display: none; }
+.встроена .каркас { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+.встроена .меню { position: sticky; top: 0; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--граница); padding: 10px 16px; }
+.встроена .пункт { border-radius: 999px; border-color: var(--граница); }
+.встроена .пункт[aria-current='page'] { border-color: var(--акцент); }
+/* Над нижним меню приложения выступает круг «AI Ustaz» — низ раздела не прячется под ним. */
+.встроена .содержимое { padding-bottom: 56px; }
+.пункт.выход { font: inherit; background: transparent; color: var(--второй); cursor: pointer; }
 
 /* Вход */
 .экран-входа { min-height: 100vh; display: grid; place-items: center; padding: 16px; }

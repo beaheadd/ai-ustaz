@@ -66,11 +66,13 @@ const т = await import(pathToFileURL(врем).href);
 fs.rmSync(врем);
 // Дизайн A (28.11.2026): ЦВЕТА_ТАДЖВИДА[режим][тема] — в админке «Традиционные», темы «день» и «ночь».
 const набор = (тема) => т.ЦВЕТА_ТАДЖВИДА.традиционные[тема];
-const правило = (тема) => т.КОДЫ_ТАДЖВИДА.filter((к) => набор(тема)[к])
-  .map((к) => `.аяты[data-таджвид="true"] .т-${к}, .т-${к}.образец { color: ${набор(тема)[к]}; }`).join('\n');
+// Ночь — по системе или по теме приложения (?theme=dark|light во встроенном режиме, 30.11.2026: data-theme на <html>).
+const правило = (тема, корень = '') => т.КОДЫ_ТАДЖВИДА.filter((к) => набор(тема)[к])
+  .map((к) => `${корень}.аяты[data-таджвид="true"] .т-${к}, ${корень}.т-${к}.образец { color: ${набор(тема)[к]}; }`).join('\n');
 fs.writeFileSync(path.join(выход, 'tajweed.css'),
   `/* Цвета таджвида — app/src/quran/tajweed.ts ЦВЕТА_ТАДЖВИДА.традиционные (СГЕНЕРИРОВАНО admin/build.mjs) */\n${правило('день')}\n` +
-  `@media (prefers-color-scheme: dark) {\n${правило('ночь')}\n}\n`);
+  `${правило('ночь', ":root[data-theme='dark'] ")}\n` +
+  `@media (prefers-color-scheme: dark) {\n${правило('ночь', ":root:not([data-theme='light']) ")}\n}\n`);
 
 // 3. Шрифт Корана — путь файла в сборке приложения (Expo: md5 содержимого в имени).
 const шрифт = path.join(корень, 'app', 'node_modules', '@expo-google-fonts', 'amiri-quran', '400Regular', 'AmiriQuran_400Regular.ttf');

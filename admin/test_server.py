@@ -39,7 +39,7 @@ from db import Хранилище  # noqa: E402
 
 ВЛАДЕЛЕЦ = 'owner@example.org'
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; "
-       "media-src 'self' https://cdn.islamic.network; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+       "media-src 'self' https://cdn.islamic.network; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'")
 
 
 def временная_база() -> str:

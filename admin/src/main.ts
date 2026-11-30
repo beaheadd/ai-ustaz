@@ -14,6 +14,17 @@
  * «Интеграции»: коды подтверждения сайта для Search Console, Яндекс Вебмастера и Bing — файлами, без скриптов (владелец
  * 29.11.2026: Google Analytics не ставим, «Ок делай 3 пункта»); #/?period=… — период «Статистики»; #/admins — админы (только
  * владелец); #/audit — журнал; #/sessions — мои входы; #/dhikr, #/namaz, #/notify — заготовки. Вход — почта и код из письма.
+ *
+ * Встроенный режим (владелец 30.11.2026: «Вот эту админку сделай в этом же сайте, а не отдельно… Пусть нижнее меню ещё
+ * остаётся, просто админ-панель должна открыться как новые страницы здесь»): приложение (экран #/admin,
+ * app/src/screens/AdminScreen.tsx) открывает /admin/?embed=1&theme=light|dark#/<раздел>[/<номер>] во фрейме своего сайта.
+ * Только если страница и правда во фрейме (иначе ?embed=1 не действует — ссылки и закладки работают как раньше):
+ *   • своей шапки нет («Выйти» — последней таблеткой разделов), разделы — таблетки сверху на любой ширине;
+ *   • переходы внутри (ссылки #/…) — history.replaceState, без новых записей истории: «Назад» приложения один раз уводит из
+ *     админки, а не листает разделы;
+ *   • после каждого показа — родителю postMessage({ тип: 'aiustaz-admin', раздел, номер? }, свой origin): раздел — из
+ *     РАЗДЕЛЫ ('stats' вместо ''), номер — только цифры (сура, сообщение). Больше ничего не уходит; родитель сверяет origin.
+ * theme=light|dark — тема приложения (data-theme на <html>, styles.css); без неё — по системе, как раньше.
  */
 import { получить, отправить, приНеВошли, текстОшибки } from './api.ts';
 import { h, очистить } from './dom.ts';
@@ -47,6 +58,21 @@ const РАЗДЕЛЫ: { путь: string; название: string; роль?: �
 
 const корень = document.getElementById('app') as HTMLElement;
 let я: Я | null = null;
+
+const запрос = new URLSearchParams(location.search);
+/** Во фрейме приложения (?embed=1 и родитель есть); иначе — обычная админка. */
+const встроена = запрос.get('embed') === '1' && window.parent !== window;
+const тема = запрос.get('theme');
+if (тема === 'light' || тема === 'dark') document.documentElement.dataset.theme = тема;
+if (встроена) document.documentElement.classList.add('встроена');
+
+/** Сообщить приложению раздел (встроенный режим): только тип, раздел из списка и номер из цифр — на свой origin. */
+function сообщитьРодителю(раздел: string, параметр: string | undefined): void {
+  if (!встроена) return;
+  const сообщение: { тип: 'aiustaz-admin'; раздел: string; номер?: number } = { тип: 'aiustaz-admin', раздел: раздел || 'stats' };
+  if (параметр && /^\d{1,6}$/.test(параметр)) сообщение.номер = Number(параметр);
+  window.parent.postMessage(сообщение, location.origin);
+}
 
 function вход(): void {
   я = null;
@@ -100,6 +126,7 @@ function вход(): void {
 
 let содержимое: HTMLElement;
 let меню: HTMLElement;
+let выход: HTMLButtonElement;
 
 function оболочка(): void {
   if (!я) return вход();
@@ -113,6 +140,7 @@ function оболочка(): void {
     }
     вход();
   });
+  выход = выйти;
   меню = h('nav', { class: 'меню', 'aria-label': 'Разделы' });
   содержимое = h('main', { class: 'содержимое', id: 'содержимое', tabindex: -1 });
   корень.appendChild(
@@ -135,6 +163,12 @@ function показать(): void {
     if (р.роль && !можно(я, р.роль)) continue;
     меню.appendChild(h('a', { href: '#/' + р.путь, class: 'пункт', 'aria-current': р.путь === (раздел ?? '') ? 'page' : null }, р.название));
   }
+  // Встроенный режим: своей шапки нет — «Выйти» последней таблеткой (почта — в подсказке).
+  if (встроена) {
+    выход.className = 'пункт выход';
+    выход.title = я.email;
+    меню.appendChild(выход);
+  }
   меню.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   void числоНовых();
   очистить(содержимое);
@@ -153,7 +187,9 @@ function показать(): void {
     namaz: () => страницаЗаготовки(содержимое, 'Учимся намазу', 'Разделы «Учимся намазу» и чек-лист устаза — следующим шагом. Сейчас — через проверенную сборку (tools/namaz).'),
     notify: () => страницаЗаготовки(содержимое, 'Уведомления о намазе', 'Сколько подписок на уведомления — на странице «Статистика». Рассылок вручную нет: уведомления только о времени намаза.', true),
   };
-  const страница = страницы[раздел ?? ''] ?? страницы[''];
+  const известный = Object.hasOwn(страницы, раздел ?? '') ? (раздел ?? '') : '';
+  const страница = страницы[известный];
+  сообщитьРодителю(известный, известный === раздел ? параметр : undefined);
   Promise.resolve(страница()).catch((е) => содержимое.appendChild(h('p', { class: 'ошибка' }, текстОшибки(е))));
   содержимое.focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -175,6 +211,18 @@ window.addEventListener('ошибки-изменены', () => void числоН
 
 приНеВошли(вход);
 window.addEventListener('hashchange', показать);
+// Встроенный режим: ссылки #/… — без новых записей истории (replaceState); новые вкладки, загрузки, чужие адреса — как есть.
+if (встроена) {
+  document.addEventListener('click', (с) => {
+    if (с.defaultPrevented || с.button !== 0 || с.metaKey || с.ctrlKey || с.shiftKey || с.altKey) return;
+    const ссылка = (с.target as Element | null)?.closest?.('a[href^="#"]');
+    if (!ссылка || ссылка.hasAttribute('target') || ссылка.hasAttribute('download')) return;
+    с.preventDefault();
+    const куда = ссылка.getAttribute('href') ?? '#/';
+    if (куда !== location.hash) history.replaceState(history.state, '', куда);
+    показать();
+  });
+}
 получить<Я>('/api/admin/me').then(
   (о) => {
     я = о;

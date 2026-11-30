@@ -35,7 +35,7 @@
  *     — свои файлы — только в media/ с расширением аудио/видео и хэшем в имени (относительные пути из данных);
  *     — ссылки https://www.youtube.com/watch?v=… — только как текст в данных (кнопка «Смотреть на YouTube»
  *       открывает внешнее приложение); встраивания нет: ни youtube.com/embed, ни youtube-nocookie, ни ytimg,
- *       ни <iframe; CSP: media-src только 'self' (+ blob: для своей записи), без youtube; google — только Google Identity
+ *       ни <iframe (своя админка #/admin — фрейм только на /admin/ этого сайта, frame-src 'self'); CSP: media-src только 'self' (+ blob: для своей записи), без youtube; google — только Google Identity
  *       Services для «Войти через Google» (владелец 28.11.2026): script-src …/gsi/client, connect-src и frame-src …/gsi/,
  *       style-src …/gsi/style — и больше нигде (скрипт вставляется только по нажатию, src/account/google.ts);
  *     — метка <meta name="aiustaz-media-preview" content="on|off">: «on» (сборка с EXPO_PUBLIC_MEDIA_PREVIEW=1,
@@ -408,7 +408,11 @@ const ПУТЬ_В_BATR = 'web/public/aiustaz/';
 // хватит»): audio/core.ts — предзагрузка двух следующих у коротких аятов по очереди, запасной прямой адрес CDN;
 // audio/mirror.ts сПрокси (свой кэш CDN /aiustaz-audio/cdn/…). Главный чанк не изменился (870 427 байт). Сборки 60c6898 и
 // этой ветки (все .js в dist): 3 197 644 → 3 199 614 байт (+1 970); check-dist 2732 КБ. 2733 → 2735 КБ.
-const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2735);
+// «Админ-панель» внутри приложения (владелец 30.11.2026: «админку сделай в этом же сайте, а не отдельно… Пусть нижнее
+// меню ещё остаётся»): экран #/admin с фреймом и словарём на 8 языках — в чанке аккаунта (+7 060), главный +331 (маршрут
+// #/admin?p=…), scr-more −497 (прежний переход на /admin/). Сборки 212d398 и этой ветки (все .js в dist): 3 199 732 →
+// 3 206 626 байт (+6 894); check-dist 2732 → 2739 КБ. 2735 → 2740 КБ.
+const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2740);
 // Главный чанк (index-<хэш>.js) — то, что качается и выполняется до первой главной React (29.11.2026). Был 1746 КБ (весь
 // код экранов), стал 845 КБ (каркас, навигация, главная, React и react-native-web; сборка этой ветки на 1782e3a).
 // Рост — только с замером и причиной; новое — в ленивый чанк (screens/lazy.ts).
@@ -532,7 +536,9 @@ const ЧАНК_ЯЗЫКА = /^_expo\/static\/js\/web\/lang-(ar|tr|id|ur)-[0-9a-f
 // 37 537 474 байт; check-dist 36652 → 36658 КБ. 36655 → 36661 КБ.
 // Переход между аятами (30.11.2026): JS +1 970 байт (выше); сборки 60c6898 и этой ветки — 37 538 899 → 37 540 869 байт;
 // check-dist 36659 → 36661 КБ. 36661 → 36663 КБ.
-const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36663);
+// «Админ-панель» внутри приложения (30.11.2026): JS +6 894 байт (выше); сборки 212d398 и этой ветки — 37 540 987 →
+// 37 547 888 байт; check-dist 36661 → 36668 КБ. 36663 → 36669 КБ.
+const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36669);
 
 const РАСТР = /\.(png|jpe?g|webp|gif|ico|bmp|avif|tiff?)$/i;
 /** Свои видео и аудио партнёров (content/media.json → файл_видео, аудио.файл) — только в media/. */
@@ -798,7 +804,8 @@ for (const { абс, отн } of файлы) {
   const GIS = 'https://accounts.google.com/gsi/';
   const безGIS = csp.split(GIS + 'client').join('').split(GIS + 'style').join('').split(GIS).join('');
   if (/youtube|google/i.test(безGIS)) ошибка('CSP открыта для youtube/google — видео партнёров только ссылкой или своим файлом; Google — только ' + GIS);
-  if (директива('frame-src') !== `frame-src ${GIS}`) ошибка(`CSP: нужен frame-src ${GIS} (только кнопка Google), сейчас «${директива('frame-src')}»`);
+  // 'self' — админка /admin/ во фрейме экрана #/admin (владелец 30.11.2026); чужие сайты не встраиваются.
+  if (директива('frame-src') !== `frame-src 'self' ${GIS}`) ошибка(`CSP: нужен frame-src 'self' ${GIS} (своя админка и кнопка Google), сейчас «${директива('frame-src')}»`);
   // Встроенный скрипт — ровно один, каркас главной (#aiustaz-karkas-skript, быстрая первая загрузка 29.11.2026), и в
   // script-src разрешён только его sha256 (не 'unsafe-inline'): хэш = тексту скрипта в этой сборке.
   const встроенные = [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)].filter((м) => !/\ssrc=/i.test(м[1] ?? ''));

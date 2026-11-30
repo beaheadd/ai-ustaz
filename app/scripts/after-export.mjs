@@ -37,7 +37,8 @@
  *    Нет git и переменной — метки нет, полоса не показывается (дев-сервер и сборки без git).
  * media-src 'self' blob: https://cdn.islamic.network — видео и аудио партнёров только со своего сервера (относительные
  * пути media/…); чтение Корана — аудио AlQuran Cloud (владелец 27.11.2026, условия: учебное использование, стриминг)
- * и своя запись; YouTube не встраивается (frame-src 'none'), а открывается ссылкой во внешнем приложении.
+ * и своя запись; YouTube не встраивается (frame-src — только 'self' для админки #/admin и окно кнопки Google), а
+ * открывается ссылкой во внешнем приложении.
  *
  * 9) Android-приложение из Google Play (TWA, владелец 29.11.2026: «сначала Google Play»): dist/twa/assetlinks.json —
  *    Digital Asset Links для pro.aiustaz.app из поля fingerprints файла twa/twa-manifest.json (scripts/pwa.mjs
@@ -74,7 +75,9 @@ export const ПОЛИТИКА = [
   "media-src 'self' blob: https://cdn.islamic.network",
   `connect-src 'self' ${GIS}`,
   "worker-src 'self'", // только /push-sw.js (уведомления о времени намаза, 20.11.2026; регистрируется лишь на aiustaz.pro)
-  `frame-src ${GIS}`, // только окно кнопки Google; YouTube и прочее не встраиваются
+  // 'self' — только админка /admin/ во фрейме экрана #/admin (владелец 30.11.2026: «админку сделай в этом же сайте…»);
+  // окно кнопки Google; YouTube и прочее не встраиваются.
+  `frame-src 'self' ${GIS}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'",

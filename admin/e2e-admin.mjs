@@ -18,6 +18,9 @@
  * постоянные, DAU/WAU/MAU, когорты по неделям, «Откуда пришли», «Кампании (UTM)», iPhone в «как открывают»; «Интеграции»
  * (коды Google / Яндекс / Bing → файлы подтверждения, «Проверить», журнал). Снимки — SHOTS_INTEGR=папка
  * (admin-интеграции.png, admin-откуда-пришли.png, admin-пришли-остались.png, admin-период.png).
+ * Встроенный режим (владелец 30.11.2026: админка во фрейме приложения #/admin): ?embed=1 во фрейме своего сайта — без своей
+ * шапки, «Выйти» последней таблеткой, тема theme=dark, переходы — replaceState (история родителя не растёт), родителю —
+ * postMessage только {тип, раздел, номер}; вне фрейма ?embed=1 не действует.
  * И всё время: ни исключений, ни нарушений CSP, ни горизонтальной прокрутки на 390 px.
  * Снимки 390×844 — SHOTS_ADMIN=папка. Запуск (из корня mugalim, после node admin/build.mjs и сборки app/dist):
  *   MUGALIM_TEST_PG=postgresql://postgres@127.0.0.1:55432/postgres node admin/e2e-admin.mjs
@@ -433,6 +436,56 @@ try {
     await стр.locator('.график-по-дням .график .линия').waitFor();
     await снимок('статистика-тёмная');
     await стр.emulateMedia({ colorScheme: 'light' });
+  }
+
+  // Встроенный режим (владелец 30.11.2026: «админку сделай в этом же сайте, а не отдельно… Пусть нижнее меню ещё
+  // остаётся»): /admin/?embed=1 во фрейме своего сайта (экран приложения #/admin). Страница-родитель — подставная, тот же
+  // origin; записывает сообщения. CSP тестового сервера — frame-ancestors 'self', как nginx.
+  {
+    await стр.route(АДРЕС + '/__embed.html', (м) => м.fulfill({
+      status: 200,
+      contentType: 'text/html; charset=utf-8',
+      body: '<!doctype html><meta charset="utf-8"><body style="margin:0"><iframe id="ф" src="/admin/?embed=1&theme=dark#/feedback" style="width:390px;height:780px;border:0"></iframe>' +
+        '<script>window.__с=[];addEventListener("message",function(е){__с.push({origin:е.origin,data:е.data,свой:е.source===document.getElementById("ф").contentWindow})})</script>',
+    }));
+    await стр.goto(АДРЕС + '/__embed.html');
+    const ф = стр.frameLocator('#ф');
+    await ф.locator('.меню a.пункт').first().waitFor({ timeout: 20000 });
+    const кадр = стр.frames().find((к) => к.url().includes('/admin/?embed=1'));
+    const длина = await стр.evaluate(() => history.length);
+    const последнее = () => стр.evaluate(() => window.__с[window.__с.length - 1] ?? null);
+    const ждатьРаздел = async (раздел, номер) => {
+      const ок = await стр.waitForFunction(([р, н]) => { const п = window.__с[window.__с.length - 1]; return п && п.data.раздел === р && (п.data.номер ?? null) === н; }, [раздел, номер ?? null], { timeout: 8000 })
+        .then(() => true, () => false);
+      return ок;
+    };
+    проверить(!(await ф.locator('.шапка').isVisible()) && (await ф.locator('.меню a.пункт').count()) >= 8, 'embed: своей шапки (логотип, «Выйти» сверху) нет, разделы — таблетками');
+    проверить((await ф.locator('.меню > :last-child').innerText()).trim() === 'Выйти' && (await ф.locator('.меню > :last-child').evaluate((э) => э.tagName)) === 'BUTTON', 'embed: «Выйти» — последней таблеткой');
+    проверить((await ф.locator('a.пункт[aria-current="page"]').innerText()).includes('Ошибки'), 'embed: раздел из адреса фрейма (#/feedback)');
+    const тема = await кадр.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor, document.documentElement.classList.contains('встроена')]);
+    проверить(тема[0] === 'dark' && тема[1] === 'rgb(18, 17, 14)' && тема[2], `embed: theme=dark → data-theme и тёмный фон (${тема[1]})`);
+    await стр.waitForFunction(() => window.__с.length > 0, null, { timeout: 8000 });
+    // Сообщения: только тип, раздел и номер; свой origin, от фрейма.
+    проверить(await ждатьРаздел('feedback'), 'embed: при открытии — postMessage {тип: aiustaz-admin, раздел: feedback}');
+    await ф.locator('.ссылка-карты').first().click();
+    await ф.getByTestId('ошибка-контакт').waitFor();
+    const ид = Number((await кадр.evaluate(() => location.hash)).split('/').pop());
+    проверить(ид > 0 && await ждатьРаздел('feedback', ид), `embed: сообщение № ${ид} — раздел feedback и номер ${ид}`);
+    await ф.locator('a.пункт[href="#/"]').click();
+    проверить(await ждатьРаздел('stats'), 'embed: «Статистика» — раздел stats');
+    await ф.locator('a.пункт[href="#/quran"]').click();
+    await ф.locator('a.сура-строка[href="#/quran/36"]').click();
+    проверить(await ждатьРаздел('quran', 36), 'embed: сура 36 — раздел quran, номер 36');
+    const п = await последнее();
+    проверить(п.origin === АДРЕС && п.свой && JSON.stringify(Object.keys(п.data).sort()) === JSON.stringify(['номер', 'раздел', 'тип']) && п.data.тип === 'aiustaz-admin',
+      'embed: сообщение — свой origin, от фрейма, только поля тип/раздел/номер');
+    проверить(await кадр.evaluate(() => location.hash) === '#/quran/36' && await стр.evaluate(() => history.length) === длина,
+      'embed: переходы внутри — replaceState, история родителя не растёт');
+    await стр.goto(АДРЕС + '/admin/?embed=1#/');
+    await стр.locator('.шапка').waitFor();
+    проверить(await стр.locator('.шапка').isVisible() && !(await стр.evaluate(() => document.documentElement.classList.contains('встроена'))), 'embed=1 не во фрейме — обычная админка (ссылки и закладки как раньше)');
+    await стр.goto(АДРЕС + '/admin/#/');
+    await стр.locator('.плитка').first().waitFor({ timeout: 20000 });
   }
 
   // Выход.
