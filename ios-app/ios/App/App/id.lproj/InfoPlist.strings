@@ -1,4 +1,4 @@
-/* AI Ustaz — строки разрешений iOS (владелец 30.11.2026). Черновик для редактора-носителя. Ключи — Info.plist. */
+/* AI Ustaz — строки разрешений iOS (владелец 30.11.2026; «устройство» вместо «iPhone» — и для iPad, 1.0.1). Черновик для редактора-носителя. Ключи — Info.plist. */
 "NSMicrophoneUsageDescription" = "Mikrofon hanya dipakai saat merekam: membaca Al-Qur'an untuk diperiksa atau pertanyaan suara. Rekaman tidak disimpan setelah diproses.";
-"NSLocationWhenInUseUsageDescription" = "AI Ustaz mencari kota terdekat untuk waktu salat dan arah kiblat. Koordinat tetap di iPhone Anda.";
-"NSMotionUsageDescription" = "Kompas kiblat memakai sensor gerak iPhone.";
+"NSLocationWhenInUseUsageDescription" = "AI Ustaz mencari kota terdekat untuk waktu salat dan arah kiblat. Koordinat tetap di perangkat Anda.";
+"NSMotionUsageDescription" = "Kompas kiblat memakai sensor gerak perangkat.";

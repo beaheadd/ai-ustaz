@@ -1,4 +1,6 @@
-# iPhone-приложение AI Ustaz (App Store, pro.aiustaz.app) — сборка в облаке на macOS и загрузка в TestFlight, без Mac.
+# iOS-приложение AI Ustaz для iPhone и iPad (App Store, pro.aiustaz.app) — сборка в облаке на macOS и загрузка в
+# TestFlight, без Mac. Владелец 30.11.2026 «сделай, чтобы приложение было и для айпада» — iPad с версии 1.0.1
+# (TARGETED_DEVICE_FAMILY "1,2", на iPad все четыре ориентации и Split View / Slide Over).
 #
 # Решение владельца 30.11.2026: приложение для iPhone — «оболочка + нативное»: наш сайт https://aiustaz.pro/ внутри
 # WKWebView (Capacitor, каталог ios-app/) и настоящие функции iPhone (уведомления о намазе на телефоне, тактильный отклик,
@@ -28,7 +30,7 @@ on:
       version:
         description: 'Версия для App Store (MARKETING_VERSION): 1.0.0, 1.0.1…'
         type: string
-        default: '1.0.0'
+        default: '1.0.1'
       upload:
         description: 'Загрузить в TestFlight (иначе — только .ipa в артефакт)'
         type: boolean
@@ -148,7 +150,7 @@ jobs:
         working-directory: ios-app/ios/App
         run: xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App
 
-      - name: Архив (Release, iPhone)
+      - name: Архив (Release, iPhone и iPad)
         working-directory: ios-app/ios/App
         env:
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -202,7 +204,7 @@ jobs:
           [ -n "$ipa" ] && [ -f "$ipa" ] || { echo "::error::.ipa не появился — см. журнал экспорта"; exit 1; }
           echo "IPA=$ipa" >> "$GITHUB_ENV"
 
-      - name: Проверка готового .ipa (Bundle ID, версия, без ATT и рекламы)
+      - name: Проверка готового .ipa (Bundle ID, версия, iPhone и iPad, без ATT и рекламы)
         run: |
           set -euo pipefail
           tmp="$RUNNER_TEMP/ipa"
@@ -216,7 +218,14 @@ jobs:
           echo "Bundle ID: $id · версия $ver ($build) · устройства: $fam"
           [ "$id" = "pro.aiustaz.app" ] || { echo "::error::Bundle ID $id ≠ pro.aiustaz.app"; exit 1; }
           [ "$ver" = "$VERSION" ] && [ "$build" = "$BUILD_NUMBER" ] || { echo "::error::версия/сборка не те"; exit 1; }
-          [ "$fam" = "Array{1}" ] || { echo "::error::UIDeviceFamily $fam — нужен только iPhone (1)"; exit 1; }
+          [ "$fam" = "Array{12}" ] || { echo "::error::UIDeviceFamily $fam — нужны iPhone и iPad (1, 2)"; exit 1; }
+          ipad="$(/usr/libexec/PlistBuddy -c 'Print :UISupportedInterfaceOrientations~ipad' "$plist" 2>/dev/null || true)"
+          for o in Portrait PortraitUpsideDown LandscapeLeft LandscapeRight; do
+            grep -qx "[[:space:]]*UIInterfaceOrientation$o" <<< "$ipad" || { echo "::error::iPad: нет ориентации $o (UISupportedInterfaceOrientations~ipad)"; exit 1; }
+          done
+          if /usr/libexec/PlistBuddy -c 'Print :UIRequiresFullScreen' "$plist" 2>/dev/null | grep -q true; then
+            echo "::error::UIRequiresFullScreen — на iPad нужна многозадачность (Split View / Slide Over)"; exit 1
+          fi
           if /usr/libexec/PlistBuddy -c 'Print :NSUserTrackingUsageDescription' "$plist" >/dev/null 2>&1; then
             echo "::error::NSUserTrackingUsageDescription (ATT) — запрещено CLAUDE.md"; exit 1
           fi
@@ -227,7 +236,7 @@ jobs:
           fi
           {
             echo "### AI Ustaz для iPhone — сборка $ver ($build)"
-            echo "- Bundle ID: \`$id\`, только iPhone, подпись: $SIGNING"
+            echo "- Bundle ID: \`$id\`, iPhone и iPad, подпись: $SIGNING"
             echo "- .ipa: $(du -h "$IPA" | cut -f1)"
           } >> "$GITHUB_STEP_SUMMARY"
 

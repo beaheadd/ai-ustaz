@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
- * Проверка iPhone-оболочки AI Ustaz без Mac (Linux, Node): node scripts/check-ios.mjs  (npm run check в ios-app/)
+ * Проверка iOS-оболочки AI Ustaz (iPhone и iPad) без Mac (Linux, Node): node scripts/check-ios.mjs  (npm run check в ios-app/)
  *
- * Решение владельца 30.11.2026: приложение для iPhone — оболочка Capacitor над https://aiustaz.pro/ + нативные функции.
+ * Решение владельца 30.11.2026: приложение для iPhone — оболочка Capacitor над https://aiustaz.pro/ + нативные функции;
+ * владелец 30.11.2026 «сделай, чтобы приложение было и для айпада» — с версии 1.0.1 iPhone и iPad (TARGETED_DEVICE_FAMILY
+ * "1,2", на iPad — все четыре ориентации и многозадачность Split View / Slide Over, без UIRequiresFullScreen).
  * Собрать и подписать проект здесь нельзя (нужен Xcode — это делает .github/workflows/ios-build.yml на macOS), поэтому
  * проверяем всё, что можно прочитать: настройки оболочки, Info.plist, переводы строк разрешений, проект Xcode,
  * манифест приватности, значок, зависимости и жёсткие правила CLAUDE.md (без рекламы и трекинга: ни ATT, ни рекламного
@@ -58,7 +60,13 @@ for (const ключ of ['NSUserTrackingUsageDescription', 'NSLocationAlwaysAndWh
   проверить(!(ключ in инфо), `Info.plist: ${ключ} — нельзя/не нужно (CLAUDE.md: без ATT, рекламы и трекинга)`);
 const домены = инфо.WKAppBoundDomains ?? [];
 проверить(домены.includes('aiustaz.pro') && домены.includes('localhost') && домены.length <= 10, 'WKAppBoundDomains: aiustaz.pro, localhost (не больше 10)');
-проверить(!('UISupportedInterfaceOrientations~ipad' in инфо), 'только iPhone: без ориентаций iPad');
+const ориентацииIPad = инфо['UISupportedInterfaceOrientations~ipad'] ?? [];
+проверить(
+  ['UIInterfaceOrientationPortrait', 'UIInterfaceOrientationPortraitUpsideDown', 'UIInterfaceOrientationLandscapeLeft', 'UIInterfaceOrientationLandscapeRight'].every((о) => ориентацииIPad.includes(о)) && ориентацииIPad.length === 4,
+  'iPad: UISupportedInterfaceOrientations~ipad — все четыре ориентации (нужно для Split View и Slide Over)',
+);
+проверить(!('UIRequiresFullScreen' in инфо) && !('UIRequiresFullScreen~ipad' in инфо), 'iPad: без UIRequiresFullScreen (многозадачность Split View / Slide Over)');
+проверить(инфо.UILaunchStoryboardName === 'LaunchScreen' && есть('ios/App/App/Base.lproj/LaunchScreen.storyboard'), 'заставка — LaunchScreen.storyboard (iPad: обязательна для многозадачности)');
 const ориентации = инфо.UISupportedInterfaceOrientations ?? [];
 проверить(
   ориентации.includes('UIInterfaceOrientationPortrait') && ориентации.includes('UIInterfaceOrientationLandscapeLeft') && ориентации.includes('UIInterfaceOrientationLandscapeRight') && !ориентации.includes('UIInterfaceOrientationPortraitUpsideDown'),
@@ -96,7 +104,7 @@ const настройки = Object.values(объекты.XCBuildConfiguration).fi
 for (const н of настройки) {
   const б = н.buildSettings;
   проверить(б.PRODUCT_BUNDLE_IDENTIFIER === 'pro.aiustaz.app', `${н.name}: Bundle ID pro.aiustaz.app`);
-  проверить(String(б.TARGETED_DEVICE_FAMILY) === '1', `${н.name}: только iPhone (TARGETED_DEVICE_FAMILY = 1)`);
+  проверить(String(б.TARGETED_DEVICE_FAMILY).replace(/"/g, '') === '1,2', `${н.name}: iPhone и iPad (TARGETED_DEVICE_FAMILY = "1,2")`);
   проверить(б.CODE_SIGN_STYLE === 'Automatic', `${н.name}: автоматическая подпись`);
   проверить(!б.DEVELOPMENT_TEAM, `${н.name}: Team ID не в git — его даёт сборка из секрета APPLE_TEAM_ID`);
   проверить(String(б.SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD) === 'NO', `${н.name}: без «Designed for iPhone» на Mac`);
@@ -124,6 +132,10 @@ const приватность = plist.parse(читать('ios/App/App/PrivacyInfo
 const значок = fs.readFileSync(path.join(ЗДЕСЬ, 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png'));
 проверить(значок.readUInt32BE(16) === 1024 && значок.readUInt32BE(20) === 1024, 'значок 1024×1024');
 проверить(значок[25] === 2, 'значок без альфа-канала (PNG RGB — требование App Store)');
+const наборЗначков = JSON.parse(читать('ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json')).images ?? [];
+проверить(наборЗначков.length === 1 && наборЗначков[0].idiom === 'universal' && наборЗначков[0].size === '1024x1024', 'AppIcon — один 1024 «universal» (Xcode 26 сам делает размеры iPhone и iPad)');
+const заставка = fs.readFileSync(path.join(ЗДЕСЬ, 'ios/App/App/Assets.xcassets/Splash.imageset/splash-light.png'));
+проверить(заставка.readUInt32BE(16) >= 2732 && заставка.readUInt32BE(20) >= 2732, 'заставка ≥ 2732×2732 (iPad Pro 13" — без растягивания)');
 
 // ── Зависимости ────────────────────────────────────────────────────────────────────────────────────────────────────
 const пакет = JSON.parse(читать('package.json'));
@@ -158,4 +170,4 @@ if (ошибки.length) {
   console.error(`ОШИБКИ (${ошибки.length} из ${проверок}):\n - ` + ошибки.join('\n - '));
   process.exit(1);
 }
-console.log(`OK: iPhone-оболочка — ${проверок} проверок`);
+console.log(`OK: iOS-оболочка (iPhone и iPad) — ${проверок} проверок`);

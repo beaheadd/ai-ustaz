@@ -1,12 +1,34 @@
-# AI Ustaz для iPhone (App Store) — «оболочка + нативное»
+# AI Ustaz для iPhone и iPad (App Store) — «оболочка + нативное»
 
 Решение владельца 30.11.2026: приложение для iPhone — это наш сайт **https://aiustaz.pro/** внутри приложения плюс
 настоящие функции iPhone (чтобы Apple не отклонила по правилу 4.2 «просто сайт» и чтобы всё работало, как в
 Android-приложении). Приложение не переписываем: оболочка — [Capacitor](https://capacitorjs.com) (MIT), каталог `ios-app/`.
 Mac не нужен: сборка, подпись и загрузка в TestFlight — в GitHub Actions на macOS (`.github/workflows/ios-build.yml`).
 
-Bundle ID **`pro.aiustaz.app`** (как у Android), имя **AI Ustaz**, только iPhone, iOS 15+, бесплатно, без рекламы,
-трекинга, ATT, рекламного идентификатора и покупок (CLAUDE.md).
+Bundle ID **`pro.aiustaz.app`** (как у Android), имя **AI Ustaz**, iPhone и iPad (iPad — с версии 1.0.1), iOS 15+,
+бесплатно, без рекламы, трекинга, ATT, рекламного идентификатора и покупок (CLAUDE.md).
+
+### iPad (с версии 1.0.1)
+
+Владелец 30.11.2026: «для айпад не адаптируется приложение, сделай чтобы приложение было и для айпада». Версия 1.0.0
+(сборка 2) была только для iPhone — на iPad открывалась в режиме совместимости (увеличенный iPhone).
+- `TARGETED_DEVICE_FAMILY = "1,2"` (Debug и Release); `MARKETING_VERSION` в проекте — 1.0.1 (сборка всё равно берёт
+  версию из входа `version` workflow).
+- `UISupportedInterfaceOrientations~ipad` — все четыре ориентации; `UIRequiresFullScreen` **нет** — работают Split View и
+  Slide Over (Apple требует для них все ориентации и LaunchScreen.storyboard). У iPhone — как было (без «вверх ногами»).
+- Значок — один `AppIcon-1024` «universal»: Xcode 26 сам делает размеры iPhone и iPad. Заставка 2732×2732 (aspect fill) —
+  на iPad 13" значок ≈ 280 pt по центру.
+- Отступы: на iPad без выреза `env(safe-area-inset-top)` = строка состояния (класс `aiustaz-ios`,
+  `app/public/index.html`), низ — `env(safe-area-inset-bottom)` у нижнего меню. `preferredContentMode = mobile`: сайт
+  получает мобильную страницу и `width=device-width`, а не «настольный» режим Safari на iPad.
+- Строки разрешений — «устройство» вместо «iPhone» (8 языков).
+- `SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO` — на Mac не выпускаем.
+- Скриншоты App Store для iPad 13" (2064×2752) — `store/screenshots-ipad/<локаль>/*.jpg`; шаг `screenshots` в
+  `store/asc_store.py` заливает их в набор `APP_IPAD_PRO_3GEN_129`.
+- Проверки: `scripts/check-ios.mjs` (семейство "1,2", ориентации iPad, без UIRequiresFullScreen, LaunchScreen, значок
+  universal, заставка ≥ 2732) и проверка готового `.ipa` в ios-build.yml (`UIDeviceFamily = [1, 2]`, ориентации iPad).
+- Выпуск 1.0.1 — после решения Apple по 1.0.0 (пока версия на проверке, новую не создать): ios-build `version=1.0.1` →
+  ios-store `steps=texts,screenshots,build`, `version=1.0.1` → владелец «Добавить для проверки».
 
 ## Как устроено
 
@@ -109,8 +131,8 @@ GitHub → **Actions → «iPhone (App Store) — сборка и TestFlight» �
   iOS 26 SDK — старее сборка остановится с понятной ошибкой).
 
 Шаги: проверка оболочки (`scripts/check-ios.mjs`, Linux) → `npm ci` → `npx cap sync ios` → Swift-пакеты → `xcodebuild
-archive` → `-exportArchive` (method `app-store-connect`) → проверка `.ipa` (Bundle ID, версия, только iPhone, нет ATT и
-SDK рекламы) → `xcrun altool --upload-app`. Через 5–30 минут сборка появится в **App Store Connect → Apps → AI Ustaz →
+archive` → `-exportArchive` (method `app-store-connect`) → проверка `.ipa` (Bundle ID, версия, iPhone и iPad
+`UIDeviceFamily = [1, 2]`, ориентации iPad, нет ATT и SDK рекламы) → `xcrun altool --upload-app`. Через 5–30 минут сборка появится в **App Store Connect → Apps → AI Ustaz →
 TestFlight** (сначала «Processing»). Вопроса о шифровании не будет: `ITSAppUsesNonExemptEncryption = NO`.
 Внутреннее тестирование: TestFlight → Internal Testing → «+» → добавить себя → приложение **TestFlight** на iPhone.
 
@@ -146,6 +168,9 @@ TestFlight** (сначала «Processing»). Вопроса о шифрован
 - [ ] Мусхаф «Страницами» — поворот в альбомную; вырез не закрывает текст.
 - [ ] «Аккаунт»: вход почтой и кодом; «Войти через Google» нет; «Удалить аккаунт» работает.
 - [ ] Строка состояния: при теме приложения, отличной от темы iPhone, часы видны (фон полосы — по теме iPhone).
+- [ ] **iPad** (1.0.1): приложение во весь экран (не «увеличенный iPhone»); портрет и альбом, «вверх ногами»; Split View
+      и Slide Over (полоса многозадачности «…» сверху) — вёрстка подстраивается, без горизонтальной прокрутки; верх не
+      под строкой состояния; «Страницами» в альбоме; микрофон, геолокация, компас (если есть), уведомления.
 
 ## Для App Review (Notes, по-английски — дополнить заметки из анкеты витрины)
 

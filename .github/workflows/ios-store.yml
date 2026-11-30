@@ -1,7 +1,8 @@
 # Страница AI Ustaz в App Store Connect — тексты, категории, рейтинг, цена, страны, App Review, скриншоты, сборка.
 #
 # Заполняет всё, что App Store Connect API умеет, из ios-app/store/metadata.json и ios-app/store/screenshots/
-# (скрипт ios-app/store/asc_store.py). Ключ — те же секреты, что у ios-build.yml; значения не печатаются.
+# (скрипт ios-app/store/asc_store.py); скриншоты iPad 13" — ios-app/store/screenshots-ipad/ (с 1.0.1).
+# Ключ — те же секреты, что у ios-build.yml; значения не печатаются.
 # Вручную остаётся только «Конфиденциальность приложения» (App Privacy) и кнопка «Отправить на проверку».
 # Решения владельца 29.11.2026: «Стиль жизни» + «Образование», все страны, кроме Китая, бесплатно.
 name: iPhone (App Store) — страница приложения
@@ -16,7 +17,7 @@ on:
       version:
         description: 'Версия в App Store (= версия сборки)'
         type: string
-        default: '1.0.0'
+        default: '1.0.1'
       build:
         description: 'Номер сборки для шага build (пусто — самая свежая готовая)'
         type: string

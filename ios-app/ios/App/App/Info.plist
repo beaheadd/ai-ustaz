@@ -2,9 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
   AI Ustaz для iPhone — оболочка Capacitor над https://aiustaz.pro/ (решение владельца 30.11.2026 «оболочка + нативное»).
-  Шаблон — @capacitor/cli@8.6.2 (MIT, `npx cap add ios`). Изменено: только iPhone (TARGETED_DEVICE_FAMILY = 1, без ~ipad),
-  ориентации — все, кроме «вверх ногами»; arm64; строки разрешений (переводы — xx.lproj/InfoPlist.strings, kk/uz/ar/tr/id/ur —
-  черновик для редактора-носителя); WKAppBoundDomains (service worker и офлайн в WKWebView работают только на
+  Шаблон — @capacitor/cli@8.6.2 (MIT, `npx cap add ios`). Изменено: iPhone и iPad (TARGETED_DEVICE_FAMILY = "1,2";
+  владелец 30.11.2026 «сделай, чтобы приложение было и для айпада», версия 1.0.1), ориентации iPhone — все, кроме
+  «вверх ногами»; iPad — все четыре (~ipad) и без UIRequiresFullScreen: Split View и Slide Over; arm64; строки
+  разрешений (переводы — xx.lproj/InfoPlist.strings, kk/uz/ar/tr/id/ur — черновик для редактора-носителя); WKAppBoundDomains (service worker и офлайн в WKWebView работают только на
   App-Bound Domains; localhost — страница «Нет связи» оболочки, capacitor://localhost/offline.html);
   ITSAppUsesNonExemptEncryption = NO (только HTTPS средствами iOS); фоновое аудио — чтение Корана кари при выключенном
   экране (владелец 19.11.2026), как в Android-приложении.
@@ -38,11 +39,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>AI Ustaz finds the nearest city for prayer times and the qibla direction. Coordinates stay on your iPhone.</string>
+	<string>AI Ustaz finds the nearest city for prayer times and the qibla direction. Coordinates stay on your device.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>The microphone is used only while you record: reading the Quran for the check or a voice question. The recording is not kept after it is processed.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>The compass on the Qibla screen uses the motion sensors of your iPhone.</string>
+	<string>The compass on the Qibla screen uses the motion sensors of your device.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -77,6 +78,13 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
