@@ -39,7 +39,9 @@
   подделка API): «Ещё» → `#/admin`, одна запись истории, мост один раз, фрейм между шапкой и меню, без двойной прокрутки,
   «Ошибки»/сообщение/«Коран» → сура — адрес без роста истории, один «Назад» → «Ещё», «Главная» — сразу, чужие сообщения не
   действуют, ссылка `#/admin?p=feedback`, тёмная тема, не админ и без входа — «Нет доступа»; `admin/e2e-admin.mjs` 130 (+11
-  embed); `e2e-account.mjs` (владелец — админка во фрейме); test-i18n; export:web; check-dist; полный e2e — см. отчёт.
+  embed); `e2e-account.mjs` 54 (владелец — админка во фрейме; ожидание кнопки Google — в полном прогоне она не успевала
+  появиться); test-i18n; export:web; check-dist; полный `E2E_UPDATE=1 E2E_STATS=1 e2e.mjs` с MUGALIM_TEST_PG — 5480 проверок,
+  всё OK (аккаунт включён). batr-world: test_aiustaz_domain 98/98 (с nginx -t и настоящим nginx).
   Снимки 390×844: scratchpad `shots-admin-embed/` (admin-embed-stats.png, admin-embed-feedback.png, -dark, -no-access, -more).
 
 ## Переход между аятами ≤ 1 с: чтецы CDN через свой кэш, предзагрузка двух коротких — 30.11.2026, ветки claude/mg-qaudio и claude/aiustaz-qaudio (batr-world), НЕ выкачено
