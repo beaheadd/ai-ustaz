@@ -766,7 +766,8 @@
    "вИзбранное": "Tambahkan ke favorit: {название}",
    "изИзбранного": "Hapus dari favorit: {название}",
    "имена": "99 Nama Allah",
-   "именаПодпись": "Asmaul Husna: Arab, lafal, dan makna"
+   "именаПодпись": "Asmaul Husna: Arab, lafal, dan makna",
+   "естьАудио": "Ada audio qari"
   },
   "screens/HadithCategoryScreen": {
    "раздел": "Bagian hadis",
@@ -1498,6 +1499,25 @@
    "повернуть": "Putar layar",
    "обратно": "Kembalikan putaran layar",
    "ios": "Untuk memutar layar: matikan Kunci Orientasi Potret di Pusat Kontrol, lalu putar ponsel."
+  },
+  "components/DhikrListen": {
+   "слушать": "Dengarkan",
+   "повторять": "Dengar dan ulangi",
+   "повторов": "Berapa kali diulang: {n}. Ketuk untuk mengubah",
+   "пауза": "Jeda",
+   "продолжить": "Lanjutkan",
+   "стоп": "Berhenti",
+   "слушайте": "Dengarkan · {круг} / {из}",
+   "очередь": "Giliran Anda — ulangi",
+   "дальше": "Lanjut",
+   "хисн": "Audio — hisnmuslim.com",
+   "кари": "Bacaan: {кари}",
+   "нетСвязи": "Tidak ada koneksi — audio dimuat saat internet kembali",
+   "ошибка": "Audio tidak tersedia saat ini"
+  },
+  "components/DhikrGoal": {
+   "готово": "Masya Allah! Target hari ini tercapai",
+   "дальше": "Ketuk untuk melanjutkan"
   }
  }
 }

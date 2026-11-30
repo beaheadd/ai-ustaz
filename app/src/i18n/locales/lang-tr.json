@@ -766,7 +766,8 @@
    "вИзбранное": "Favorilere ekle: {название}",
    "изИзбранного": "Favorilerden çıkar: {название}",
    "имена": "Allah'ın 99 İsmi",
-   "именаПодпись": "Esmâü'l-Hüsnâ: Arapça, okunuş ve anlam"
+   "именаПодпись": "Esmâü'l-Hüsnâ: Arapça, okunuş ve anlam",
+   "естьАудио": "Okuyucu kaydı var"
   },
   "screens/HadithCategoryScreen": {
    "раздел": "Hadis bölümü",
@@ -1498,6 +1499,25 @@
    "повернуть": "Ekranı döndür",
    "обратно": "Ekranı geri döndür",
    "ios": "Ekranı döndürmek için: Denetim Merkezi'nde dikey yön kilidini kapatın ve telefonu çevirin."
+  },
+  "components/DhikrListen": {
+   "слушать": "Dinle",
+   "повторять": "Dinle ve tekrarla",
+   "повторов": "Kaç kez tekrarlanacak: {n}. Değiştirmek için dokunun",
+   "пауза": "Duraklat",
+   "продолжить": "Devam et",
+   "стоп": "Durdur",
+   "слушайте": "Dinleyin · {круг} / {из}",
+   "очередь": "Sıra sizde — tekrarlayın",
+   "дальше": "İleri",
+   "хисн": "Ses — hisnmuslim.com",
+   "кари": "Kıraat: {кари}",
+   "нетСвязи": "Bağlantı yok — ses, internet gelince yüklenecek",
+   "ошибка": "Ses şu anda kullanılamıyor"
+  },
+  "components/DhikrGoal": {
+   "готово": "Maşallah! Bugünkü hedef tamamlandı",
+   "дальше": "Devam etmek için dokunun"
   }
  }
 }

@@ -16,6 +16,10 @@
  *   6. без сети: после первого захода гид открывается в той же вкладке (данные в памяти) и после перезагрузки с
  *      service worker (флаг aiustaz:sw-test на 127.0.0.1, как e2e-offline.mjs);
  *   7. тёмная тема — карточка счётчика тёмная; 360×640 — без горизонтальной прокрутки;
+ *   8. произношение (владелец 30.11.2026) — свой сервер с подделкой /aiustaz-audio/ (тоны): тальбия («Хисн» № 233) —
+ *      «Слушать» и «Слушать и повторять», запрос /aiustaz-audio/hisn/233.mp3 своего домена; хадис у Чёрного камня
+ *      (основание, № 234) — только «Слушать»; дуа на Сафе (часть записи «Хисн») — без кнопок; аят у Макама (2:125,
+ *      слова 7–11 по разметке) — файл зеркала Хусари; уход со шага — тишина;
  * и всё время: нет ошибок в консоли, исключений, запросов на другие адреса, чужих ключей localStorage.
  * Снимки (E2E_SHOTS=<папка>): umra-list-<light|dark>.png, umra-tawaf-<…>.png, umra-sai-<…>.png — 390×844.
  *
@@ -25,6 +29,8 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import crypto from 'node:crypto';
+import { тон } from './e2e-quran.mjs';
 import { запуститьСервер } from './serve-test.mjs';
 
 const require = createRequire(import.meta.url);
@@ -268,6 +274,78 @@ export async function умраСквозной(браузер, база) {
     }
     await п.безПроблем('360: нет ошибок');
     await контекст.close();
+  }
+
+  // ── 8. Произношение (владелец 30.11.2026: «аудио… чтобы могли прослушать и за ним говорить») ──
+  console.log('\n══ Умра: произношение дуа (свой сервер с подделкой аудио) ══');
+  {
+    const хисн = [...new Set(набор.дуа.filter((д) => д.аудио?.вид === 'хисн').map((д) => д.аудио.хисн))];
+    const ТОН = тон(1.2, 520);
+    const ТОН_АЯТА = тон(20, 300);
+    const sha = crypto.createHash('sha256').update(ТОН).digest('hex');
+    const отдано = [];
+    const сервер = await запуститьСервер({
+      порт: 0,
+      аудио: (путь) => {
+        отдано.push(путь);
+        if (путь === '/aiustaz-audio/hisn/index.json') return { тип: 'application/json', тело: Buffer.from(JSON.stringify({ version: 1, files: хисн.map((id) => ({ id, bytes: ТОН.length, sha256: sha })) })) };
+        if (путь === '/aiustaz-audio/editions.json') return { тип: 'application/json', тело: Buffer.from(JSON.stringify({ version: 1, editions: [{ edition: 'ar.husary', bitrate: 128, count: 6236, bytes: 1, published: '2026-11-27T00:00:00Z' }] })) };
+        if (/^\/aiustaz-audio\/hisn\/\d+\.mp3$/.test(путь)) return { тип: 'audio/wav', тело: ТОН };
+        if (/^\/aiustaz-audio\/128\/ar\.husary\/\d+\.mp3$/.test(путь)) return { тип: 'audio/wav', тело: ТОН_АЯТА };
+        return null;
+      },
+    });
+    const б = сервер.адрес;
+    const ждатьЗапрос = async (путь) => {
+      for (let i = 0; i < 50 && !отдано.includes(путь); i++) await new Promise((р) => setTimeout(р, 100));
+      return отдано.includes(путь);
+    };
+    const шагДуа = (id) => набор.шаги.find((ш) => ш.части.some((ч) => ч.дуа?.includes(id))).номер;
+    let контекстА = null;
+    try {
+      const { контекст, стр, проблемы } = await новаяСтраница(браузер, б);
+      контекстА = контекст;
+      await контекст.addInitScript(() => {
+        try {
+          localStorage.setItem('aiustaz:audio-mirror-test', '1');
+        } catch {}
+      });
+      const п = помощники(стр, проблемы, 'аудио');
+      await стр.goto(б + '/index.html' + `#/umra/step?n=${шагДуа('talbiya')}`);
+      await п.экран('экран-шаг-умры');
+      await п.э('дуа-talbiya-аудио-слушать').waitFor({ timeout: 10000 });
+      п.проверить(await п.есть('дуа-talbiya-аудио-повторять') && (await п.текст('дуа-talbiya-аудио-источник')) === 'Аудио — hisnmuslim.com', 'тальбия («Хисн» № 233): «Слушать», «Слушать и повторять», «Аудио — hisnmuslim.com»');
+      await п.э('дуа-talbiya-аудио-повторять').click();
+      п.проверить(await ждатьЗапрос('/aiustaz-audio/hisn/233.mp3'), 'запрос — свой домен /aiustaz-audio/hisn/233.mp3');
+      await п.э('дуа-talbiya-аудио-очередь').waitFor({ timeout: 8000 });
+      п.проверить((await п.текст('дуа-talbiya-аудио-очередь')) === 'Ваша очередь — повторите', 'тальбия: после записи — «Ваша очередь — повторите»');
+      await п.э('дуа-talbiya-аудио-стоп').click();
+      await п.э('дуа-talbiya-аудио-слушать').waitFor({ timeout: 5000 });
+
+      await стр.goto(б + '/index.html' + `#/umra/step?n=${шагДуа('black-stone')}`);
+      await п.экран('экран-шаг-умры');
+      await п.э('дуа-black-stone-аудио-слушать').waitFor({ timeout: 10000 });
+      п.проверить(!(await п.есть('дуа-black-stone-аудио-повторять')), 'хадис у Чёрного камня (основание, № 234): только «Слушать»');
+      const макам = дуа['maqam'];
+      п.проверить(JSON.stringify(макам.аудио?.части?.[0]?.слова) === '[7,11]', 'аят у Макама: 2:125, слова 7–11 (по разметке)');
+      await стр.goto(б + '/index.html' + `#/umra/step?n=${шагДуа('maqam')}`);
+      await п.экран('экран-шаг-умры');
+      await п.э('дуа-maqam-аудио-слушать').waitFor({ timeout: 10000 });
+      await стр.waitForFunction(() => document.querySelector('[data-testid="дуа-maqam-аудио-слушать"]')?.getAttribute('aria-disabled') !== 'true', null, { timeout: 10000 });
+      await п.э('дуа-maqam-аудио-слушать').click();
+      п.проверить(await ждатьЗапрос('/aiustaz-audio/128/ar.husary/132.mp3'), 'аят у Макама — файл зеркала Хусари /aiustaz-audio/128/ar.husary/132.mp3');
+      await п.э('дуа-maqam-аудио-стоп').waitFor({ timeout: 5000 });
+      await стр.goto(б + '/index.html' + `#/umra/step?n=${шагДуа('safa-dua')}`);
+      await п.экран('экран-шаг-умры');
+      await п.э('дуа-safa-dua').waitFor({ timeout: 10000 });
+      п.проверить(await стр.waitForFunction(() => navigator.mediaSession.playbackState !== 'playing', null, { timeout: 3000 }).then(() => true, () => false), 'уход со шага — звук остановлен');
+      await стр.waitForTimeout(300);
+      п.проверить(!(await п.есть('дуа-safa-dua-аудио-панель')), 'дуа на Сафе (часть записи «Хисн» № 236) — без кнопок аудио');
+      await п.безПроблем('произношение: нет ошибок и запросов на другие адреса');
+    } finally {
+      if (контекстА) await контекстА.close().catch(() => undefined);
+      await сервер.закрыть();
+    }
   }
   return проверок;
 }

@@ -34,6 +34,7 @@ import { прочитатьJSON, записатьJSON, приВнешнемИз�
 import { этоНовый, type Язык, type ЯзыкНовый, type ЯзыкОсновной } from '../i18n/languages';
 import { загрузитьФайл, изКэша, useЗагрузка, type Результат } from '../quran/data';
 import { деньРК } from '../prayer/day';
+import { проверитьАудиоЗикра, type АудиоЗикра } from './audioField';
 import { МАНИФЕСТ_ЗИКРОВ } from './manifest.generated';
 
 /** Тексты записи: ru, kk, uz, en — всегда; ar, tr, id, ur — если есть (черновики, владелец 28.11.2026). */
@@ -76,6 +77,8 @@ export type Зикр = {
   тема?: ТемаДуа;
   /** Повседневная дуа — только в разделе «Дуа», не в списке зикров. */
   повседневная?: boolean;
+  /** Произношение — запись чтеца (владелец 30.11.2026; dhikr/audioField.ts). Нет — без кнопки «Слушать». */
+  аудио?: АудиоЗикра;
   источник: {
     коран?: string;
     /** Номер записи «Хисн аль-муслим» (hisnmuslim.com) — откуда текст с огласовками. */
@@ -155,6 +158,8 @@ export function проверитьЗикры(сырые: unknown): НаборЗ�
     if (!Array.isArray(время) || время.length === 0 || !время.every((в) => (ВРЕМЕНА_ЗИКРОВ as readonly unknown[]).includes(в))) return null;
     if (з.тема !== undefined && (з.дуа !== true || !(ТЕМЫ_ДУА as readonly unknown[]).includes(з.тема))) return null;
     if (з.повседневная !== undefined && (з.повседневная !== true || з.дуа !== true)) return null;
+    // Кривое «аудио» — зикр без аудио (текст показываем: он проверен отдельно).
+    const аудио = з.аудио === undefined ? null : проверитьАудиоЗикра(з.аудио);
     const и = з.источник as Record<string, unknown> | null;
     if (!и || typeof и !== 'object') return null;
     const источник: Зикр['источник'] = {};
@@ -185,6 +190,7 @@ export function проверитьЗикры(сырые: unknown): НаборЗ�
       время: время as ВремяЗикра[],
       ...(з.тема !== undefined ? { тема: з.тема as ТемаДуа } : null),
       ...(з.повседневная === true ? { повседневная: true } : null),
+      ...(аудио ? { аудио } : null),
       источник,
     });
   }
