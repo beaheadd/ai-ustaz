@@ -67,9 +67,9 @@ iPhone ─ AI Ustaz.app (Capacitor 8.6.2, WKWebView)
 |---|---|
 | `src/native/iosShell.ts` | мост: `мостIOS()` (только `isNativePlatform()` и платформа `ios`), `естьМодуль`, `вызвать`, `слушать`, `отклик`, `поделиться`, класс `aiustaz-ios` |
 | `src/install/platform.ts` | `Среда.оболочка = 'ios'` (метка userAgent, `?source=ios` или мост) → «установлено»: нет баннера и строки «Установить приложение» |
-| `src/notify/local.ts`, `localPlan.ts`, `iosTexts.ts` | уведомления о намазе — локальные (ниже); тексты экрана для iPhone и план грузятся отдельными чанками только в приложении |
+| `src/notify/local.ts`, `localPlan.ts` | уведомления о намазе — локальные (ниже); план грузится отдельным чанком только в приложении |
 | `src/notify/push.ts`, `support.ts`, `useNotify.ts` | внутри приложения все функции уходят в `local.ts`; Web Push и `/api/push/` не трогаются |
-| `src/screens/NotificationsScreen.tsx` | пояснение, отказ («Настройки» → «Уведомления» → AI Ustaz), итоги, «Что хранится» — для iPhone |
+| `src/screens/NotificationsScreen.tsx` | нажатие → окно iOS → сразу «Уведомления включены»; отказ — одна строка «Настройки» → «Уведомления» → AI Ustaz (владелец 30.11.2026) |
 | `src/screens/MoreScreen.tsx` | без «Установить приложение»; «Поделиться AI Ustaz» → лист iOS |
 | `src/screens/AccountScreen.tsx` | вход почтой + код — как на сайте; **«Войти через Google» скрыт** (правило 4.8 требует тогда «Вход через Apple»; Google к тому же не пускает вход из WKWebView) — до решения владельца |
 | `src/screens/DhikrCounterScreen.tsx` | нажатие — `Haptics.impact(LIGHT)`, конец круга — `notification(SUCCESS)` |

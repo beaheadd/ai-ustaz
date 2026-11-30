@@ -91,6 +91,12 @@ class ПодставноеХранилище:
                     итог.append((self.подписки[хэш], з['п']))
         return sorted(итог, key=lambda п: (п[1].момент, п[1].заранее))
 
+    def ближайший(self, ид: int, сейчас: int):
+        хэш = next((х for х, п in self.подписки.items() if п['id'] == ид), None)
+        пункты = sorted((з['п'] for з in self.пункты.get(хэш, []) if not з['взят'] and not з['п'].заранее
+                         and з['п'].ключ != 'sunrise' and з['п'].момент > сейчас), key=lambda п: п.момент)
+        return пункты[0] if пункты else None
+
     def для_обновления(self, сейчас: int, порог_мс: int):
         return [п for п in self.подписки.values() if not п['обновление_отправлено'] and п['конец'] < сейчас + порог_мс]
 

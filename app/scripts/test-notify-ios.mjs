@@ -168,6 +168,30 @@ await тест('тексты = server/push.py уведомление() на 8 я
   assert.ok(джума >= 2, 'пятничный зухр — «Джума» (и в напоминании)');
 });
 
+await тест('«Уведомления включены» = server/push.py уведомление_проверка на 8 языках (следующий намаз, джума)', () => {
+  const сейчас = мс('2026-11-20T09:00:00+05:00'); // пятница: следующий — зухр = «Джума»
+  const п = пункты(сейчас);
+  const языки = ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur'];
+  const след = план.ближайшийНамаз(п, сейчас + 5000);
+  const код = [
+    'import json, sys',
+    'sys.path.insert(0, sys.argv[1])',
+    'import push',
+    'вход = json.load(sys.stdin)',
+    'п = push._пункт(вход["пункт"])',
+    'json.dump([push.уведомление_проверка(я, "Алматы", 0, п) for я in вход["языки"]] + [push.уведомление_проверка("ru", "Алматы", 0)], sys.stdout, ensure_ascii=False)',
+  ].join('\n');
+  const ответ = spawnSync('python3', ['-I', '-B', '-c', код, path.join(корень, '..', 'server')], { input: JSON.stringify({ пункт: след, языки }), encoding: 'utf8' });
+  assert.equal(ответ.status, 0, ответ.stderr);
+  const сервер = JSON.parse(ответ.stdout);
+  языки.forEach((я, i) => {
+    const у = план.проверочноеIOS(я, 'Алматы', сейчас, п);
+    assert.deepEqual([у.title, у.body], [сервер[i].title, сервер[i].body], я);
+  });
+  assert.equal(сервер[0].body, 'Следующий намаз: Джума · ' + след.time + ' · Алматы');
+  assert.equal(план.проверочноеIOS('ru', 'Алматы', сейчас).body, сервер.at(-1).body, 'без расписания — только место');
+});
+
 await тест('кнопки под уведомлением и адрес по нажатию', () => {
   assert.deepEqual(план.категорииIOS('kk').types[0].actions.map((а) => [а.id, а.title]), [
     ['prayer', 'Намаз уақыты'],
@@ -243,8 +267,16 @@ await тест('выключить — снять всё запланирова�
   assert.equal(await местное.проверитьЛокально({ язык: 'en', город: 'Almaty' }), 'отправлено');
   const [у] = м.вызовы.at(-1).параметры.notifications;
   assert.equal(у.id, план.ID_ПРОВЕРКИ);
-  assert.equal(у.title, 'Notification test · AI Ustaz');
-  assert.equal(у.body, 'This is how prayer time notifications will arrive · Almaty');
+  assert.equal(у.title, 'Notifications are on · AI Ustaz');
+  assert.equal(у.body, 'Almaty', 'без расписания — только место');
+  // Владелец 30.11.2026: сразу после включения — «Уведомления включены» и следующий намаз (как server/push.py).
+  const пп = пункты(до + 60_000);
+  assert.equal(await местное.проверитьЛокально({ язык: 'ru', город: 'Алматы', пункты: пп }), 'отправлено');
+  const [у2] = м.вызовы.at(-1).параметры.notifications;
+  const след = план.ближайшийНамаз(пп, до + 5000);
+  assert.ok(след && !след.before && след.key !== 'sunrise');
+  assert.equal(у2.title, 'Уведомления включены · AI Ustaz');
+  assert.equal(у2.body, `Следующий намаз: ${план.текстПункта(след, 'ru', 'Алматы').title} · Алматы`);
   assert.ok(у.schedule.at.getTime() - до >= 4900 && у.schedule.at.getTime() - до < 6000);
   подменитьМост({ ответы: { 'LocalNotifications.checkPermissions': { display: 'denied' } } });
   assert.equal(await местное.проверитьЛокально({ язык: 'ru', город: 'Алматы' }), 'нет-подписки');

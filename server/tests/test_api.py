@@ -99,7 +99,9 @@ def test_проверить_уведомление(мир):
     о = клиент.post('/api/push/test', json={'endpoint': АДРЕС_FCM}, headers=СВОЙ)
     assert о.status_code == 200 and len(отправлено) == 1
     _, данные, ttl, срочность = отправлено[0]
-    assert данные['kind'] == 'test' and 'Алматы' in данные['body'] and ttl == 120 and срочность == 'high'
+    assert данные['kind'] == 'test' and ttl == 120 and срочность == 'high'
+    # «Уведомления включены» и следующий намаз расписания этой подписки (владелец 30.11.2026).
+    assert данные['title'] == 'Уведомления включены · AI Ustaz' and данные['body'] == 'Следующий намаз: Аср · 14:39 · Алматы'
     assert клиент.post('/api/push/test', json={'endpoint': АДРЕС_FCM}, headers=СВОЙ).status_code == 200
     assert клиент.post('/api/push/test', json={'endpoint': АДРЕС_FCM}, headers=СВОЙ).status_code == 200
     assert клиент.post('/api/push/test', json={'endpoint': АДРЕС_FCM}, headers=СВОЙ).status_code == 429  # 3 за 10 минут
