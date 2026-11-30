@@ -122,6 +122,16 @@
    "открытьСайт": "aiustaz.pro'yu aç",
    "скрыть": "Kurulum önerisini kapat"
   },
+  "components/InstallTestFlight": {
+   "заголовок": "iPhone uygulaması",
+   "скачать": "TestFlight ile indir",
+   "подсказка": "TestFlight veya App Store açılır",
+   "шаг1": "TestFlight'ı App Store'dan yükleyin — Apple'ın beta sürümler için ücretsiz uygulaması.",
+   "appStore": "App Store'da TestFlight",
+   "шаг2": "“TestFlight ile indir” bağlantısını açın ve “Kabul Et” → “Yükle”ye dokunun.",
+   "подпись": "Beta sürüm; yakında App Store'da.",
+   "или": "Ya da uygulamasız — sitenin simgesini Ana Ekrana ekleyin:"
+  },
   "components/LessonMaterials": {
    "материалы": "Ders materyalleri",
    "объяснение": "Açıklama",
@@ -861,6 +871,7 @@
   "screens/InstallScreen": {
    "заголовок": "Uygulamayı kur",
    "вступление": "AI Ustaz'ı telefonunuza uygulama olarak kurabilirsiniz: Ana ekranda bir simge, adres çubuğu olmadan açılır. Aynı aiustaz.pro sitesidir — ücretsiz, reklamsız, kendi kendini günceller.",
+   "вступлениеIPhone": "iPhone'da AI Ustaz'ı uygulama olarak indirebilir (TestFlight ile beta) ya da sitenin simgesini Ana Ekrana ekleyebilirsiniz. Ücretsiz, reklamsız.",
    "установленоЗаголовок": "Uygulama zaten kurulu",
    "установленоТекст": "AI Ustaz'ı uygulama olarak açtınız. Yeni dersler ve düzeltmeler kendiliğinden gelir — güncellemeniz gereken bir şey yok.",
    "batrЗаголовок": "aiustaz.pro'dan kurun",
@@ -1018,6 +1029,7 @@
    "установкаПояснение": "Ana ekranda bir simge, adres çubuğu olmadan",
    "установкаЕсть": "Bu telefonda zaten kurulu",
    "установкаBatr": "aiustaz.pro sitesinden kurulur",
+   "установкаIPhone": "iPhone uygulaması — TestFlight ile beta",
    "поделиться": "AI Ustaz'ı paylaş",
    "поделитьсяПодпись": "“Paylaş” ile uygulama bağlantısı",
    "настройки": "Ayarlar",

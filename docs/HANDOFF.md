@@ -2,6 +2,22 @@
 
 Читать перед работой, обновлять после крупного куска.
 
+## iPhone: «Скачать через TestFlight» на сайте — 30.11.2026, ветка ccr-2a2e1f47-0y7nhw, НЕ выкачено
+- **Владелец 30.11.2026:** Apple одобрила внешнее тестирование; публичная ссылка TestFlight
+  **https://testflight.apple.com/join/SWDbPsHk** — «с сайта iPhone-пользователи должны скачать приложение».
+- **Ссылка — в одном месте:** `app/src/install/links.ts` (`ССЫЛКА_TESTFLIGHT`, `ССЫЛКА_TESTFLIGHT_APP_STORE` — сам TestFlight
+  https://apps.apple.com/app/testflight/id899247664). **После выхода в App Store — заменить на ссылку App Store** (там же).
+- **Где показывается** (`показатьTestFlight` в `install/platform.ts`: iPhone/iPad в браузере — сценарии ios-safari,
+  ios-поделиться, ios-только-safari; НЕ в iPhone-приложении (AIUstazIOS / ?source=ios / мост), не в PWA, не на batr.kz, не во
+  встроенных браузерах соцсетей, не на Android и компьютере): экран «Установить» (#/install) — сверху карточка «Приложение
+  для iPhone» (`components/InstallTestFlight.tsx`): кнопка «Скачать через TestFlight» (`<a target=_blank rel=noopener
+  noreferrer>`), шаги 1) TestFlight из App Store (ссылка), 2) «Принять» → «Установить», подпись «Бета-версия; скоро — в App
+  Store»; «На экран „Домой“» — вторым; баннер установки на главной (aiustaz.pro) — то же компактно над шагами PWA («Или без
+  приложения…»); «Ещё» → подпись строки установки «Приложение для iPhone — бета через TestFlight». 8 языков (kk/uz/ar/tr/id/ur
+  — черновик для редактора). check-dist: `https://testflight.apple.com/join/`, `https://apps.apple.com/app/testflight/` —
+  «ссылка-переход, не загрузка». Проверки: tsc, test:install (+TestFlight), test:i18n, export:web, check-dist (JS 2693 ≤ 2695
+  КБ — запас 2 КБ!), e2e-install 103 (iPhone Safari ru/kk, баннер kk, «Ещё», AIUstazIOS — нет, Android — нет); полный `E2E_UPDATE=1 E2E_STATS=1 e2e.mjs` — 5122 проверки, OK.
+
 ## Главная 3×3 по-новому, «Ещё» без повторов, «О проекте» обновлён — 30.11.2026, ветка ccr-2a2e1f47-0y7nhw, НЕ выкачено
 - **Владелец 30.11.2026:** «9 блоков в меню расположи так: Зикры, Дуа, 99 имён Аллаха / Таджвид, Коран, Хадисы / Намаз,
   Закят, Умра. Из «Ещё» убери все эти блоки — там они повторяют инфо из Главного. Расстояние между временем намаза и

@@ -122,6 +122,16 @@
    "открытьСайт": "Buka aiustaz.pro",
    "скрыть": "Tutup saran pemasangan"
   },
+  "components/InstallTestFlight": {
+   "заголовок": "Aplikasi iPhone",
+   "скачать": "Unduh lewat TestFlight",
+   "подсказка": "Membuka TestFlight atau App Store",
+   "шаг1": "Instal TestFlight dari App Store — aplikasi gratis Apple untuk versi beta.",
+   "appStore": "TestFlight di App Store",
+   "шаг2": "Buka tautan “Unduh lewat TestFlight” lalu ketuk “Terima” → “Instal”.",
+   "подпись": "Versi beta; segera hadir di App Store.",
+   "или": "Atau tanpa aplikasi — tambahkan ikon situs ke Layar Utama:"
+  },
   "components/LessonMaterials": {
    "материалы": "Materi pelajaran",
    "объяснение": "Penjelasan",
@@ -861,6 +871,7 @@
   "screens/InstallScreen": {
    "заголовок": "Pasang aplikasi",
    "вступление": "Anda bisa memasang AI Ustaz di ponsel sebagai aplikasi: ikon di Layar Utama, terbuka tanpa bilah alamat. Ini situs aiustaz.pro yang sama — gratis, tanpa iklan, memperbarui sendiri.",
+   "вступлениеIPhone": "Di iPhone, AI Ustaz bisa diunduh sebagai aplikasi (beta lewat TestFlight) atau ikon situsnya ditambahkan ke Layar Utama. Gratis, tanpa iklan.",
    "установленоЗаголовок": "Aplikasi sudah terpasang",
    "установленоТекст": "Anda membuka AI Ustaz sebagai aplikasi. Pelajaran baru dan perbaikan datang sendiri — tidak ada yang perlu diperbarui.",
    "batrЗаголовок": "Pasang dari aiustaz.pro",
@@ -1018,6 +1029,7 @@
    "установкаПояснение": "Ikon di Layar Utama, tanpa bilah alamat",
    "установкаЕсть": "Sudah terpasang di ponsel ini",
    "установкаBatr": "Dipasang dari situs aiustaz.pro",
+   "установкаIPhone": "Aplikasi iPhone — beta lewat TestFlight",
    "поделиться": "Bagikan AI Ustaz",
    "поделитьсяПодпись": "Tautan aplikasi lewat “Bagikan”",
    "настройки": "Pengaturan",

@@ -18,18 +18,23 @@
  *   ios-только-safari — старый iOS в другом браузере: «Откройте aiustaz.pro в Safari»;
  *   компьютер        — «Откройте aiustaz.pro на телефоне» (адрес текстом; если Chrome предложил — «Установить на компьютер»).
  * На Android ниже — «Google Play — скоро» (без ссылки).
+ * iPhone/iPad в браузере (ios-safari, ios-поделиться, ios-только-safari; не в нашем iPhone-приложении — там сценарий
+ * «установлено»): сверху — «Приложение для iPhone», бета через TestFlight (components/InstallTestFlight.tsx, ссылка —
+ * install/links.ts; владелец 30.11.2026: «Apple одобрила внешнее тестирование»), шаги «На экран „Домой“» — вторыми.
  * testID: экран-установка, установка-вступление, установка-сценарий-<сценарий>, установка-установлено, установка-batr,
  *   установка-открыть-сайт, установка-встроенный, установка-кнопка, установка-установить, установка-итог, установка-android, установка-ios, установка-шаги, установка-шаг-<n>,
+ *   установка-iphone-карточка, установка-iphone, установка-testflight(-шаг-<n>, -appstore, -подпись),
  *   установка-адрес, установка-скопировать, установка-скопировано, установка-компьютер, установка-play, установка-ios-хранилище.
  * Правила: без счётчиков, рейтингов, рекламы; без растров; kk — черновик для редактора-носителя.
  */
 import { useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { Карточка, Кнопка, Плашка, Текст, Значок, Экран, type ИмяЗначка } from '../components';
+import { ПриложениеIPhone } from '../components/InstallTestFlight';
 import type { ПропсыЭкрана } from '../engine/routes';
 import { создатьСловарь, useСловарь } from '../i18n';
 import { скопировать } from '../install/browser';
-import { АДРЕС_УСТАНОВКИ, type Среда } from '../install/platform';
+import { АДРЕС_УСТАНОВКИ, показатьTestFlight, type Среда } from '../install/platform';
 import { useУстановка } from '../install/useInstall';
 import { useТема } from '../theme';
 
@@ -38,6 +43,8 @@ const СЛОВАРЬ = создатьСловарь({
     заголовок: 'Установить приложение',
     вступление:
       'AI Ustaz можно поставить на телефон как приложение: значок на экране «Домой», открывается без адресной строки. Это тот же сайт aiustaz.pro — бесплатно, без рекламы, обновляется сам.',
+    вступлениеIPhone:
+      'На iPhone AI Ustaz можно скачать как приложение (бета через TestFlight) или поставить значок сайта на экран «Домой». Бесплатно, без рекламы.',
     установленоЗаголовок: 'Приложение уже установлено',
     установленоТекст: 'Вы открыли AI Ustaz как приложение. Новые уроки и исправления приходят сами — ничего обновлять не нужно.',
     batrЗаголовок: 'Ставьте с aiustaz.pro',
@@ -96,6 +103,8 @@ const СЛОВАРЬ = создатьСловарь({
     заголовок: 'Қолданбаны орнату',
     вступление:
       'AI Ustaz-ты телефонға қолданба ретінде орнатуға болады: «Үй» экранында белгіше пайда болады, мекенжай жолағынсыз ашылады. Бұл сол aiustaz.pro сайты — тегін, жарнамасыз, өзі жаңарады.',
+    вступлениеIPhone:
+      'iPhone-да AI Ustaz-ты қолданба ретінде жүктеуге (TestFlight арқылы бета) немесе сайт белгішесін «Үй» экранына қосуға болады. Тегін, жарнамасыз.',
     установленоЗаголовок: 'Қолданба орнатылған',
     установленоТекст: 'Сіз AI Ustaz-ты қолданба ретінде аштыңыз. Жаңа сабақтар мен түзетулер өзі келеді — ештеңе жаңартудың қажеті жоқ.',
     batrЗаголовок: 'aiustaz.pro сайтынан орнатыңыз',
@@ -153,6 +162,8 @@ const СЛОВАРЬ = создатьСловарь({
     заголовок: 'Ilovani oʻrnatish',
     вступление:
       'AI Ustazni telefonga ilova sifatida oʻrnatish mumkin: «Uy» ekranida belgi, manzil satrisiz ochiladi. Bu oʻsha aiustaz.pro sayti — bepul, reklamasiz, oʻzi yangilanadi.',
+    вступлениеIPhone:
+      'iPhoneʼda AI Ustazni ilova sifatida yuklab olish (TestFlight orqali beta) yoki sayt belgisini «Uy» ekraniga qoʻshish mumkin. Bepul, reklamasiz.',
     установленоЗаголовок: 'Ilova allaqachon oʻrnatilgan',
     установленоТекст: 'Siz AI Ustazni ilova sifatida ochdingiz. Yangi darslar va tuzatishlar oʻzi keladi — hech narsani yangilash shart emas.',
     batrЗаголовок: 'aiustaz.pro saytidan oʻrnating',
@@ -211,6 +222,8 @@ const СЛОВАРЬ = создатьСловарь({
     заголовок: 'Install the app',
     вступление:
       'You can install AI Ustaz on your phone as an app: an icon on the Home screen, it opens without the address bar. It is the same aiustaz.pro website — free, no ads, updates itself.',
+    вступлениеIPhone:
+      'On iPhone you can download AI Ustaz as an app (beta via TestFlight) or add the website icon to the Home Screen. Free, no ads.',
     установленоЗаголовок: 'The app is already installed',
     установленоТекст: 'You opened AI Ustaz as an app. New lessons and fixes arrive by themselves — nothing to update.',
     batrЗаголовок: 'Install from aiustaz.pro',
@@ -370,7 +383,8 @@ export function Установка(_: ПропсыЭкрана<'установк
   const { цвет, отступ } = useТема();
   const { среда, сценарий, предложить, естьПредложение } = useУстановка();
   const [ответ, установитьОтвет] = useState<'нет' | 'принято' | 'отклонено'>('нет');
-
+  // iPhone/iPad в браузере: сверху — «Приложение для iPhone» (TestFlight, владелец 30.11.2026), «На экран „Домой“» — ниже.
+  const testFlight = показатьTestFlight(среда, сценарий);
 
   const нажатьУстановить = () => {
     void предложить().then((р) => установитьОтвет(р === 'принято' ? 'принято' : 'отклонено'));
@@ -495,8 +509,13 @@ export function Установка(_: ПропсыЭкрана<'установк
 
   return (
     <Экран заголовок={т('заголовок')} testID="экран-установка">
-      {сценарий === 'установлено' ? null : <Текст testID="установка-вступление">{т('вступление')}</Текст>}
+      {сценарий === 'установлено' ? null : <Текст testID="установка-вступление">{т(testFlight ? 'вступлениеIPhone' : 'вступление')}</Текст>}
       <View style={{ gap: отступ.m }} testID={'установка-сценарий-' + сценарий}>
+        {testFlight ? (
+          <Карточка вид="акцент" testID="установка-iphone-карточка">
+            <ПриложениеIPhone префикс="установка" />
+          </Карточка>
+        ) : null}
         {основное}
       </View>
       {среда.ос === 'ios' && сценарий !== 'установлено' && сценарий !== 'batr' ? (

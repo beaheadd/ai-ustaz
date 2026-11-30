@@ -4,6 +4,7 @@
  *   install/platform.ts — среда по userAgent (Android Chrome/Samsung/Firefox/Edge, iPhone Safari/Chrome, iPad
  *     «как Mac», Instagram, Facebook, Telegram, WhatsApp, TikTok, Android WebView, компьютер), установлено
  *     (standalone, ?source=pwa|twa, android-app://), хост (aiustaz.pro, batr.kz, localhost) и сценарий экрана;
+ *     показатьTestFlight (владелец 30.11.2026) и ссылки install/links.ts;
  *   scripts/pwa.mjs — манифест: scope «/», start_url /?source=pwa, id прежний «/aiustaz/» (корень aiustaz.pro, 29.11.2026),
  *     standalone, цвета токенов, значки всех видов;
  *   app/public/pwa — значки PNG нужных размеров (заголовок PNG), md5 в имени;
@@ -23,7 +24,8 @@ import { fileURLToPath } from 'node:url';
 import { ИМЯ_ЗНАЧКА, ЗНАЧКИ_PWA, найтиЗначки, построитьAssetLinks, построитьМанифест } from './pwa.mjs';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { определитьСреду, сценарий, видХоста, этоТелефон, АДРЕС_УСТАНОВКИ } = await import('../src/install/platform.ts');
+const { определитьСреду, сценарий, видХоста, этоТелефон, показатьTestFlight, АДРЕС_УСТАНОВКИ } = await import('../src/install/platform.ts');
+const { ССЫЛКА_TESTFLIGHT, ССЫЛКА_TESTFLIGHT_APP_STORE } = await import('../src/install/links.ts');
 const { источникЗапуска } = await import('../src/stats/source.ts');
 
 let проверок = 0;
@@ -150,6 +152,24 @@ console.log('установка: среда по userAgent');
 тест('batr.kz: на любом телефоне и компьютере — «batr» (ставить с aiustaz.pro), даже во встроенном браузере', () => {
   for (const ua of [UA.androidChrome, UA.iphoneSafari, UA.instagramAndroid, UA.windowsChrome]) {
     assert.equal(сценарий(определитьСреду({ ua, хост: 'www.batr.kz' }), true), 'batr', ua);
+  }
+});
+тест('TestFlight (владелец 30.11.2026): iPhone/iPad в браузере — да; iPhone-приложение, PWA, batr.kz, Instagram, Android, компьютер — нет', () => {
+  assert.equal(ССЫЛКА_TESTFLIGHT, 'https://testflight.apple.com/join/SWDbPsHk');
+  assert.equal(ССЫЛКА_TESTFLIGHT_APP_STORE, 'https://apps.apple.com/app/testflight/id899247664');
+  const тф = (с, событие = false) => показатьTestFlight(с, сценарий(с, событие));
+  for (const с of [среда(UA.iphoneSafari), среда(UA.iphoneChrome), среда(UA.iphoneFirefox), среда(UA.iphoneChromeСтарый), среда(UA.ipadКакMac, { касаний: 5 }), определитьСреду({ ua: UA.iphoneSafari, хост: '127.0.0.1' })])
+    assert.ok(тф(с), 'iOS в браузере → TestFlight');
+  const оболочка = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 AIUstazIOS/1';
+  assert.equal(тф(среда(оболочка)), false, 'внутри iPhone-приложения (AIUstazIOS) — нет');
+  assert.equal(тф(среда(UA.iphoneSafari, { источник: 'ios' })), false, '?source=ios — нет');
+  assert.equal(тф(среда(UA.iphoneSafari, { мостIOS: true })), false, 'мост Capacitor — нет');
+  assert.equal(тф(среда(UA.iphoneSafari, { автономно: true })), false, 'PWA на экране «Домой» — нет');
+  assert.equal(тф(определитьСреду({ ua: UA.iphoneSafari, хост: 'batr.kz' })), false, 'batr.kz — нет');
+  assert.equal(тф(среда(UA.instagramIOS)), false, 'Instagram на iPhone — нет');
+  for (const ua of [UA.androidChrome, UA.samsung, UA.windowsChrome, UA.macSafari]) {
+    assert.equal(тф(среда(ua), true), false, ua);
+    assert.equal(тф(среда(ua), false), false, ua);
   }
 });
 тест('пустой userAgent → компьютер, без исключений', () => {

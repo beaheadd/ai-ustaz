@@ -542,6 +542,8 @@ const РАЗРЕШЁННЫЕ_URL = [
   ['https://www.youtube.com/watch?v=', 'content/media.json: ссылка на урок учителя — текст для кнопки «Смотреть на YouTube» (внешнее приложение); не загрузка, не встраивание'],
   ['https://cdn.islamic.network', 'аудио Корана AlQuran Cloud: только CSP media-src (стриминг, не connect/script; адрес аята собирается в src/audio/core.ts); владелец 27.11.2026, условия AlQuran Cloud — учебное использование'],
   ['https://accounts.google.com/gsi/', '«Войти через Google» (владелец 28.11.2026): src/account/google.ts вставляет скрипт …/gsi/client ТОЛЬКО по нажатию кнопки на aiustaz.pro; в index.html — только CSP (script-src …/gsi/client, connect-src и frame-src …/gsi/, style-src …/gsi/style; п. 8)'],
+  ['https://testflight.apple.com/join/', 'install/links.ts: бета iPhone-приложения через TestFlight (владелец 30.11.2026) — кнопка «Скачать через TestFlight» на экране установки и в баннере; ссылка-переход (<a target=_blank>), не загрузка'],
+  ['https://apps.apple.com/app/testflight/', 'install/links.ts: приложение TestFlight в App Store — шаг 1 перед ссылкой беты; ссылка-переход (<a target=_blank>), не загрузка'],
   ['https://hadeethenc.com/', 'hadith/: поле link HadeethEnc — ссылка «Источник: HadeethEnc.com» на страницу хадиса (условие HadeethEnc: ясная ссылка на источник); переход по нажатию, не загрузка'],
 ];
 /** Точные строки (не префиксы): схемы без адреса и фиктивные базы для new URL(). */

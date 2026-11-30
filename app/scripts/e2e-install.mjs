@@ -9,7 +9,11 @@
  *      возвращается; «Ещё» — первая строка «Установить приложение» → кнопка → «Готово»; без события — в баннере
  *      «⋮ → Установить приложение», «×» убирает баннер навсегда, в «Ещё» установка остаётся; «Google Play — скоро»
  *      без ссылки; iPhone Safari на aiustaz.pro — в баннере три шага со значками (kk);
- *   2. iPhone Safari: «Поделиться» → «На экран „Домой“» → «Добавить» — три шага, у каждого SVG-значок, растров нет;
+ *   2. iPhone Safari: сверху «Приложение для iPhone» (владелец 30.11.2026) — «Скачать через TestFlight» = <a
+ *      href=https://testflight.apple.com/join/SWDbPsHk target=_blank rel=noopener…>, шаг 1 — TestFlight в App Store,
+ *      «Принять» → «Установить», «Бета-версия»; в «Ещё» — «Приложение для iPhone»; ниже «Поделиться» → «На экран
+ *      „Домой“» → «Добавить» — три шага, у каждого SVG-значок, растров нет; в баннере (kk) — TestFlight над шагами;
+ *   2а. внутри iPhone-приложения (userAgent AIUstazIOS) — TestFlight нет; на Android — тоже нет;
  *      про отдельную память приложения на iPhone; баннера на главной нет на 127.0.0.1 (только aiustaz.pro и batr.kz);
  *   3. Instagram (Android): «Откройте ссылку в браузере», «Скопировать ссылку» → в буфере https://aiustaz.pro/#/install;
  *   4. компьютер 1280×800: «Откройте на телефоне», адрес aiustaz.pro; на главной баннера нет;
@@ -36,12 +40,15 @@ const { chromium } = require('playwright');
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const КЛЮЧ = 'aiustaz:progress.v1';
 const АДРЕС = 'https://aiustaz.pro/#/install';
+const TESTFLIGHT = 'https://testflight.apple.com/join/SWDbPsHk';
+const TESTFLIGHT_APP_STORE = 'https://apps.apple.com/app/testflight/id899247664';
 const прогресс = (язык) => ({ версия: 1, язык, предупреждениеПоказано: true, пояснениеМикрофонаПоказано: false, согласиеПроверкиГолосом: false, уроки: {}, дниЗанятий: [] });
 const ТИПЫ = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.css': 'text/css', '.png': 'image/png' };
 
 const UA = {
   android: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
   iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+  iphoneApp: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 AIUstazIOS/1',
   instagram:
     'Mozilla/5.0 (Linux; Android 14; SM-A546B Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.39 Mobile Safari/537.36 Instagram 356.0.0.41.101 Android (34/14; 450dpi; 1080x2340; samsung; SM-A546B; a54x; s5e8835; ru_RU; 659203856)',
 };
@@ -127,6 +134,18 @@ export async function установкаСквозной(браузер, баз�
     const растры = await стр.evaluate(() => [...document.querySelectorAll('img')].map((и) => и.src).filter((s) => !s.startsWith('data:image/svg')));
     if (растры.length) проблемы.push('растровые картинки на экране: ' + растры.join(', '));
     проверить(проблемы.length === 0, где + ': без ошибок, чужих запросов, CSP, растров и горизонтальной прокрутки' + (проблемы.length ? ':\n      ' + проблемы.join('\n      ') : ''));
+  };
+  /** href/target/rel ссылки по testID (сам элемент или ближайший <a>). */
+  const ссылкаПо = (стр, id) => стр.getByTestId(id).first().evaluate((э) => {
+    const а = э.closest('a') ?? э;
+    return { тег: а.tagName, href: а.getAttribute('href'), target: а.getAttribute('target'), rel: а.getAttribute('rel') ?? '' };
+  });
+  const проверитьTestFlight = async (стр, префикс, где) => {
+    const к = await ссылкаПо(стр, префикс + '-testflight');
+    проверить(к.тег === 'A' && к.href === TESTFLIGHT && к.target === '_blank' && /\bnoopener\b/.test(к.rel), `${где}: «Скачать через TestFlight» — <a href="${к.href}" target="${к.target}" rel="${к.rel}">`);
+    const а = await ссылкаПо(стр, префикс + '-testflight-appstore');
+    проверить(а.тег === 'A' && а.href === TESTFLIGHT_APP_STORE && а.target === '_blank' && /\bnoopener\b/.test(а.rel), `${где}: шаг 1 — TestFlight в App Store (${а.href}, _blank)`);
+    проверить(await есть(стр, префикс + '-testflight-шаг-2') && (await есть(стр, префикс + '-testflight-подпись')), `${где}: шаг 2 и подпись «бета»`);
   };
   const вЕщё = async (стр) => {
     await стр.getByTestId('меню-ещё').first().click();
@@ -232,6 +251,7 @@ export async function установкаСквозной(браузер, баз�
     проверить(await есть(стр, 'установка-сценарий-android-меню'), 'Android без beforeinstallprompt → шаги меню');
     проверить((await текст(стр, 'установка-шаги')).includes('⋮') && (await текст(стр, 'установка-шаги')).includes('Установить приложение'), 'шаги: ⋮ → «Установить приложение»');
     проверить((await стр.locator('[data-testid="установка-шаги"] svg').count()) >= 3, 'у каждого шага — SVG-значок');
+    проверить(!(await есть(стр, 'установка-iphone')) && !(await есть(стр, 'установка-testflight')) && (await стр.locator('a[href*="testflight"]').count()) === 0, 'Android: «Приложения для iPhone» (TestFlight) нет');
     await безПроблем(стр, проблемы, 'Android, без события');
     await контекст.close();
   }
@@ -242,6 +262,11 @@ export async function установкаСквозной(браузер, баз�
     const шаги = await текст(стр, 'главная-установка-шаги');
     проверить(шаги.includes('«Бөлісу»') && шаги.includes('«Қосу»'), 'kk: «Бөлісу» → «„Үй“ экранына» → «Қосу»');
     for (let i = 1; i <= 3; i++) проверить((await стр.locator(`[data-testid="главная-установка-шаг-${i}"] svg`).count()) === 1, `баннер, шаг ${i}: SVG-значок`);
+    await ждать(стр, 'главная-установка-testflight');
+    await проверитьTestFlight(стр, 'главная-установка', 'баннер iPhone (kk)');
+    проверить((await текст(стр, 'главная-установка-iphone')).includes('iPhone-ға арналған қолданба') && (await текст(стр, 'главная-установка-testflight')).includes('TestFlight арқылы жүктеу'), 'баннер kk: «iPhone-ға арналған қолданба», «TestFlight арқылы жүктеу»');
+    const [yТФ, yШагов] = await стр.evaluate(() => ['главная-установка-testflight', 'главная-установка-шаги'].map((id) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect().top ?? -1));
+    проверить(yТФ >= 0 && yШагов > yТФ, `баннер: TestFlight сверху, «На экран „Домой“» ниже (${Math.round(yТФ)} < ${Math.round(yШагов)})`);
     await снимок(стр, 'banner-iphone-kk');
     await безПроблем(стр, проблемы, 'iPhone, баннер');
     await контекст.close();
@@ -259,6 +284,21 @@ export async function установкаСквозной(браузер, баз�
     for (let i = 1; i <= 3; i++) проверить((await стр.locator(`[data-testid="установка-шаг-${i}"] svg`).count()) === 1, `шаг ${i}: нарисованный SVG-значок (${язык})`);
     проверить(await есть(стр, 'установка-ios-хранилище'), 'про отдельную память приложения на iPhone');
     проверить(!(await есть(стр, 'установка-play')), 'на iPhone строки Google Play нет');
+    await ждать(стр, 'установка-testflight');
+    await проверитьTestFlight(стр, 'установка', `iPhone Safari (${язык})`);
+    проверить(await стр.getByTestId('установка-testflight').first().isVisible(), `iPhone Safari (${язык}): кнопка TestFlight видна`);
+    const тфТекст = await текст(стр, 'установка-iphone');
+    if (язык === 'ru')
+      проверить(тфТекст.includes('Приложение для iPhone') && тфТекст.includes('Скачать через TestFlight') && тфТекст.includes('«Принять» → «Установить»') && тфТекст.includes('Бета-версия; скоро — в App Store'), '«Приложение для iPhone»: «Скачать через TestFlight», «Принять» → «Установить», «Бета-версия; скоро — в App Store»');
+    else проверить(тфТекст.includes('iPhone-ға арналған қолданба') && тфТекст.includes('App Store'), 'kk (черновик): «iPhone-ға арналған қолданба»');
+    const [yКарточки, yДомой] = await стр.evaluate(() => ['установка-iphone-карточка', 'установка-ios'].map((id) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect().top ?? -1));
+    проверить(yКарточки >= 0 && yДомой > yКарточки, `iPhone: «Приложение для iPhone» сверху, «На экран „Домой“» вторым (${Math.round(yКарточки)} < ${Math.round(yДомой)})`);
+    if (язык === 'ru') {
+      await вЕщё(стр);
+      проверить((await текст(стр, 'ещё-установка')).includes('Приложение для iPhone'), '«Ещё» на iPhone: «Установить приложение» — «Приложение для iPhone — бета через TestFlight»');
+      await стр.goto(база + '/index.html#/install');
+      await ждать(стр, 'установка-testflight');
+    }
     await снимок(стр, 'iphone-' + язык);
     await безПроблем(стр, проблемы, 'iPhone Safari ' + язык);
     if (язык === 'ru') {
@@ -267,6 +307,20 @@ export async function установкаСквозной(браузер, баз�
       await стр.waitForTimeout(400);
       проверить(!(await есть(стр, 'главная-установка')), 'на 127.0.0.1 (не aiustaz.pro) баннера на главной нет');
     }
+    await контекст.close();
+  }
+
+  // ── 2а. Внутри iPhone-приложения (AIUstazIOS) — TestFlight не показываем ──
+  console.log('2а. iPhone-приложение (userAgent AIUstazIOS): без TestFlight');
+  {
+    const { контекст, стр, проблемы } = await открыть({ профиль: { ...ТЕЛЕФОН, userAgent: UA.iphoneApp }, путь: '#/install' });
+    await ждать(стр, 'установка-установлено');
+    проверить(!(await есть(стр, 'установка-iphone')) && !(await есть(стр, 'установка-testflight')) && (await стр.locator('a[href*="testflight"]').count()) === 0, 'iPhone-приложение: «Установить» — «уже установлено», ссылки TestFlight нет');
+    await стр.goto(база + '/index.html#/');
+    await ждать(стр, 'экран-главная');
+    await стр.waitForTimeout(400);
+    проверить(!(await есть(стр, 'главная-установка-testflight')), 'iPhone-приложение: на главной TestFlight нет');
+    await безПроблем(стр, проблемы, 'iPhone-приложение');
     await контекст.close();
   }
 
