@@ -41,7 +41,7 @@ import {
   проверитьЛокально,
   разрешениеЛокально,
 } from './local';
-import type { ПунктРасписания } from './schedule';
+import type { ЗвукУведомления, ПунктРасписания } from './schedule';
 import type { ЕстьВБраузере } from './support';
 
 export const АДРЕС_SW = '/push-sw.js';
@@ -51,7 +51,8 @@ export const СТАРАЯ_ОБЛАСТЬ_SW = '/aiustaz/';
 const API = '/api/push/';
 const ТАЙМАУТ_МС = 15_000;
 
-export type ДанныеРасписания = { язык: import('../i18n/languages').Язык; город: string; пункты: readonly ПунктРасписания[] };
+/** звук — выбор человека (notify/schedule.ts ЗвукУведомления); Web Push его пока не передаёт, iPhone-приложение — да. */
+export type ДанныеРасписания = { язык: import('../i18n/languages').Язык; город: string; пункты: readonly ПунктРасписания[]; звук?: ЗвукУведомления };
 export type ИтогВключения = 'включено' | 'отказ' | 'закрыто' | 'нет-поддержки' | 'нет-сети' | 'ошибка' | 'нет-разрешения';
 
 type Окно = typeof globalThis & { PushManager?: unknown; Notification?: { permission: string; requestPermission: () => Promise<string> } };

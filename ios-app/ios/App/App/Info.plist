@@ -8,7 +8,8 @@
   разрешений (переводы — xx.lproj/InfoPlist.strings, kk/uz/ar/tr/id/ur — черновик для редактора-носителя); WKAppBoundDomains (service worker и офлайн в WKWebView работают только на
   App-Bound Domains; localhost — страница «Нет связи» оболочки, capacitor://localhost/offline.html);
   ITSAppUsesNonExemptEncryption = NO (только HTTPS средствами iOS); фоновое аудио — чтение Корана кари при выключенном
-  экране (владелец 19.11.2026), как в Android-приложении.
+  экране (владелец 19.11.2026), как в Android-приложении. Схема aiustaz:// — нажатие на виджет «Время намаза»
+  (владелец 30.11.2026) открывает приложение на главной (SceneDelegate.swift).
   Нельзя (CLAUDE.md): NSUserTrackingUsageDescription (ATT), рекламный идентификатор, SDK рекламы и аналитики — проверяет
   ios-app/scripts/check-ios.mjs.
 -->
@@ -30,6 +31,17 @@
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>pro.aiustaz.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>aiustaz</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>

@@ -14,6 +14,13 @@
 #   runner   — macos-15 (по умолчанию) или macos-26; Xcode берётся самый новый 26.x (App Store с 28.04.2026 принимает
 #              только сборки на iOS 26 SDK).
 #
+# Виджет «Время намаза» (владелец 30.11.2026, с версии 1.0.2): расширение pro.aiustaz.app.widget встроено в App.app/PlugIns
+# и делит с приложением группу group.pro.aiustaz.app. Перед архивом ios-app/store/asc_ids.py создаёт App ID виджета и
+# включает App Groups (шаг не останавливает сборку). Подпись cloud: архив подписывается ad-hoc («-»), чтобы права
+# (entitlements: App Groups) попали в архив и экспорт подписал ими облачным сертификатом; не вышло — архив без подписи,
+# как раньше. Проверка .ipa: виджет на месте, его версия = версии приложения, у обоих есть группа (иначе — предупреждение:
+# виджет покажет «Откройте AI Ustaz»; тогда signing=automatic или группа вручную — ios-app/README.md, «Виджет»).
+#
 # Секреты (Settings → Secrets and variables → Actions → New repository secret), имена — ровно такие:
 #   APP_STORE_CONNECT_ISSUER_ID — Issuer ID (App Store Connect → Users and Access → Integrations → App Store Connect API);
 #   APP_STORE_CONNECT_KEY_ID    — Key ID ключа (10 знаков);
@@ -30,7 +37,7 @@ on:
       version:
         description: 'Версия для App Store (MARKETING_VERSION): 1.0.0, 1.0.1…'
         type: string
-        default: '1.0.1'
+        default: '1.0.2'
       upload:
         description: 'Загрузить в TestFlight (иначе — только .ipa в артефакт)'
         type: boolean
@@ -146,11 +153,23 @@ jobs:
           fi
           echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
 
+      - name: App ID виджета и App Groups (App Store Connect API)
+        continue-on-error: true
+        env:
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/asc-venv"
+          "$RUNNER_TEMP/asc-venv/bin/pip" install --disable-pip-version-check -q 'PyJWT==2.10.1' 'cryptography==44.0.2' 'requests==2.32.3'
+          "$RUNNER_TEMP/asc-venv/bin/python" ios-app/store/asc_ids.py
+
       - name: Swift-пакеты (Capacitor и модули)
         working-directory: ios-app/ios/App
         run: xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App
 
-      - name: Архив (Release, iPhone и iPad)
+      - name: Архив (Release, iPhone и iPad, с виджетом) и экспорт .ipa для App Store Connect
         working-directory: ios-app/ios/App
         env:
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -158,34 +177,9 @@ jobs:
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -euo pipefail
-          sign_args=()
-          if [ "$SIGNING" = "cloud" ]; then
-            # Подписывает экспорт (облачный сертификат Apple Distribution), архив — без подписи.
-            sign_args=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="")
-          fi
-          xcodebuild archive \
-            -project App.xcodeproj -scheme App -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/AIUstaz.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
-            "${sign_args[@]}" | tee "$RUNNER_TEMP/archive.log" | grep -E '(error|warning: .*(sign|provision)|\*\* ARCHIVE)' || true
-          if ! grep -q '\*\* ARCHIVE SUCCEEDED \*\*' "$RUNNER_TEMP/archive.log"; then
-            tail -80 "$RUNNER_TEMP/archive.log"
-            echo "::error::Архив не собрался — подробности выше (полный журнал — артефакт ios-logs)."
-            exit 1
-          fi
-
-      - name: Экспорт .ipa для App Store Connect (подпись)
-        env:
-          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          set -euo pipefail
+          archive="$RUNNER_TEMP/AIUstaz.xcarchive"
           opts="$RUNNER_TEMP/ExportOptions.plist"
+          rm -f "$opts"
           /usr/libexec/PlistBuddy -c "Add :method string app-store-connect" \
             -c "Add :destination string export" \
             -c "Add :signingStyle string automatic" \
@@ -193,16 +187,70 @@ jobs:
             -c "Add :uploadSymbols bool true" \
             -c "Add :manageAppVersionAndBuildNumber bool false" \
             "$opts" > /dev/null
-          xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/AIUstaz.xcarchive" \
-            -exportPath "$RUNNER_TEMP/export" \
-            -exportOptionsPlist "$opts" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" \
-            2>&1 | tee "$RUNNER_TEMP/export.log" | tail -40
+
+          # $1: adhoc — подпись «-» (права, в т. ч. App Groups, попадают в архив); unsigned — без подписи; automatic.
+          archive_with() {
+            local sign_args=()
+            case "$1" in
+              adhoc) sign_args=(CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER= AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO) ;;
+              unsigned) sign_args=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="") ;;
+              automatic) sign_args=(CODE_SIGN_STYLE=Automatic) ;;
+            esac
+            rm -rf "$archive"
+            xcodebuild archive \
+              -project App.xcodeproj -scheme App -configuration Release \
+              -destination 'generic/platform=iOS' \
+              -archivePath "$archive" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" \
+              DEVELOPMENT_TEAM="$TEAM_ID" \
+              MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+              "${sign_args[@]}" > "$RUNNER_TEMP/archive-$1.log" 2>&1 || true
+            cp "$RUNNER_TEMP/archive-$1.log" "$RUNNER_TEMP/archive.log"
+            grep -E '(error|warning: .*(sign|provision)|\*\* ARCHIVE)' "$RUNNER_TEMP/archive-$1.log" || true
+            grep -q '\*\* ARCHIVE SUCCEEDED \*\*' "$RUNNER_TEMP/archive-$1.log"
+          }
+
+          export_ipa() {
+            rm -rf "$RUNNER_TEMP/export"
+            xcodebuild -exportArchive \
+              -archivePath "$archive" \
+              -exportPath "$RUNNER_TEMP/export" \
+              -exportOptionsPlist "$opts" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" \
+              > "$RUNNER_TEMP/export.log" 2>&1 || true
+            tail -40 "$RUNNER_TEMP/export.log"
+            find "$RUNNER_TEMP/export" -maxdepth 1 -name '*.ipa' 2>/dev/null | grep -q .
+          }
+
+          if [ "$SIGNING" = "cloud" ]; then
+            modes=(adhoc unsigned)
+          else
+            modes=(automatic)
+          fi
+          done_ok=""
+          for mode in "${modes[@]}"; do
+            echo "== архив: $mode"
+            if ! archive_with "$mode"; then
+              tail -60 "$RUNNER_TEMP/archive-$mode.log"
+              echo "::warning::Архив ($mode) не собрался — пробую следующий способ"
+              continue
+            fi
+            echo "== экспорт после архива $mode"
+            if export_ipa; then
+              done_ok="$mode"
+              break
+            fi
+            echo "::warning::Экспорт после архива ($mode) не удался — пробую следующий способ"
+          done
+          if [ -z "$done_ok" ]; then
+            echo "::error::Архив или экспорт не удался — подробности выше (полные журналы — артефакт ios-logs)."
+            exit 1
+          fi
           ipa="$(find "$RUNNER_TEMP/export" -maxdepth 1 -name '*.ipa' | head -1)"
-          [ -n "$ipa" ] && [ -f "$ipa" ] || { echo "::error::.ipa не появился — см. журнал экспорта"; exit 1; }
           echo "IPA=$ipa" >> "$GITHUB_ENV"
+          echo "ARCHIVE_MODE=$done_ok" >> "$GITHUB_ENV"
 
       - name: Проверка готового .ipa (Bundle ID, версия, iPhone и iPad, без ATT и рекламы)
         run: |
@@ -229,6 +277,21 @@ jobs:
           if /usr/libexec/PlistBuddy -c 'Print :NSUserTrackingUsageDescription' "$plist" >/dev/null 2>&1; then
             echo "::error::NSUserTrackingUsageDescription (ATT) — запрещено CLAUDE.md"; exit 1
           fi
+          # Виджет «Время намаза»: расширение в PlugIns, Bundle ID, та же версия; права App Groups у приложения и виджета.
+          appex="$app/PlugIns/PrayerWidget.appex"
+          [ -d "$appex" ] || { echo "::error::нет виджета PlugIns/PrayerWidget.appex"; exit 1; }
+          wid="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$appex/Info.plist")"
+          wver="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$appex/Info.plist")"
+          wbuild="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$appex/Info.plist")"
+          [ "$wid" = "pro.aiustaz.app.widget" ] || { echo "::error::Bundle ID виджета $wid ≠ pro.aiustaz.app.widget"; exit 1; }
+          [ "$wver" = "$VERSION" ] && [ "$wbuild" = "$BUILD_NUMBER" ] || { echo "::error::версия виджета $wver ($wbuild) ≠ версии приложения"; exit 1; }
+          groups_ok="да"
+          for bundle in "$app" "$appex"; do
+            if ! codesign -d --entitlements - --xml "$bundle" 2>/dev/null | grep -q 'group.pro.aiustaz.app'; then
+              groups_ok="нет"
+              echo "::warning::$(basename "$bundle"): в подписи нет группы group.pro.aiustaz.app — виджет покажет «Откройте AI Ustaz». Запустите с signing=automatic или отметьте группу у App ID (ios-app/README.md, «Виджет»)."
+            fi
+          done
           # Весь пакет приложения, включая встроенные фреймворки (-a: и двоичные файлы).
           found="$(grep -rla -E 'GADApplicationIdentifier|AppTrackingTransparency|ASIdentifierManager|requestTrackingAuthorization|FirebaseAnalytics|AppsFlyer|FBSDKCore' "$app" 2>/dev/null | head -5 || true)"
           if [ -n "$found" ]; then
@@ -236,7 +299,8 @@ jobs:
           fi
           {
             echo "### AI Ustaz для iPhone — сборка $ver ($build)"
-            echo "- Bundle ID: \`$id\`, iPhone и iPad, подпись: $SIGNING"
+            echo "- Bundle ID: \`$id\`, iPhone и iPad, подпись: $SIGNING (архив: $ARCHIVE_MODE)"
+            echo "- Виджет «Время намаза»: \`$wid\`, App Groups в подписи: $groups_ok"
             echo "- .ipa: $(du -h "$IPA" | cut -f1)"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -264,11 +328,11 @@ jobs:
         with:
           name: ios-logs-${{ github.run_number }}
           path: |
-            ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/archive*.log
             ${{ runner.temp }}/export.log
           retention-days: 7
           if-no-files-found: ignore
 
       - name: Удалить ключ API
         if: always()
-        run: rm -rf "$HOME/.appstoreconnect/private_keys" "$RUNNER_TEMP/ExportOptions.plist"
+        run: rm -rf "$HOME/.appstoreconnect/private_keys" "$RUNNER_TEMP/ExportOptions.plist" "$RUNNER_TEMP/asc-venv"

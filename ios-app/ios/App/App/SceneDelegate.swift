@@ -1,5 +1,6 @@
 // Источник: @capacitor/cli@8.6.2 assets/ios-spm-template.tar.gz App/App/SceneDelegate.swift (MIT; `npx cap add ios`). Изменено (владелец 30.11.2026
-// «оболочка + нативное»): корневой экран — свой ViewController (ViewController.swift) вместо CAPBridgeViewController.
+// «оболочка + нативное»): корневой экран — свой ViewController (ViewController.swift) вместо CAPBridgeViewController;
+// владелец 30.11.2026 (виджет «Время намаза»): нажатие на виджет — aiustaz://home → главная страница приложения.
 import UIKit
 import Capacitor
 
@@ -17,6 +18,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        // Виджет (aiustaz://home): при холодном запуске страница и так открывается на главной; здесь — уже открытое приложение.
+        if URLContexts.contains(where: { $0.url.scheme == "aiustaz" }) {
+            (window?.rootViewController as? ViewController)?.открытьГлавную()
+        }
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }
 

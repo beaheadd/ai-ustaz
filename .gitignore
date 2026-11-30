@@ -44,6 +44,11 @@ service-account*.json
 *.3gp
 *.caf
 recordings/
+# Исключение: азан и такбир для уведомлений о намазе (владелец 30.11.2026) — публичная запись живого муэдзина с открытой
+# лицензией, не записи пользователей; источник, автор, лицензия и sha256 — content/sounds/sources.json.
+!content/sounds/azan-*.caf
+!content/sounds/azan-*.wav
+!content/sounds/azan-*.ogg
 
 # Тестовые артефакты (Playwright, скриншоты прогонов, покрытие)
 test-results/

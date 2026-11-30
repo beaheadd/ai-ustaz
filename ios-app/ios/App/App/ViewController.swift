@@ -5,9 +5,13 @@
 // Здесь только фон до первой отрисовки страницы — цвета дизайна A (светлая #F5EFE2, тёмная #121715 — как фон до загрузки
 // в app/public/index.html), чтобы между заставкой и страницей не мелькал белый экран. Остальное делает Capacitor
 // (CAPBridgeViewController): App-Bound Domains, чужие адреса — в Safari, разрешения микрофона и датчиков движения.
-// Контракт: SceneDelegate ставит ViewController() корневым экраном окна.
+// Свой модуль AiUstaz (AiUstazPlugin.swift: расписание для виджета «Время намаза», звуки уведомлений) регистрируется
+// здесь, до загрузки страницы — мост сразу знает window.Capacitor.Plugins.AiUstaz (владелец 30.11.2026, виджет).
+// Контракт: SceneDelegate ставит ViewController() корневым экраном окна; открытьГлавную() — нажатие на виджет при уже
+// открытом приложении (aiustaz://home): страница переходит на главную (#/ — app/src/engine/routes.ts изХэша → главная).
 import UIKit
 import Capacitor
+import WebKit
 
 class ViewController: CAPBridgeViewController {
     private static let фон = UIColor { черты in
@@ -18,8 +22,13 @@ class ViewController: CAPBridgeViewController {
 
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        bridge?.registerPluginInstance(AiUstazPlugin())
         view.backgroundColor = ViewController.фон
         webView?.backgroundColor = ViewController.фон
         webView?.scrollView.backgroundColor = ViewController.фон
+    }
+
+    func открытьГлавную() {
+        webView?.evaluateJavaScript("if (location.hash && location.hash !== '#/' && location.hash !== '#') location.hash = '#/';", completionHandler: nil)
     }
 }

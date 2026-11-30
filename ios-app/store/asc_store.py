@@ -134,6 +134,9 @@ def шаг_тексты(кт):
         else:
             создать('appInfoLocalizations', dict(поля_инфо, locale=лок), {'appInfo': ('appInfos', кт['инфо']['id'])})
         поля_версии = {к: т[к] for к in ('description', 'keywords', 'promotionalText', 'supportUrl', 'marketingUrl')}
+        # «Что нового» (metadata.json whatsNew; владелец 30.11.2026 — виджет «Время намаза»): у первой версии 1.0.0 поля нет.
+        if т.get('whatsNew') and кт['версия']['attributes'].get('versionString') != '1.0.0':
+            поля_версии['whatsNew'] = т['whatsNew']
         if лок not in лок_версии:  # новая локаль в appInfo сама создаёт локаль версии — перечитать
             лок_версии = {л['attributes']['locale']: л for л in
                           все(f"/v1/appStoreVersions/{кт['версия']['id']}/appStoreVersionLocalizations")}
@@ -144,7 +147,7 @@ def шаг_тексты(кт):
             ид = создать('appStoreVersionLocalizations', dict(поля_версии, locale=лок),
                          {'appStoreVersion': ('appStoreVersions', кт['версия']['id'])})['id']
         кт.setdefault('лок_версии', {})[лок] = ид
-        print(f'  {лок}: имя, подзаголовок, описание, ключевые слова, промотекст, адреса')
+        print(f'  {лок}: имя, подзаголовок, описание, ключевые слова, промотекст, адреса' + (', что нового' if 'whatsNew' in поля_версии else ''))
     исправить('appStoreVersions', кт['версия']['id'], {'copyright': мета['copyright']})
     print(f"  авторское право: {мета['copyright']}")
 

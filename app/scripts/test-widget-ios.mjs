@@ -1,0 +1,218 @@
+#!/usr/bin/env node
+/**
+ * Тест виджета «Время намаза» и звука уведомлений iPhone-приложения без iPhone, браузера и сети:
+ *   node scripts/test-widget-ios.mjs  (входит в npm run test:notify)
+ * Владелец 30.11.2026: «время намаза, чтобы постоянно на экране блокировки выходил, как Sajda» и «уведомление нужно,
+ * чтобы пользователь выбрал: либо азан…» (уточнено: «Азан», «Такбир», «Обычный звук»).
+ * Мост Capacitor подменён (как в test-notify-ios.mjs) — проверяем, ЧТО уходит в нативный модуль AiUstaz
+ * (ios-app/ios/App/App/AiUstazPlugin.swift) и в LocalNotifications:
+ *   notify/widget.ts    — JSON для виджета: 30 дней с сегодняшнего по поясу места, 6 времён (секунды UTC = расчёт),
+ *                         местное время строкой, названия и подписи на языке приложения, rtl для ar/ur, без координат,
+ *                         ключи — как читает PrayerWidgetData.swift; записатьВиджет → AiUstaz.writeWidget({ json }).
+ *   notify/localPlan.ts — звукIOS: 'азан' / 'такбир' → запись сборки (только в само время намаза; напоминание заранее —
+ *                         обычный звук), 'обычный' и нет записи — обычный звук iOS; файлыЗвуковIOS — AiUstaz.sounds().
+ *   notify/local.ts     — записи из AiUstaz.sounds() попадают в расписание и в проверочное уведомление.
+ *   notify/schedule.ts  — поле «звук» в настройках: 'азан' | 'такбир' | 'обычный' (по умолчанию и мусор — 'обычный').
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { временаДня } = await import('../src/prayer/times.ts');
+const { чч_мм, НАЗВАНИЯ } = await import('../src/prayer/day.ts');
+const р = await import('../src/notify/schedule.ts');
+const план = await import('../src/notify/localPlan.ts');
+const местное = await import('../src/notify/local.ts');
+const виджет = await import('../src/notify/widget.ts');
+
+let проверок = 0;
+async function тест(имя, тело) {
+  await тело();
+  проверок += 1;
+  console.log('  ✓ ' + имя);
+}
+
+const мс = (строка) => Date.parse(строка);
+const АЛМАТЫ = { широта: 43.25667, долгота: 76.92861 };
+const ПОЯС_АЛМАТЫ = 'Etc/GMT-5';
+const времена = (день) => временаДня(АЛМАТЫ, день);
+
+function подменитьМост({ модули = ['LocalNotifications', 'Haptics', 'Share', 'AiUstaz'], ответы = {} } = {}) {
+  const вызовы = [];
+  globalThis.Capacitor = {
+    isNativePlatform: () => true,
+    getPlatform: () => 'ios',
+    Plugins: Object.fromEntries(модули.map((м) => [м, {}])),
+    nativePromise: async (модуль, метод, параметры) => {
+      вызовы.push({ модуль, метод, параметры });
+      const о = ответы[`${модуль}.${метод}`];
+      if (typeof о === 'function') return о(параметры);
+      return о ?? {};
+    },
+    addListener: () => ({ remove: async () => undefined }),
+  };
+  return { вызовы };
+}
+
+await тест('виджет: 30 дней с сегодняшнего по поясу места, 6 времён = расчёт (секунды UTC), местное время строкой', () => {
+  const сейчас = мс('2026-11-30T23:30:00+05:00'); // после иши — виджет сам покажет завтрашний день
+  const д = виджет.данныеВиджета({ сейчас, времена, пояс: ПОЯС_АЛМАТЫ, язык: 'ru', город: 'Алматы' });
+  assert.equal(д.v, 1);
+  assert.equal(д.days.length, 30);
+  assert.equal(д.days[0].d, '2026-11-30', 'первый день — сегодня по поясу места');
+  assert.equal(д.days[29].d, '2026-12-29');
+  for (const день of д.days) {
+    const в = времена(день.d);
+    assert.deepEqual(день.t, ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map((к) => Math.round(в[к] / 1000)), день.d);
+    assert.deepEqual(день.hm, ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map((к) => чч_мм(в[к], ПОЯС_АЛМАТЫ)));
+    assert.ok(день.hm.every((ч) => /^\d\d:\d\d$/.test(ч)));
+    assert.deepEqual([...день.t].sort((а, б) => а - б), день.t, 'времена дня по возрастанию');
+  }
+  assert.deepEqual(Object.keys(д).sort(), ['city', 'days', 'labels', 'lang', 'names', 'rtl', 'v']);
+  assert.deepEqual(Object.keys(д.labels).sort(), ['next', 'open', 'title']);
+  assert.equal(д.city, 'Алматы');
+  const json = JSON.stringify(д);
+  assert.ok(json.length < 256_000 / 4, `JSON маленький: ${json.length} байт (предел модуля 256 КБ)`);
+  assert.ok(!/43\.2|76\.9|lat|lon|широт|долгот/i.test(json), 'координат нет');
+});
+
+await тест('виджет: названия и подписи на языке приложения (8 языков), ar/ur — справа налево', () => {
+  const сейчас = мс('2026-11-30T12:00:00+05:00');
+  const ожидаемо = {
+    ru: ['Время намаза', 'Следующий намаз', 'Аср'],
+    kk: ['Намаз уақыты', 'Келесі намаз', 'Екінті'],
+    uz: ['Namoz vaqti', 'Keyingi namoz', 'Asr'],
+    en: ['Prayer times', 'Next prayer', 'Asr'],
+    ar: ['مواقيت الصلاة', 'الصلاة القادمة', 'العصر'],
+    tr: ['Namaz vakitleri', 'Sıradaki namaz', 'İkindi'],
+    id: ['Waktu salat', 'Salat berikutnya', 'Asar'],
+    ur: ['نماز کے اوقات', 'اگلی نماز', 'عصر'],
+  };
+  for (const [я, [заголовок, следующий, аср]] of Object.entries(ожидаемо)) {
+    const д = виджет.данныеВиджета({ сейчас, времена, пояс: ПОЯС_АЛМАТЫ, язык: я, город: 'X', дней: 2 });
+    assert.equal(д.lang, я);
+    assert.equal(д.labels.title, заголовок, я);
+    assert.equal(д.labels.next, следующий, я);
+    assert.equal(д.labels.open, план.ТЕКСТЫ_УВЕДОМЛЕНИЙ[я].обновить, `${я}: «Откройте AI Ustaz…» — как тихое уведомление`);
+    assert.equal(д.names.asr, аср, я);
+    assert.deepEqual(д.names, Object.fromEntries(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map((к) => [к, НАЗВАНИЯ[к][я]])), `${я}: как на экране намаза`);
+    assert.equal(д.rtl, я === 'ar' || я === 'ur', я);
+  }
+  assert.equal(виджет.данныеВиджета({ сейчас, времена, пояс: ПОЯС_АЛМАТЫ, язык: 'xx', город: 'X', дней: 1 }).lang, 'ru', 'неизвестный язык — ru');
+});
+
+await тест('виджет: другой пояс (Нью-Йорк, летнее время), день без времени и ошибка расчёта — пропускаются', () => {
+  const пояс = 'America/New_York';
+  const нью = (день) => временаДня({ широта: 40.71, долгота: -74.01 }, день, { страна: 'US', мазхаб: 'hanafi' });
+  const д = виджет.данныеВиджета({ сейчас: мс('2026-10-29T22:00:00-04:00'), времена: нью, пояс, язык: 'en', город: 'New York' });
+  assert.equal(д.days[0].d, '2026-10-29');
+  const ноябрь = д.days.find((х) => х.d === '2026-11-02');
+  assert.equal(ноябрь.hm[2], чч_мм(нью('2026-11-02').dhuhr, пояс), 'после перехода на зимнее время — местное время места');
+  const сДырами = виджет.данныеВиджета({
+    сейчас: мс('2026-11-30T12:00:00+05:00'),
+    времена: (день) => (день.endsWith('-02') ? null : день.endsWith('-03') ? (() => { throw new Error('нет таблицы'); })() : времена(день)),
+    пояс: ПОЯС_АЛМАТЫ,
+    язык: 'ru',
+    город: 'Алматы',
+    дней: 5,
+  });
+  assert.deepEqual(сДырами.days.map((х) => х.d), ['2026-11-30', '2026-12-01', '2026-12-04']);
+});
+
+await тест('записатьВиджет: AiUstaz.writeWidget({ json }) — та же строка; без модуля и при отказе — без исключений', async () => {
+  const д = виджет.данныеВиджета({ сейчас: мс('2026-11-30T12:00:00+05:00'), времена, пояс: ПОЯС_АЛМАТЫ, язык: 'kk', город: 'Алматы' });
+  delete globalThis.Capacitor;
+  assert.equal(await виджет.записатьВиджет(д), 'нет-модуля', 'браузер');
+  let м = подменитьМост({ модули: ['LocalNotifications'] });
+  assert.equal(await виджет.записатьВиджет(д), 'нет-модуля', 'старая сборка 1.0.0/1.0.1 без AiUstaz');
+  assert.equal(м.вызовы.length, 0);
+  м = подменитьМост();
+  assert.equal(await виджет.записатьВиджет(д), 'записано');
+  assert.equal(м.вызовы.length, 1);
+  assert.equal(м.вызовы[0].модуль, 'AiUstaz');
+  assert.equal(м.вызовы[0].метод, 'writeWidget');
+  assert.deepEqual(Object.keys(м.вызовы[0].параметры), ['json']);
+  assert.deepEqual(JSON.parse(м.вызовы[0].параметры.json), д);
+  assert.equal(JSON.parse(м.вызовы[0].параметры.json).names.fajr, 'Таң');
+  подменитьМост({ ответы: { 'AiUstaz.writeWidget': () => Promise.reject(new Error('no-group')) } });
+  assert.equal(await виджет.записатьВиджет(д), 'ошибка');
+  assert.equal(await виджет.записатьВиджет({ ...д, days: [] }), 'ошибка', 'пустое расписание не пишем');
+  delete globalThis.Capacitor;
+});
+
+await тест('файл виджета = то, что читает Swift (PrayerWidgetData.swift): ключи, версия, группа и имя файла', () => {
+  const swift = fs.readFileSync(path.join(корень, '..', 'ios-app', 'ios', 'App', 'PrayerWidget', 'PrayerWidgetData.swift'), 'utf8');
+  const модуль = fs.readFileSync(path.join(корень, '..', 'ios-app', 'ios', 'App', 'App', 'AiUstazPlugin.swift'), 'utf8');
+  for (const ключ of ['v', 'lang', 'rtl', 'city', 'names', 'labels', 'days', 'title', 'next', 'open', 'd', 't', 'hm'])
+    assert.match(swift, new RegExp(`let ${ключ}: `), `Swift читает «${ключ}»`);
+  assert.match(swift, /static let ключи = \["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"\]/);
+  assert.match(swift, /д\.v == 1/, 'версия 1');
+  assert.equal(виджет.ВЕРСИЯ_ВИДЖЕТА, 1);
+  assert.deepEqual(виджет.ПОРЯДОК_ВИДЖЕТА, ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']);
+  for (const т of [swift, модуль]) {
+    assert.ok(т.includes('"group.pro.aiustaz.app"') && т.includes('"prayer-widget.v1.json"'));
+  }
+  assert.match(модуль, /пределБайт = 256_000/);
+});
+
+await тест('звук: «Азан» и «Такбир» — записи сборки, только в само время намаза; «Обычный звук» и нет записи — системный', () => {
+  const файлы = { azan: 'namaz-azan.caf', takbir: 'namaz-takbir.caf' };
+  assert.equal(план.звукIOS('азан', файлы), 'namaz-azan.caf');
+  assert.equal(план.звукIOS('такбир', файлы), 'namaz-takbir.caf');
+  assert.equal(план.звукIOS('обычный', файлы), план.ЗВУК);
+  assert.equal(план.звукIOS('азан', { takbir: 'namaz-takbir.caf' }), план.ЗВУК, 'записи азана в сборке нет — обычный звук');
+  assert.equal(план.звукIOS('такбир', {}), план.ЗВУК, 'старая сборка / записи нет — обычный звук');
+  assert.equal(план.звукIOS(undefined), план.ЗВУК);
+  const сейчас = мс('2026-11-20T09:00:00+05:00');
+  const п = р.собратьРасписание({ сейчас, времена, намазы: р.НАМАЗЫ_ПО_УМОЛЧАНИЮ, заранее: 10 });
+  for (const [звук, файл] of [['азан', 'namaz-azan.caf'], ['такбир', 'namaz-takbir.caf'], ['обычный', 'default']]) {
+    const у = план.планIOS({ пункты: п, язык: 'ru', город: 'Алматы', звук, файлы });
+    assert.equal(у.length, 64);
+    assert.ok(у.filter((х) => х.kind === 'prayer').every((х) => х.sound === файл), `${звук}: время намаза — ${файл}`);
+    assert.ok(у.filter((х) => х.kind === 'soon').every((х) => х.sound === 'default'), `${звук}: напоминание заранее — обычный звук`);
+    assert.equal(у.find((х) => х.kind === 'refresh').sound, undefined, '«обновите» — тихое');
+    assert.equal(план.проверочноеIOS('ru', 'Алматы', сейчас, п, звук, файлы).sound, файл, `${звук}: проверочное — выбранным звуком`);
+  }
+});
+
+await тест('звук: записи из AiUstaz.sounds() → schedule и проверочное; старая сборка и пустые записи — обычный звук', async () => {
+  const сейчас = Date.now();
+  const п = р.собратьРасписание({ сейчас, времена, намазы: р.НАМАЗЫ_ПО_УМОЛЧАНИЮ, заранее: 0 });
+  const намазы = (вызов) => вызов.параметры.notifications.filter((у) => у.extra.kind === 'prayer');
+  // Старая сборка без AiUstaz: «default» (как в 1.0.0/1.0.1), даже если выбран азан.
+  let м = подменитьМост({ модули: ['LocalNotifications'], ответы: { 'LocalNotifications.checkPermissions': { display: 'granted' } } });
+  assert.deepEqual(await план.файлыЗвуковIOS(), {});
+  assert.equal(await местное.обновитьЛокально({ язык: 'ru', город: 'Алматы', пункты: п, звук: 'азан' }), 'включено');
+  assert.ok(намазы(м.вызовы.find((в) => в.метод === 'schedule')).every((у) => у.sound === 'default'));
+  // Сборка 1.0.2 с записями — ответ модуля кэшируется на запуск страницы.
+  м = подменитьМост({ ответы: { 'LocalNotifications.checkPermissions': { display: 'granted' }, 'AiUstaz.sounds': { azan: 'namaz-azan.caf', takbir: 'namaz-takbir.caf' } } });
+  assert.equal(await местное.обновитьЛокально({ язык: 'ru', город: 'Алматы', пункты: п, звук: 'такбир' }), 'включено');
+  assert.ok(намазы(м.вызовы.find((в) => в.метод === 'schedule')).every((у) => у.sound === 'namaz-takbir.caf'), 'такбир');
+  assert.equal(await местное.проверитьЛокально({ язык: 'ru', город: 'Алматы', пункты: п, звук: 'азан' }), 'отправлено');
+  assert.equal(м.вызовы.filter((в) => в.метод === 'schedule').at(-1).параметры.notifications[0].sound, 'namaz-azan.caf');
+  assert.equal(м.вызовы.filter((в) => в.метод === 'sounds').length, 1, 'sounds() — один раз за запуск');
+  delete globalThis.Capacitor;
+});
+
+await тест('настройки: звук по умолчанию — «обычный», мусор и старые ключи → «обычный»', () => {
+  assert.equal(р.ПО_УМОЛЧАНИЮ.звук, 'обычный');
+  assert.deepEqual(р.ЗВУКИ, ['азан', 'такбир', 'обычный']);
+  assert.equal(р.разобратьНастройки({ версия: 1, включено: true }).звук, 'обычный');
+  for (const мусор of ['громко', 'телефон', 'тихо', 3]) assert.equal(р.разобратьНастройки({ версия: 1, звук: мусор }).звук, 'обычный');
+  for (const з of р.ЗВУКИ) assert.equal(р.разобратьНастройки({ версия: 1, звук: з }).звук, з);
+});
+
+await тест('экран уведомлений: выбор звука и строка о виджете — только в iPhone-приложении, одна строка', () => {
+  const строки = fs.readFileSync(path.join(корень, 'src', 'notify', 'IosRows.tsx'), 'utf8');
+  const экран = fs.readFileSync(path.join(корень, 'src', 'screens', 'NotificationsScreen.tsx'), 'utf8');
+  assert.match(экран, /<ЗвукУведомленийIOS \/>/);
+  assert.match(экран, /<ПодсказкаВиджета \/>/);
+  assert.match(строки, /if \(!естьМодуль\('AiUstaz'\)\) return null;/, 'подсказка — только в сборке с виджетом');
+  assert.match(строки, /виджет: 'Время намаза на экране блокировки: удерживайте экран блокировки → Настроить → добавьте виджет AI Ustaz\.'/);
+  assert.match(строки, /if \(!можно \|\| \(!файлы\.azan && !файлы\.takbir\)\) return null;/, 'нет записей в сборке — строки выбора нет');
+  assert.doesNotMatch(строки, /Мягкий сигнал|тихо:/, '«Мягкий сигнал» и «Без звука» не нужны (владелец 30.11.2026)');
+});
+
+console.log(`OK: виджет «Время намаза» и звук уведомлений iPhone-приложения — ${проверок} проверок`);

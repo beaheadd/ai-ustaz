@@ -20,12 +20,14 @@
  *     без моста — navigator.share браузера, если есть; иначе 'нет'.
  *   подготовитьОболочку() — один раз при запуске: класс aiustaz-ios на <html> (отступы под вырез и строку состояния —
  *     public/index.html), если страница внутри приложения (мост или метка userAgent).
- * Модули оболочки (ios-app/package.json): LocalNotifications (notify/local.ts), Haptics, Share.
+ * Модули оболочки (ios-app/package.json): LocalNotifications (notify/local.ts), Haptics, Share; свой AiUstaz
+ *   (ios-app/ios/App/App/AiUstazPlugin.swift, с 1.0.2): writeWidget — виджет «Время намаза» (notify/widget.ts), sounds —
+ *   звуки уведомлений (notify/local.ts).
  * Ничего не отправляет в сеть и не хранит.
  */
 import { МЕТКА_UA_IOS } from '../install/platform.ts';
 
-export type МодульОболочки = 'LocalNotifications' | 'Haptics' | 'Share';
+export type МодульОболочки = 'LocalNotifications' | 'Haptics' | 'Share' | 'AiUstaz';
 
 type ПодпискаМоста = { remove?: () => Promise<void> | void };
 type Мост = {

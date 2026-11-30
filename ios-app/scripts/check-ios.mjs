@@ -13,6 +13,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -99,7 +100,7 @@ for (const я of ЯЗЫКИ) {
 const проект = xcode.project(path.join(ЗДЕСЬ, 'ios/App/App.xcodeproj/project.pbxproj'));
 проект.parseSync();
 const объекты = проект.hash.project.objects;
-const настройки = Object.values(объекты.XCBuildConfiguration).filter((н) => н?.buildSettings?.PRODUCT_BUNDLE_IDENTIFIER);
+const настройки = Object.values(объекты.XCBuildConfiguration).filter((н) => н?.buildSettings?.PRODUCT_BUNDLE_IDENTIFIER === 'pro.aiustaz.app');
 проверить(настройки.length === 2, 'у цели App две конфигурации (Debug, Release)');
 for (const н of настройки) {
   const б = н.buildSettings;
@@ -109,6 +110,7 @@ for (const н of настройки) {
   проверить(!б.DEVELOPMENT_TEAM, `${н.name}: Team ID не в git — его даёт сборка из секрета APPLE_TEAM_ID`);
   проверить(String(б.SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD) === 'NO', `${н.name}: без «Designed for iPhone» на Mac`);
   проверить(Number(б.IPHONEOS_DEPLOYMENT_TARGET) >= 15, `${н.name}: iOS 15+ (getUserMedia, MediaRecorder, App-Bound Domains)`);
+  проверить(б.CODE_SIGN_ENTITLEMENTS === 'App/App.entitlements', `${н.name}: права приложения — App/App.entitlements (App Groups для виджета)`);
 }
 const регионы = объекты.PBXProject[проект.hash.project.rootObject].knownRegions;
 проверить(ЯЗЫКИ.every((я) => регионы.includes(я)), 'knownRegions — 8 языков (язык iPhone → navigator.language в WKWebView)');
@@ -124,6 +126,101 @@ const ресурсы = JSON.stringify(Object.values(объекты.PBXResourcesB
 const схема = читать('ios/App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme');
 const цель = Object.entries(объекты.PBXNativeTarget).find(([, ц]) => ц?.name === 'App')?.[0];
 проверить(!!цель && схема.includes(`BlueprintIdentifier = "${цель}"`) && /<ArchiveAction\s+buildConfiguration = "Release"/.test(схема), 'общая схема App: цель App, архив — Release');
+
+// ── Виджет «Время намаза» (владелец 30.11.2026: «на экране блокировки, как Sajda»), свой модуль AiUstaz, звуки ──────────
+const ГРУППА = 'group.pro.aiustaz.app';
+for (const п of ['ios/App/App/App.entitlements', 'ios/App/PrayerWidget/PrayerWidget.entitlements']) {
+  const права = есть(п) ? plist.parse(читать(п)) : {};
+  проверить(JSON.stringify(права) === JSON.stringify({ 'com.apple.security.application-groups': [ГРУППА] }), `${п}: только App Groups = ${ГРУППА}`);
+}
+const виджетЦель = Object.entries(объекты.PBXNativeTarget).find(([, ц]) => ц?.name === 'PrayerWidget');
+проверить(!!виджетЦель && виджетЦель[1].productType === '"com.apple.product-type.app-extension"', 'цель PrayerWidget — расширение (app-extension)');
+const настройкиВиджета = Object.values(объекты.XCBuildConfiguration).filter((н) => н?.buildSettings?.PRODUCT_BUNDLE_IDENTIFIER === 'pro.aiustaz.app.widget');
+проверить(настройкиВиджета.length === 2, 'у цели PrayerWidget две конфигурации (Debug, Release), Bundle ID pro.aiustaz.app.widget');
+for (const н of настройкиВиджета) {
+  const б = н.buildSettings;
+  проверить(б.CODE_SIGN_ENTITLEMENTS === 'PrayerWidget/PrayerWidget.entitlements' && б.CODE_SIGN_STYLE === 'Automatic' && !б.DEVELOPMENT_TEAM, `виджет ${н.name}: права, автоматическая подпись, Team ID не в git`);
+  проверить(б.INFOPLIST_FILE === 'PrayerWidget/Info.plist' && String(б.SKIP_INSTALL) === 'YES' && String(б.APPLICATION_EXTENSION_API_ONLY) === 'YES', `виджет ${н.name}: Info.plist, SKIP_INSTALL, только API расширений`);
+  проверить(Number(б.IPHONEOS_DEPLOYMENT_TARGET) >= 16, `виджет ${н.name}: iOS 16+ (виджеты экрана блокировки)`);
+  проверить(String(б.TARGETED_DEVICE_FAMILY).replace(/"/g, '') === '1,2', `виджет ${н.name}: iPhone и iPad`);
+  проверить(б.MARKETING_VERSION === настройки[0]?.buildSettings?.MARKETING_VERSION, `виджет ${н.name}: та же MARKETING_VERSION, что у приложения`);
+}
+const цельПриложения = Object.values(объекты.PBXNativeTarget).find((ц) => ц?.name === 'App');
+const встраивание = Object.values(объекты.PBXCopyFilesBuildPhase ?? {}).find((ф) => ф?.name === '"Embed Foundation Extensions"');
+проверить(!!встраивание && String(встраивание.dstSubfolderSpec) === '13' && JSON.stringify(встраивание.files).includes('PrayerWidget.appex'), 'App: виджет встраивается в PlugIns (Embed Foundation Extensions)');
+проверить(!!цельПриложения && цельПриложения.dependencies.length === 1 && JSON.stringify(цельПриложения.buildPhases).includes('Embed Foundation Extensions'), 'App зависит от PrayerWidget и встраивает его');
+const исходники = JSON.stringify(Object.values(объекты.PBXSourcesBuildPhase));
+for (const ф of ['PrayerWidget.swift', 'PrayerWidgetData.swift', 'AiUstazPlugin.swift']) проверить(исходники.includes(`${ф} in Sources`), `${ф} — в исходниках сборки`);
+const скрипты = Object.values(объекты.PBXShellScriptBuildPhase ?? {}).filter((ф) => typeof ф === 'object');
+const звукиСборки = скрипты.find((ф) => ф.name === '"Copy notification sounds"');
+проверить(
+  !!звукиСборки && JSON.stringify(цельПриложения?.buildPhases ?? []).includes('Copy notification sounds') && /content\/sounds/.test(звукиСборки.shellScript) && /namaz-azan/.test(звукиСборки.shellScript) && /namaz-takbir/.test(звукиСборки.shellScript),
+  'App: фаза «Copy notification sounds» — азан и такбир из content/sounds/ в пакет (нет файла — ничего)',
+);
+проверить(настройки.every((н) => String(н.buildSettings.ENABLE_USER_SCRIPT_SANDBOXING) === 'NO'), 'App: фаза звуков читает content/sounds/ — без песочницы скриптов');
+const инфоВиджета = plist.parse(читать('ios/App/PrayerWidget/Info.plist'));
+проверить(инфоВиджета.NSExtension?.NSExtensionPointIdentifier === 'com.apple.widgetkit-extension', 'виджет: NSExtensionPointIdentifier = com.apple.widgetkit-extension');
+проверить(инфоВиджета.CFBundleShortVersionString === '$(MARKETING_VERSION)' && инфоВиджета.CFBundleVersion === '$(CURRENT_PROJECT_VERSION)', 'виджет: версия и сборка — как у приложения');
+const приватностьВиджета = plist.parse(читать('ios/App/PrayerWidget/PrivacyInfo.xcprivacy'));
+проверить(приватностьВиджета.NSPrivacyTracking === false && (приватностьВиджета.NSPrivacyCollectedDataTypes ?? []).length === 0, 'виджет: PrivacyInfo без отслеживания и сбора данных');
+проверить((инфо.CFBundleURLTypes ?? []).some((т) => (т.CFBundleURLSchemes ?? []).includes('aiustaz')), 'Info.plist: схема aiustaz:// (нажатие на виджет)');
+const swiftВиджета = читать('ios/App/PrayerWidget/PrayerWidget.swift') + читать('ios/App/PrayerWidget/PrayerWidgetData.swift');
+const swiftМодуля = читать('ios/App/App/AiUstazPlugin.swift');
+проверить(swiftВиджета.includes(`"${ГРУППА}"`) && swiftМодуля.includes(`"${ГРУППА}"`), `виджет и модуль AiUstaz — одна группа ${ГРУППА}`);
+проверить(swiftВиджета.includes('"prayer-widget.v1.json"') && swiftМодуля.includes('"prayer-widget.v1.json"'), 'виджет и модуль — один файл prayer-widget.v1.json');
+проверить(!/URLSession|URLRequest|CLLocation|ASIdentifierManager|AppTrackingTransparency/.test(swiftВиджета + swiftМодуля), 'виджет и модуль AiUstaz: без сети, геолокации и трекинга');
+for (const сем of ['accessoryInline', 'accessoryCircular', 'accessoryRectangular', 'systemSmall', 'systemMedium']) проверить(swiftВиджета.includes('.' + сем), `виджет: семейство ${сем}`);
+проверить(swiftВиджета.includes('containerBackground(for: .widget)') && swiftВиджета.includes('widgetURL(URL(string: "aiustaz://home"))'), 'виджет: containerBackground (iOS 17) и нажатие → aiustaz://home');
+проверить(/registerPluginInstance\(AiUstazPlugin\(\)\)/.test(читать('ios/App/App/ViewController.swift')), 'ViewController регистрирует модуль AiUstaz');
+проверить(/jsName = "AiUstaz"/.test(swiftМодуля) && /"writeWidget"/.test(swiftМодуля) && /"sounds"/.test(swiftМодуля), 'модуль AiUstaz: writeWidget и sounds');
+проверить(/"namaz-azan"/.test(swiftМодуля) && /"namaz-takbir"/.test(swiftМодуля), 'модуль AiUstaz: ищет namaz-azan и namaz-takbir (имена фазы сборки)');
+// Звуки уведомлений (владелец 30.11.2026: «Азан», «Такбир», «Обычный звук»): записи живого муэдзина — content/sounds/,
+// каждая в sources.json (sha256, автор, лицензия без NC/ND, ссылка); для iOS — PCM WAV/CAF не длиннее 30 с.
+function длинаPCM(байты) {
+  if (байты.toString('ascii', 0, 4) === 'RIFF' && байты.toString('ascii', 8, 12) === 'WAVE') {
+    let о = 12;
+    let fmt = null;
+    while (о + 8 <= байты.length) {
+      const id = байты.toString('ascii', о, о + 4);
+      const размер = байты.readUInt32LE(о + 4);
+      if (id === 'fmt ') fmt = { формат: байты.readUInt16LE(о + 8), байтВСек: байты.readUInt32LE(о + 16) };
+      if (id === 'data' && fmt) return fmt.формат === 1 ? размер / fmt.байтВСек : null;
+      о += 8 + размер + (размер % 2);
+    }
+    return null;
+  }
+  if (байты.toString('ascii', 0, 4) === 'caff') {
+    let о = 8;
+    let desc = null;
+    while (о + 12 <= байты.length) {
+      const id = байты.toString('ascii', о, о + 4);
+      const размер = Number(байты.readBigInt64BE(о + 4));
+      if (id === 'desc') desc = { частота: байты.readDoubleBE(о + 12), формат: байты.toString('ascii', о + 20, о + 24), байтНаПакет: байты.readUInt32BE(о + 28) };
+      if (id === 'data' && desc) return desc.формат === 'lpcm' && desc.байтНаПакет ? (размер === -1 ? байты.length - о - 16 : размер - 4) / desc.байтНаПакет / desc.частота : null;
+      if (размер < 0) break;
+      о += 12 + размер;
+    }
+  }
+  return null;
+}
+const ЗВУКИ_ПАПКА = path.join(КОРЕНЬ, 'content', 'sounds');
+const звуки = JSON.parse(fs.readFileSync(path.join(ЗВУКИ_ПАПКА, 'sources.json'), 'utf8'));
+проверить(Array.isArray(звуки.файлы), 'content/sounds/sources.json: список «файлы»');
+for (const з of звуки.файлы ?? []) {
+  const п = path.join(ЗВУКИ_ПАПКА, String(з.файл ?? ''));
+  проверить(/^azan-[a-z0-9-]+\.(caf|wav|ogg|mp3|flac|oga|opus)$/.test(з.файл ?? '') && fs.existsSync(п), `content/sounds/${з.файл}: есть`);
+  if (!fs.existsSync(п)) continue;
+  const байты = fs.readFileSync(п);
+  проверить(createHash('sha256').update(байты).digest('hex') === з.sha256, `content/sounds/${з.файл}: sha256 = sources.json`);
+  проверить(!!з.автор && /^https:\/\//.test(з.ссылка ?? '') && /^(CC0|CC BY(-SA)? [0-9.]+|Public domain)/i.test(з.лицензия ?? '') && !/NC|ND/.test(з.лицензия ?? ''), `content/sounds/${з.файл}: автор, ссылка, открытая лицензия без NC/ND`);
+  if (/^azan-(full|takbir)\.(caf|wav)$/.test(з.файл)) {
+    const длина = длинаPCM(байты);
+    const предел = з.файл.startsWith('azan-takbir') ? 6 : 30;
+    проверить(длина !== null && длина > 1 && длина <= предел, `content/sounds/${з.файл}: PCM, ${длина?.toFixed(1)} с ≤ ${предел} с (предел звука уведомления iOS — 30 с)`);
+  }
+}
+for (const ф of fs.readdirSync(ЗВУКИ_ПАПКА).filter((ф) => ф !== 'sources.json'))
+  проверить((звуки.файлы ?? []).some((з) => з.файл === ф), `content/sounds/${ф}: записан в sources.json (источник, лицензия)`);
 
 // ── Манифест приватности, значок ───────────────────────────────────────────────────────────────────────────────────
 const приватность = plist.parse(читать('ios/App/App/PrivacyInfo.xcprivacy'));

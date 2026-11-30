@@ -1,0 +1,18 @@
+{
+  "_о": "Звуки уведомлений о намазе — общее место для iPhone-приложения (ios-app: фаза сборки «Copy notification sounds» кладёт azan-full.* и azan-takbir.* в пакет как namaz-azan.* и namaz-takbir.*) и Android (TWA, res/raw — ogg). Владелец 30.11.2026: варианты «Азан» (≤ 30 с — предел iOS для звука уведомления), «Такбир» (начало азана той же записи, «Аллаху акбар», 3–5 с), «Обычный звук» (системный). Настройка — app/src/notify/schedule.ts «звук»: 'азан' | 'такбир' | 'обычный'. Пока «файлы» пусты, варианты «Азан» и «Такбир» скрыты (AiUstazPlugin.sounds() их не находит). Запись в «файлы»: { \"файл\": \"azan-full.caf\", \"sha256\": \"…\", \"из\": \"azan-source.ogg\", \"автор\": \"…\", \"лицензия\": \"CC BY-SA 4.0\", \"ссылка\": \"https://commons.wikimedia.org/wiki/File:…\", \"секунд\": 29.5 } — для исходника и каждой нарезки. Проверяет ios-app/scripts/check-ios.mjs (sha256, лицензия без NC/ND, длина).",
+  "требования": [
+    "только живой муэдзин; синтез и клонирование голоса — нельзя (CLAUDE.md, правило 3); без музыки и эффектов",
+    "открытая лицензия, разрешающая распространение в приложении и изменение (нарезку): CC0, CC BY, CC BY-SA, общественное достояние; без NC и ND",
+    "страница файла и автор проверены вручную; атрибуция — licenses/README.md, licenses/sounds/ и экран «Лицензии» (app/src/legal/)",
+    "религиозный контент: перед выпуском запись слушает устаз (CLAUDE.md, правило 11); до этого вариант не включать",
+    "azan-full — с начала азана, ≤ 29,5 с с затуханием в конце; azan-takbir — первый такбир той же записи, 3–5 с",
+    "iOS: PCM 16 бит моно 44,1 кГц в .caf (или .wav); Android: .ogg (Vorbis)"
+  ],
+  "нарезка": [
+    "ffmpeg -i azan-source.<ext> -t 29.5 -af \"afade=t=out:st=28:d=1.5\" -ac 1 -ar 44100 -c:a pcm_s16le azan-full.caf",
+    "ffmpeg -i azan-source.<ext> -ss <начало> -t <3–5> -af \"afade=t=out:st=<длина−0.4>:d=0.4\" -ac 1 -ar 44100 -c:a pcm_s16le azan-takbir.caf",
+    "ffmpeg -i azan-full.caf -c:a libvorbis -q:a 5 azan-full.ogg && ffmpeg -i azan-takbir.caf -c:a libvorbis -q:a 5 azan-takbir.ogg"
+  ],
+  "где_искать": "Wikimedia Commons, категория Adhan (commons.wikimedia.org/wiki/Category:Adhan) — у каждого файла проверить «Licensing» и автора; из облачной сессии 30.11.2026 Wikimedia недоступна (сеть), записи не скачаны и не проверены.",
+  "файлы": []
+}

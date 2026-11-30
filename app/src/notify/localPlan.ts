@@ -23,11 +23,18 @@
  *   категорииIOS(язык) → кнопки под уведомлением: «Время намаза», «Кибла» (registerActionTypes);
  *   адресДействия, ПРЕДЕЛ_IOS — из notify/local.ts (они нужны и без этого модуля);
  *   параметрыМоста(у) → объект для LocalNotifications.schedule (schedule.at — Date: WKWebView передаёт его как NSDate).
+ *   файлыЗвуковIOS() → Promise<ФайлыЗвуков> — что есть в сборке (AiUstaz.sounds(), один раз за запуск страницы);
+ *   звукIOS(звук, файлы) → имя файла звука — владелец 30.11.2026: «Азан», «Такбир», «Обычный звук». файлы — записи в
+ *     сборке приложения (модуль AiUstaz sounds(), ios-app/ios/App/App/AiUstazPlugin.swift; живой муэдзин, открытая
+ *     лицензия — content/sounds/sources.json): 'азан' → namaz-azan.* (≤ 30 с), 'такбир' → namaz-takbir.*, 'обычный' и
+ *     нет записи (старая сборка, запись ещё не добавлена) → обычный звук iOS (ЗВУК). Напоминание «через N мин» — всегда
+ *     обычным звуком: азан и такбир — только в само время намаза.
  */
 import type { Язык } from '../i18n/languages';
 import type { КлючВремени } from '../prayer/times';
+import { естьМодуль, вызвать } from '../native/iosShell.ts';
 import { ПРЕДЕЛ_IOS, адресДействия, type АдресУведомления } from './local.ts';
-import type { ПунктРасписания } from './schedule';
+import type { ЗвукУведомления, ПунктРасписания } from './schedule';
 
 export { ПРЕДЕЛ_IOS, адресДействия };
 export const ID_ПРОВЕРКИ = 9001;
@@ -139,6 +146,28 @@ export const ТЕКСТЫ_УВЕДОМЛЕНИЙ: Record<Язык, Тексты>
 };
 
 export type ВидУведомления = 'prayer' | 'soon' | 'refresh' | 'test';
+/** Файлы звуков в сборке приложения (модуль AiUstaz sounds()); пусто — файла нет. */
+export type ФайлыЗвуков = { azan?: string; takbir?: string };
+
+let файлы: Promise<ФайлыЗвуков> | null = null;
+
+/** Файлы звуков этой сборки (модуль AiUstaz sounds()) — один раз за запуск страницы; старая сборка — {}. */
+export function файлыЗвуковIOS(): Promise<ФайлыЗвуков> {
+  if (!естьМодуль('AiUstaz')) return Promise.resolve({});
+  файлы ??= вызвать<{ azan?: unknown; takbir?: unknown }>('AiUstaz', 'sounds')
+    .then((о) => ({
+      ...(typeof о?.azan === 'string' && о.azan ? { azan: о.azan } : {}),
+      ...(typeof о?.takbir === 'string' && о.takbir ? { takbir: о.takbir } : {}),
+    }))
+    .catch(() => ({}));
+  return файлы;
+}
+
+export function звукIOS(звук: ЗвукУведомления | undefined, файлы: ФайлыЗвуков = {}): string {
+  if (звук === 'азан' && файлы.azan) return файлы.azan;
+  if (звук === 'такбир' && файлы.takbir) return файлы.takbir;
+  return ЗВУК;
+}
 
 export type УведомлениеIOS = {
   id: number;
@@ -176,10 +205,12 @@ export function текстПункта(пункт: ПунктРасписани�
   return { title: `${название} · ${пункт.time}`, body: город, kind: 'prayer', url: '#/prayer' };
 }
 
-export function планIOS({ пункты, язык, город }: { пункты: readonly ПунктРасписания[]; язык: string; город: string }): УведомлениеIOS[] {
+export function планIOS({ пункты, язык, город, звук, файлы }: { пункты: readonly ПунктРасписания[]; язык: string; город: string; звук?: ЗвукУведомления; файлы?: ФайлыЗвуков }): УведомлениеIOS[] {
   const я = языкИли(язык);
   const по = [...пункты].sort((а, б) => а.at - б.at || б.before - а.before).slice(0, ПРЕДЕЛ_IOS - 1);
-  const план: УведомлениеIOS[] = по.map((п, i) => ({ id: i + 1, at: п.at, ...текстПункта(п, я, город), sound: ЗВУК, actionTypeId: КАТЕГОРИЯ }));
+  const файлЗвука = звукIOS(звук, файлы);
+  // Азан и такбир — только в само время намаза; напоминание «через 10 мин» — обычным звуком.
+  const план: УведомлениеIOS[] = по.map((п, i) => ({ id: i + 1, at: п.at, ...текстПункта(п, я, город), sound: п.before ? ЗВУК : файлЗвука, actionTypeId: КАТЕГОРИЯ }));
   if (по.length) {
     const конец = по[по.length - 1].at;
     // Через минуту после первого пункта последних суток плана: днём, рядом с обычным уведомлением, а не ночью.
@@ -196,12 +227,13 @@ export function ближайшийНамаз(пункты: readonly ПунктР
 }
 
 /** «Уведомления включены · AI Ustaz» — «Следующий намаз: Аср · 14:39 · Алматы» (как server/push.py уведомление_проверка). */
-export function проверочноеIOS(язык: string, город: string, сейчас: number, пункты: readonly ПунктРасписания[] = []): УведомлениеIOS {
+export function проверочноеIOS(язык: string, город: string, сейчас: number, пункты: readonly ПунктРасписания[] = [], звук?: ЗвукУведомления, файлы?: ФайлыЗвуков): УведомлениеIOS {
   const я = языкИли(язык);
   const т = ТЕКСТЫ_УВЕДОМЛЕНИЙ[я];
   const п = ближайшийНамаз(пункты, сейчас + 5000);
   const body = п ? подставить(т.проверка, { намаз: названиеНамаза(п, я), время: п.time, город }) : город;
-  return { id: ID_ПРОВЕРКИ, at: сейчас + 5000, title: т.проверка_заголовок, body, kind: 'test', url: '#/notifications', sound: ЗВУК, actionTypeId: КАТЕГОРИЯ };
+  // Проверочное — выбранным звуком: человек сразу слышит свой выбор.
+  return { id: ID_ПРОВЕРКИ, at: сейчас + 5000, title: т.проверка_заголовок, body, kind: 'test', url: '#/notifications', sound: звукIOS(звук, файлы), actionTypeId: КАТЕГОРИЯ };
 }
 
 export function категорииIOS(язык: string): { types: { id: string; actions: { id: string; title: string; foreground: boolean }[] }[] } {
