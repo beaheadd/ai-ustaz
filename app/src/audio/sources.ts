@@ -51,6 +51,8 @@ export type ИсточникЧтения = {
   атрибуция: { ru: string; kk: string; uz: string; en: string };
   /** Своё зеркало издания CDN (audio/mirror.ts подставляет, когда издание опубликовано на сервере); в данных нет. */
   зеркало?: string | null;
+  /** Свой кэш CDN '/aiustaz-audio/cdn' (audio/mirror.ts сПрокси, только плеер Корана; 30.11.2026); в данных нет. */
+  прокси?: string | null;
 };
 
 /** Почему чтение кари не играет. Тексты — audio/texts.ts (ru; kk, uz и en — черновик). */

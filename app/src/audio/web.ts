@@ -10,7 +10,9 @@
  *   предзагрузить, освободить, вСети); есть ли веб-звук — естьЗвукВеба().
  * Правила: fetch — только на свой адрес (CSP connect-src 'self'), без cookie и referrer; <audio> — свой адрес или CDN
  * AlQuran Cloud (CSP media-src … https://cdn.islamic.network, владелец 27.11.2026; referrer страницы — no-referrer;
- * crossOrigin не ставим — CORS не нужен), чужой адрес не предзагружаем — его кэширует сам браузер по заголовкам CDN;
+ * crossOrigin не ставим — CORS не нужен), чужой адрес не предзагружаем — его кэширует сам браузер по заголовкам CDN.
+ * На своём домене чтецы CDN идут через свой кэш /aiustaz-audio/cdn/… (владелец 30.11.2026: переход между аятами ≤ 1 с) —
+ * это свой адрес, его предзагрузка работает; прямой адрес CDN остаётся только запасным путём (audio/core.ts);
  * в хранилище — только номер суры и аята и повтор (никаких записей голоса); всё в try/catch.
  */
 import type { ЗависимостиПлеера, ИсточникЗвука, СессияМедиа, ХранилищеПлеера, ЭлементЗвука } from './core';
@@ -59,7 +61,8 @@ const хранилище: ХранилищеПлеера = {
 export async function предзагрузитьФайл(адрес: string): Promise<string | null> {
   const о = г();
   if (typeof о.fetch !== 'function' || typeof о.URL?.createObjectURL !== 'function') return null;
-  // Чужой адрес (CDN AlQuran Cloud): fetch закрыт CSP connect-src 'self' — без предзагрузки, играет прямой адрес.
+  // Чужой адрес (прямой CDN AlQuran Cloud — запасной путь или не свой домен): fetch закрыт CSP connect-src 'self' — без
+  // предзагрузки, играет прямой адрес. Свой кэш CDN (/aiustaz-audio/cdn/…) — свой адрес, качается как зеркало.
   if (/^https?:/i.test(адрес)) return null;
   try {
     const ответ = await о.fetch(адрес, { credentials: 'omit', referrerPolicy: 'no-referrer' });

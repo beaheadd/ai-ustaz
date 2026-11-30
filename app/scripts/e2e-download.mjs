@@ -13,11 +13,11 @@
  *   1. первый заход на «Коран» (без worker'а): лист «Выберите чтеца» — семь чтецов, у каждого ▶; ▶ Айюба → 1:1 с CDN
  *      (…/ar.muhammadayyoub/1.mp3), ▶ Хусари → 1:1 со своего зеркала (/aiustaz-audio/128/ar.husary/1.mp3), Айюб
  *      замолкает; повторное ▶ — пауза; выбор Айюба → «Выбрать» → на устройстве ayyub, лист больше не появляется; сура
- *      играет Айюбом; снимки audio-reciter-ru;
+ *      играет Айюбом через свой кэш CDN /aiustaz-audio/cdn/… (30.11.2026); снимки audio-reciter-ru;
  *   2. kk — лист по-казахски (черновик), «Пропустить» — чтец по умолчанию; снимок audio-reciter-kk;
  *   3. с worker'ом: Хусари; сура 112 → меню ⚙ → «Скачать суру» → «Сура скачана» (5 файлов: бисмилла 1:1 и 112:1–4, только
  *      свой домен); аят 113:1 → «Скачать аят» → «Аят скачан» (+ 6226.mp3); у чтеца без зеркала (Айюб) кнопок нет;
- *   4. без сети (context.setOffline): сура 112 открывается, «Слушать» — звучит из кэша worker'а (подсветка 112:1 → 112:2);
+ *   4. без сети (context.setOffline; перед этим Хусари — с перезагрузкой страницы): сура 112 открывается, «Слушать» — звучит из кэша worker'а (подсветка 112:1 → 112:2);
  *   5. «Ещё» → «Скачанное чтение: Хусари — 6 аятов» → «Удалить» → пусто; снимки audio-dl-*;
  *   6. ни ошибок в консоли (кроме сетевых без сети), ни нарушений CSP, ни чужих запросов (кроме media CDN).
  * Запуск: node scripts/e2e-download.mjs (после npm run export:web). Снимки — DOWNLOAD_SHOTS=папка (360×780).
@@ -41,6 +41,8 @@ const ПРОГРЕСС = (язык) => ({
 });
 const СПИСОК = JSON.stringify({ version: 1, editions: [{ edition: 'ar.husary', bitrate: 128, count: 6236, bytes: 1, published: '2026-11-27T00:00:00Z' }] });
 const ФАЙЛ = /^\/aiustaz-audio\/128\/ar\.husary\/(\d+)\.mp3$/;
+// Свой кэш CDN (nginx aiustaz.pro, 30.11.2026): чтецы без зеркала играют через /aiustaz-audio/cdn/quran/audio/… — тоже тоны.
+const ФАЙЛ_КЭША = /^\/aiustaz-audio\/cdn\/quran\/audio\/\d+\/ar\.[a-z0-9-]+\/(\d+)\.mp3$/;
 
 /** Что сервер зеркала отдал (путь) — запросы <audio> и service worker'а видны здесь надёжнее, чем в событиях страницы. */
 const отдано = [];
@@ -49,7 +51,7 @@ const отдано = [];
 function зеркало(путь) {
   отдано.push(путь);
   if (путь === '/aiustaz-audio/editions.json') return { тип: 'application/json', тело: Buffer.from(СПИСОК) };
-  const м = ФАЙЛ.exec(путь);
+  const м = ФАЙЛ.exec(путь) ?? ФАЙЛ_КЭША.exec(путь);
   if (!м || Number(м[1]) < 1 || Number(м[1]) > 6236) return null;
   return { тип: 'audio/wav', тело: тон(0.6, 300 + (Number(м[1]) % 40) * 20) };
 }
@@ -97,15 +99,19 @@ export async function загрузкаСквозной(браузер, { пап�
     const чужие = [];
     const ошибки = [];
     let офлайн = false;
+    // Запросы, начатые без сети (например, пословная разметка чтеца), браузер может отчитать в консоли уже после
+    // возврата сети — их адреса помним и такие строки консоли не считаем ошибкой.
+    const безСетиНачаты = new Set();
     стр.on('request', (з) => {
       const u = з.url();
+      if (офлайн) безСетиНачаты.add(u);
       if (u.startsWith(база + '/aiustaz-audio/')) свои.push(u.slice(база.length));
       else if (!u.startsWith(база + '/') && !u.startsWith('data:') && !u.startsWith('blob:') && !u.startsWith('https://cdn.islamic.network/quran/audio/')) чужие.push(u);
     });
     стр.on('console', (с) => {
       if (с.type() !== 'error') return;
       const т = с.text();
-      if (офлайн && /Failed to load resource|ERR_INTERNET_DISCONNECTED|net::/.test(т)) return;
+      if ((офлайн || безСетиНачаты.has(с.location()?.url)) && /Failed to load resource|ERR_INTERNET_DISCONNECTED|net::/.test(т)) return;
       ошибки.push(т);
     });
     стр.on('pageerror', (е) => ошибки.push(String(е)));
@@ -182,10 +188,10 @@ export async function загрузкаСквозной(браузер, { пап�
       проверить(!(await р.есть('чтец-первый')), 'повторный заход — листа нет');
       await р.стр.goto(адрес('#/quran/sura?n=112'));
       await р.э('сура-слушать').waitFor({ timeout: 15000 });
-      const до = р.cdn.length;
+      const до = отдано.length;
       await р.э('сура-слушать').click();
       await р.стр.waitForTimeout(800);
-      проверить(р.cdn.slice(до).some((u) => /\/ar\.muhammadayyoub\//.test(u)), 'сура играет выбранным чтецом (Айюб)');
+      проверить(отдано.slice(до).some((u) => /^\/aiustaz-audio\/cdn\/quran\/audio\/128\/ar\.muhammadayyoub\//.test(u)), 'сура играет выбранным чтецом (Айюб) — через свой кэш CDN /aiustaz-audio/cdn/…');
       await р.итог('выбор чтеца');
       await р.к.close();
     }
@@ -255,6 +261,10 @@ export async function загрузкаСквозной(браузер, { пап�
     проверить(!(await р.есть('действия-скачать')) && !(await р.есть('действия-скачано')), 'Айюб (нет зеркала): кнопки «Скачать аят» нет');
     await р.стр.keyboard.press('Escape');
     await р.стр.evaluate(() => localStorage.setItem('aiustaz:quran-reciter.v1', 'husary'));
+    // Выбор чтеца в памяти страницы — до перезагрузки (без неё звучал бы Айюб: раньше его тоны отдавала подмена CDN
+    // и без сети, теперь он идёт через свой кэш /aiustaz-audio/cdn/… — без сети его нет, как и должно быть).
+    await р.стр.reload();
+    await р.э('коран-аят-113-2-текст').waitFor({ timeout: 15000 });
 
     console.log('4. Без сети: скачанная сура звучит');
     await р.сеть(false);

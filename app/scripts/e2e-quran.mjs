@@ -26,6 +26,9 @@
  *      аль-Хусари — 2:255 → …/128/ar.husary/262.mp3; меню вида «Чтец: …» — семь чтецов, атрибуция; выбор Айюба
  *      останавливает чтение и помнится (aiustaz:quran-reciter.v1) — …/ar.muhammadayyoub/262.mp3; мини-плеер «Чтение: …»;
  *      «Ещё» → тот же список; сура 112 — бисмилла = 1.mp3; kk; снимки — AUDIO_SHOTS=папка (audio-*.png);
+ *   5в. переход между аятами (владелец 30.11.2026: «Секунда хватит»): флаг зеркала, изданий нет — аль-Хусари идёт через свой
+ *      кэш /aiustaz-audio/cdn/… (ответ через 700 мс), следующий аят качается fetch'ем заранее, паузы между аятами < 1 с, со
+ *      второго перехода — из blob ≤ 0,3 с; кэш отвечает 502 — тот же аят прямо с CDN, чтение идёт дальше;
  *   6. плеер с ТЕСТОВЫМ источником (тоны, которые генерирует этот тест; не Коран): разрешение подменено в чанке
  *      (page.route), файлы — page.route. «Слушать суру» → мини-плеер, подсветка аята 1 → 2 (aria-current), Media
  *      Session без арабского, пауза/продолжить, вперёд, ×3, «Повторять аят ×3» из действий, «Сравнить с кари»;
@@ -930,6 +933,84 @@ export async function коранСквозной(браузер, база, { п�
     await п.снимок('audio-menu-reciters-kk-dark');
     await п.безПроблем('чтецы kk: без ошибок');
     await контекст.close();
+  }
+
+  // ── 5в. Переход между аятами через свой кэш CDN (владелец 30.11.2026: «Нужно уменьшить время перехода с одного аята на
+  // другой. Он долго задерживается. Секунда хватит. И дальше пусть продолжает») ──
+  console.log('\n══ Переход между аятами: чтец CDN через свой кэш /aiustaz-audio/cdn/…, предзагрузка, запасной путь при 502 ══');
+  {
+    const ПУТЬ_КЭША = /\/aiustaz-audio\/cdn\/quran\/audio\/(\d+)\/(ar\.[a-z0-9-]+)\/(\d+)\.mp3$/;
+    /** Своё зеркало без изданий (флаг aiustaz:audio-mirror-test, как aiustaz.pro) + кэш CDN: ответ через мс, или 502. */
+    const страницаСКэшем = async ({ задержка = 0, сбой = false } = {}) => {
+      const р = await новаяСтраница(браузер, база);
+      const кэш = [];
+      await р.стр.addInitScript(() => {
+        try {
+          localStorage.setItem('aiustaz:audio-mirror-test', '1');
+        } catch {}
+        // События настоящего <audio> плеера: пауза между аятами = playing(N+1) − ended(N).
+        window.__звук = [];
+        const ориг = HTMLMediaElement.prototype.play;
+        const помечены = new WeakSet();
+        HTMLMediaElement.prototype.play = function (...а) {
+          if (!помечены.has(this)) {
+            помечены.add(this);
+            for (const т of ['ended', 'playing', 'error']) this.addEventListener(т, () => window.__звук.push({ т, t: performance.now(), src: String(this.currentSrc || this.src) }));
+          }
+          return ориг.apply(this, а);
+        };
+      });
+      await р.контекст.route(/\/aiustaz-audio\/editions\.json$/, (м) => м.fulfill({ status: 200, contentType: 'application/json', body: '{"version":1,"editions":[]}' }));
+      await р.контекст.route(ПУТЬ_КЭША, async (м) => {
+        const [, , , н] = ПУТЬ_КЭША.exec(м.request().url());
+        кэш.push({ путь: new URL(м.request().url()).pathname, вид: м.request().resourceType() });
+        if (сбой) return м.fulfill({ status: 502, contentType: 'text/html', body: '<html>502</html>' });
+        if (задержка) await new Promise((г) => setTimeout(г, задержка));
+        await м.fulfill({ status: 200, contentType: 'audio/wav', body: тон(1.2, 300 + (Number(н) % 40) * 20) });
+      });
+      return { ...р, кэш };
+    };
+    {
+      // Медленная сеть: каждый файл кэша — через 700 мс (≈ медленный 4G), аят звучит 1,2 с.
+      const { контекст, стр, проблемы, cdn, кэш } = await страницаСКэшем({ задержка: 700 });
+      const п = помощники(стр, проблемы, 'переход', null);
+      await стр.goto(адрес('#/quran/sura?n=2'));
+      await п.э('коран-аят-2-1-текст').waitFor({ timeout: 10000 });
+      await п.э('сура-слушать').click();
+      await стр.waitForFunction(() => document.querySelector('[aria-current="true"]')?.getAttribute('data-testid') === 'коран-аят-2-5', null, { timeout: 20000 });
+      const события = await стр.evaluate(() => window.__звук);
+      const паузы = [];
+      for (let i = 0; i < события.length; i += 1) {
+        if (события[i].т !== 'ended') continue;
+        const след = события.slice(i + 1).find((е) => е.т === 'playing');
+        if (след) паузы.push({ мс: Math.round(след.t - события[i].t), blob: след.src.startsWith('blob:') });
+      }
+      await п.э('сура-слушать').click();
+      п.проверить(кэш.length > 0 && cdn.length === 0 && кэш[0].путь === '/aiustaz-audio/cdn/quran/audio/128/ar.husary/1.mp3',
+        `аль-Хусари (нет в зеркале) идёт через свой кэш: ${кэш[0]?.путь}, прямых запросов к CDN нет`);
+      п.проверить(кэш.some((з) => з.вид === 'fetch' && з.путь.endsWith('/ar.husary/9.mp3')), 'следующий аят (2:2 = 9.mp3) качается заранее fetch’ем со своего адреса');
+      п.проверить(паузы.length >= 4 && паузы.every((х) => х.мс < 1000), `переходы без паузы > 1 с: ${паузы.map((х) => х.мс + ' мс').join(', ')}`);
+      п.проверить(паузы.slice(1).every((х) => х.blob && х.мс <= 300), 'со второго перехода — из blob, ≤ 0,3 с (сеть 700 мс не ждём)');
+      await п.безПроблем('кэш CDN: без ошибок, CSP, чужих запросов');
+      await контекст.close();
+    }
+    {
+      // Свой кэш отвечает 502 — тот же аят прямо с CDN (CSP media-src), чтение идёт дальше без ошибки на экране.
+      const { контекст, стр, проблемы, cdn, кэш } = await страницаСКэшем({ сбой: true });
+      const п = помощники(стр, проблемы, 'кэш 502', null);
+      await стр.goto(адрес('#/quran/sura?n=2'));
+      await п.э('коран-аят-2-1-текст').waitFor({ timeout: 10000 });
+      await п.э('сура-слушать').click();
+      await стр.waitForFunction(() => document.querySelector('[aria-current="true"]')?.getAttribute('data-testid') === 'коран-аят-2-2', null, { timeout: 15000 });
+      await п.э('сура-слушать').click();
+      п.проверить(кэш.some((з) => з.путь.endsWith('/ar.husary/1.mp3')) && cdn.includes('https://cdn.islamic.network/quran/audio/128/ar.husary/1.mp3')
+        && cdn.includes('https://cdn.islamic.network/quran/audio/128/ar.husary/8.mp3'),
+        'кэш ответил 502 → бисмилла и 2:1 — с прямого адреса CDN, дошли до 2:2');
+      // Браузер пишет в консоль «Failed to load resource: … 502» про сам ответ кэша — это и есть проверяемый сбой.
+      for (let i = проблемы.length - 1; i >= 0; i -= 1) if (/status of 502|Failed to load resource/.test(проблемы[i])) проблемы.splice(i, 1);
+      await п.безПроблем('запасной путь: без ошибок, CSP, чужих запросов (CDN — только media)');
+      await контекст.close();
+    }
   }
 
   // ── 6. Плеер с тестовым источником ──

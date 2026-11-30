@@ -404,7 +404,11 @@ const ПУТЬ_В_BATR = 'web/public/aiustaz/';
 // „Астана“»): крупная «Определить местоположение», «Определяем…», автопереход, сторож таймаута, prayer/detect.ts, новые
 // строки на 8 языках (чанк онбординга и языковые чанки; главный чанк не изменился — 870 429 байт). Сборки b55555d и этой
 // ветки (все .js в dist): 3 191 217 → 3 197 441 байт (+6 224); check-dist 2725 → 2730 КБ. 2727 → 2733 КБ.
-const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2733);
+// Переход между аятами ≤ 1 с (владелец 30.11.2026: «Нужно уменьшить время перехода с одного аята на другой… Секунда
+// хватит»): audio/core.ts — предзагрузка двух следующих у коротких аятов по очереди, запасной прямой адрес CDN;
+// audio/mirror.ts сПрокси (свой кэш CDN /aiustaz-audio/cdn/…). Главный чанк не изменился (870 427 байт). Сборки 60c6898 и
+// этой ветки (все .js в dist): 3 197 644 → 3 199 614 байт (+1 970); check-dist 2732 КБ. 2733 → 2735 КБ.
+const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2735);
 // Главный чанк (index-<хэш>.js) — то, что качается и выполняется до первой главной React (29.11.2026). Был 1746 КБ (весь
 // код экранов), стал 845 КБ (каркас, навигация, главная, React и react-native-web; сборка этой ветки на 1782e3a).
 // Рост — только с замером и причиной; новое — в ленивый чанк (screens/lazy.ts).
@@ -526,7 +530,9 @@ const ЧАНК_ЯЗЫКА = /^_expo\/static\/js\/web\/lang-(ar|tr|id|ur)-[0-9a-f
 // «аудио» +3 КБ; сборки 5be08fe и этой ветки — check-dist 36613 → 36651 КБ. 36620 → 36655 КБ.
 // Онбординг, шаг «Местоположение» (30.11.2026): JS +6 224 байт (выше); сборки b55555d и этой ветки — 37 531 250 →
 // 37 537 474 байт; check-dist 36652 → 36658 КБ. 36655 → 36661 КБ.
-const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36661);
+// Переход между аятами (30.11.2026): JS +1 970 байт (выше); сборки 60c6898 и этой ветки — 37 538 899 → 37 540 869 байт;
+// check-dist 36659 → 36661 КБ. 36661 → 36663 КБ.
+const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36663);
 
 const РАСТР = /\.(png|jpe?g|webp|gif|ico|bmp|avif|tiff?)$/i;
 /** Свои видео и аудио партнёров (content/media.json → файл_видео, аудио.файл) — только в media/. */
@@ -555,7 +561,7 @@ const РАЗРЕШЁННЫЕ_URL = [
   ['https://classic-assets.eascdn.net/~assets/', 'expo-asset: ветка только для Expo Go (ExponentKernel); на вебе не выполняется'],
   ['https://aiustaz.pro/', 'свой домен AI Ustaz: ссылка «ставить с aiustaz.pro» на экране установки (#/install) — переход по нажатию, не загрузка'],
   ['https://www.youtube.com/watch?v=', 'content/media.json: ссылка на урок учителя — текст для кнопки «Смотреть на YouTube» (внешнее приложение); не загрузка, не встраивание'],
-  ['https://cdn.islamic.network', 'аудио Корана AlQuran Cloud: только CSP media-src (стриминг, не connect/script; адрес аята собирается в src/audio/core.ts); владелец 27.11.2026, условия AlQuran Cloud — учебное использование'],
+  ['https://cdn.islamic.network', 'аудио Корана AlQuran Cloud: только CSP media-src (стриминг, не connect/script; адрес аята собирается в src/audio/core.ts); владелец 27.11.2026, условия AlQuran Cloud — учебное использование; на aiustaz.pro плеер идёт через свой кэш /aiustaz-audio/cdn/… (30.11.2026), прямой адрес — запасной путь и чужой хост'],
   ['https://accounts.google.com/gsi/', '«Войти через Google» (владелец 28.11.2026): src/account/google.ts вставляет скрипт …/gsi/client ТОЛЬКО по нажатию кнопки на aiustaz.pro; в index.html — только CSP (script-src …/gsi/client, connect-src и frame-src …/gsi/, style-src …/gsi/style; п. 8)'],
   ['https://testflight.apple.com/join/', 'install/links.ts: бета iPhone-приложения через TestFlight (владелец 30.11.2026) — кнопка «Скачать через TestFlight» на экране установки и в баннере; ссылка-переход (<a target=_blank>), не загрузка'],
   ['https://apps.apple.com/app/testflight/', 'install/links.ts: приложение TestFlight в App Store — шаг 1 перед ссылкой беты; ссылка-переход (<a target=_blank>), не загрузка'],

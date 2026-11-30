@@ -20,7 +20,13 @@
       app/public/umra/*.json — «Хисн»: файл hisn/<n>.mp3 (только имя на своём сервере, без адресов), у записи
       «Хисн» есть аудио, sha256/байт = content/dhikr/audio.json; в content/dhikr/audio.json нет лишних номеров;
       Коран: части — сура/аят в пределах, часть аята — только с изданиями наших чтецов (cdn.издание). Полную сверку
-      текста (совпадение с огласовками, слова аята) делают build_dhikr.проверить() и build_umra.проверить().
+      текста (совпадение с огласовками, слова аята) делают build_dhikr.проверить() и build_umra.проверить();
+  (ж) свой кэш CDN (владелец 30.11.2026: «уменьшить время перехода с одного аята на другой… Секунда хватит»): плеер на
+      своём домене берёт чтецов CDN через /aiustaz-audio/cdn/quran/audio/<битрейт>/<издание>/<номер>.mp3 (nginx
+      batr-world deploy/aiustaz-app.nginx.conf пропускает только битрейт из БИТРЕЙТЫ и издание вида ИЗДАНИЕ — те же
+      образцы, иначе nginx ответит 404 и плеер уйдёт на запасной прямой адрес); поля «прокси» и «зеркало» в данных
+      запрещены — их подставляет приложение (audio/mirror.ts), а в app/src/audio/mirror.ts путь кэша — ЗЕРКАЛО + '/cdn'.
+      Внешние адреса приложения: прямой https://cdn.islamic.network — только CSP media-src (запасной путь и чужой хост).
 """
 import json
 import pathlib
@@ -83,6 +89,9 @@ def проверить(контент, корень=КОРЕНЬ):
             ош(где, 'нужно имя кари на ru, kk, uz и en')
         if not локализованный(и.get('атрибуция')):
             ош(где, 'нужна атрибуция на ru, kk, uz и en')
+        for поле in ('прокси', 'зеркало'):
+            if поле in и:
+                ош(где, f'поле «{поле}» в данных не задаётся — его подставляет приложение (audio/mirror.ts)')
         cdn = и.get('cdn')
         if cdn is not None:
             if not isinstance(cdn, dict) or cdn.get('хост') not in РАЗРЕШЁННЫЕ_CDN:
@@ -117,6 +126,15 @@ def проверить(контент, корень=КОРЕНЬ):
             if база not in ('', None):
                 ош(где, 'без разрешения база пустая — файлов нет и плеер ничего не запрашивает')
             счёт['источников без разрешения (не играют)'] = счёт.get('источников без разрешения (не играют)', 0) + 1
+
+    # (ж) свой кэш CDN: путь в приложении совпадает с location nginx /aiustaz-audio/cdn/quran/audio/
+    зеркало_ts = корень / 'app' / 'src' / 'audio' / 'mirror.ts'
+    if зеркало_ts.exists():
+        т = зеркало_ts.read_text(encoding='utf-8')
+        if "export const ЗЕРКАЛО = '/aiustaz-audio';" not in т or "export const ПРОКСИ_CDN = ЗЕРКАЛО + '/cdn';" not in т:
+            ошибки.append("app/src/audio/mirror.ts: путь своего кэша CDN — '/aiustaz-audio/cdn' (как location nginx aiustaz.pro)")
+        else:
+            счёт['чтецов CDN через свой кэш'] = sum(1 for и in источники if isinstance(и, dict) and isinstance(и.get('cdn'), dict) and и.get('разрешено') is True)
 
     # (е) произношение зикров и дуа умры
     издания = {и['cdn']['издание'] for и in источники if isinstance(и, dict) and isinstance(и.get('cdn'), dict) and и.get('разрешено') is True}
