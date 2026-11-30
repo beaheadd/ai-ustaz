@@ -39,7 +39,7 @@ git -C "$BATR" checkout -q -B "$BRANCH" origin/main
 rm -rf "$BATR/web/public/aiustaz"
 mkdir -p "$BATR/web/public/aiustaz"
 cp -r "$MUG/app/dist/." "$BATR/web/public/aiustaz/"
-printf '{"source":"beaheadd/mugalim","branch":"%s","commit":"%s","note":"собранная версия; исходники — в mugalim/app, не править здесь"}\n' \
+printf '{"source":"beaheadd/ai-ustaz","branch":"%s","commit":"%s","note":"собранная версия; исходники — в mugalim/app, не править здесь"}\n' \
   "$(git -C "$MUG" rev-parse --abbrev-ref HEAD)" "$COMMIT" > "$BATR/web/public/aiustaz/version.json"
 if [ -n "$(cd "$BATR" && git check-ignore $(find web/public/aiustaz -type f) || true)" ]; then
   echo "ОШИБКА: часть файлов сборки игнорируется .gitignore batr-world"; exit 1
