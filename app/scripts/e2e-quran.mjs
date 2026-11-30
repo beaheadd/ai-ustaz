@@ -2555,7 +2555,7 @@ async function страницыПоворот(браузер, база, адре
   // Повторное нажатие — unlock и выход из полноэкранного (его включила эта кнопка).
   await п.э('сура-повернуть').click();
   await стр.waitForFunction(() => window.__поворот.includes('exit'), null, { timeout: 3000 });
-  п.проверить(JSON.stringify(await вызовы()) === JSON.stringify(['unlock', 'exit']) && !(await полноэкранный()) && (await нажат('сура-повернуть')) === 'false', 'повторное нажатие — unlock() и выход из полноэкранного; кнопка отжата');
+  п.проверить(JSON.stringify(await вызовы()) === JSON.stringify(['lock:portrait', 'exit']) && !(await полноэкранный()) && (await нажат('сура-повернуть')) === 'false', 'повторное нажатие — lock("portrait") (обратно в вертикаль, и без автоповорота), затем выход из полноэкранного; кнопка отжата');
   await стр.setViewportSize({ width: 412, height: 915 });
   await ждатьВид('portrait');
 
@@ -2575,7 +2575,7 @@ async function страницыПоворот(браузер, база, адре
   п.проверить(JSON.stringify(await вызовы()) === JSON.stringify(['lock:landscape']) && (await нажат('мусхаф-повернуть')) === 'true', 'во весь экран: нажатие — только lock("landscape") (полноэкранный уже есть)');
   await п.э('мусхаф-повернуть').click();
   await стр.waitForFunction(() => window.__поворот.includes('lock:portrait'), null, { timeout: 3000 });
-  п.проверить(JSON.stringify(await вызовы()) === JSON.stringify(['unlock', 'lock:portrait']) && (await полноэкранный()) && (await нажат('мусхаф-повернуть')) === 'false', 'повторно — unlock() и lock("portrait"); полноэкранный остаётся (его держит «во весь экран»)');
+  п.проверить(JSON.stringify(await вызовы()) === JSON.stringify(['lock:portrait']) && (await полноэкранный()) && (await нажат('мусхаф-повернуть')) === 'false', 'повторно — lock("portrait"); полноэкранный остаётся (его держит «во весь экран»)');
   // Браузер вышел из полноэкранного сам («Назад») — кнопка отжата, ориентация разблокирована, панели вернулись.
   await п.э('мусхаф-повернуть').click();
   await стр.waitForFunction(() => window.__поворот.includes('lock:landscape'), null, { timeout: 3000 });
