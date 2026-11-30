@@ -416,7 +416,9 @@ export async function зикрыСквозной(браузер, база) {
     const хисн = [...new Set(набор.зикры.filter((з) => з.аудио?.вид === 'хисн').map((з) => з.аудио.хисн))];
     const ТОН_ХИСН = тон(1.5, 440);
     const ТОН_АЯТА = тон(14, 330);
-    const ИНДЕКС = JSON.stringify({ version: 1, files: хисн.map((id) => ({ id, bytes: ТОН_ХИСН.length, sha256: crypto.createHash('sha256').update(ТОН_ХИСН).digest('hex') })) });
+    // Суммы из данных (content/dhikr/audio.json, 30.11.2026), если записаны: клиент сверяет список сервера с ними.
+    const суммыДанных = new Map(набор.зикры.filter((з) => з.аудио?.вид === 'хисн' && з.аудио.sha256).map((з) => [з.аудио.хисн, { sha256: з.аудио.sha256, bytes: з.аудио.байт }]));
+    const ИНДЕКС = JSON.stringify({ version: 1, files: хисн.map((id) => ({ id, ...(суммыДанных.get(id) ?? { bytes: ТОН_ХИСН.length, sha256: crypto.createHash('sha256').update(ТОН_ХИСН).digest('hex') }) })) });
     const ИЗДАНИЯ = JSON.stringify({ version: 1, editions: [{ edition: 'ar.husary', bitrate: 128, count: 6236, bytes: 1, published: '2026-11-27T00:00:00Z' }] });
     const отдано = [];
     const сервер = await запуститьСервер({

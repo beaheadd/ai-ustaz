@@ -283,12 +283,14 @@ export async function умраСквозной(браузер, база) {
     const ТОН = тон(1.2, 520);
     const ТОН_АЯТА = тон(20, 300);
     const sha = crypto.createHash('sha256').update(ТОН).digest('hex');
+    // Суммы из данных (content/dhikr/audio.json, 30.11.2026), если записаны: клиент сверяет список сервера с ними.
+    const суммыДанных = new Map(набор.дуа.filter((д) => д.аудио?.вид === 'хисн' && д.аудио.sha256).map((д) => [д.аудио.хисн, { sha256: д.аудио.sha256, bytes: д.аудио.байт }]));
     const отдано = [];
     const сервер = await запуститьСервер({
       порт: 0,
       аудио: (путь) => {
         отдано.push(путь);
-        if (путь === '/aiustaz-audio/hisn/index.json') return { тип: 'application/json', тело: Buffer.from(JSON.stringify({ version: 1, files: хисн.map((id) => ({ id, bytes: ТОН.length, sha256: sha })) })) };
+        if (путь === '/aiustaz-audio/hisn/index.json') return { тип: 'application/json', тело: Buffer.from(JSON.stringify({ version: 1, files: хисн.map((id) => ({ id, ...(суммыДанных.get(id) ?? { bytes: ТОН.length, sha256: sha }) })) })) };
         if (путь === '/aiustaz-audio/editions.json') return { тип: 'application/json', тело: Buffer.from(JSON.stringify({ version: 1, editions: [{ edition: 'ar.husary', bitrate: 128, count: 6236, bytes: 1, published: '2026-11-27T00:00:00Z' }] })) };
         if (/^\/aiustaz-audio\/hisn\/\d+\.mp3$/.test(путь)) return { тип: 'audio/wav', тело: ТОН };
         if (/^\/aiustaz-audio\/128\/ar\.husary\/\d+\.mp3$/.test(путь)) return { тип: 'audio/wav', тело: ТОН_АЯТА };
