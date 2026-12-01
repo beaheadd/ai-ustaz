@@ -441,7 +441,10 @@
    "свернуть": "Oynatıcı düğmelerini gizle",
    "подпись-повтор": "Ayet ×{n}",
    "подпись-отрезок": "Bölüm",
-   "объявление": "Çalıyor: {название}. {кари}"
+   "объявление": "Çalıyor: {название}. {кари}",
+   "скорость": "Hız: {x}",
+   "скорость-подсказка": "Dokunun — bir sonraki okuma hızı",
+   "подпись-скорость": "Hız"
   },
   "components/quran/ReadingViewPicker": {
    "подпись": "Kur'an okuma görünümü",

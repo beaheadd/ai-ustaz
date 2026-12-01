@@ -19,6 +19,8 @@
  *   4. действия экрана блокировки на длинном тоне: pause/play/nexttrack/previoustrack/seekto/stop;
  *   5. файла нет (404) → «нет-файла», без падения; «Повторить» после появления файла — играет;
  *   6. localStorage — только aiustaz:quran-player.v1 { версия, сура, аят, повторАята };
+ *   6б. скорость (владелец 01.12.2026: «скорость 1x, 1.25, 1.5x, 2x»): playbackRate настоящего <audio> меняется сразу,
+ *      держится на следующем файле (новый src), preservesPitch, setPositionState с той же скоростью, в localStorage;
  *   7. модули плеера не заводят таймеров (в фоне их душат); ни одного запроса на чужой адрес, ни одной ошибки CSP.
  * Выключенный экран headless-браузер не изображает: на телефоне это проверяется руками (docs/дизайн/05, §2.3.1).
  */
@@ -336,6 +338,34 @@ try {
     const хр = await страница.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((к) => [к, localStorage.getItem(к)])));
     assert.deepEqual(Object.keys(хр), ['aiustaz:quran-player.v1']);
     assert.deepEqual(JSON.parse(хр['aiustaz:quran-player.v1']), { версия: 1, сура: 113, аят: 3, повторАята: 1 });
+  });
+
+  await тест('скорость: playbackRate <audio> сразу и на следующем файле, preservesPitch, Media Session, localStorage', async () => {
+    await страница.evaluate(() => window.тест.сброс());
+    await страница.click('#длинный-2');
+    await жд(() => window.тест.плеер.снимок().состояние === 'играет');
+    await страница.evaluate(() => window.тест.плеер.установитьСкорость(1.5));
+    const сейчас = await страница.evaluate(() => {
+      const э = window.тест.элемент();
+      return { rate: э.playbackRate, def: э.defaultPlaybackRate, pitch: э.preservesPitch, снимок: window.тест.плеер.снимок().скорость, src: э.src };
+    });
+    assert.deepEqual({ ...сейчас, src: undefined }, { rate: 1.5, def: 1.5, pitch: true, снимок: 1.5, src: undefined });
+    await жд(() => window.__мс.позиции.some((п) => п.playbackRate === 1.5));
+    await страница.evaluate(() => window.__мс.действия.nexttrack({ action: 'nexttrack' }));
+    await жд(() => window.тест.плеер.снимок().текущий?.аят === 2 && window.тест.плеер.снимок().состояние === 'играет');
+    const после = await страница.evaluate(() => ({ rate: window.тест.элемент().playbackRate, src: window.тест.элемент().src }));
+    assert.ok(после.src !== сейчас.src && /^blob:|002002\.wav$/.test(после.src), 'новый src: ' + после.src);
+    assert.equal(после.rate, 1.5, 'следующий файл — с той же скоростью');
+    assert.equal(JSON.parse(await страница.evaluate(() => localStorage.getItem('aiustaz:quran-player.v1'))).скорость, 1.5);
+    // 2,5 с тона на 1,5× звучат ≈ 1,7 с: проверяем, что время элемента идёт быстрее настоящего.
+    const [т0, ч0] = await страница.evaluate(() => [window.тест.элемент().currentTime, performance.now()]);
+    await страница.waitForTimeout(600);
+    const [т1, ч1] = await страница.evaluate(() => [window.тест.элемент().currentTime, performance.now()]);
+    const темп = (т1 - т0) / ((ч1 - ч0) / 1000);
+    assert.ok(темп > 1.25 && темп < 1.8, `темп воспроизведения ${темп.toFixed(2)}`);
+    await страница.evaluate(() => window.тест.плеер.стоп());
+    await страница.evaluate(() => window.тест.плеер.установитьСкорость(1));
+    assert.equal(JSON.parse(await страница.evaluate(() => localStorage.getItem('aiustaz:quran-player.v1'))).скорость, undefined, '1× — без поля');
   });
 
   await тест('модули плеера не заводят таймеров; запросов на чужие адреса нет; ошибок консоли и CSP нет', async () => {

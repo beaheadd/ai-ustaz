@@ -441,7 +441,10 @@
    "свернуть": "Sembunyikan tombol pemutar",
    "подпись-повтор": "Ayat ×{n}",
    "подпись-отрезок": "Bagian",
-   "объявление": "Diputar: {название}. {кари}"
+   "объявление": "Diputar: {название}. {кари}",
+   "скорость": "Kecepatan: {x}",
+   "скорость-подсказка": "Ketuk — kecepatan bacaan berikutnya",
+   "подпись-скорость": "Kecepatan"
   },
   "components/quran/ReadingViewPicker": {
    "подпись": "Tampilan bacaan Al-Qur'an",
