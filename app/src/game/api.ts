@@ -11,8 +11,6 @@ export type Ответ<T> = { ок: true; данные: T } | { ок: false; к�
 export type Вариант = string | { t?: string; ar?: string };
 export type Вопрос = { i: number; из: number; q: string; n?: string; ar?: string; o: Вариант[]; секунд: number; уровень?: number; база?: number; серия?: number; прошло_мс?: number; счёт?: number; верных?: number; черновик?: boolean };
 export type Начало = { раунд: string; рейтинг: boolean; осталось: number; вопрос: Вопрос; тема?: string | null; тренировка?: boolean };
-/** Тема Состязания (server/quiz.py GET quiz/topics): рейтинг — проверенных ≥ 10; можно — всего ≥ 10 (иначе тренировка). */
-export type Тема = { id: string; всего: number; в_игре: number; рейтинг: boolean; можно: boolean };
 export type ИтогУровня = { из: number; верных: number; очки: number };
 export type ИтогРаунда = { счёт: number; верных: number; из: number; рейтинг: boolean; тренировка?: boolean; ник?: boolean; место_недели?: number | null; по_уровням?: Partial<Record<'1' | '2' | '3', ИтогУровня>> };
 export type ОтветНаВопрос = { верно: boolean; правильный: number; очки: number; база: number; скорость: number; серия: number; уровень: number; мс: number; счёт: number; верных: number; ист?: string; ссылки?: string[]; далее: number | null; итог: ИтогРаунда | null };
@@ -42,8 +40,8 @@ async function запрос<T>(путь: string, тело?: unknown): Promise<О
   }
 }
 
-export const начатьРаунд = (lang: string, dev: string, topic: string | null = null) => запрос<Начало>('quiz/start', topic ? { lang, dev, topic } : { lang, dev });
-export const темыСостязания = () => запрос<{ темы: Тема[] }>('quiz/topics');
+/** Раунд всегда общий — без темы: вопросы разных тем (владелец 01.12.2026: «Здесь темы выбирать не нужно, должна быть общая тема»). */
+export const начатьРаунд = (lang: string, dev: string) => запрос<Начало>('quiz/start', { lang, dev });
 export const ответить = (раунд: string, i: number, выбор: number) => запрос<ОтветНаВопрос>('quiz/answer', { раунд, i, выбор });
 export const следующийВопрос = (раунд: string) => запрос<{ вопрос: Вопрос }>('quiz/next', { раунд });
 export const лидерыВикторины = (период: 'week' | 'all') => запрос<Лидеры>('quiz/leaders?period=' + период);

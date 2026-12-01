@@ -399,7 +399,7 @@ try {
   await стр.getByRole('heading', { name: 'Банк вопросов' }).waitFor();
   await стр.locator('section.карта .таблица tbody tr').first().waitFor();
   const игры = await стр.locator('#содержимое').innerText();
-  проверить(/В игре: 5\d\d вопросов/.test(игры) && /Ждут устаза: \d+/.test(игры), '«Игры»: банк — в игре 5xx вопросов, черновики ждут устаза');
+  проверить(/В игре: 9\d\d вопросов, из них проверено 5\d\d/.test(игры) && /Ждут устаза: \d+/.test(игры), '«Игры»: банк — в игре 9xx вопросов (общий раунд), проверено 5xx, черновики ждут устаза');
   проверить(игры.includes('Абдулла') && игры.includes('Brat_95') && игры.includes('brat1@example.org') && игры.includes('без ника'), '«Игры»: лидеры викторины с почтой (для владельца) и «без ника»');
   проверить((await стр.locator('section.карта').nth(1).locator('tbody tr').first().innerText()).includes('Абдулла'), 'лидер недели — Абдулла (1840 очков)');
   await стр.locator('section.карта').nth(1).locator('tbody tr').first().getByRole('button', { name: 'Скрыть ник' }).click();
