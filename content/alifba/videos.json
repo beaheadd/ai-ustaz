@@ -1,1 +1,15 @@
-{}
+{
+  "alif": {
+    "ru": {
+      "src": "/aiustaz-media/alifba/alif-ru.cfb93ca5.mp4",
+      "src480": "/aiustaz-media/alifba/alif-ru-480.b6c562ea.mp4",
+      "poster": "/aiustaz-media/alifba/alif-ru.878c06b3.jpg",
+      "длительность": 137,
+      "sha256": "cfb93ca5ed474b435445b023c741ba27a774601dba62fa68107d53d261a86fda",
+      "байт": 33027499,
+      "sha256_480": "b6c562eab52a047aa7481a99037df8561ecfd41d7967168ca8c510020e77aa32",
+      "байт_480": 12307492,
+      "sha256_постер": "878c06b3bb513129ed5f94d764f7f7a803a603a29c6e0172f6ac15331583feec"
+    }
+  }
+}
