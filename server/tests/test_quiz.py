@@ -376,3 +376,115 @@ def test_уборка(среда):
     сыграть(среда, клиент, верных=3)
     среда['часы'].мс += 8 * 86_400_000
     assert среда['игра'].убрать_старое(среда['часы'].мс)['раунды без аккаунта'] == 1
+
+
+# ───────────── темы (владелец 01.12.2026: «добавить побольше данных: 99 имён Аллаха, потом информацию про мечети») ─────────────
+def test_темы_банка():
+    """Темы банка: Коран — проверенный (рейтинг); 99 имён, мечети, намаз, 40 парыз, умра, закят, алфавит — черновики,
+    только тренировка по теме; «прочее» (1 вопрос) — не играется. Ответы — дословно из данных приложения."""
+    б = quiz.загрузить_банк()
+    темы = {т: (живые, все) for т, живые, все in б.темы}
+    assert list(темы)[:2] == ['quran', 'names'] and set(темы) == {'quran', 'names', 'mosques', 'namaz', 'farz', 'umra', 'zakat', 'alphabet', 'other'}
+    assert len(темы['quran'][0]) >= 500 and set(темы['quran'][0]) == set(б.живые)
+    for т, (мин, макс) in {'names': (60, 200), 'mosques': (30, 50), 'namaz': (15, 30), 'farz': (15, 30), 'umra': (15, 30),
+                           'zakat': (10, 30), 'alphabet': (15, 30)}.items():
+        живые, все = темы[т]
+        assert not живые and мин <= len(все) <= макс, (т, len(все))
+        assert all(б.вопросы[и]['черновик'] is True and set(б.вопросы[и]['т']) >= {'ru', 'kk', 'uz', 'en'} for и in все), т
+        assert all(б.вопросы[и].get('ист', {}).get('ru') for и in все), т + ': подпись источника'
+        assert {б.вопросы[и]['сложность'] for и in все} <= {1, 2, 3} and len({б.вопросы[и]['сложность'] for и in все}) >= 2, т
+    assert б.пул(None) == (б.живые, False)
+    assert б.пул('quran') == (темы['quran'][0], False)
+    assert б.пул('names') == (темы['names'][1], True), 'черновики — тренировка'
+    assert б.пул('other') is None and б.пул('nope') is None, 'меньше 10 вопросов / нет темы — нельзя'
+    # Мечети: у каждого вопроса — проверяемые источники (https) и подпись
+    for и in темы['mosques'][1]:
+        в = б.вопросы[и]
+        assert в['ссылки'] and all(с.startswith('https://') for с in в['ссылки']) and в['ист']['ru'], и
+    assert б.вопросы['m.mosque.haram-kaaba']['т']['ru']['o'][0] == 'Масджид аль\u2011Харам', 'неразрывный дефис в названии'
+    assert б.вопросы['m.mosque.hazret-year']['т']['ru']['o'][0] == '2012'
+    # 99 имён: значение — дословно из content/names/names.json, арабское имя — из собранного раздела (ат-Тирмизи)
+    имена = json.loads((quiz.ПУТЬ_БАНКА.parent.parent / 'content' / 'names' / 'names.json').read_text(encoding='utf-8'))['имена']
+    по_номеру = {и['номер']: и for и in имена}
+    собранные = list((quiz.ПУТЬ_БАНКА.parent.parent / 'app' / 'public' / 'names').glob('names.*.json'))
+    арабские = {и['номер']: и['ar'] for и in json.loads(собранные[0].read_text(encoding='utf-8'))['имена']}
+    в = б.вопросы['q.names-meaning.2']
+    assert в['т']['ru']['o'][0] == по_номеру[2]['значение']['ru'] and в['т']['ru']['ar'] == арабские[2]
+    assert по_номеру[3]['значение']['ru'] not in в['т']['ru']['o'], 'Ар-Рахим — близкое по смыслу, не отвлекатель для Ар-Рахмана'
+    в = б.вопросы['q.names-by-meaning.15']
+    assert в['т']['en']['o'][0] == {'t': по_номеру[15]['произношение']['en'], 'ar': арабские[15]}
+    assert not {о['t'] for о in в['т']['ru']['o'][1:]} & {по_номеру[н]['произношение']['ru'] for н in (35, 82, 80)}, 'прощающие имена — не отвлекатели'
+    assert 'q.names-meaning.1' not in б.вопросы, '«Аллах» — значение содержит само имя'
+    # Закят и умра — числа из нашей базы
+    assert б.вопросы['q.zakat.share']['т']['ru']['o'][0].startswith('2,5 %')
+    assert б.вопросы['q.umra-fact.tawaf-circuits']['т']['ru']['o'][0] == '7'
+
+
+def test_выбор_по_теме():
+    б = quiz.загрузить_банк()
+    пул, тренировка = б.пул('mosques')
+    в = quiz.выбрать_вопросы(б, set(), random.Random(3), пул=пул)
+    assert len(в) == 10 and all(б.вопросы[и]['тема'] == 'mosques' for и, _ in в) and тренировка
+    assert [у for _, у in в] == sorted(у for _, у in в), 'от лёгких к сложным'
+
+
+def ответ_по_банку(вопрос: dict) -> int:
+    """Верный вариант по банку (как знал бы человек): тот же текст вопроса и тот же набор вариантов."""
+    б = quiz.загрузить_банк()
+    ключ = lambda о: json.dumps(о, ensure_ascii=False, sort_keys=True)  # noqa: E731
+    показано = sorted(ключ(о) for о in вопрос['o'])
+    for в in б.вопросы.values():
+        т = в['т'].get('ru')
+        if т and т['q'] == вопрос['q'] and sorted(ключ(о) for о in т['o']) == показано:
+            return [ключ(о) for о in вопрос['o']].index(ключ(т['o'][0]))
+    raise AssertionError('вопрос не нашли в банке')
+
+
+def сыграть_тему(с, клиент: TestClient, тема: str, dev: str | None = 'tema' * 6) -> tuple[dict, dict]:
+    о = клиент.post('/api/account/quiz/start', json={'lang': 'ru', 'dev': dev, 'topic': тема}, headers=СВОЙ)
+    assert о.status_code == 200, о.text
+    д = о.json()
+    вопрос, итог = д['вопрос'], None
+    for i in range(10):
+        с['часы'].мс += 1000
+        р = клиент.post('/api/account/quiz/answer', json={'раунд': д['раунд'], 'i': i, 'выбор': ответ_по_банку(вопрос)}, headers=СВОЙ).json()
+        assert р['верно'] is True, (тема, вопрос['q'])
+        if тема != 'quran':
+            assert вопрос.get('черновик') is True and р['ист'], 'тренировка: плашка «Черновик» и источник после ответа'
+        if тема == 'mosques':
+            assert р['ссылки'] and р['ссылки'][0].startswith('https://')
+        if р['далее'] is not None:
+            вопрос = клиент.post('/api/account/quiz/next', json={'раунд': д['раунд']}, headers=СВОЙ).json()['вопрос']
+        итог = р['итог']
+    return д, итог
+
+
+def test_раунд_по_теме(среда):
+    клиент = TestClient(среда['app'])
+    т = клиент.get('/api/account/quiz/topics').json()['темы']
+    по_ид = {з['id']: з for з in т}
+    assert по_ид['quran']['рейтинг'] is True and по_ид['names']['рейтинг'] is False and по_ид['names']['можно'] is True
+    assert по_ид['other']['можно'] is False and по_ид['names']['всего'] >= 60 and по_ид['names']['в_игре'] == 0
+    for тема in ('names', 'mosques', 'namaz', 'farz', 'umra', 'zakat', 'alphabet'):
+        д, итог = сыграть_тему(среда, клиент, тема)
+        assert д['тема'] == тема and д['тренировка'] is True and д['рейтинг'] is False
+        assert итог['тренировка'] is True and итог['верных'] == 10
+    # Нельзя: нет темы, мало вопросов, мусор
+    for плохая in ('nope', 'other', 'NAMES', 'имена', 5):
+        assert клиент.post('/api/account/quiz/start', json={'lang': 'ru', 'dev': 'tema' * 6, 'topic': плохая}, headers=СВОЙ).status_code == 400
+    with среда['х'].соединение() as с:
+        assert с.execute("SELECT count(*) FROM quiz_rounds WHERE NOT rated AND topic IS NOT NULL").fetchone()[0] == 7
+
+
+def test_тренировка_не_в_рейтинге(среда):
+    а = TestClient(среда['app'])
+    войти(среда, а, 'tema@example.org')
+    assert а.post('/api/account/game/nick', json={'nick': 'Талиб'}, headers=СВОЙ).status_code == 200
+    д, итог = сыграть_тему(среда, а, 'names', dev=None)
+    assert д['рейтинг'] is False and итог['рейтинг'] is False and 'место_недели' not in итог
+    assert а.get('/api/account/quiz/leaders?period=week').json()['топ'] == [], 'тренировка по черновикам — не в списке лидеров'
+    д, итог = сыграть_тему(среда, а, 'quran', dev=None)
+    assert д['рейтинг'] is True and д['тренировка'] is False and итог['рейтинг'] is True and итог['место_недели'] == 1
+    л = а.get('/api/account/quiz/leaders?period=week').json()
+    assert [(з['ник'], з['очки']) for з in л['топ']] == [('Талиб', итог['счёт'])], 'в рейтинге — только раунд по проверенным'
+    assert а.get('/api/account/export', headers=СВОЙ).json()['игры']['викторина']['тренировок'] == 1

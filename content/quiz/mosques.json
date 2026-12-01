@@ -1,0 +1,2209 @@
+{
+  "формат": 1,
+  "примечание": "Вопросы Мусабаки о мечетях (владелец 01.12.2026: «информацию про мечети — такую информацию тоже в базу нужно добавить»). Только факты, подтверждённые проверяемыми источниками (поле «источники»: название и адрес; «факт» — что именно там сказано); спорные даты не берём — где источники расходятся, вопрос о веке, а не о годе. Без политики: Аль-Акса и Купол Скалы — только как святыни (город, третья святыня, первая кибла, кто построил). Все вопросы — ЧЕРНОВИК (правило 11): устаз проверяет и снимает «черновик» здесь, затем python3 -I -B tools/quiz/build_quiz.py. kk, uz, en — черновик для редактора-носителя. Верный вариант — первый.",
+  "вопросы": [
+    {
+      "id": "m.mosque.haram-kaaba",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 1,
+      "факт": "Масджид аль-Харам в Мекке окружает Каабу (Wikipedia, EBSCO).",
+      "источники": [
+        {
+          "название": "Wikipedia: Masjid al-Haram",
+          "url": "https://en.wikipedia.org/wiki/Masjid_al-Haram"
+        },
+        {
+          "название": "EBSCO Research Starters: Masjid al-Haram (Great Mosque, Mecca)",
+          "url": "https://www.ebsco.com/research-starters/architecture/masjid-al-haram-great-mosque-mecca"
+        },
+        {
+          "название": "Lonely Planet: Al Masjid Al Haram",
+          "url": "https://www.lonelyplanet.com/pois/1531496"
+        }
+      ],
+      "вопрос": {
+        "ru": "В какой мечети находится Кааба?",
+        "kk": "Қағба қай мешітте орналасқан?",
+        "uz": "Kaʼba qaysi masjidda joylashgan?",
+        "en": "Which mosque surrounds the Kaaba?"
+      },
+      "варианты": [
+        {
+          "ru": "Масджид аль-Харам",
+          "kk": "Әл-Харам мешіті",
+          "uz": "Masjidul Harom",
+          "en": "Al-Masjid al-Haram"
+        },
+        {
+          "ru": "Мечеть Пророка (Масджид ан-Набави)",
+          "kk": "Пайғамбар мешіті (Мәсжид ән-Нәбауи)",
+          "uz": "Masjidi Nabaviy",
+          "en": "The Prophet's Mosque (al-Masjid an-Nabawi)"
+        },
+        {
+          "ru": "Мечеть Аль-Акса",
+          "kk": "Әл-Ақса мешіті",
+          "uz": "Al-Aqso masjidi",
+          "en": "Al-Aqsa Mosque"
+        },
+        {
+          "ru": "Мечеть Куба",
+          "kk": "Құба мешіті",
+          "uz": "Quba masjidi",
+          "en": "Quba Mosque"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.haram-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 1,
+      "факт": "Масджид аль-Харам — в Мекке.",
+      "источники": [
+        {
+          "название": "Wikipedia: Masjid al-Haram",
+          "url": "https://en.wikipedia.org/wiki/Masjid_al-Haram"
+        },
+        {
+          "название": "EBSCO Research Starters: Masjid al-Haram (Great Mosque, Mecca)",
+          "url": "https://www.ebsco.com/research-starters/architecture/masjid-al-haram-great-mosque-mecca"
+        },
+        {
+          "название": "Lonely Planet: Al Masjid Al Haram",
+          "url": "https://www.lonelyplanet.com/pois/1531496"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится Масджид аль-Харам?",
+        "kk": "Әл-Харам мешіті қай қалада орналасқан?",
+        "uz": "Masjidul Harom qaysi shaharda joylashgan?",
+        "en": "In which city is al-Masjid al-Haram?"
+      },
+      "варианты": [
+        {
+          "ru": "Мекка",
+          "kk": "Мекке",
+          "uz": "Makka",
+          "en": "Mecca"
+        },
+        {
+          "ru": "Медина",
+          "kk": "Медине",
+          "uz": "Madina",
+          "en": "Medina"
+        },
+        {
+          "ru": "Дамаск",
+          "kk": "Дамаск",
+          "uz": "Damashq",
+          "en": "Damascus"
+        },
+        {
+          "ru": "Стамбул",
+          "kk": "Стамбұл",
+          "uz": "Istanbul",
+          "en": "Istanbul"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.haram-largest",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "Wikipedia: «the largest mosque in the world»; Lonely Planet: площадь 356 800 м².",
+      "источники": [
+        {
+          "название": "Wikipedia: Masjid al-Haram",
+          "url": "https://en.wikipedia.org/wiki/Masjid_al-Haram"
+        },
+        {
+          "название": "EBSCO Research Starters: Masjid al-Haram (Great Mosque, Mecca)",
+          "url": "https://www.ebsco.com/research-starters/architecture/masjid-al-haram-great-mosque-mecca"
+        },
+        {
+          "название": "Lonely Planet: Al Masjid Al Haram",
+          "url": "https://www.lonelyplanet.com/pois/1531496"
+        }
+      ],
+      "вопрос": {
+        "ru": "Какая мечеть — самая большая в мире?",
+        "kk": "Әлемдегі ең үлкен мешіт қайсы?",
+        "uz": "Dunyodagi eng katta masjid qaysi?",
+        "en": "Which mosque is the largest in the world?"
+      },
+      "варианты": [
+        {
+          "ru": "Масджид аль-Харам",
+          "kk": "Әл-Харам мешіті",
+          "uz": "Masjidul Harom",
+          "en": "Al-Masjid al-Haram"
+        },
+        {
+          "ru": "Мечеть Хасана II",
+          "kk": "Хасан II мешіті",
+          "uz": "Hasan II masjidi",
+          "en": "Hassan II Mosque"
+        },
+        {
+          "ru": "Мечеть шейха Зайда",
+          "kk": "Шейх Зайд мешіті",
+          "uz": "Shayx Zoyid masjidi",
+          "en": "Sheikh Zayed Grand Mosque"
+        },
+        {
+          "ru": "Мечеть Истикляль",
+          "kk": "Истиқлал мешіті",
+          "uz": "Istiqlol masjidi",
+          "en": "Istiqlal Mosque"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.nabawi-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 1,
+      "факт": "Мечеть Пророка — в Медине.",
+      "источники": [
+        {
+          "название": "Wikipedia: Prophet's Mosque",
+          "url": "https://en.wikipedia.org/wiki/Prophet%27s_Mosque"
+        },
+        {
+          "название": "Sacred Destinations: Prophet's Mosque, Medina",
+          "url": "https://www.sacred-destinations.com/saudi-arabia/medina-prophets-mosque"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится мечеть Пророка (Масджид ан-Набави)?",
+        "kk": "Пайғамбар мешіті (Мәсжид ән-Нәбауи) қай қалада орналасқан?",
+        "uz": "Masjidi Nabaviy qaysi shaharda joylashgan?",
+        "en": "In which city is the Prophet's Mosque (al-Masjid an-Nabawi)?"
+      },
+      "варианты": [
+        {
+          "ru": "Медина",
+          "kk": "Медине",
+          "uz": "Madina",
+          "en": "Medina"
+        },
+        {
+          "ru": "Мекка",
+          "kk": "Мекке",
+          "uz": "Makka",
+          "en": "Mecca"
+        },
+        {
+          "ru": "Дамаск",
+          "kk": "Дамаск",
+          "uz": "Damashq",
+          "en": "Damascus"
+        },
+        {
+          "ru": "Иерусалим (аль-Кудс)",
+          "kk": "Иерусалим (Құдыс)",
+          "uz": "Quddus (Iyerusalim)",
+          "en": "Jerusalem (al-Quds)"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.nabawi-founder",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "Wikipedia: «originally built by the prophet Muhammad in 622 CE after his arrival in Medina».",
+      "источники": [
+        {
+          "название": "Wikipedia: Prophet's Mosque",
+          "url": "https://en.wikipedia.org/wiki/Prophet%27s_Mosque"
+        },
+        {
+          "название": "Sacred Destinations: Prophet's Mosque, Medina",
+          "url": "https://www.sacred-destinations.com/saudi-arabia/medina-prophets-mosque"
+        }
+      ],
+      "вопрос": {
+        "ru": "Кто основал Мечеть Пророка в Медине?",
+        "kk": "Мединедегі Пайғамбар мешітінің негізін кім қалады?",
+        "uz": "Madinadagi Masjidi Nabaviyga kim asos solgan?",
+        "en": "Who founded the Prophet's Mosque in Medina?"
+      },
+      "варианты": [
+        {
+          "ru": "Пророк Мухаммад ﷺ",
+          "kk": "Мұхаммед пайғамбар ﷺ",
+          "uz": "Muhammad paygʻambar ﷺ",
+          "en": "The Prophet Muhammad ﷺ"
+        },
+        {
+          "ru": "Халиф аль-Валид I",
+          "kk": "Халифа әл-Уәлид I",
+          "uz": "Xalifa al-Valid I",
+          "en": "Caliph al-Walid I"
+        },
+        {
+          "ru": "Султан Сулейман Великолепный",
+          "kk": "Сұлтан Сүлейман Ұлы",
+          "uz": "Sulton Sulaymon Qonuniy",
+          "en": "Sultan Suleiman the Magnificent"
+        },
+        {
+          "ru": "Султан Ахмед I",
+          "kk": "Сұлтан Ахмед I",
+          "uz": "Sulton Ahmad I",
+          "en": "Sultan Ahmed I"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.quba-first",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "awqaf.gov.sa: «built in the first year of Hijrah by Prophet Muhammad ﷺ after his migration»; Arab News: «the first mosque in the history of Islam».",
+      "источники": [
+        {
+          "название": "Министерство вакуфов Саудовской Аравии (awqaf.gov.sa): Quba Mosque",
+          "url": "https://awqaf.gov.sa/en/endowment-models/quba-mosque"
+        },
+        {
+          "название": "Wikipedia: Quba Mosque",
+          "url": "https://en.wikipedia.org/wiki/Quba_Mosque"
+        },
+        {
+          "название": "Arab News: Quba — the first mosque in the history of Islam",
+          "url": "https://www.arabnews.com/news/600996"
+        }
+      ],
+      "вопрос": {
+        "ru": "Какую мечеть Пророк Мухаммад ﷺ построил первой после переселения в Медину?",
+        "kk": "Мұхаммед пайғамбар ﷺ Мединеге һижраттан кейін алғаш қай мешітті салды?",
+        "uz": "Muhammad paygʻambar ﷺ Madinaga hijratdan keyin birinchi boʻlib qaysi masjidni qurgan?",
+        "en": "Which mosque did the Prophet Muhammad ﷺ build first after the migration to Medina?"
+      },
+      "варианты": [
+        {
+          "ru": "Мечеть Куба",
+          "kk": "Құба мешіті",
+          "uz": "Quba masjidi",
+          "en": "Quba Mosque"
+        },
+        {
+          "ru": "Мечеть Аль-Акса",
+          "kk": "Әл-Ақса мешіті",
+          "uz": "Al-Aqso masjidi",
+          "en": "Al-Aqsa Mosque"
+        },
+        {
+          "ru": "Мечеть Омейядов",
+          "kk": "Омейядтар мешіті",
+          "uz": "Umaviylar masjidi",
+          "en": "Umayyad Mosque"
+        },
+        {
+          "ru": "Купол Скалы (Куббат ас-Сахра)",
+          "kk": "Құббатус-Сахра",
+          "uz": "Qubbat as-Saxro",
+          "en": "Dome of the Rock"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.quba-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "Мечеть Куба — в Медине (awqaf.gov.sa).",
+      "источники": [
+        {
+          "название": "Министерство вакуфов Саудовской Аравии (awqaf.gov.sa): Quba Mosque",
+          "url": "https://awqaf.gov.sa/en/endowment-models/quba-mosque"
+        },
+        {
+          "название": "Wikipedia: Quba Mosque",
+          "url": "https://en.wikipedia.org/wiki/Quba_Mosque"
+        },
+        {
+          "название": "Arab News: Quba — the first mosque in the history of Islam",
+          "url": "https://www.arabnews.com/news/600996"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится мечеть Куба?",
+        "kk": "Құба мешіті қай қалада орналасқан?",
+        "uz": "Quba masjidi qaysi shaharda joylashgan?",
+        "en": "In which city is the Quba Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Медина",
+          "kk": "Медине",
+          "uz": "Madina",
+          "en": "Medina"
+        },
+        {
+          "ru": "Мекка",
+          "kk": "Мекке",
+          "uz": "Makka",
+          "en": "Mecca"
+        },
+        {
+          "ru": "Дамаск",
+          "kk": "Дамаск",
+          "uz": "Damashq",
+          "en": "Damascus"
+        },
+        {
+          "ru": "Стамбул",
+          "kk": "Стамбұл",
+          "uz": "Istanbul",
+          "en": "Istanbul"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.aqsa-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 1,
+      "факт": "Аль-Акса — в Иерусалиме.",
+      "источники": [
+        {
+          "название": "Wikipedia: Al-Aqsa",
+          "url": "https://en.wikipedia.org/wiki/Al-Aqsa"
+        },
+        {
+          "название": "IslamicFinder: Al-Aqsa Mosque",
+          "url": "https://www.islamicfinder.org/news/al-aqsa-mosque/"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится мечеть Аль-Акса?",
+        "kk": "Әл-Ақса мешіті қай қалада орналасқан?",
+        "uz": "Al-Aqso masjidi qaysi shaharda joylashgan?",
+        "en": "In which city is al-Aqsa Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Иерусалим (аль-Кудс)",
+          "kk": "Иерусалим (Құдыс)",
+          "uz": "Quddus (Iyerusalim)",
+          "en": "Jerusalem (al-Quds)"
+        },
+        {
+          "ru": "Мекка",
+          "kk": "Мекке",
+          "uz": "Makka",
+          "en": "Mecca"
+        },
+        {
+          "ru": "Медина",
+          "kk": "Медине",
+          "uz": "Madina",
+          "en": "Medina"
+        },
+        {
+          "ru": "Дамаск",
+          "kk": "Дамаск",
+          "uz": "Damashq",
+          "en": "Damascus"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.aqsa-third",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "Wikipedia: «the third holiest site in Islam»; IslamicFinder.",
+      "источники": [
+        {
+          "название": "Wikipedia: Al-Aqsa",
+          "url": "https://en.wikipedia.org/wiki/Al-Aqsa"
+        },
+        {
+          "название": "IslamicFinder: Al-Aqsa Mosque",
+          "url": "https://www.islamicfinder.org/news/al-aqsa-mosque/"
+        }
+      ],
+      "вопрос": {
+        "ru": "Какую мечеть называют третьей святыней ислама — после Масджид аль-Харам и Мечети Пророка?",
+        "kk": "Әл-Харам мешіті мен Пайғамбар мешітінен кейінгі исламның үшінші қасиетті мешіті қайсы?",
+        "uz": "Masjidul Harom va Masjidi Nabaviydan keyin islomning uchinchi muqaddas masjidi qaysi?",
+        "en": "Which mosque is called the third holiest site in Islam, after al-Masjid al-Haram and the Prophet's Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Мечеть Аль-Акса",
+          "kk": "Әл-Ақса мешіті",
+          "uz": "Al-Aqso masjidi",
+          "en": "Al-Aqsa Mosque"
+        },
+        {
+          "ru": "Мечеть Омейядов",
+          "kk": "Омейядтар мешіті",
+          "uz": "Umaviylar masjidi",
+          "en": "Umayyad Mosque"
+        },
+        {
+          "ru": "Мечеть Сулеймание",
+          "kk": "Сүлейманийе мешіті",
+          "uz": "Sulaymoniya masjidi",
+          "en": "Süleymaniye Mosque"
+        },
+        {
+          "ru": "Голубая мечеть (Султанахмет)",
+          "kk": "Көк мешіт (Сұлтанахмет)",
+          "uz": "Moviy masjid (Sultonahmad)",
+          "en": "Blue Mosque (Sultan Ahmed)"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.aqsa-qibla",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "Wikipedia: «served as the first qibla»; IslamicFinder: «the first ever Qibla for the Muslims, before the Ka‘abah».",
+      "источники": [
+        {
+          "название": "Wikipedia: Al-Aqsa",
+          "url": "https://en.wikipedia.org/wiki/Al-Aqsa"
+        },
+        {
+          "название": "IslamicFinder: Al-Aqsa Mosque",
+          "url": "https://www.islamicfinder.org/news/al-aqsa-mosque/"
+        }
+      ],
+      "вопрос": {
+        "ru": "Куда обращались мусульмане в намазе, пока киблой не стала Кааба (первая кибла)?",
+        "kk": "Қағба құбыла болғанға дейін мұсылмандар намазда қайда бет бұрды (алғашқы құбыла)?",
+        "uz": "Kaʼba qibla boʻlgunga qadar musulmonlar namozda qayerga yuzlanishgan (birinchi qibla)?",
+        "en": "Which direction did Muslims face in prayer before the Kaaba became the qibla (the first qibla)?"
+      },
+      "варианты": [
+        {
+          "ru": "Мечеть Аль-Акса",
+          "kk": "Әл-Ақса мешіті",
+          "uz": "Al-Aqso masjidi",
+          "en": "Al-Aqsa Mosque"
+        },
+        {
+          "ru": "Мечеть Куба",
+          "kk": "Құба мешіті",
+          "uz": "Quba masjidi",
+          "en": "Quba Mosque"
+        },
+        {
+          "ru": "Мечеть Пророка (Масджид ан-Набави)",
+          "kk": "Пайғамбар мешіті (Мәсжид ән-Нәбауи)",
+          "uz": "Masjidi Nabaviy",
+          "en": "The Prophet's Mosque (al-Masjid an-Nabawi)"
+        },
+        {
+          "ru": "Мечеть Омейядов",
+          "kk": "Омейядтар мешіті",
+          "uz": "Umaviylar masjidi",
+          "en": "Umayyad Mosque"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.dome-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "Купол Скалы — в Иерусалиме, на территории Аль-Аксы.",
+      "источники": [
+        {
+          "название": "Wikipedia: Dome of the Rock",
+          "url": "https://en.wikipedia.org/wiki/Dome_of_the_Rock"
+        },
+        {
+          "название": "Britannica: Dome of the Rock — Historical context and construction",
+          "url": "https://www.britannica.com/topic/Dome-of-the-Rock/Historical-context-and-construction"
+        },
+        {
+          "название": "The Met: Byzantium and Islam — The Dome of the Rock",
+          "url": "https://www.metmuseum.org/exhibitions/listings/2012/byzantium-and-islam/blog/where-in-the-world/posts/dome-of-the-rock"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится Купол Скалы (Куббат ас-Сахра)?",
+        "kk": "Құббатус-Сахра қай қалада орналасқан?",
+        "uz": "Qubbat as-Saxro qaysi shaharda joylashgan?",
+        "en": "In which city is the Dome of the Rock?"
+      },
+      "варианты": [
+        {
+          "ru": "Иерусалим (аль-Кудс)",
+          "kk": "Иерусалим (Құдыс)",
+          "uz": "Quddus (Iyerusalim)",
+          "en": "Jerusalem (al-Quds)"
+        },
+        {
+          "ru": "Мекка",
+          "kk": "Мекке",
+          "uz": "Makka",
+          "en": "Mecca"
+        },
+        {
+          "ru": "Дамаск",
+          "kk": "Дамаск",
+          "uz": "Damashq",
+          "en": "Damascus"
+        },
+        {
+          "ru": "Стамбул",
+          "kk": "Стамбұл",
+          "uz": "Istanbul",
+          "en": "Istanbul"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.dome-caliph",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "Britannica, Wikipedia: построен по приказу Абд аль-Малика; надпись — 72 г. х. (691/692).",
+      "источники": [
+        {
+          "название": "Wikipedia: Dome of the Rock",
+          "url": "https://en.wikipedia.org/wiki/Dome_of_the_Rock"
+        },
+        {
+          "название": "Britannica: Dome of the Rock — Historical context and construction",
+          "url": "https://www.britannica.com/topic/Dome-of-the-Rock/Historical-context-and-construction"
+        },
+        {
+          "название": "The Met: Byzantium and Islam — The Dome of the Rock",
+          "url": "https://www.metmuseum.org/exhibitions/listings/2012/byzantium-and-islam/blog/where-in-the-world/posts/dome-of-the-rock"
+        }
+      ],
+      "вопрос": {
+        "ru": "При каком халифе построен Купол Скалы?",
+        "kk": "Құббатус-Сахра қай халифаның тұсында салынды?",
+        "uz": "Qubbat as-Saxro qaysi xalifa davrida qurilgan?",
+        "en": "Under which caliph was the Dome of the Rock built?"
+      },
+      "варианты": [
+        {
+          "ru": "Халиф Абд аль-Малик ибн Марван",
+          "kk": "Халифа Абдулмәлік ибн Мәруан",
+          "uz": "Xalifa Abdulmalik ibn Marvon",
+          "en": "Caliph Abd al-Malik ibn Marwan"
+        },
+        {
+          "ru": "Халиф аль-Валид I",
+          "kk": "Халифа әл-Уәлид I",
+          "uz": "Xalifa al-Valid I",
+          "en": "Caliph al-Walid I"
+        },
+        {
+          "ru": "Султан Сулейман Великолепный",
+          "kk": "Сұлтан Сүлейман Ұлы",
+          "uz": "Sulton Sulaymon Qonuniy",
+          "en": "Sultan Suleiman the Magnificent"
+        },
+        {
+          "ru": "Султан Ахмед I",
+          "kk": "Сұлтан Ахмед I",
+          "uz": "Sulton Ahmad I",
+          "en": "Sultan Ahmed I"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.dome-century",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "Надпись — 72 г. х. = 691/692 г. (Wikipedia, The Met: 688–692).",
+      "источники": [
+        {
+          "название": "Wikipedia: Dome of the Rock",
+          "url": "https://en.wikipedia.org/wiki/Dome_of_the_Rock"
+        },
+        {
+          "название": "Britannica: Dome of the Rock — Historical context and construction",
+          "url": "https://www.britannica.com/topic/Dome-of-the-Rock/Historical-context-and-construction"
+        },
+        {
+          "название": "The Met: Byzantium and Islam — The Dome of the Rock",
+          "url": "https://www.metmuseum.org/exhibitions/listings/2012/byzantium-and-islam/blog/where-in-the-world/posts/dome-of-the-rock"
+        }
+      ],
+      "вопрос": {
+        "ru": "Когда построен Купол Скалы?",
+        "kk": "Құббатус-Сахра қашан салынды?",
+        "uz": "Qubbat as-Saxro qachon qurilgan?",
+        "en": "When was the Dome of the Rock built?"
+      },
+      "варианты": [
+        {
+          "ru": "В VII веке",
+          "kk": "VII ғасырда",
+          "uz": "VII asrda",
+          "en": "In the 7th century"
+        },
+        {
+          "ru": "В X веке",
+          "kk": "X ғасырда",
+          "uz": "X asrda",
+          "en": "In the 10th century"
+        },
+        {
+          "ru": "В XII веке",
+          "kk": "XII ғасырда",
+          "uz": "XII asrda",
+          "en": "In the 12th century"
+        },
+        {
+          "ru": "В XVI веке",
+          "kk": "XVI ғасырда",
+          "uz": "XVI asrda",
+          "en": "In the 16th century"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.suleymaniye-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 1,
+      "факт": "Сулеймание — в Стамбуле.",
+      "источники": [
+        {
+          "название": "Wikipedia: Süleymaniye Mosque",
+          "url": "https://en.wikipedia.org/wiki/S%C3%BCleymaniye_Mosque"
+        },
+        {
+          "название": "Britannica: Mosque of Süleyman I the Magnificent",
+          "url": "https://www.britannica.com/place/Mosque-of-Suleyman-I-the-Magnificent"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится мечеть Сулеймание?",
+        "kk": "Сүлейманийе мешіті қай қалада орналасқан?",
+        "uz": "Sulaymoniya masjidi qaysi shaharda joylashgan?",
+        "en": "In which city is the Süleymaniye Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Стамбул",
+          "kk": "Стамбұл",
+          "uz": "Istanbul",
+          "en": "Istanbul"
+        },
+        {
+          "ru": "Дамаск",
+          "kk": "Дамаск",
+          "uz": "Damashq",
+          "en": "Damascus"
+        },
+        {
+          "ru": "Касабланка (Марокко)",
+          "kk": "Касабланка (Марокко)",
+          "uz": "Kasablanka (Marokash)",
+          "en": "Casablanca (Morocco)"
+        },
+        {
+          "ru": "Исламабад (Пакистан)",
+          "kk": "Исламабад (Пәкістан)",
+          "uz": "Islomobod (Pokiston)",
+          "en": "Islamabad (Pakistan)"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.suleymaniye-architect",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "Wikipedia, Britannica: архитектор — Мимар Синан.",
+      "источники": [
+        {
+          "название": "Wikipedia: Süleymaniye Mosque",
+          "url": "https://en.wikipedia.org/wiki/S%C3%BCleymaniye_Mosque"
+        },
+        {
+          "название": "Britannica: Mosque of Süleyman I the Magnificent",
+          "url": "https://www.britannica.com/place/Mosque-of-Suleyman-I-the-Magnificent"
+        }
+      ],
+      "вопрос": {
+        "ru": "Кто архитектор мечети Сулеймание?",
+        "kk": "Сүлейманийе мешітінің сәулетшісі кім?",
+        "uz": "Sulaymoniya masjidining meʼmori kim?",
+        "en": "Who was the architect of the Süleymaniye Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Мимар Синан",
+          "kk": "Мимар Синан",
+          "uz": "Mimar Sinon",
+          "en": "Mimar Sinan"
+        },
+        {
+          "ru": "Ведат Далокай",
+          "kk": "Ведат Далокай",
+          "uz": "Vedat Dalokay",
+          "en": "Vedat Dalokay"
+        },
+        {
+          "ru": "Фридрих Силабан",
+          "kk": "Фридрих Силабан",
+          "uz": "Fridrix Silaban",
+          "en": "Friedrich Silaban"
+        },
+        {
+          "ru": "Седефкяр Мехмед-ага",
+          "kk": "Седефкар Мехмед-аға",
+          "uz": "Sedefkor Mehmed ogʻa",
+          "en": "Sedefkâr Mehmed Ağa"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.suleymaniye-sultan",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "Wikipedia, Britannica: заказчик — султан Сулейман I Великолепный.",
+      "источники": [
+        {
+          "название": "Wikipedia: Süleymaniye Mosque",
+          "url": "https://en.wikipedia.org/wiki/S%C3%BCleymaniye_Mosque"
+        },
+        {
+          "название": "Britannica: Mosque of Süleyman I the Magnificent",
+          "url": "https://www.britannica.com/place/Mosque-of-Suleyman-I-the-Magnificent"
+        }
+      ],
+      "вопрос": {
+        "ru": "По приказу кого построена мечеть Сулеймание?",
+        "kk": "Сүлейманийе мешіті кімнің бұйрығымен салынды?",
+        "uz": "Sulaymoniya masjidi kimning buyrugʻi bilan qurilgan?",
+        "en": "Who commissioned the Süleymaniye Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Султан Сулейман Великолепный",
+          "kk": "Сұлтан Сүлейман Ұлы",
+          "uz": "Sulton Sulaymon Qonuniy",
+          "en": "Sultan Suleiman the Magnificent"
+        },
+        {
+          "ru": "Султан Ахмед I",
+          "kk": "Сұлтан Ахмед I",
+          "uz": "Sulton Ahmad I",
+          "en": "Sultan Ahmed I"
+        },
+        {
+          "ru": "Халиф аль-Валид I",
+          "kk": "Халифа әл-Уәлид I",
+          "uz": "Xalifa al-Valid I",
+          "en": "Caliph al-Walid I"
+        },
+        {
+          "ru": "Халиф Абд аль-Малик ибн Марван",
+          "kk": "Халифа Абдулмәлік ибн Мәруан",
+          "uz": "Xalifa Abdulmalik ibn Marvon",
+          "en": "Caliph Abd al-Malik ibn Marwan"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.suleymaniye-century",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "Надпись: основание 1550, открытие 1557 (Wikipedia).",
+      "источники": [
+        {
+          "название": "Wikipedia: Süleymaniye Mosque",
+          "url": "https://en.wikipedia.org/wiki/S%C3%BCleymaniye_Mosque"
+        },
+        {
+          "название": "Britannica: Mosque of Süleyman I the Magnificent",
+          "url": "https://www.britannica.com/place/Mosque-of-Suleyman-I-the-Magnificent"
+        }
+      ],
+      "вопрос": {
+        "ru": "Когда построена мечеть Сулеймание?",
+        "kk": "Сүлейманийе мешіті қашан салынды?",
+        "uz": "Sulaymoniya masjidi qachon qurilgan?",
+        "en": "When was the Süleymaniye Mosque built?"
+      },
+      "варианты": [
+        {
+          "ru": "В XVI веке",
+          "kk": "XVI ғасырда",
+          "uz": "XVI asrda",
+          "en": "In the 16th century"
+        },
+        {
+          "ru": "В VIII веке",
+          "kk": "VIII ғасырда",
+          "uz": "VIII asrda",
+          "en": "In the 8th century"
+        },
+        {
+          "ru": "В XIV веке",
+          "kk": "XIV ғасырда",
+          "uz": "XIV asrda",
+          "en": "In the 14th century"
+        },
+        {
+          "ru": "В XIX веке",
+          "kk": "XIX ғасырда",
+          "uz": "XIX asrda",
+          "en": "In the 19th century"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.blue-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 1,
+      "факт": "Голубая мечеть — в Стамбуле.",
+      "источники": [
+        {
+          "название": "Wikipedia: Blue Mosque, Istanbul",
+          "url": "https://en.wikipedia.org/wiki/Blue_Mosque,_Istanbul"
+        },
+        {
+          "название": "Britannica: Blue Mosque",
+          "url": "https://www.britannica.com/topic/Blue-Mosque"
+        },
+        {
+          "название": "Smarthistory: The Blue Mosque (Sultan Ahmet Camii)",
+          "url": "https://smarthistory.org/the-blue-mosque-sultan-ahmet-camii/"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится Голубая мечеть (Султанахмет)?",
+        "kk": "Көк мешіт (Сұлтанахмет) қай қалада орналасқан?",
+        "uz": "Moviy masjid (Sultonahmad) qaysi shaharda joylashgan?",
+        "en": "In which city is the Blue Mosque (Sultan Ahmed)?"
+      },
+      "варианты": [
+        {
+          "ru": "Стамбул",
+          "kk": "Стамбұл",
+          "uz": "Istanbul",
+          "en": "Istanbul"
+        },
+        {
+          "ru": "Абу-Даби (ОАЭ)",
+          "kk": "Әбу-Даби (БАӘ)",
+          "uz": "Abu-Dabi (BAA)",
+          "en": "Abu Dhabi (UAE)"
+        },
+        {
+          "ru": "Касабланка (Марокко)",
+          "kk": "Касабланка (Марокко)",
+          "uz": "Kasablanka (Marokash)",
+          "en": "Casablanca (Morocco)"
+        },
+        {
+          "ru": "Джакарта (Индонезия)",
+          "kk": "Жакарта (Индонезия)",
+          "uz": "Jakarta (Indoneziya)",
+          "en": "Jakarta (Indonesia)"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.blue-minarets",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "Wikipedia, Britannica, Smarthistory: шесть минаретов.",
+      "источники": [
+        {
+          "название": "Wikipedia: Blue Mosque, Istanbul",
+          "url": "https://en.wikipedia.org/wiki/Blue_Mosque,_Istanbul"
+        },
+        {
+          "название": "Britannica: Blue Mosque",
+          "url": "https://www.britannica.com/topic/Blue-Mosque"
+        },
+        {
+          "название": "Smarthistory: The Blue Mosque (Sultan Ahmet Camii)",
+          "url": "https://smarthistory.org/the-blue-mosque-sultan-ahmet-camii/"
+        }
+      ],
+      "вопрос": {
+        "ru": "Сколько минаретов у Голубой мечети (Султанахмет)?",
+        "kk": "Көк мешіттің (Сұлтанахмет) неше мұнарасы бар?",
+        "uz": "Moviy masjidning (Sultonahmad) nechta minorasi bor?",
+        "en": "How many minarets does the Blue Mosque (Sultan Ahmed) have?"
+      },
+      "варианты": [
+        {
+          "ru": "6",
+          "kk": "6",
+          "uz": "6",
+          "en": "6"
+        },
+        {
+          "ru": "2",
+          "kk": "2",
+          "uz": "2",
+          "en": "2"
+        },
+        {
+          "ru": "4",
+          "kk": "4",
+          "uz": "4",
+          "en": "4"
+        },
+        {
+          "ru": "8",
+          "kk": "8",
+          "uz": "8",
+          "en": "8"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.blue-sultan",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "Wikipedia, Britannica: построена для султана Ахмеда I (1609–1617).",
+      "источники": [
+        {
+          "название": "Wikipedia: Blue Mosque, Istanbul",
+          "url": "https://en.wikipedia.org/wiki/Blue_Mosque,_Istanbul"
+        },
+        {
+          "название": "Britannica: Blue Mosque",
+          "url": "https://www.britannica.com/topic/Blue-Mosque"
+        },
+        {
+          "название": "Smarthistory: The Blue Mosque (Sultan Ahmet Camii)",
+          "url": "https://smarthistory.org/the-blue-mosque-sultan-ahmet-camii/"
+        }
+      ],
+      "вопрос": {
+        "ru": "По приказу кого построена Голубая мечеть?",
+        "kk": "Көк мешіт кімнің бұйрығымен салынды?",
+        "uz": "Moviy masjid kimning buyrugʻi bilan qurilgan?",
+        "en": "Who commissioned the Blue Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Султан Ахмед I",
+          "kk": "Сұлтан Ахмед I",
+          "uz": "Sulton Ahmad I",
+          "en": "Sultan Ahmed I"
+        },
+        {
+          "ru": "Султан Сулейман Великолепный",
+          "kk": "Сұлтан Сүлейман Ұлы",
+          "uz": "Sulton Sulaymon Qonuniy",
+          "en": "Sultan Suleiman the Magnificent"
+        },
+        {
+          "ru": "Халиф Абд аль-Малик ибн Марван",
+          "kk": "Халифа Абдулмәлік ибн Мәруан",
+          "uz": "Xalifa Abdulmalik ibn Marvon",
+          "en": "Caliph Abd al-Malik ibn Marwan"
+        },
+        {
+          "ru": "Халиф аль-Валид I",
+          "kk": "Халифа әл-Уәлид I",
+          "uz": "Xalifa al-Valid I",
+          "en": "Caliph al-Walid I"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.blue-century",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "Строительство 1609 — открытие 1617 (Wikipedia; на надписях — 1616).",
+      "источники": [
+        {
+          "название": "Wikipedia: Blue Mosque, Istanbul",
+          "url": "https://en.wikipedia.org/wiki/Blue_Mosque,_Istanbul"
+        },
+        {
+          "название": "Britannica: Blue Mosque",
+          "url": "https://www.britannica.com/topic/Blue-Mosque"
+        },
+        {
+          "название": "Smarthistory: The Blue Mosque (Sultan Ahmet Camii)",
+          "url": "https://smarthistory.org/the-blue-mosque-sultan-ahmet-camii/"
+        }
+      ],
+      "вопрос": {
+        "ru": "Когда построена Голубая мечеть?",
+        "kk": "Көк мешіт қашан салынды?",
+        "uz": "Moviy masjid qachon qurilgan?",
+        "en": "When was the Blue Mosque built?"
+      },
+      "варианты": [
+        {
+          "ru": "В XVII веке",
+          "kk": "XVII ғасырда",
+          "uz": "XVII asrda",
+          "en": "In the 17th century"
+        },
+        {
+          "ru": "В VIII веке",
+          "kk": "VIII ғасырда",
+          "uz": "VIII asrda",
+          "en": "In the 8th century"
+        },
+        {
+          "ru": "В XII веке",
+          "kk": "XII ғасырда",
+          "uz": "XII asrda",
+          "en": "In the 12th century"
+        },
+        {
+          "ru": "В XX веке",
+          "kk": "XX ғасырда",
+          "uz": "XX asrda",
+          "en": "In the 20th century"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.hazret-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 1,
+      "факт": "muftyat.kz: «мечеть Хазрет Султан в Астане».",
+      "источники": [
+        {
+          "название": "ДУМК (muftyat.kz): Президент посетил мечеть Хазрет Султан",
+          "url": "https://www.muftyat.kz/ru/news/qmdb/2024-06-16/44884-prezident-posetil-mechet-hazret-sultan/"
+        },
+        {
+          "название": "Акорда (akorda.kz), 06.07.2012: открытие соборной мечети «Хазрет Султан»",
+          "url": "https://akorda.kz/en/events/astana_kazakhstan/participation_in_events/today-president-nursultan-nazarbayev-unveils-new-khazret-sultan-cathedral-mosque_1342530562"
+        },
+        {
+          "название": "Wikipedia: Hazrat Sultan Mosque",
+          "url": "https://en.wikipedia.org/wiki/Hazrat_Sultan_Mosque"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится мечеть Хазрет Султан?",
+        "kk": "Әзірет Сұлтан мешіті қай қалада орналасқан?",
+        "uz": "Hazrati Sulton masjidi qaysi shaharda joylashgan?",
+        "en": "In which city is the Hazrat Sultan Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Астана",
+          "kk": "Астана",
+          "uz": "Astana",
+          "en": "Astana"
+        },
+        {
+          "ru": "Алматы",
+          "kk": "Алматы",
+          "uz": "Olmaota",
+          "en": "Almaty"
+        },
+        {
+          "ru": "Туркестан",
+          "kk": "Түркістан",
+          "uz": "Turkiston",
+          "en": "Turkistan"
+        },
+        {
+          "ru": "Шымкент",
+          "kk": "Шымкент",
+          "uz": "Chimkent",
+          "en": "Shymkent"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.hazret-year",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "akorda.kz, 06.07.2012: открытие соборной мечети «Хазрет Султан»; Wikipedia.",
+      "источники": [
+        {
+          "название": "ДУМК (muftyat.kz): Президент посетил мечеть Хазрет Султан",
+          "url": "https://www.muftyat.kz/ru/news/qmdb/2024-06-16/44884-prezident-posetil-mechet-hazret-sultan/"
+        },
+        {
+          "название": "Акорда (akorda.kz), 06.07.2012: открытие соборной мечети «Хазрет Султан»",
+          "url": "https://akorda.kz/en/events/astana_kazakhstan/participation_in_events/today-president-nursultan-nazarbayev-unveils-new-khazret-sultan-cathedral-mosque_1342530562"
+        },
+        {
+          "название": "Wikipedia: Hazrat Sultan Mosque",
+          "url": "https://en.wikipedia.org/wiki/Hazrat_Sultan_Mosque"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком году открыта мечеть Хазрет Султан?",
+        "kk": "Әзірет Сұлтан мешіті қай жылы ашылды?",
+        "uz": "Hazrati Sulton masjidi qaysi yili ochilgan?",
+        "en": "In which year was the Hazrat Sultan Mosque opened?"
+      },
+      "варианты": [
+        {
+          "ru": "2012",
+          "kk": "2012",
+          "uz": "2012",
+          "en": "2012"
+        },
+        {
+          "ru": "1999",
+          "kk": "1999",
+          "uz": "1999",
+          "en": "1999"
+        },
+        {
+          "ru": "2007",
+          "kk": "2007",
+          "uz": "2007",
+          "en": "2007"
+        },
+        {
+          "ru": "2018",
+          "kk": "2018",
+          "uz": "2018",
+          "en": "2018"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.almaty-year",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "Wikipedia, Tengrinews, Informburo: построена в 1993–1999 гг.",
+      "источники": [
+        {
+          "название": "Wikipedia: Central Mosque Almaty",
+          "url": "https://en.wikipedia.org/wiki/Central_Mosque_Almaty"
+        },
+        {
+          "название": "Tengrinews: Almaty Central Mosque",
+          "url": "https://en.tengrinews.kz/guide-map_object/13"
+        },
+        {
+          "название": "Informburo.kz: храмы Алматы",
+          "url": "https://informburo.kz/stati/xramy-almaty-kakie-meceti-i-cerkvi-stoit-posmotret-v-megapolise"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком году завершено строительство Центральной мечети Алматы?",
+        "kk": "Алматы орталық мешітінің құрылысы қай жылы аяқталды?",
+        "uz": "Olmaota markaziy masjidining qurilishi qaysi yili tugagan?",
+        "en": "In which year was the Almaty Central Mosque completed?"
+      },
+      "варианты": [
+        {
+          "ru": "1999",
+          "kk": "1999",
+          "uz": "1999",
+          "en": "1999"
+        },
+        {
+          "ru": "1979",
+          "kk": "1979",
+          "uz": "1979",
+          "en": "1979"
+        },
+        {
+          "ru": "2012",
+          "kk": "2012",
+          "uz": "2012",
+          "en": "2012"
+        },
+        {
+          "ru": "2020",
+          "kk": "2020",
+          "uz": "2020",
+          "en": "2020"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.yasawi-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 1,
+      "факт": "UNESCO: мавзолей в городе Туркестан (Яссы).",
+      "источники": [
+        {
+          "название": "UNESCO World Heritage List № 1103: Mausoleum of Khoja Ahmed Yasawi",
+          "url": "https://whc.unesco.org/en/list/1103"
+        },
+        {
+          "название": "UNESCO Silk Roads: Mausoleum of Khoja Ahmed Yasawi",
+          "url": "https://en.unesco.org/silkroad/silk-road-themes/world-heritage-sites/mausoleum-khoja-ahmed-yasawi"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится мавзолей Ходжи Ахмеда Ясави?",
+        "kk": "Қожа Ахмет Ясауи кесенесі қай қалада орналасқан?",
+        "uz": "Xoja Ahmad Yassaviy maqbarasi qaysi shaharda joylashgan?",
+        "en": "In which city is the Mausoleum of Khoja Ahmed Yasawi?"
+      },
+      "варианты": [
+        {
+          "ru": "Туркестан",
+          "kk": "Түркістан",
+          "uz": "Turkiston",
+          "en": "Turkistan"
+        },
+        {
+          "ru": "Астана",
+          "kk": "Астана",
+          "uz": "Astana",
+          "en": "Astana"
+        },
+        {
+          "ru": "Алматы",
+          "kk": "Алматы",
+          "uz": "Olmaota",
+          "en": "Almaty"
+        },
+        {
+          "ru": "Шымкент",
+          "kk": "Шымкент",
+          "uz": "Chimkent",
+          "en": "Shymkent"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.yasawi-ruler",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "UNESCO: «built at the time of Timur (Tamerlane), from 1389 to 1405».",
+      "источники": [
+        {
+          "название": "UNESCO World Heritage List № 1103: Mausoleum of Khoja Ahmed Yasawi",
+          "url": "https://whc.unesco.org/en/list/1103"
+        },
+        {
+          "название": "UNESCO Silk Roads: Mausoleum of Khoja Ahmed Yasawi",
+          "url": "https://en.unesco.org/silkroad/silk-road-themes/world-heritage-sites/mausoleum-khoja-ahmed-yasawi"
+        }
+      ],
+      "вопрос": {
+        "ru": "По приказу кого строился мавзолей Ходжи Ахмеда Ясави?",
+        "kk": "Қожа Ахмет Ясауи кесенесі кімнің бұйрығымен салынды?",
+        "uz": "Xoja Ahmad Yassaviy maqbarasi kimning buyrugʻi bilan qurilgan?",
+        "en": "Who ordered the construction of the Mausoleum of Khoja Ahmed Yasawi?"
+      },
+      "варианты": [
+        {
+          "ru": "Тимур (Тамерлан)",
+          "kk": "Әмір Темір",
+          "uz": "Amir Temur",
+          "en": "Timur (Tamerlane)"
+        },
+        {
+          "ru": "Султан Сулейман Великолепный",
+          "kk": "Сұлтан Сүлейман Ұлы",
+          "uz": "Sulton Sulaymon Qonuniy",
+          "en": "Sultan Suleiman the Magnificent"
+        },
+        {
+          "ru": "Султан Ахмед I",
+          "kk": "Сұлтан Ахмед I",
+          "uz": "Sulton Ahmad I",
+          "en": "Sultan Ahmed I"
+        },
+        {
+          "ru": "Халиф аль-Валид I",
+          "kk": "Халифа әл-Уәлид I",
+          "uz": "Xalifa al-Valid I",
+          "en": "Caliph al-Walid I"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.yasawi-unesco",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "UNESCO World Heritage List № 1103 — Mausoleum of Khoja Ahmed Yasawi, 2003.",
+      "источники": [
+        {
+          "название": "UNESCO World Heritage List № 1103: Mausoleum of Khoja Ahmed Yasawi",
+          "url": "https://whc.unesco.org/en/list/1103"
+        },
+        {
+          "название": "UNESCO Silk Roads: Mausoleum of Khoja Ahmed Yasawi",
+          "url": "https://en.unesco.org/silkroad/silk-road-themes/world-heritage-sites/mausoleum-khoja-ahmed-yasawi"
+        }
+      ],
+      "вопрос": {
+        "ru": "Какой из этих объектов внесён в Список всемирного наследия ЮНЕСКО (2003)?",
+        "kk": "Мына нысандардың қайсысы ЮНЕСКО-ның Бүкіләлемдік мұра тізіміне енгізілген (2003)?",
+        "uz": "Quyidagilardan qaysi biri YUNESKO Butunjahon merosi roʻyxatiga kiritilgan (2003)?",
+        "en": "Which of these is inscribed on the UNESCO World Heritage List (2003)?"
+      },
+      "варианты": [
+        {
+          "ru": "Мавзолей Ходжи Ахмеда Ясави",
+          "kk": "Қожа Ахмет Ясауи кесенесі",
+          "uz": "Xoja Ahmad Yassaviy maqbarasi",
+          "en": "Mausoleum of Khoja Ahmed Yasawi"
+        },
+        {
+          "ru": "Мечеть Хазрет Султан",
+          "kk": "Әзірет Сұлтан мешіті",
+          "uz": "Hazrati Sulton masjidi",
+          "en": "Hazrat Sultan Mosque"
+        },
+        {
+          "ru": "Центральная мечеть Алматы",
+          "kk": "Алматы орталық мешіті",
+          "uz": "Olmaota markaziy masjidi",
+          "en": "Almaty Central Mosque"
+        },
+        {
+          "ru": "Мечеть Фейсал",
+          "kk": "Фейсал мешіті",
+          "uz": "Faysal masjidi",
+          "en": "Faisal Mosque"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.yasawi-century",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "UNESCO: 1389–1405, не завершён после смерти Тимура.",
+      "источники": [
+        {
+          "название": "UNESCO World Heritage List № 1103: Mausoleum of Khoja Ahmed Yasawi",
+          "url": "https://whc.unesco.org/en/list/1103"
+        },
+        {
+          "название": "UNESCO Silk Roads: Mausoleum of Khoja Ahmed Yasawi",
+          "url": "https://en.unesco.org/silkroad/silk-road-themes/world-heritage-sites/mausoleum-khoja-ahmed-yasawi"
+        }
+      ],
+      "вопрос": {
+        "ru": "Когда начато строительство мавзолея Ходжи Ахмеда Ясави?",
+        "kk": "Қожа Ахмет Ясауи кесенесінің құрылысы қашан басталды?",
+        "uz": "Xoja Ahmad Yassaviy maqbarasining qurilishi qachon boshlangan?",
+        "en": "When did construction of the Mausoleum of Khoja Ahmed Yasawi begin?"
+      },
+      "варианты": [
+        {
+          "ru": "В XIV веке",
+          "kk": "XIV ғасырда",
+          "uz": "XIV asrda",
+          "en": "In the 14th century"
+        },
+        {
+          "ru": "В VIII веке",
+          "kk": "VIII ғасырда",
+          "uz": "VIII asrda",
+          "en": "In the 8th century"
+        },
+        {
+          "ru": "В XVII веке",
+          "kk": "XVII ғасырда",
+          "uz": "XVII asrda",
+          "en": "In the 17th century"
+        },
+        {
+          "ru": "В XX веке",
+          "kk": "XX ғасырда",
+          "uz": "XX asrda",
+          "en": "In the 20th century"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.zayed-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 1,
+      "факт": "Мечеть шейха Зайда — в Абу-Даби.",
+      "источники": [
+        {
+          "название": "Sheikh Zayed Grand Mosque Centre (szgmc.gov.ae): Carpets",
+          "url": "https://www.szgmc.gov.ae/en/carpets"
+        },
+        {
+          "название": "Abu Dhabi Culture: Sheikh Zayed Grand Mosque",
+          "url": "https://abudhabiculture.ae/en/EXPERIENCE/Historic-Landmarks/Sheikh-Zayed-Grand-Mosque"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится мечеть шейха Зайда?",
+        "kk": "Шейх Зайд мешіті қай қалада орналасқан?",
+        "uz": "Shayx Zoyid masjidi qaysi shaharda joylashgan?",
+        "en": "In which city is the Sheikh Zayed Grand Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Абу-Даби (ОАЭ)",
+          "kk": "Әбу-Даби (БАӘ)",
+          "uz": "Abu-Dabi (BAA)",
+          "en": "Abu Dhabi (UAE)"
+        },
+        {
+          "ru": "Касабланка (Марокко)",
+          "kk": "Касабланка (Марокко)",
+          "uz": "Kasablanka (Marokash)",
+          "en": "Casablanca (Morocco)"
+        },
+        {
+          "ru": "Исламабад (Пакистан)",
+          "kk": "Исламабад (Пәкістан)",
+          "uz": "Islomobod (Pokiston)",
+          "en": "Islamabad (Pakistan)"
+        },
+        {
+          "ru": "Джакарта (Индонезия)",
+          "kk": "Жакарта (Индонезия)",
+          "uz": "Jakarta (Indoneziya)",
+          "en": "Jakarta (Indonesia)"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.zayed-carpet",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "szgmc.gov.ae: ковёр 5 400 м², Книга рекордов Гиннесса.",
+      "источники": [
+        {
+          "название": "Sheikh Zayed Grand Mosque Centre (szgmc.gov.ae): Carpets",
+          "url": "https://www.szgmc.gov.ae/en/carpets"
+        },
+        {
+          "название": "Abu Dhabi Culture: Sheikh Zayed Grand Mosque",
+          "url": "https://abudhabiculture.ae/en/EXPERIENCE/Historic-Landmarks/Sheikh-Zayed-Grand-Mosque"
+        }
+      ],
+      "вопрос": {
+        "ru": "В какой мечети лежит самый большой в мире ковёр ручной узелковой работы?",
+        "kk": "Әлемдегі қолмен тоқылған ең үлкен кілем қай мешітте?",
+        "uz": "Dunyodagi qoʻlda toʻqilgan eng katta gilam qaysi masjidda?",
+        "en": "Which mosque has the world's largest hand-knotted carpet?"
+      },
+      "варианты": [
+        {
+          "ru": "Мечеть шейха Зайда",
+          "kk": "Шейх Зайд мешіті",
+          "uz": "Shayx Zoyid masjidi",
+          "en": "Sheikh Zayed Grand Mosque"
+        },
+        {
+          "ru": "Мечеть Хасана II",
+          "kk": "Хасан II мешіті",
+          "uz": "Hasan II masjidi",
+          "en": "Hassan II Mosque"
+        },
+        {
+          "ru": "Мечеть Фейсал",
+          "kk": "Фейсал мешіті",
+          "uz": "Faysal masjidi",
+          "en": "Faisal Mosque"
+        },
+        {
+          "ru": "Мечеть Истикляль",
+          "kk": "Истиқлал мешіті",
+          "uz": "Istiqlol masjidi",
+          "en": "Istiqlal Mosque"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.hassan-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 1,
+      "факт": "Мечеть Хасана II — в Касабланке.",
+      "источники": [
+        {
+          "название": "Wikipedia: Hassan II Mosque",
+          "url": "https://en.wikipedia.org/wiki/Hassan_II_Mosque"
+        },
+        {
+          "название": "Lonely Planet: Hassan II Mosque",
+          "url": "https://www.lonelyplanet.com/morocco/casablanca/attractions/hassan-ii-mosque/a/poi-sig/1379578/1331580"
+        },
+        {
+          "название": "Bouygues Construction: Hassan II Mosque",
+          "url": "https://www.bouygues-construction.com/en/activities/sports-tourism-and-leisure/places-of-worship/hassan-ii-mosque"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится мечеть Хасана II?",
+        "kk": "Хасан II мешіті қай қалада орналасқан?",
+        "uz": "Hasan II masjidi qaysi shaharda joylashgan?",
+        "en": "In which city is the Hassan II Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Касабланка (Марокко)",
+          "kk": "Касабланка (Марокко)",
+          "uz": "Kasablanka (Marokash)",
+          "en": "Casablanca (Morocco)"
+        },
+        {
+          "ru": "Абу-Даби (ОАЭ)",
+          "kk": "Әбу-Даби (БАӘ)",
+          "uz": "Abu-Dabi (BAA)",
+          "en": "Abu Dhabi (UAE)"
+        },
+        {
+          "ru": "Исламабад (Пакистан)",
+          "kk": "Исламабад (Пәкістан)",
+          "uz": "Islomobod (Pokiston)",
+          "en": "Islamabad (Pakistan)"
+        },
+        {
+          "ru": "Джакарта (Индонезия)",
+          "kk": "Жакарта (Индонезия)",
+          "uz": "Jakarta (Indoneziya)",
+          "en": "Jakarta (Indonesia)"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.hassan-year",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "Wikipedia: открыта 30 августа 1993 года (строительство с 1986).",
+      "источники": [
+        {
+          "название": "Wikipedia: Hassan II Mosque",
+          "url": "https://en.wikipedia.org/wiki/Hassan_II_Mosque"
+        },
+        {
+          "название": "Lonely Planet: Hassan II Mosque",
+          "url": "https://www.lonelyplanet.com/morocco/casablanca/attractions/hassan-ii-mosque/a/poi-sig/1379578/1331580"
+        },
+        {
+          "название": "Bouygues Construction: Hassan II Mosque",
+          "url": "https://www.bouygues-construction.com/en/activities/sports-tourism-and-leisure/places-of-worship/hassan-ii-mosque"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком году открыта мечеть Хасана II?",
+        "kk": "Хасан II мешіті қай жылы ашылды?",
+        "uz": "Hasan II masjidi qaysi yili ochilgan?",
+        "en": "In which year was the Hassan II Mosque inaugurated?"
+      },
+      "варианты": [
+        {
+          "ru": "1993",
+          "kk": "1993",
+          "uz": "1993",
+          "en": "1993"
+        },
+        {
+          "ru": "1953",
+          "kk": "1953",
+          "uz": "1953",
+          "en": "1953"
+        },
+        {
+          "ru": "1968",
+          "kk": "1968",
+          "uz": "1968",
+          "en": "1968"
+        },
+        {
+          "ru": "2012",
+          "kk": "2012",
+          "uz": "2012",
+          "en": "2012"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.hassan-minaret",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "Wikipedia, Lonely Planet: 210 м.",
+      "источники": [
+        {
+          "название": "Wikipedia: Hassan II Mosque",
+          "url": "https://en.wikipedia.org/wiki/Hassan_II_Mosque"
+        },
+        {
+          "название": "Lonely Planet: Hassan II Mosque",
+          "url": "https://www.lonelyplanet.com/morocco/casablanca/attractions/hassan-ii-mosque/a/poi-sig/1379578/1331580"
+        },
+        {
+          "название": "Bouygues Construction: Hassan II Mosque",
+          "url": "https://www.bouygues-construction.com/en/activities/sports-tourism-and-leisure/places-of-worship/hassan-ii-mosque"
+        }
+      ],
+      "вопрос": {
+        "ru": "Какой высоты минарет мечети Хасана II?",
+        "kk": "Хасан II мешітінің мұнарасының биіктігі қанша?",
+        "uz": "Hasan II masjidi minorasining balandligi qancha?",
+        "en": "How tall is the minaret of the Hassan II Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "210 м",
+          "kk": "210 м",
+          "uz": "210 m",
+          "en": "210 m"
+        },
+        {
+          "ru": "60 м",
+          "kk": "60 м",
+          "uz": "60 m",
+          "en": "60 m"
+        },
+        {
+          "ru": "110 м",
+          "kk": "110 м",
+          "uz": "110 m",
+          "en": "110 m"
+        },
+        {
+          "ru": "400 м",
+          "kk": "400 м",
+          "uz": "400 m",
+          "en": "400 m"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.faisal-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 1,
+      "факт": "Мечеть Фейсал — в Исламабаде.",
+      "источники": [
+        {
+          "название": "Wikipedia: Faisal Mosque",
+          "url": "https://en.wikipedia.org/wiki/Faisal_Mosque"
+        },
+        {
+          "название": "Daily Sabah: Faisal Mosque — designed by a Turk",
+          "url": "https://www.dailysabah.com/arts/faisal-mosque-national-treasure-in-pakistan-designed-by-a-turk/news"
+        },
+        {
+          "название": "The Twentieth Century Society: King Faisal Mosque, Islamabad",
+          "url": "https://c20society.org.uk/building-of-the-month/king-faisal-mosque-islamabad"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится мечеть Фейсал?",
+        "kk": "Фейсал мешіті қай қалада орналасқан?",
+        "uz": "Faysal masjidi qaysi shaharda joylashgan?",
+        "en": "In which city is the Faisal Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Исламабад (Пакистан)",
+          "kk": "Исламабад (Пәкістан)",
+          "uz": "Islomobod (Pokiston)",
+          "en": "Islamabad (Pakistan)"
+        },
+        {
+          "ru": "Касабланка (Марокко)",
+          "kk": "Касабланка (Марокко)",
+          "uz": "Kasablanka (Marokash)",
+          "en": "Casablanca (Morocco)"
+        },
+        {
+          "ru": "Джакарта (Индонезия)",
+          "kk": "Жакарта (Индонезия)",
+          "uz": "Jakarta (Indoneziya)",
+          "en": "Jakarta (Indonesia)"
+        },
+        {
+          "ru": "Абу-Даби (ОАЭ)",
+          "kk": "Әбу-Даби (БАӘ)",
+          "uz": "Abu-Dabi (BAA)",
+          "en": "Abu Dhabi (UAE)"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.faisal-tent",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "Wikipedia, Daily Sabah: оболочка из восьми граней, как шатёр бедуинов.",
+      "источники": [
+        {
+          "название": "Wikipedia: Faisal Mosque",
+          "url": "https://en.wikipedia.org/wiki/Faisal_Mosque"
+        },
+        {
+          "название": "Daily Sabah: Faisal Mosque — designed by a Turk",
+          "url": "https://www.dailysabah.com/arts/faisal-mosque-national-treasure-in-pakistan-designed-by-a-turk/news"
+        },
+        {
+          "название": "The Twentieth Century Society: King Faisal Mosque, Islamabad",
+          "url": "https://c20society.org.uk/building-of-the-month/king-faisal-mosque-islamabad"
+        }
+      ],
+      "вопрос": {
+        "ru": "Форма какой мечети навеяна шатром бедуинов?",
+        "kk": "Қай мешіттің пішіні бәдәуилердің шатырына ұқсатылған?",
+        "uz": "Qaysi masjidning shakli badaviylar chodiridan ilhomlangan?",
+        "en": "Which mosque is shaped after a Bedouin tent?"
+      },
+      "варианты": [
+        {
+          "ru": "Мечеть Фейсал",
+          "kk": "Фейсал мешіті",
+          "uz": "Faysal masjidi",
+          "en": "Faisal Mosque"
+        },
+        {
+          "ru": "Мечеть Сулеймание",
+          "kk": "Сүлейманийе мешіті",
+          "uz": "Sulaymoniya masjidi",
+          "en": "Süleymaniye Mosque"
+        },
+        {
+          "ru": "Голубая мечеть (Султанахмет)",
+          "kk": "Көк мешіт (Сұлтанахмет)",
+          "uz": "Moviy masjid (Sultonahmad)",
+          "en": "Blue Mosque (Sultan Ahmed)"
+        },
+        {
+          "ru": "Мечеть Омейядов",
+          "kk": "Омейядтар мешіті",
+          "uz": "Umaviylar masjidi",
+          "en": "Umayyad Mosque"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.faisal-architect",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "Wikipedia, Daily Sabah: турецкий архитектор Ведат Далокай (конкурс 1969 г.).",
+      "источники": [
+        {
+          "название": "Wikipedia: Faisal Mosque",
+          "url": "https://en.wikipedia.org/wiki/Faisal_Mosque"
+        },
+        {
+          "название": "Daily Sabah: Faisal Mosque — designed by a Turk",
+          "url": "https://www.dailysabah.com/arts/faisal-mosque-national-treasure-in-pakistan-designed-by-a-turk/news"
+        },
+        {
+          "название": "The Twentieth Century Society: King Faisal Mosque, Islamabad",
+          "url": "https://c20society.org.uk/building-of-the-month/king-faisal-mosque-islamabad"
+        }
+      ],
+      "вопрос": {
+        "ru": "Кто спроектировал мечеть Фейсал?",
+        "kk": "Фейсал мешітін кім жобалады?",
+        "uz": "Faysal masjidini kim loyihalagan?",
+        "en": "Who designed the Faisal Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Ведат Далокай",
+          "kk": "Ведат Далокай",
+          "uz": "Vedat Dalokay",
+          "en": "Vedat Dalokay"
+        },
+        {
+          "ru": "Мимар Синан",
+          "kk": "Мимар Синан",
+          "uz": "Mimar Sinon",
+          "en": "Mimar Sinan"
+        },
+        {
+          "ru": "Фридрих Силабан",
+          "kk": "Фридрих Силабан",
+          "uz": "Fridrix Silaban",
+          "en": "Friedrich Silaban"
+        },
+        {
+          "ru": "Седефкяр Мехмед-ага",
+          "kk": "Седефкар Мехмед-аға",
+          "uz": "Sedefkor Mehmed ogʻa",
+          "en": "Sedefkâr Mehmed Ağa"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.istiqlal-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 1,
+      "факт": "Мечеть Истикляль — в Джакарте.",
+      "источники": [
+        {
+          "название": "Wikipedia: Istiqlal Mosque, Jakarta",
+          "url": "https://en.wikipedia.org/wiki/Istiqlal_Mosque,_Jakarta"
+        },
+        {
+          "название": "The Jakarta Post: Istiqlal, the work of a Christian architect",
+          "url": "https://www.thejakartapost.com/news/2010/11/10/istiqlal-the-work-a-christian-architect.html"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится мечеть Истикляль?",
+        "kk": "Истиқлал мешіті қай қалада орналасқан?",
+        "uz": "Istiqlol masjidi qaysi shaharda joylashgan?",
+        "en": "In which city is the Istiqlal Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Джакарта (Индонезия)",
+          "kk": "Жакарта (Индонезия)",
+          "uz": "Jakarta (Indoneziya)",
+          "en": "Jakarta (Indonesia)"
+        },
+        {
+          "ru": "Исламабад (Пакистан)",
+          "kk": "Исламабад (Пәкістан)",
+          "uz": "Islomobod (Pokiston)",
+          "en": "Islamabad (Pakistan)"
+        },
+        {
+          "ru": "Касабланка (Марокко)",
+          "kk": "Касабланка (Марокко)",
+          "uz": "Kasablanka (Marokash)",
+          "en": "Casablanca (Morocco)"
+        },
+        {
+          "ru": "Абу-Даби (ОАЭ)",
+          "kk": "Әбу-Даби (БАӘ)",
+          "uz": "Abu-Dabi (BAA)",
+          "en": "Abu Dhabi (UAE)"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.istiqlal-sea",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "Wikipedia: «the largest mosque in the region of Southeast Asia».",
+      "источники": [
+        {
+          "название": "Wikipedia: Istiqlal Mosque, Jakarta",
+          "url": "https://en.wikipedia.org/wiki/Istiqlal_Mosque,_Jakarta"
+        },
+        {
+          "название": "The Jakarta Post: Istiqlal, the work of a Christian architect",
+          "url": "https://www.thejakartapost.com/news/2010/11/10/istiqlal-the-work-a-christian-architect.html"
+        }
+      ],
+      "вопрос": {
+        "ru": "Какая мечеть — самая большая в Юго-Восточной Азии?",
+        "kk": "Оңтүстік-Шығыс Азиядағы ең үлкен мешіт қайсы?",
+        "uz": "Janubi-Sharqiy Osiyodagi eng katta masjid qaysi?",
+        "en": "Which mosque is the largest in Southeast Asia?"
+      },
+      "варианты": [
+        {
+          "ru": "Мечеть Истикляль",
+          "kk": "Истиқлал мешіті",
+          "uz": "Istiqlol masjidi",
+          "en": "Istiqlal Mosque"
+        },
+        {
+          "ru": "Мечеть Фейсал",
+          "kk": "Фейсал мешіті",
+          "uz": "Faysal masjidi",
+          "en": "Faisal Mosque"
+        },
+        {
+          "ru": "Мечеть шейха Зайда",
+          "kk": "Шейх Зайд мешіті",
+          "uz": "Shayx Zoyid masjidi",
+          "en": "Sheikh Zayed Grand Mosque"
+        },
+        {
+          "ru": "Мечеть Хасана II",
+          "kk": "Хасан II мешіті",
+          "uz": "Hasan II masjidi",
+          "en": "Hassan II Mosque"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.istiqlal-year",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "Wikipedia: открыта 22 февраля 1978 года; конкурс проектов — 1955.",
+      "источники": [
+        {
+          "название": "Wikipedia: Istiqlal Mosque, Jakarta",
+          "url": "https://en.wikipedia.org/wiki/Istiqlal_Mosque,_Jakarta"
+        },
+        {
+          "название": "The Jakarta Post: Istiqlal, the work of a Christian architect",
+          "url": "https://www.thejakartapost.com/news/2010/11/10/istiqlal-the-work-a-christian-architect.html"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком году открыта мечеть Истикляль?",
+        "kk": "Истиқлал мешіті қай жылы ашылды?",
+        "uz": "Istiqlol masjidi qaysi yili ochilgan?",
+        "en": "In which year was the Istiqlal Mosque opened?"
+      },
+      "варианты": [
+        {
+          "ru": "1978",
+          "kk": "1978",
+          "uz": "1978",
+          "en": "1978"
+        },
+        {
+          "ru": "1955",
+          "kk": "1955",
+          "uz": "1955",
+          "en": "1955"
+        },
+        {
+          "ru": "1993",
+          "kk": "1993",
+          "uz": "1993",
+          "en": "1993"
+        },
+        {
+          "ru": "2007",
+          "kk": "2007",
+          "uz": "2007",
+          "en": "2007"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.istiqlal-architect",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "Wikipedia, The Jakarta Post: Фридрих Силабан выиграл конкурс 1955 г.",
+      "источники": [
+        {
+          "название": "Wikipedia: Istiqlal Mosque, Jakarta",
+          "url": "https://en.wikipedia.org/wiki/Istiqlal_Mosque,_Jakarta"
+        },
+        {
+          "название": "The Jakarta Post: Istiqlal, the work of a Christian architect",
+          "url": "https://www.thejakartapost.com/news/2010/11/10/istiqlal-the-work-a-christian-architect.html"
+        }
+      ],
+      "вопрос": {
+        "ru": "Кто спроектировал мечеть Истикляль?",
+        "kk": "Истиқлал мешітін кім жобалады?",
+        "uz": "Istiqlol masjidini kim loyihalagan?",
+        "en": "Who designed the Istiqlal Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Фридрих Силабан",
+          "kk": "Фридрих Силабан",
+          "uz": "Fridrix Silaban",
+          "en": "Friedrich Silaban"
+        },
+        {
+          "ru": "Мимар Синан",
+          "kk": "Мимар Синан",
+          "uz": "Mimar Sinon",
+          "en": "Mimar Sinan"
+        },
+        {
+          "ru": "Ведат Далокай",
+          "kk": "Ведат Далокай",
+          "uz": "Vedat Dalokay",
+          "en": "Vedat Dalokay"
+        },
+        {
+          "ru": "Седефкяр Мехмед-ага",
+          "kk": "Седефкар Мехмед-аға",
+          "uz": "Sedefkor Mehmed ogʻa",
+          "en": "Sedefkâr Mehmed Ağa"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.umayyad-city",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 2,
+      "факт": "Мечеть Омейядов — в Дамаске.",
+      "источники": [
+        {
+          "название": "Britannica: Great Mosque of Damascus",
+          "url": "https://www.britannica.com/topic/Great-Mosque-of-Damascus"
+        },
+        {
+          "название": "Wikipedia: Umayyad Mosque",
+          "url": "https://en.wikipedia.org/wiki/Umayyad_Mosque"
+        },
+        {
+          "название": "Ministère de la Culture (France): Umayyad Mosque of Damascus",
+          "url": "https://archeologie.culture.gouv.fr/en/umayyad-mosque-damascus"
+        }
+      ],
+      "вопрос": {
+        "ru": "В каком городе находится мечеть Омейядов?",
+        "kk": "Омейядтар мешіті қай қалада орналасқан?",
+        "uz": "Umaviylar masjidi qaysi shaharda joylashgan?",
+        "en": "In which city is the Umayyad Mosque?"
+      },
+      "варианты": [
+        {
+          "ru": "Дамаск",
+          "kk": "Дамаск",
+          "uz": "Damashq",
+          "en": "Damascus"
+        },
+        {
+          "ru": "Стамбул",
+          "kk": "Стамбұл",
+          "uz": "Istanbul",
+          "en": "Istanbul"
+        },
+        {
+          "ru": "Иерусалим (аль-Кудс)",
+          "kk": "Иерусалим (Құдыс)",
+          "uz": "Quddus (Iyerusalim)",
+          "en": "Jerusalem (al-Quds)"
+        },
+        {
+          "ru": "Медина",
+          "kk": "Медине",
+          "uz": "Madina",
+          "en": "Medina"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.umayyad-caliph",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "Britannica: «built between 705 and 715 ce by the Umayyad Caliph al-Walid I».",
+      "источники": [
+        {
+          "название": "Britannica: Great Mosque of Damascus",
+          "url": "https://www.britannica.com/topic/Great-Mosque-of-Damascus"
+        },
+        {
+          "название": "Wikipedia: Umayyad Mosque",
+          "url": "https://en.wikipedia.org/wiki/Umayyad_Mosque"
+        },
+        {
+          "название": "Ministère de la Culture (France): Umayyad Mosque of Damascus",
+          "url": "https://archeologie.culture.gouv.fr/en/umayyad-mosque-damascus"
+        }
+      ],
+      "вопрос": {
+        "ru": "При каком халифе построена мечеть Омейядов?",
+        "kk": "Омейядтар мешіті қай халифаның тұсында салынды?",
+        "uz": "Umaviylar masjidi qaysi xalifa davrida qurilgan?",
+        "en": "Under which caliph was the Umayyad Mosque built?"
+      },
+      "варианты": [
+        {
+          "ru": "Халиф аль-Валид I",
+          "kk": "Халифа әл-Уәлид I",
+          "uz": "Xalifa al-Valid I",
+          "en": "Caliph al-Walid I"
+        },
+        {
+          "ru": "Халиф Абд аль-Малик ибн Марван",
+          "kk": "Халифа Абдулмәлік ибн Мәруан",
+          "uz": "Xalifa Abdulmalik ibn Marvon",
+          "en": "Caliph Abd al-Malik ibn Marwan"
+        },
+        {
+          "ru": "Султан Сулейман Великолепный",
+          "kk": "Сұлтан Сүлейман Ұлы",
+          "uz": "Sulton Sulaymon Qonuniy",
+          "en": "Sultan Suleiman the Magnificent"
+        },
+        {
+          "ru": "Султан Ахмед I",
+          "kk": "Сұлтан Ахмед I",
+          "uz": "Sulton Ahmad I",
+          "en": "Sultan Ahmed I"
+        }
+      ]
+    },
+    {
+      "id": "m.mosque.umayyad-century",
+      "тема": "mosques",
+      "черновик": true,
+      "сложность": 3,
+      "факт": "Britannica: 705–715 гг.",
+      "источники": [
+        {
+          "название": "Britannica: Great Mosque of Damascus",
+          "url": "https://www.britannica.com/topic/Great-Mosque-of-Damascus"
+        },
+        {
+          "название": "Wikipedia: Umayyad Mosque",
+          "url": "https://en.wikipedia.org/wiki/Umayyad_Mosque"
+        },
+        {
+          "название": "Ministère de la Culture (France): Umayyad Mosque of Damascus",
+          "url": "https://archeologie.culture.gouv.fr/en/umayyad-mosque-damascus"
+        }
+      ],
+      "вопрос": {
+        "ru": "Когда построена мечеть Омейядов в Дамаске?",
+        "kk": "Дамаскідегі Омейядтар мешіті қашан салынды?",
+        "uz": "Damashqdagi Umaviylar masjidi qachon qurilgan?",
+        "en": "When was the Umayyad Mosque in Damascus built?"
+      },
+      "варианты": [
+        {
+          "ru": "В VIII веке",
+          "kk": "VIII ғасырда",
+          "uz": "VIII asrda",
+          "en": "In the 8th century"
+        },
+        {
+          "ru": "В X веке",
+          "kk": "X ғасырда",
+          "uz": "X asrda",
+          "en": "In the 10th century"
+        },
+        {
+          "ru": "В XIV веке",
+          "kk": "XIV ғасырда",
+          "uz": "XIV asrda",
+          "en": "In the 14th century"
+        },
+        {
+          "ru": "В XVII веке",
+          "kk": "XVII ғасырда",
+          "uz": "XVII asrda",
+          "en": "In the 17th century"
+        }
+      ]
+    }
+  ]
+}
