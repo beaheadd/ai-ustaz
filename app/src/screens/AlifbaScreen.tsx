@@ -69,7 +69,7 @@ const ВЕБ = Platform.OS === 'web';
 const СЛОВАРЬ = создатьСловарь(
   {
     ru: {
-      заголовок: 'Әліппе',
+      заголовок: 'Алфавит',
       подзаголовок: 'Арабский алфавит',
       вступление: 'Буквы арабского алфавита — до Таджвида. Порядок — как в «Муаллим сани». У каждой буквы: видеоурок, формы, огласовки и короткая игра.',
       черновик: 'Черновик: буквы и пояснения проверяет устаз',
@@ -177,7 +177,7 @@ const СЛОВАРЬ = создатьСловарь(
       вСловах: 'Сөздерде',
     },
     uz: {
-      заголовок: 'Әліппе',
+      заголовок: 'Alifbo',
       подзаголовок: 'Arab alifbosi',
       вступление: 'Arab alifbosi harflari — Tajviddan oldin. Tartibi — «Muallimi soniy» boʻyicha. Har bir harfda: videodars, yozilish shakllari, harakatlar va qisqa oʻyin.',
       черновик: 'Qoralama: harflar va izohlarni ustoz tekshiryapti',
@@ -231,7 +231,7 @@ const СЛОВАРЬ = создатьСловарь(
       вСловах: 'Soʻzlarda',
     },
     en: {
-      заголовок: 'Әліппе',
+      заголовок: 'Alphabet',
       подзаголовок: 'Arabic alphabet',
       вступление: 'The letters of the Arabic alphabet — before Tajweed. The order follows “Muallim Sani”. Each letter has a video lesson, its forms, vowel marks and a short game.',
       черновик: 'Draft: letters and notes are being checked by an ustaz',
@@ -285,7 +285,7 @@ const СЛОВАРЬ = создатьСловарь(
       вСловах: 'In words',
     },
     ar: {
-      заголовок: 'Әліппе',
+      заголовок: 'الحروف',
       подзаголовок: 'الحروف العربية',
       вступление: 'حروف الهجاء العربية — قبل التجويد. الترتيب كما في «المعلم الثاني». لكل حرف: درس مرئي وأشكاله والحركات ولعبة قصيرة.',
       черновик: 'مسودة: يراجع الأستاذ الحروف والشروح',
@@ -339,7 +339,7 @@ const СЛОВАРЬ = создатьСловарь(
       вСловах: 'في الكلمات',
     },
     tr: {
-      заголовок: 'Әліппе',
+      заголовок: 'Elif Ba',
       подзаголовок: 'Arap alfabesi',
       вступление: 'Arap alfabesinin harfleri — tecvitten önce. Sıralama “Muallim Sani”deki gibi. Her harfte: video ders, yazılış şekilleri, harekeler ve kısa bir oyun.',
       черновик: 'Taslak: harfleri ve açıklamaları bir hoca kontrol ediyor',
@@ -393,7 +393,7 @@ const СЛОВАРЬ = создатьСловарь(
       вСловах: 'Kelimelerde',
     },
     id: {
-      заголовок: 'Әліппе',
+      заголовок: 'Hijaiyah',
       подзаголовок: 'Alfabet Arab',
       вступление: 'Huruf alfabet Arab — sebelum tajwid. Urutannya seperti dalam “Muallim Sani”. Setiap huruf punya video pelajaran, bentuk tulisan, harakat, dan permainan singkat.',
       черновик: 'Draf: huruf dan penjelasan sedang diperiksa ustaz',
@@ -447,7 +447,7 @@ const СЛОВАРЬ = создатьСловарь(
       вСловах: 'Dalam kata',
     },
     ur: {
-      заголовок: 'Әліппе',
+      заголовок: 'حروف تہجی',
       подзаголовок: 'عربی حروفِ تہجی',
       вступление: 'عربی حروفِ تہجی — تجوید سے پہلے۔ ترتیب «معلم ثانی» کے مطابق۔ ہر حرف کے ساتھ: ویڈیو سبق، لکھنے کی شکلیں، حرکات اور ایک مختصر کھیل۔',
       черновик: 'مسودہ: حروف اور وضاحتیں استاد دیکھ رہے ہیں',
