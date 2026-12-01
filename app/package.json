@@ -30,6 +30,7 @@
     "test:zakat": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-zakat.mjs",
     "test:qada": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-qada.mjs",
     "test:game": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-game.mjs",
+    "test:trainer": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-trainer.mjs",
     "test:stats": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-stats-source.mjs",
     "test:i18n": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-i18n.mjs",
     "licenses": "node scripts/gen-licenses.mjs",
