@@ -40,6 +40,9 @@
  *       style-src …/gsi/style — и больше нигде (скрипт вставляется только по нажатию, src/account/google.ts);
  *     — метка <meta name="aiustaz-media-preview" content="on|off">: «on» (сборка с EXPO_PUBLIC_MEDIA_PREVIEW=1,
  *       видео без разрешения авторов) — ошибка, если не сказано MUGALIM_TARGET=preview.
+ *  8а. Видеоуроки «Арабский алфавит» (владелец 01.12.2026, вертикальные 9:16): content/alifba/videos.json — только свой
+ *     домен /aiustaz-media/alifba/<имя>.<sha256[:8]>.mp4|jpg|webp (как отдаёт nginx aiustaz.pro), sha256 записи = хэшу в
+ *     имени src, языки интерфейса; CSP img-src (постер) — только 'self' (+ data:, blob:).
  *  9. Полный Коран для показа (решение владельца 19.11.2026; tools/quran/build_quran.py → app/public/quran → dist/quran):
  *     — индекс из манифеста src/quran/manifest.generated.ts есть, его sha256 = манифесту; 114 файлов сур из индекса есть,
  *       sha256 каждого = индексу, хэш в имени = началу sha256; других файлов в quran/ нет;
@@ -418,7 +421,11 @@ const ПУТЬ_В_BATR = 'web/public/aiustaz/';
 // AlifbaScreen +19 КБ; главный чанк +628 Б (в бюджете); check-dist 2834 → 2924 КБ. 2840 → 2930 КБ.
 // 01.12.2026 темы Состязания (99 имён, мечети, намаз, 40 парыз, умра, закят, алфавит): только ленивый чанк game
 // 75 135 → 84 534 Б (выбор темы, плашки, тексты 8 языков); главный чанк без изменений (875 471 Б); 2924 → 2933 КБ. 2930 → 2940 КБ.
-const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2940);
+// 01.12.2026 вертикальный видеоурок «Арабский алфавит» (владелец: «Делай вертикальный блок видео на сайте»): ленивый
+// AlifbaScreen 66 143 → 72 840 Б (блок 9:16, выбор ролика по языку и сети — alifba/video.ts, «досмотрел» на устройстве,
+// строки 8 языков); главный чанк без изменений (875 471 Б). Сборки 1b12ba9 и этой ветки (все .js в dist): 3 003 824 →
+// 3 010 521 байт (+6 697); check-dist 2933 → 2940 КБ. 2940 → 2950 КБ.
+const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 2950);
 // Главный чанк (index-<хэш>.js) — то, что качается и выполняется до первой главной React (29.11.2026). Был 1746 КБ (весь
 // код экранов), стал 845 КБ (каркас, навигация, главная, React и react-native-web; сборка этой ветки на 1782e3a).
 // Рост — только с замером и причиной; новое — в ленивый чанк (screens/lazy.ts).
@@ -547,7 +554,8 @@ const ЧАНК_ЯЗЫКА = /^_expo\/static\/js\/web\/lang-(ar|tr|id|ur)-[0-9a-f
 // 01.12.2026 «Әліппе»: те же ленивые чанки (+95 КБ); check-dist 36663 → 36758 КБ. 36669 → 36765 КБ.
 // 01.12.2026 тренажёр «Әліппе»: те же ленивые чанки и content/alifba/words; 36758 → 36848 КБ. 36765 → 36855 КБ.
 // 01.12.2026 темы Состязания: чанк game +9 КБ; 36848 → 36857 КБ. 36855 → 36865 КБ.
-const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36865);
+// 01.12.2026 вертикальный видеоурок: +6,5 КБ JS (выше); роликов в сборке нет (они на сервере); 36857 → 36864 КБ. 36865 → 36875 КБ.
+const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 36875);
 
 const РАСТР = /\.(png|jpe?g|webp|gif|ico|bmp|avif|tiff?)$/i;
 /** Свои видео и аудио партнёров (content/media.json → файл_видео, аудио.файл) — только в media/. */
@@ -828,6 +836,42 @@ for (const { абс, отн } of файлы) {
   // Чтение Корана — только CDN AlQuran Cloud (владелец 27.11.2026; условия: стриминг для учебного использования).
   if (!/^media-src 'self'( blob:)?( https:\/\/cdn\.islamic\.network)?$/.test(директива('media-src'))) ошибка(`CSP: media-src только 'self' (+ blob:, + https://cdn.islamic.network), сейчас «${директива('media-src')}»`);
   if (/cdn\.islamic\.network/.test(директива('connect-src') + директива('script-src') + директива('img-src'))) ошибка('CSP: cdn.islamic.network — только в media-src (аудио), не в connect/script/img');
+  // Видеоуроки алфавита (8а): ролик — media-src 'self', постер — img-src 'self'; чужих хостов картинок нет.
+  if (!/^img-src 'self'( data:)?( blob:)?$/.test(директива('img-src'))) ошибка(`CSP: img-src только 'self' (+ data:, blob:), сейчас «${директива('img-src')}»`);
+}
+// 8а. Видеоуроки «Арабский алфавит» (владелец 01.12.2026: вертикальные 9:16, по ролику на букву и язык; «Делай
+// вертикальный блок видео на сайте»): content/alifba/videos.json — только свой домен
+// /aiustaz-media/alifba/<имя>.<sha256[:8]>.mp4 (постер .jpg/.webp) — ровно такие имена отдаёт nginx aiustaz.pro (batr-world
+// deploy/aiustaz-app.nginx.conf), кладёт workflow «AI Ustaz media», запись пишет tools/alifba/publish_video.py; хэш в
+// имени src = началу sha256 записи; языки — языки интерфейса. Самих роликов в сборке нет (они на сервере, 30–50 МБ).
+let строкаВидеоАлифбы = 'нет роликов';
+{
+  const ИМЯ_МЕДИА = /^\/aiustaz-media\/alifba\/[a-z0-9]+(?:-[a-z0-9]+)*\.[0-9a-f]{8}\.(mp4|jpg|webp)$/;
+  const ЯЗЫКИ_ВИДЕО = new Set(['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur']);
+  let видео = {};
+  try {
+    видео = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'alifba', 'videos.json'), 'utf8'));
+  } catch (е) {
+    ошибка('content/alifba/videos.json не читается: ' + е.message);
+  }
+  const языки = new Map();
+  for (const [id, поЯзыкам] of Object.entries(видео && typeof видео === 'object' ? видео : {})) {
+    for (const [я, з] of Object.entries(поЯзыкам && typeof поЯзыкам === 'object' ? поЯзыкам : {})) {
+      const где = `content/alifba/videos.json ${id}.${я}`;
+      if (!ЯЗЫКИ_ВИДЕО.has(я)) ошибка(`${где}: язык не из языков интерфейса`);
+      for (const поле of ['src', 'src480', 'poster']) {
+        const адрес = з?.[поле];
+        if (адрес == null && поле !== 'src') continue;
+        const вид = поле === 'poster' ? /\.(jpg|webp)$/ : /\.mp4$/;
+        if (typeof адрес !== 'string' || !ИМЯ_МЕДИА.test(адрес) || !вид.test(адрес))
+          ошибка(`${где}.${поле}: только свой файл /aiustaz-media/alifba/<имя>.<sha256[:8]>.${поле === 'poster' ? 'jpg|webp' : 'mp4'}, сейчас «${адрес}»`);
+      }
+      if (з?.sha256 != null && !(typeof з.sha256 === 'string' && /^[0-9a-f]{64}$/.test(з.sha256) && String(з.src).includes('.' + з.sha256.slice(0, 8) + '.')))
+        ошибка(`${где}: sha256 не совпадает с хэшем в имени src`);
+      языки.set(я, (языки.get(я) ?? 0) + 1);
+    }
+  }
+  if (языки.size) строкаВидеоАлифбы = [...языки].map(([я, ч]) => `${я} ${ч}`).join(', ') + ' (/aiustaz-media/alifba/, вне сборки)';
 }
 const ПРЕДПРОСМОТР_РАЗРЕШЁН = process.env.MUGALIM_TARGET === 'preview';
 const меткаПредпросмотра = html.match(/<meta name="aiustaz-media-preview" content="(on|off)"/)?.[1];
@@ -1434,6 +1478,7 @@ console.log(`Учимся намазу (namaz/): ${строкаНамаза}`);
 console.log(`Тайминги слов (quran-words/): ${строкаСлов}`);
 console.log(`Перевод смыслов (quran-trans/): ${строкаПереводов}`);
 console.log(`Махраджи (makharij-index/): ${строкаМахраджей}`);
+console.log(`Видеоуроки алфавита (content/alifba/videos.json): ${строкаВидеоАлифбы}`);
 console.log(`Проверка голосом: ${меткаПроверки === 'on' ? 'ВКЛЮЧЕНА в сборке' + (СВОЙ_ДОМЕН ? ' (MUGALIM_TARGET=own-domain)' : '') : 'выключена (сборка для batr.kz)'}`);
 console.log(`Предпросмотр видео и аудио партнёров: ${меткаПредпросмотра === 'on' ? 'ВКЛЮЧЁН (только для владельца' + (ПРЕДПРОСМОТР_РАЗРЕШЁН ? ', MUGALIM_TARGET=preview)' : ')') : 'выключен'}`);
 if (встреченоРазрешённых.size) {

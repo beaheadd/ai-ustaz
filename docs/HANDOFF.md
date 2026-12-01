@@ -2,6 +2,31 @@
 
 Читать перед работой, обновлять после крупного куска.
 
+## Вертикальный видеоурок «Арабский алфавит» (9:16) — 01.12.2026, ветка claude/mg-video (+ batr-world claude/aiustaz-media), НЕ выкачено
+- **Владелец 01.12.2026:** «Делай вертикальный блок видео на сайте». Ролики 720×1280, ~2:15, H.264/AAC, по одному на букву и
+  язык (ru — оригинал, kk/uz/en — дубляж).
+- **Клиент** (`screens/AlifbaScreen.tsx` Видеоурок, `alifba/video.ts`, `alifba/store.ts` useДосмотрено): блок 9:16 во всю
+  ширину колонки, не выше 70 % окна (тогда уже, по центру; на 1280×800 — 315×560); постер на языке, ▶ 84 px, длительность;
+  до нажатия у `<video>` нет `src` (30–50 МБ не тянем), нажатие — src и `play()` в том же жесте, controls, «На весь экран»
+  (`requestFullscreen` / `webkitEnterFullscreen`); конец ролика — «К тренажёру» и «досмотрел» только на устройстве
+  (`aiustaz:alifba.video.v1`). Выбор: язык интерфейса → иначе ru с подписью «Видео на русском» → иначе вертикальная заглушка
+  «Видеоурок скоро» (40 % окна). 480p (`src480`) — при saveData или 2g/3g. Строки — 8 языков (не ru — черновики).
+- **Данные** `content/alifba/videos.json`: `{ "<буква>": { "<язык>": { src, src480?, poster?, длительность, sha256, байт, … } } }`,
+  пока пустой. Файлы — только `/aiustaz-media/alifba/<буква>-<язык>[-480].<sha256[:8]>.mp4|jpg` (check-dist 8а; CSP
+  media-src и img-src 'self'). Тест подменяет список через localStorage `aiustaz:alifba-videos-test` (только localhost).
+- **Выкладка ролика:** `python3 -I -B tools/alifba/publish_video.py --letter alif --lang ru --video <мастер.mp4> [--poster …]`
+  — перекодирует (720p CRF 23, ≤ 2 Мбит/с; 480p ≤ 0,8 Мбит/с; +faststart, без метаданных), имена с хэшем, запись в
+  videos.json, печатает команды: Release asset `gh api` в beaheadd/ai-ustaz (тег alifba-media) → workflow batr-world
+  «AI Ustaz media» (upload url/name/sha256; status) → проверка curl → выпуск mugalim. Файлы — в `media-out/` (в .gitignore).
+- **batr-world** (claude/aiustaz-media): nginx `location ^~ /aiustaz-media/` → `/opt/mugalim/media/public/alifba/` (только имена
+  с хэшем, кэш на год, Range, без листинга), `deploy/aiustaz-media.py` (put/status: sha256, тип по началу файла, атомарно,
+  имя с хэшем не перезаписывается), `.github/workflows/aiustaz-media.yml`; тесты — в `test_aiustaz_domain.py` (136/136).
+- **Порядок:** batr-world (nginx + workflow) → файлы ролика (workflow) → mugalim с записью в videos.json. Клиент без записей
+  можно выкатить сразу: везде вертикальная заглушка. Постер: центр занят ▶ — главное держать выше/ниже середины.
+- **Проверки:** tsc, export:web, check-dist (главный чанк без изменений 875 471 Б; AlifbaScreen 66 143 → 72 840 Б; JS
+  2933 → 2940 КБ — бюджет 2940 → 2950; сборка 36857 → 36864 — 36865 → 36875), e2e-alifba (вертикальный блок, язык/фолбэк,
+  480p, нет .mp4 до нажатия, «К тренажёру», 1280×800, 360×640).
+
 ## Состязание: темы — 99 имён, мечети, намаз, 40 парыз, умра, закят, алфавит — 01.12.2026, ветка claude/mg-quiz2 (+ batr-world claude/aiustaz-quiz2), НЕ выкачено
 - **Владелец 01.12.2026:** «Соревнования есть — Мусабака. Туда нужно добавить побольше данных: 99 имён Аллаха, потом
   информацию про мечети — такую информацию тоже в базу нужно добавить. А то там только Коран, какой аят в основном.»

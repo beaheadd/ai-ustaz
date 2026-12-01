@@ -19,6 +19,13 @@
  *   5. n=28 → «Дальше — Таджвид» → #/course; n=29 — не маршрут (главная);
  *   6. языки: kk, en, ar — заголовок «Әліппе» и подпись на языке (en «Arabic alphabet»), ar — dir=rtl;
  *   7. 360×640: нет горизонтальной прокрутки (путь, буква и тренажёр);
+ *  7а. вертикальный видеоурок (владелец 01.12.2026: «Делай вертикальный блок видео на сайте»; список роликов —
+ *      тестовый, alifba/video.ts КЛЮЧ_ТЕСТА_ВИДЕО, по умолчанию пустой — тест не зависит от content/alifba/videos.json):
+ *      390×844 — 9:16 ± 2 %, не выше 70 % окна, по центру; постер на языке, длительность, ▶; до нажатия у <video> нет src
+ *      и запросов к .mp4 нет; нажатие → play() (подделка) с 720p, controls, «На весь экран» → requestFullscreen; конец
+ *      ролика → «К тренажёру» (#/alifba/train?n=1) и aiustaz:alifba.video.v1 = [alif]; ролика на языке нет — у ru
+ *      вертикальная заглушка ≈ 40 % окна; kk — свой ролик, нет kk — русский и «Бейне орыс тілінде»; en на 3g — 480p
+ *      и «Video in Russian»; 1280×800 — 9:16, ≤ 70vh, по центру колонки; 360×640 — без горизонтальной прокрутки;
  *   8. тренажёр (владелец 01.12.2026: план 17, этап 1): шаг «ба» → «Тренажёр» → #/alifba/train?n=8: фокусный экран без
  *      меню, «Черновик», «Задание 1 из N» (10–15), повтор знакомой буквы с меткой «Повторяем»; все задания проходятся
  *      (найди, сёстры, буква в слове, где стоит форма, собери слог, обведи, скажи вслух, чья форма); на первом «найди» —
@@ -33,7 +40,8 @@
  *      только повтор (метка у каждого задания), всё верно → «ба — через 3 дн.», ступень 1; kk/en/ar — заголовок тренажёра;
  * и всё время: нет запросов к /api/ и на другие адреса, нет ошибок в консоли, исключений, нарушений CSP, чужих ключей
  * localStorage; микрофон — только в «Скажи вслух» тренажёра (вне его getUserMedia не вызывается).
- * Снимки (E2E_SHOTS=<папка>): alifba-home.png, alifba-path.png, alifba-letter.png, alifba-game.png, trainer-*.png
+ * Снимки (E2E_SHOTS=<папка>): alifba-home.png, alifba-path.png, alifba-letter.png, alifba-game.png, video-390.png,
+ * video-390-playing.png, video-390-ended.png, video-placeholder-390.png, video-1280.png (1280×800), trainer-*.png
  * (найди, сёстры, слово, форма, слог, обводка, скажи, итог, карточка родителю, повтор на пути) — 390×844.
  *
  * Запуск (из app/, после npm run build:web): node scripts/e2e-alifba.mjs (сервер поднимается сам). Из e2e.mjs:
@@ -70,6 +78,7 @@ const ЗАГОЛОВКИ = { ru: 'Алфавит', kk: 'Әліппе', en: 'Alph
 const ПОДПИСИ = { ru: 'Арабский алфавит', kk: 'Араб әліпбиі', en: 'Arabic alphabet', ar: 'الحروف العربية' };
 
 let проверок = 0;
+const ПОСТЕР = fs.readFileSync(path.join(корень, 'scripts', 'fixtures', 'alifba-poster.jpg'));
 
 async function чистыеФункции() {
   const д = await import('../src/alifba/data.ts');
@@ -99,28 +108,65 @@ async function чистыеФункции() {
   проверить(д.вариантыУпражнения(буквы, буквы.indexOf(ба) + 1).every((id) => ['ba', 'ta', 'tha', 'nun', 'ya'].includes(id)), 'у «ба» варианты — того же начертания (ب ت ث ن ي)');
   проверить(д.слогиБуквы(ба, знаки).map((с) => с.запись).join(' ') === 'بَ بِ بُ', 'огласовки «ба»: بَ بِ بُ');
   проверить(д.слогиБуквы(буквы[0], знаки).length === 0, 'у алифа огласовок нет');
-  const видео = д.проверитьВидео({
-    alif: { src: '/aiustaz-media/alifba/alif.mp4', poster: '/aiustaz-media/alifba/alif.jpg', длительность: 40 },
-    ba: { src: 'https://youtube.com/x.mp4' },
-    ta: { src: '/aiustaz-media/../etc/passwd.mp4' },
-    xx: { src: 'media/xx.mp4' },
-    ra: { src: 'media/alifba/ra.webm', poster: 'javascript:alert(1)' },
+  const в = await import('../src/alifba/video.ts');
+  const А = '/aiustaz-media/alifba/';
+  const видео = в.проверитьВидео({
+    alif: { ru: { src: А + 'alif-ru.0123abcd.mp4', src480: А + 'alif-ru-480.4567cdef.mp4', poster: А + 'alif-ru.89abcdef.jpg', длительность: 135, sha256: 'x' }, kk: { src: 'https://youtube.com/x.mp4' }, xx: { src: А + 'alif-xx.mp4' } },
+    ba: { kk: { src: А + 'ba-kk.mp4', src480: 'https://cdn.example/ba.mp4', poster: 'javascript:alert(1)', длительность: 99999 } },
+    ta: { ru: { src: '/aiustaz-media/../etc/passwd.mp4' } },
+    xx: { ru: { src: 'media/xx.mp4' } },
+    ra: { src: 'media/alifba/ra.webm' },
   });
   проверить(
-    JSON.stringify(видео) === JSON.stringify({ alif: { src: '/aiustaz-media/alifba/alif.mp4', poster: '/aiustaz-media/alifba/alif.jpg', длительность: 40 }, ra: { src: 'media/alifba/ra.webm', poster: null, длительность: null } }),
-    'видео: только свои файлы mp4/webm, без «..», чужих хостов и неизвестных букв',
+    JSON.stringify(видео) ===
+      JSON.stringify({
+        alif: { ru: { src: А + 'alif-ru.0123abcd.mp4', src480: А + 'alif-ru-480.4567cdef.mp4', poster: А + 'alif-ru.89abcdef.jpg', длительность: 135 } },
+        ba: { kk: { src: А + 'ba-kk.mp4', src480: null, poster: null, длительность: null } },
+      }),
+    'видео: { буква: { язык: файл } } — только свои mp4/webm и постеры, без «..», чужих хостов, неизвестных букв и языков',
   );
+  проверить(в.выбратьВидео(видео.alif, 'ru')?.язык === 'ru' && в.выбратьВидео(видео.alif, 'ru')?.другойЯзык === false, 'выбор: ru → ru');
+  проверить(в.выбратьВидео(видео.alif, 'kk')?.язык === 'ru' && в.выбратьВидео(видео.alif, 'kk')?.другойЯзык === true, 'выбор: kk без дубляжа → русский оригинал с подписью');
+  проверить(в.выбратьВидео(видео.ba, 'kk')?.язык === 'kk' && в.выбратьВидео(видео.ba, 'ru') === null && в.выбратьВидео(undefined, 'ru') === null, 'выбор: есть только kk — ru получает заглушку; нет роликов — заглушка');
+  const ф = видео.alif.ru;
+  проверить(
+    в.адресВидео(ф, null) === ф.src && в.адресВидео(ф, { effectiveType: '4g' }) === ф.src && в.адресВидео(ф, { saveData: true, effectiveType: '4g' }) === ф.src480 &&
+      ['slow-2g', '2g', '3g'].every((т) => в.адресВидео(ф, { effectiveType: т }) === ф.src480) && в.адресВидео(видео.ba.kk, { saveData: true }) === видео.ba.kk.src,
+    'качество: 480p — только при saveData или 2g/3g и если файл есть, иначе 720p',
+  );
+  проверить(в.длительностьТекстом(135) === '2:15' && в.длительностьТекстом(59) === '0:59', 'длительность: 2:15');
+  проверить(в.отметитьДосмотрено(в.проверитьДосмотрено(['ba', 'чужое', 'ba', 3]), 'alif').join() === 'ba,alif' && в.проверитьДосмотрено(null).length === 0, '«досмотрел»: только id букв, без повторов');
   const видеоДанные = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'alifba', 'videos.json'), 'utf8'));
-  проверить(Object.keys(видеоДанные).length === Object.keys(д.проверитьВидео(видеоДанные)).length, 'content/alifba/videos.json: все записи проходят проверку');
+  проверить(
+    Object.entries(видеоДанные).every(([id, я]) => Object.keys(я).length === Object.keys(в.проверитьВидео(видеоДанные)[id] ?? {}).length),
+    'content/alifba/videos.json: все записи проходят проверку',
+  );
   const п = д.отметитьПройдено(д.отметитьПройдено(д.проверитьПрогресс({ пройдено: ['ra', 'чужое', 7] }), 'ba'), 'ba');
   проверить(п.пройдено.join() === 'ra,ba' && д.проверитьПрогресс(null).пройдено.length === 0, 'прогресс: только id букв, без повторов');
   проверить(д.названиеБуквы(ба, 'ar') === 'بَاء' && д.названиеБуквы(ба, 'tr') === 'ba' && д.названиеБуквы(ба, 'kk') === 'ба', 'названия: ar — арабское, tr — en, kk — своё');
 }
 
-async function новаяСтраница(браузер, база, { ширина = 390, высота = 844, язык = 'ru' } = {}) {
-  const контекст = await браузер.newContext({ ...ТЕЛЕФОН(ширина, высота), locale: 'ru-RU', timezoneId: 'Asia/Almaty', colorScheme: 'light' });
+async function новаяСтраница(браузер, база, { ширина = 390, высота = 844, язык = 'ru', видео = {}, связь = null, компьютер = false } = {}) {
+  const экран = компьютер ? { viewport: { width: ширина, height: высота }, deviceScaleFactor: 1 } : ТЕЛЕФОН(ширина, высота);
+  const контекст = await браузер.newContext({ ...экран, locale: 'ru-RU', timezoneId: 'Asia/Almaty', colorScheme: 'light' });
   await контекст.addInitScript(
-    ({ прогресс }) => {
+    ({ прогресс, видео, связь }) => {
+      // Видеоуроки: список роликов — тестовый (только localhost, alifba/video.ts КЛЮЧ_ТЕСТА_ВИДЕО); play() и «на весь
+      // экран» — подделка со счётчиком (файлов роликов в тесте нет); сеть — подделка navigator.connection.
+      window.__play = [];
+      window.__полныйЭкран = 0;
+      if (видео) {
+        if (location.protocol.startsWith('http')) localStorage.setItem('aiustaz:alifba-videos-test', JSON.stringify(видео));
+        HTMLMediaElement.prototype.play = function () {
+          window.__play.push(this.getAttribute('src'));
+          return Promise.resolve();
+        };
+        HTMLVideoElement.prototype.requestFullscreen = function () {
+          window.__полныйЭкран += 1;
+          return Promise.resolve();
+        };
+      }
+      if (связь) Object.defineProperty(Navigator.prototype, 'connection', { configurable: true, get: () => связь });
       window.__csp = [];
       document.addEventListener('securitypolicyviolation', (е) => window.__csp.push(е.blockedURI + ' ' + е.violatedDirective));
       if (location.protocol.startsWith('http') && !localStorage.getItem('aiustaz:progress.v1')) localStorage.setItem('aiustaz:progress.v1', JSON.stringify(прогресс));
@@ -137,22 +183,28 @@ async function новаяСтраница(браузер, база, { ширин
         };
       }
     },
-    { прогресс: ПРОГРЕСС(язык) },
+    { прогресс: ПРОГРЕСС(язык), видео, связь },
   );
   const стр = await контекст.newPage();
   await стр.clock.setFixedTime(new Date(ВРЕМЯ));
   const проблемы = [];
   const api = [];
+  const медиа = [];
   стр.on('request', (з) => {
     const u = з.url();
     if (!u.startsWith(база + '/') && !u.startsWith('data:') && !u.startsWith('blob:')) проблемы.push('запрос на другой адрес: ' + u);
     if (u.startsWith(база + '/api/')) api.push(з.method() + ' ' + u.slice(база.length));
+    if (u.startsWith(база + '/aiustaz-media/')) медиа.push(u.slice(база.length));
   });
+  // Свой /aiustaz-media/ (nginx aiustaz.pro): постер — тестовая картинка 9:16, ролик — пустой ответ (play() подделан).
+  await стр.route(/\/aiustaz-media\//, (м) =>
+    м.fulfill(/\.(jpg|webp)$/.test(м.request().url()) ? { status: 200, contentType: 'image/jpeg', body: ПОСТЕР } : { status: 200, contentType: 'video/mp4', body: Buffer.alloc(0) }),
+  );
   стр.on('console', (с) => {
     if (с.type() === 'error') проблемы.push('ошибка в консоли: ' + с.text());
   });
   стр.on('pageerror', (о) => проблемы.push('исключение на странице: ' + о.message));
-  return { контекст, стр, проблемы, api };
+  return { контекст, стр, проблемы, api, медиа };
 }
 
 function помощники(стр, проблемы, имя) {
@@ -237,6 +289,10 @@ export async function алифбаСквозной(браузер, база) {
     п.проверить((await п.сырой('алифба-позиция')) === 'Буква 1 из 28', '«Буква 1 из 28»');
     п.проверить((await п.сырой('алифба-знак')) === 'ا' && (await п.сырой('алифба-название')) === 'алиф', 'алиф: знак и название');
     п.проверить((await п.сырой('алифба-видео-скоро')) === 'Видеоурок скоро' && (await стр.locator('video').count()) === 0, 'видео: «Видеоурок скоро», ролика нет');
+    {
+      const з = await замерВидео(стр);
+      п.проверить(з.в > з.ш * 1.6 && з.в <= з.окно * 0.45, `заглушка вертикальная, ≈ 40 % окна (${Math.round(з.ш)}×${Math.round(з.в)})`);
+    }
     п.проверить(await п.есть('алифба-черновик'), 'шаг буквы: плашка «Черновик»');
     п.проверить(!(await п.есть('алифба-огласовка-fatha')) && (await п.есть('алифба-алиф')), 'у алифа вместо огласовок — пояснение');
     п.проверить((await п.сырой('алифба-соединение'))?.startsWith('Не соединяется'), 'алиф не соединяется со следующей');
@@ -355,8 +411,170 @@ export async function алифбаСквозной(браузер, база) {
     await контекст.close();
   }
 
+  await видеоСквозной(браузер, база, адрес, буквы);
   проверок += await тренажёрСквозной(браузер, база, адрес, буквы);
   return проверок;
+}
+
+// ───────────────────────── 7а. Вертикальный видеоурок ─────────────────────────
+
+const М = '/aiustaz-media/alifba/';
+/** Тестовый список роликов (как пишет tools/alifba/publish_video.py): alif — ru (+480p) и kk, ba — только ru, ta — только kk. */
+const ТЕСТ_ВИДЕО = {
+  alif: {
+    ru: { src: М + 'alif-ru.0a1b2c3d.mp4', src480: М + 'alif-ru-480.4e5f6a7b.mp4', poster: М + 'alif-ru.8c9d0e1f.jpg', длительность: 135 },
+    kk: { src: М + 'alif-kk.1a2b3c4d.mp4', poster: М + 'alif-kk.5e6f7a8b.jpg', длительность: 133 },
+  },
+  ba: { ru: { src: М + 'ba-ru.9c0d1e2f.mp4', poster: М + 'ba-ru.3a4b5c6d.jpg', длительность: 128 } },
+  ta: { kk: { src: М + 'ta-kk.7e8f9a0b.mp4', poster: М + 'ta-kk.1c2d3e4f.jpg' } },
+};
+
+/** Рамка видео: размеры, центр рамки и колонки, высота окна. */
+async function замерВидео(стр) {
+  return стр.evaluate(() => {
+    const р = document.querySelector('[data-testid="алифба-видео-рамка"]').getBoundingClientRect();
+    const к = document.querySelector('[data-testid="алифба-карточка"]').getBoundingClientRect();
+    return { ш: р.width, в: р.height, центр: р.left + р.width / 2, центрКолонки: к.left + к.width / 2, ширинаКолонки: к.width, окно: window.innerHeight };
+  });
+}
+
+async function видеоСквозной(браузер, база, адрес, буквы) {
+  const номер = (id) => буквы.findIndex((б) => б.id === id) + 1;
+  const ждать = async (п, н) => {
+    await п.экран('экран-буква-алифбы', '#/alifba/letter?n=' + н);
+    await п.э('алифба-видео').waitFor({ timeout: 15000 });
+  };
+  const вКадр = (стр) => стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-рамка"]').scrollIntoView({ block: 'center' }));
+
+  console.log('\n══ Әліппе: вертикальный видеоурок 9:16 (ru, 390×844) ══');
+  {
+    const { контекст, стр, проблемы, api, медиа } = await новаяСтраница(браузер, база, { видео: ТЕСТ_ВИДЕО });
+    const п = помощники(стр, проблемы, 'видео ru');
+    await стр.goto(адрес('#/alifba/letter?n=1'));
+    await ждать(п, 1);
+    await п.э('алифба-видео-файл').waitFor({ timeout: 10000 });
+    const з = await замерВидео(стр);
+    п.проверить(Math.abs(з.ш / з.в - 9 / 16) / (9 / 16) <= 0.02, `9:16 ± 2 % (${Math.round(з.ш)}×${Math.round(з.в)})`);
+    п.проверить(з.в <= з.окно * 0.7 + 1, `не выше 70 % окна (${Math.round(з.в)} из ${з.окно})`);
+    п.проверить(з.ш <= з.ширинаКолонки + 0.5 && Math.abs(з.центр - з.центрКолонки) <= 1.5, `по центру колонки (ширина ${Math.round(з.ш)} из ${Math.round(з.ширинаКолонки)})`);
+    const атр = await стр.evaluate(() => {
+      const в = document.querySelector('[data-testid="алифба-видео-файл"]');
+      return { src: в.getAttribute('src'), poster: в.getAttribute('poster'), preload: в.getAttribute('preload'), playsinline: в.hasAttribute('playsinline'), controls: в.hasAttribute('controls') };
+    });
+    п.проверить(атр.poster === ТЕСТ_ВИДЕО.alif.ru.poster && атр.src === null && атр.preload === 'none' && атр.playsinline && !атр.controls, 'до нажатия: постер ru, src нет, preload=none, playsinline, без controls');
+    п.проверить((await п.сырой('алифба-видео-длительность')) === '2:15' && !(await п.есть('алифба-видео-язык')), 'длительность «2:15»; подписи о языке нет (ролик на языке интерфейса)');
+    п.проверить(await п.есть('алифба-видео-смотреть'), 'большая кнопка ▶ по центру');
+    await стр.waitForTimeout(600);
+    п.проверить(медиа.every((u) => !/\.mp4$/.test(u)) && медиа.includes(ТЕСТ_ВИДЕО.alif.ru.poster), `до нажатия ролик не грузится (запросы: ${медиа.join(', ') || 'нет'})`);
+    await вКадр(стр);
+    await п.снимок('video-390');
+    await п.э('алифба-видео-смотреть').click();
+    await стр.waitForFunction(() => window.__play.length > 0, null, { timeout: 5000 });
+    п.проверить((await стр.evaluate(() => window.__play)).join() === ТЕСТ_ВИДЕО.alif.ru.src, 'нажатие → play() с 720p (src задан только сейчас)');
+    п.проверить(
+      (await стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-файл"]').hasAttribute('controls'))) && !(await п.есть('алифба-видео-смотреть')) && (await п.есть('алифба-видео-весь-экран')),
+      'после нажатия: controls, ▶ скрыта, есть «На весь экран»',
+    );
+    await п.э('алифба-видео-весь-экран').click();
+    п.проверить((await стр.evaluate(() => window.__полныйЭкран)) === 1, '«На весь экран» → requestFullscreen у видео');
+    await вКадр(стр);
+    await п.снимок('video-390-playing');
+    п.проверить(!(await п.есть('алифба-видео-к-тренажёру')), 'до конца ролика «К тренажёру» нет');
+    await стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-файл"]').dispatchEvent(new Event('ended')));
+    await п.э('алифба-видео-к-тренажёру').waitFor({ timeout: 5000 });
+    await стр.waitForFunction(() => (localStorage.getItem('aiustaz:alifba.video.v1') ?? '').includes('alif'), null, { timeout: 5000 });
+    п.проверить(JSON.parse(await стр.evaluate(() => localStorage.getItem('aiustaz:alifba.video.v1'))).join() === 'alif', 'досмотрел → «К тренажёру», отметка только на устройстве (aiustaz:alifba.video.v1 = [alif])');
+    await стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-к-тренажёру"]').scrollIntoView({ block: 'center' }));
+    await п.снимок('video-390-ended');
+    await п.э('алифба-видео-к-тренажёру').click();
+    await п.экран('экран-тренажёр', '#/alifba/train?n=1');
+    п.проверить(true, '«К тренажёру» → #/alifba/train?n=1');
+
+    // ba — ru есть; ta — только kk: у ru — вертикальная заглушка.
+    await стр.goto(адрес('#/alifba/letter?n=' + номер('ba')));
+    await ждать(п, номер('ba'));
+    await п.э('алифба-видео-файл').waitFor({ timeout: 10000 });
+    п.проверить((await стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-файл"]').getAttribute('poster'))) === ТЕСТ_ВИДЕО.ba.ru.poster && !(await п.есть('алифба-видео-к-тренажёру')), 'ba: свой постер; «К тренажёру» — только после своего ролика');
+    await стр.goto(адрес('#/alifba/letter?n=' + номер('ta')));
+    await ждать(п, номер('ta'));
+    await п.э('алифба-видео-скоро').waitFor({ timeout: 10000 });
+    const з2 = await замерВидео(стр);
+    п.проверить(
+      (await стр.locator('video').count()) === 0 && з2.в > з2.ш * 1.6 && з2.в <= з2.окно * 0.45 && Math.abs(з2.центр - з2.центрКолонки) <= 1.5,
+      `ta (ролик только kk) у ru — вертикальная заглушка «Видеоурок скоро» (${Math.round(з2.ш)}×${Math.round(з2.в)}, ≈ 40 % окна, по центру)`,
+    );
+    await вКадр(стр);
+    await п.снимок('video-placeholder-390');
+    п.проверить(медиа.every((u) => !/\.mp4$/.test(u) || u === ТЕСТ_ВИДЕО.alif.ru.src), 'ролики других букв без нажатия не грузились');
+    await п.безПроблем('видео ru: нет /api, ошибок, CSP, чужих адресов', api);
+    await контекст.close();
+  }
+
+  console.log('\n══ Әліппе: видео по языку — kk свой, нет kk — русский с подписью; en на 3g — 480p ══');
+  {
+    const { контекст, стр, проблемы, api } = await новаяСтраница(браузер, база, { язык: 'kk', видео: ТЕСТ_ВИДЕО });
+    const п = помощники(стр, проблемы, 'видео kk');
+    await стр.goto(адрес('#/alifba/letter?n=1'));
+    await ждать(п, 1);
+    await п.э('алифба-видео-файл').waitFor({ timeout: 10000 });
+    п.проверить((await стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-файл"]').getAttribute('poster'))) === ТЕСТ_ВИДЕО.alif.kk.poster && !(await п.есть('алифба-видео-язык')), 'kk: alif — свой kk-ролик и постер, без подписи');
+    await п.э('алифба-видео-смотреть').click();
+    await стр.waitForFunction(() => window.__play.length > 0, null, { timeout: 5000 });
+    п.проверить((await стр.evaluate(() => window.__play)).join() === ТЕСТ_ВИДЕО.alif.kk.src, 'kk: play() — kk-файл');
+    await стр.goto(адрес('#/alifba/letter?n=' + номер('ba')));
+    await ждать(п, номер('ba'));
+    await п.э('алифба-видео-язык').waitFor({ timeout: 10000 });
+    п.проверить((await п.сырой('алифба-видео-язык')) === 'Бейне орыс тілінде' && (await стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-файл"]').getAttribute('poster'))) === ТЕСТ_ВИДЕО.ba.ru.poster, 'kk: ba без дубляжа → русский ролик и «Бейне орыс тілінде»');
+    await стр.goto(адрес('#/alifba/letter?n=' + номер('ta')));
+    await ждать(п, номер('ta'));
+    await п.э('алифба-видео-файл').waitFor({ timeout: 10000 });
+    п.проверить(!(await п.есть('алифба-видео-скоро')), 'kk: ta — kk-ролик есть (у ru там заглушка)');
+    await п.безПроблем('видео kk: нет ошибок', api);
+    await контекст.close();
+  }
+  {
+    const { контекст, стр, проблемы, api } = await новаяСтраница(браузер, база, { язык: 'en', видео: ТЕСТ_ВИДЕО, связь: { effectiveType: '3g', saveData: false } });
+    const п = помощники(стр, проблемы, 'видео en 3g');
+    await стр.goto(адрес('#/alifba/letter?n=1'));
+    await ждать(п, 1);
+    await п.э('алифба-видео-язык').waitFor({ timeout: 10000 });
+    п.проверить((await п.сырой('алифба-видео-язык')) === 'Video in Russian', 'en: нет дубляжа → «Video in Russian»');
+    await п.э('алифба-видео-смотреть').click();
+    await стр.waitForFunction(() => window.__play.length > 0, null, { timeout: 5000 });
+    п.проверить((await стр.evaluate(() => window.__play)).join() === ТЕСТ_ВИДЕО.alif.ru.src480, 'медленная сеть (3g) → 480p');
+    await п.безПроблем('видео en: нет ошибок', api);
+    await контекст.close();
+  }
+
+  console.log('\n══ Әліппе: видео на компьютере 1280×800 и телефоне 360×640 ══');
+  {
+    const { контекст, стр, проблемы, api } = await новаяСтраница(браузер, база, { ширина: 1280, высота: 800, компьютер: true, видео: ТЕСТ_ВИДЕО });
+    const п = помощники(стр, проблемы, 'видео 1280');
+    await стр.goto(адрес('#/alifba/letter?n=1'));
+    await ждать(п, 1);
+    await п.э('алифба-видео-файл').waitFor({ timeout: 10000 });
+    const з = await замерВидео(стр);
+    п.проверить(Math.abs(з.ш / з.в - 9 / 16) / (9 / 16) <= 0.02 && з.в <= 800 * 0.7 + 1, `1280×800: 9:16 ± 2 %, высота ≤ 70vh (${Math.round(з.ш)}×${Math.round(з.в)})`);
+    п.проверить(Math.abs(з.центр - з.центрКолонки) <= 1.5 && з.ш < з.ширинаКолонки, 'по центру колонки (уже колонки)');
+    await вКадр(стр);
+    await п.снимок('video-1280');
+    await п.безПроблем('видео 1280: нет ошибок', api);
+    await контекст.close();
+  }
+  {
+    const { контекст, стр, проблемы, api } = await новаяСтраница(браузер, база, { ширина: 360, высота: 640, видео: ТЕСТ_ВИДЕО });
+    const п = помощники(стр, проблемы, 'видео 360');
+    await стр.goto(адрес('#/alifba/letter?n=1'));
+    await ждать(п, 1);
+    await п.э('алифба-видео-файл').waitFor({ timeout: 10000 });
+    await п.безГоризонтальнойПрокрутки('видео 360×640 (постер)');
+    await п.э('алифба-видео-смотреть').click();
+    await стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-файл"]').dispatchEvent(new Event('ended')));
+    await п.э('алифба-видео-к-тренажёру').waitFor({ timeout: 5000 });
+    await п.безГоризонтальнойПрокрутки('видео 360×640 (после ролика)');
+    await п.безПроблем('видео 360: нет ошибок', api);
+    await контекст.close();
+  }
 }
 
 // ───────────────────────── 8–9. Тренажёр ─────────────────────────

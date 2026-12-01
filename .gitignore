@@ -84,3 +84,6 @@ play-graphics/
 # Рабочие копии агентов Claude Code (временные, не для git)
 .claude/worktrees/
 server/admin_static/
+
+# Видеоуроки к выкладке (tools/alifba/publish_video.py): ролики и постеры — в GitHub Release, не в git
+media-out/
