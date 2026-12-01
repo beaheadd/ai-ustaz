@@ -674,7 +674,7 @@ function Вход() {
 const СЛОВАРЬ_НИКА = создатьСловарь({
   ru: {
     ник: 'Ник для списков лидеров',
-    подпись: 'Его видят все в списках лидеров Мусабаки и конкурса приглашений. Не пишите имя, почту и телефон.',
+    подпись: 'Его видят все в списках лидеров Состязания и конкурса приглашений. Не пишите имя, почту и телефон.',
     сохранить: 'Сохранить ник',
     сохранён: 'Ник сохранён',
     скрыт: 'Модератор скрыл ваш ник — задайте другой.',
@@ -688,7 +688,7 @@ const СЛОВАРЬ_НИКА = создатьСловарь({
   },
   kk: {
     ник: 'Көшбасшылар тізіміне арналған лақап ат',
-    подпись: 'Оны Мүсәбақа мен шақыру байқауының көшбасшылар тізімінде бәрі көреді. Атыңызды, поштаңызды, телефоныңызды жазбаңыз.',
+    подпись: 'Оны Білім жарысы мен шақыру байқауының көшбасшылар тізімінде бәрі көреді. Атыңызды, поштаңызды, телефоныңызды жазбаңыз.',
     сохранить: 'Лақап атты сақтау',
     сохранён: 'Лақап ат сақталды',
     скрыт: 'Модератор лақап атыңызды жасырды — басқасын қойыңыз.',
@@ -702,7 +702,7 @@ const СЛОВАРЬ_НИКА = создатьСловарь({
   },
   uz: {
     ник: 'Yetakchilar roʻyxati uchun taxallus',
-    подпись: 'Uni Musobaqa va taklif tanlovining yetakchilar roʻyxatida hamma koʻradi. Ism, pochta va telefon yozmang.',
+    подпись: 'Uni Bilim bellashuvi va taklif tanlovining yetakchilar roʻyxatida hamma koʻradi. Ism, pochta va telefon yozmang.',
     сохранить: 'Taxallusni saqlash',
     сохранён: 'Taxallus saqlandi',
     скрыт: 'Moderator taxallusingizni yashirdi — boshqasini qoʻying.',
@@ -716,7 +716,7 @@ const СЛОВАРЬ_НИКА = создатьСловарь({
   },
   en: {
     ник: 'Nickname for leaderboards',
-    подпись: 'Everyone sees it on the Musabaqa and invitation contest leaderboards. Do not use your name, email or phone.',
+    подпись: 'Everyone sees it on the Knowledge Contest and invitation contest leaderboards. Do not use your name, email or phone.',
     сохранить: 'Save nickname',
     сохранён: 'Nickname saved',
     скрыт: 'A moderator hid your nickname — please choose another.',
