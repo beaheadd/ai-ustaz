@@ -100,12 +100,10 @@
    "зикры": "Zikir",
    "дуа": "Doa",
    "коран": "Al-Qur'an",
-   "хадисы": "Hadis",
    "намаз": "Salat",
    "имена": "99 Nama Allah",
    "таджвид": "Tajwid",
    "закят": "Zakat",
-   "парыз": "40 Fardu",
    "алифба": "Hijaiyah"
   },
   "components/InstallHint": {
@@ -1065,7 +1063,9 @@
    "входПодпись": "Opsional: kemajuan Anda di semua perangkat",
    "аккаунт": "Akun",
    "админка": "Panel admin",
-   "админкаПодпись": "Statistik, konten, laporan"
+   "админкаПодпись": "Statistik, konten, laporan",
+   "парыз": "40 Fardu",
+   "парызПодпись": "Kewajiban: iman, Islam, wudu, salat"
   },
   "screens/NamazLearnScreen": {
    "вступление": "Salat menurut mazhab Hanafi, langkah demi langkah: wudu, rukun dan kewajiban, jumlah rakaat, dan salat itu sendiri.",

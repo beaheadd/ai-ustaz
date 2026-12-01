@@ -100,12 +100,10 @@
    "зикры": "Zikirler",
    "дуа": "Dualar",
    "коран": "Kur'an",
-   "хадисы": "Hadisler",
    "намаз": "Namaz",
    "имена": "Allah'ın 99 İsmi",
    "таджвид": "Tecvid",
    "закят": "Zekât",
-   "парыз": "40 Farz",
    "алифба": "Elif Ba"
   },
   "components/InstallHint": {
@@ -1065,7 +1063,9 @@
    "входПодпись": "İsteğe bağlı: ilerlemen tüm cihazlarında",
    "аккаунт": "Hesap",
    "админка": "Yönetim paneli",
-   "админкаПодпись": "İstatistik, içerik, bildirimler"
+   "админкаПодпись": "İstatistik, içerik, bildirimler",
+   "парыз": "40 Farz",
+   "парызПодпись": "Farzlar: iman, İslam, abdest, namaz"
   },
   "screens/NamazLearnScreen": {
    "вступление": "Hanefi mezhebine göre namaz, adım adım: abdest, farzlar, rekât sayısı ve namazın kendisi.",

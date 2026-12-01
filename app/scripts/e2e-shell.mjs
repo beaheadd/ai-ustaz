@@ -35,8 +35,10 @@ const ПРОГРЕСС = (язык) => ({ версия: 1, язык, онбор�
 // Владелец 01.12.2026: «Пока из сайта отключи эти 2 блока. AI Ustaz и Хадисы», «Вместо Хадиса подключи 40 парыз» — флаги
 // app/src/engine/features.ts. Каркас public/index.html статичный: включив раздел, вернуть и его плитку/пункт меню там.
 const { ВКЛ_ХАДИСЫ, ВКЛ_УСТАЗ } = await import('../src/engine/features.ts');
-// Владелец 01.12.2026: 4-й ряд — «Әліппе» и «Мусабака» (плитки сетки; у «Мусабаки» прежний testID главная-викторина, в каркасе — data-k «игра»).
-const ПЛИТКИ = ['зикры', 'дуа', 'имена', 'таджвид', 'коран', ВКЛ_ХАДИСЫ ? 'хадисы' : 'парыз', 'намаз', 'закят', 'умра', 'алифба'];
+// Владелец 01.12.2026: «Здесь 40 парыз убери. Әліппе перенеси вместо Таджвида. Таджвид поставь справа Корана. И Состязание
+// сделай баннер побольше на всю ширину» — сетка 3×3 и баннер «Состязание» (testID главная-викторина; в каркасе — .k-shir,
+// data-k «игра» и «игра-п»).
+const ПЛИТКИ = ['зикры', 'дуа', 'имена', 'алифба', 'коран', 'таджвид', 'намаз', 'закят', 'умра'];
 // Пункты меню с подписью в каркасе (у круга AI Ustaz своей data-k нет).
 const МЕНЮ = ['главная', 'коран', ...(ВКЛ_УСТАЗ ? [] : ['таджвид']), ...(ВКЛ_ХАДИСЫ ? ['хадисы'] : []), 'ещё'];
 const НАМАЗЫ = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -92,8 +94,9 @@ function подписиReact(стр) {
       for (const п of ПЛИТКИ) итог[п] = (document.querySelector(`[data-testid="главная-раздел-${п}"]`)?.innerText ?? '').replace(/\s+/g, ' ').trim();
       for (const м of МЕНЮ) итог['меню-' + м] = (document.querySelector(`[data-testid="меню-${м}"]`)?.innerText ?? '').trim();
       for (const н of НАМАЗЫ) итог[н] = текст(`[data-testid="намаз-блок-${н}"] [dir]`);
-      // «Мусабака» — плитка 4-го ряда (владелец 01.12.2026; прежний testID главная-викторина).
-      итог['игра'] = (document.querySelector('[data-testid="главная-викторина"]')?.innerText ?? '').replace(/\s+/g, ' ').trim();
+      // «Состязание» — баннер под сеткой (владелец 01.12.2026): название и подпись.
+      итог['игра'] = (document.querySelector('[data-testid="главная-викторина-заголовок"]')?.innerText ?? '').replace(/\s+/g, ' ').trim();
+      итог['игра-п'] = (document.querySelector('[data-testid="главная-викторина-подпись"]')?.innerText ?? '').replace(/\s+/g, ' ').trim();
       return итог;
     },
     { ПЛИТКИ, МЕНЮ, НАМАЗЫ },
@@ -109,7 +112,8 @@ function подписиКаркаса(стр) {
       for (const п of ПЛИТКИ) итог[п] = текст(`.k-r[data-k="${п}"]`);
       for (const м of МЕНЮ) итог['меню-' + м] = текст(`.k-m[data-k="м-${м}"]`);
       for (const н of НАМАЗЫ) итог[н] = текст(`[data-n="${н}"]`);
-      итог['игра'] = текст('.k-r[data-k="игра"]');
+      итог['игра'] = текст('.k-shir [data-k="игра"]');
+      итог['игра-п'] = текст('.k-shir [data-k="игра-п"]');
       return итог;
     },
     { ПЛИТКИ, МЕНЮ, НАМАЗЫ },
@@ -177,10 +181,10 @@ export async function каркасСквозной(браузер, база, { �
         const р = document.querySelector('#aiustaz-karkas ' + с).getBoundingClientRect();
         return { left: Math.round(р.left), width: Math.round(р.width) };
       };
-      return { ряд3: document.querySelector('#aiustaz-karkas .k-r:nth-child(9)').getBoundingClientRect().bottom, круг: круг ? круг.getBoundingClientRect().top - 24 : document.querySelector('#aiustaz-karkas .k-menyu').getBoundingClientRect().top, естьКруг: !!круг, пунктов: document.querySelectorAll('#aiustaz-karkas .k-m').length, плиток: document.querySelectorAll('#aiustaz-karkas .k-r').length, ряд4: рамка('.k-r:nth-child(11)'), первая: рамка('.k-r:nth-child(2)') };
+      return { ряд3: document.querySelector('#aiustaz-karkas .k-r:nth-child(9)').getBoundingClientRect().bottom, круг: круг ? круг.getBoundingClientRect().top - 24 : document.querySelector('#aiustaz-karkas .k-menyu').getBoundingClientRect().top, естьКруг: !!круг, пунктов: document.querySelectorAll('#aiustaz-karkas .k-m').length, плиток: document.querySelectorAll('#aiustaz-karkas .k-r').length, баннер: рамка('.k-shir'), первая: рамка('.k-r:nth-child(1)'), третья: рамка('.k-r:nth-child(3)') };
     });
-    // 4-й ряд: «Әліппе» и «Мусабака» — первые две колонки (11-я плитка — под второй колонкой).
-    проверить(низ.плиток === 11 && Math.abs(низ.ряд4.left - низ.первая.left) <= 1 && Math.abs(низ.ряд4.width - низ.первая.width) <= 1 && низ.ряд3 <= низ.круг && низ.естьКруг === ВКЛ_УСТАЗ && низ.пунктов === МЕНЮ.length + (ВКЛ_УСТАЗ ? 1 : 0), `${язык}: каркас — 11 плиток (4-й ряд «Әліппе» и «Состязание» в колонках сетки, широкой нет), ${низ.пунктов} пунктов меню${ВКЛ_УСТАЗ ? ', третий ряд над кругом AI Ustaz' : ' без круга AI Ustaz, третий ряд над меню'} (${JSON.stringify(низ)})`);
+    // Сетка 3×3 и баннер «Состязание» на всю ширину сетки (от левого края первой колонки до правого края третьей).
+    проверить(низ.плиток === 9 && Math.abs(низ.баннер.left - низ.первая.left) <= 1 && Math.abs(низ.баннер.left + низ.баннер.width - (низ.третья.left + низ.третья.width)) <= 1 && низ.ряд3 <= низ.круг && низ.естьКруг === ВКЛ_УСТАЗ && низ.пунктов === МЕНЮ.length + (ВКЛ_УСТАЗ ? 1 : 0), `${язык}: каркас — 9 плиток и баннер «Состязание» на всю ширину сетки, ${низ.пунктов} пунктов меню${ВКЛ_УСТАЗ ? ', третий ряд над кругом AI Ustaz' : ' без круга AI Ustaz, третий ряд над меню'} (${JSON.stringify(низ)})`);
     await снимок(стр, `static-${язык}-${схема}`);
     await чисто(стр, проблемы, `${язык}: статичный каркас`);
     // Те же подписи, что у главной React.
@@ -198,7 +202,7 @@ export async function каркасСквозной(браузер, база, { �
     const стр = await к.newPage();
     await безJS(стр);
     await стр.goto(база + '/');
-    const р = await стр.evaluate(() => ({ dir: document.documentElement.dir, lang: document.documentElement.lang, текст: document.querySelector('.k-setka').textContent.trim() }));
+    const р = await стр.evaluate(() => ({ dir: document.documentElement.dir, lang: document.documentElement.lang, текст: document.querySelector('.k-setka').textContent.trim() + document.querySelector('.k-shir').textContent.trim() }));
     проверить(р.dir === 'rtl' && р.lang === 'ar' && р.текст === '', `ar: dir=rtl, подписей нет (${JSON.stringify(р)})`);
     // Не главный экран — только фон.
     await стр.goto(база + '/index.html#/quran'); // другой путь — новый документ (смена только hash не перезагружает)
@@ -216,7 +220,7 @@ export async function каркасСквозной(браузер, база, { �
     await стр.waitForSelector('[data-testid="главная-разделы"]');
     await стр.waitForFunction(() => !!localStorage.getItem('aiustaz:karkas.v1'), null, { timeout: 20000 });
     const сохранён = await стр.evaluate(() => JSON.parse(localStorage.getItem('aiustaz:karkas.v1')));
-    проверить(сохранён.в === 3 && сохранён.схема === схема && сохранён.язык === 'ru' && сохранён.ширина === 390 && сохранён.дни.length === 8, `${схема}: снимок записан (${сохранён.схема}, ${сохранён.ширина}, дней ${сохранён.дни.length})`);
+    проверить(сохранён.в === 4 && сохранён.схема === схема && сохранён.язык === 'ru' && сохранён.ширина === 390 && сохранён.дни.length === 8, `${схема}: снимок записан (${сохранён.схема}, ${сохранён.ширина}, дней ${сохранён.дни.length})`);
     проверить(!/data-testid=/.test(сохранён.html) && /data-k-id="намаз-время-fajr"/.test(сохранён.html), `${схема}: в снимке нет data-testid`);
     проверить(!/data-k-id="(обновление|мини-плеер|ошибка-чип|намаз-замер)"/.test(сохранён.html), `${схема}: в снимке нет полосы, плеера, чипа и замера`);
     const хранилище = await к.storageState();
