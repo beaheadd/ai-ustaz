@@ -1378,6 +1378,7 @@ export async function коранСквозной(браузер, база, { п�
   await страницыПоворот(браузер, база, адрес, страницаАятаМусхафа(папка), папкаСнимков);
   await выборИЧтение(браузер, база, адрес);
   await подсветкаСлов(браузер, база, адрес, папка);
+  await автопрокрутка(браузер, база, адрес, данные, process.env.AUTOSCROLL_SHOTS || null);
 
   console.log(`\nКоран: ${проверок} проверок пройдено.`);
   return проверок;
@@ -1771,7 +1772,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const сервер = await запуститьСервер({ порт: 0 });
   const браузер = await chromium.launch({ args: ФЛАГИ });
   try {
-    await коранСквозной(браузер, сервер.адрес);
+    // QURAN_ONLY=autoscroll — только автопрокрутка и «Сплошной текст» (быстрый прогон).
+    if (process.env.QURAN_ONLY === 'autoscroll') await автопрокрутка(браузер, сервер.адрес, (х) => сервер.адрес + '/index.html' + х, данныеКорана(process.env.DIST ? path.resolve(process.env.DIST) : path.join(корень, 'dist')), process.env.AUTOSCROLL_SHOTS || null);
+    else await коранСквозной(браузер, сервер.адрес);
     if (process.env.SPEECH_DIST) await коранПроверкаГолосом(браузер, path.resolve(process.env.SPEECH_DIST));
   } catch (е) {
     console.error('\n' + (е?.stack ?? е));
@@ -2963,4 +2966,259 @@ async function страницыПлеерАльбом(браузер, база, 
   п.проверить((await область()).верх === 0, `800×412: «Следующая страница» — ${н255 + 1}, с начала страницы`);
   await п.безПроблем('«Страницами» с плеером и в альбомной: без ошибок, чужих запросов и нарушений CSP');
   await контекст.close();
+}
+
+/**
+ * Автопрокрутка суры и вид «Сплошной текст» (владелец 02.12.2026: «Коран сам двигается постепенно… чуть-чуть прокрутил, и
+ * обратно он постепенно двигается. Экран не затухает»; «третий вариант… сверху вниз читается… След за следом идут аяты,
+ * но большими буквами»; components/quran/AutoScroll.tsx, screens/SuraScreen.tsx). navigator.wakeLock подменён
+ * (window.__замок — журнал «взят:screen» / «отпущен»). Касание — настоящий жест через CDP (Input.dispatchTouchEvent).
+ *   412×800 сура 2: пилюля «Автопрокрутка» (aria-pressed=false) → идёт: scrollTop растёт, панели уехали, замок взят;
+ *   палец лежит — стоит; протянул назад и отпустил — 1 с стоит, через 1,5 с едет дальше; ступень 2 → 5 — быстрее в ≥ 2 раза;
+ *   выбор помнится (aiustaz:quran-autoscroll.v1); пауза — замок отпущен, текст стоит, панели вернулись; нажата во время
+ *   чтения кари — чтение на паузе; сура 93 открылась — едет сама; конец суры — стоп, «Следующая сура» на экране, замок
+ *   отпущен; переход — следующая сура едет сама; «уменьшить движение» — сама не стартует, по нажатию — едет;
+ *   «Страницами»: в книжной пилюли нет, в альбомной 800×412 — есть и прокручивает страницу; 360 и 412 px — без
+ *   горизонтальной прокрутки.
+ *   «Сплошной текст»: режим-сплошной в меню вида; аяты — строкой (display inline) одним потоком, у каждого ۝ с номером,
+ *   текст = Tanzil побайтно; кегль 36 по умолчанию, ползунок размера (40) применяется; автопрокрутка едет.
+ *   Снимки (папкаСнимков): авто-<язык>-выкл|идёт.png, сплошной-<язык>-день|ночь.png (412×800).
+ */
+async function автопрокрутка(браузер, база, адрес, данные, папкаСнимков) {
+  console.log('\n══ Автопрокрутка и «Сплошной текст» (владелец 02.12.2026) ══');
+  const замок = (к) =>
+    к.addInitScript(() => {
+      window.__замок = [];
+      Object.defineProperty(navigator, 'wakeLock', {
+        configurable: true,
+        value: {
+          request: async (вид) => {
+            window.__замок.push('взят:' + вид);
+            return { released: false, async release() { this.released = true; window.__замок.push('отпущен'); } };
+          },
+        },
+      });
+    });
+  const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { источник: true, снимки: !!папкаСнимков });
+  await замок(контекст);
+  const п = помощники(стр, проблемы, 'автопрокрутка', папкаСнимков);
+  const y = () => стр.evaluate(() => document.querySelector('[data-testid="сура-прокрутка"]').scrollTop);
+  const состояние = () => стр.evaluate(() => document.querySelector('[data-testid="авто"]')?.getAttribute('data-state') ?? null);
+  const журнал = () => стр.evaluate(() => window.__замок.join(','));
+  const ждать = (мс) => стр.waitForTimeout(мс);
+  const скорость = async (мс = 2000) => {
+    const а = await y();
+    await ждать(мс);
+    return ((await y()) - а) / (мс / 1000);
+  };
+
+  await стр.goto(адрес('#/quran/sura?n=2&a=1'));
+  await п.экран('экран-сура');
+  await п.э('коран-аят-2-5-текст').waitFor({ timeout: 15000 });
+  п.проверить((await состояние()) === 'выкл' && (await п.э('авто-кнопка').getAttribute('aria-pressed')) === 'false', 'пилюля «Автопрокрутка» есть, выключена (по умолчанию не едет)');
+  п.проверить((await п.э('авто-кнопка').getAttribute('aria-label')) === 'Автопрокрутка', 'подпись кнопки — «Автопрокрутка»');
+  await п.безГоризонтальнойПрокрутки('412 px, пилюля');
+  const кнопки = await п.рамка('сура-слушать');
+  const пилюля = await п.рамка('авто');
+  п.проверить(пилюля.x + пилюля.width < кнопки.x - 50 && Math.abs(пилюля.y + пилюля.height / 2 - (кнопки.y + кнопки.height / 2)) < 4, `пилюля слева на строке кнопок ▶/🎤, не наезжает (${Math.round(пилюля.x + пилюля.width)} < ${Math.round(кнопки.x)})`);
+  await п.снимок('авто-ru-выкл');
+  await п.э('авто-кнопка').click();
+  await ждать(300);
+  п.проверить((await состояние()) === 'идёт' && (await п.э('авто-кнопка').getAttribute('aria-pressed')) === 'true', 'нажали — идёт (aria-pressed=true)');
+  const р1 = await скорость();
+  п.проверить(р1 > 8 && р1 < 25, `текст сам едет вниз: ${р1.toFixed(1)} px/с (ступень 2 из 5)`);
+  п.проверить((await журнал()) === 'взят:screen', 'экран не гаснет: navigator.wakeLock.request("screen")');
+  п.проверить(await стр.evaluate(() => document.querySelector('[data-testid="сура-кнопки"]').getAttribute('aria-hidden') === 'true'), 'поехала — панели (▶/🎤) уехали, пилюля осталась');
+  await п.снимок('авто-ru-идёт');
+  await п.безГоризонтальнойПрокрутки('412 px, едет');
+
+  // Касание: палец лежит — стоит; протянул назад и отпустил — 1,5 с стоит, потом дальше.
+  const cdp = await контекст.newCDPSession(стр);
+  const палец = (type, x, yy) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: yy }] });
+  // Чужой сдвиг (как переход к аяту) — едет дальше с нового места, без паузы.
+  await стр.evaluate(() => (document.querySelector('[data-testid="сура-прокрутка"]').scrollTop = 600));
+  await ждать(500);
+  п.проверить((await y()) > 600, `сдвиг прокрутки извне — едет дальше с нового места (${Math.round(await y())})`);
+  await палец('touchStart', 206, 400);
+  await ждать(200);
+  const пд = await y();
+  await ждать(1000);
+  п.проверить(Math.abs((await y()) - пд) <= 1, 'палец на тексте — автопрокрутка стоит');
+  for (let i = 1; i <= 10; i++) {
+    await палец('touchMove', 206, 400 + i * 15);
+    await ждать(30);
+  }
+  await ждать(300);
+  const протянул = await y();
+  п.проверить(протянул < пд - 60, `протянул пальцем назад — текст вернулся на ${Math.round(пд - протянул)} px`);
+  await палец('touchEnd');
+  await ждать(300);
+  const послеОтпуска = await y();
+  await ждать(900);
+  п.проверить(Math.abs((await y()) - послеОтпуска) <= 1, 'отпустил — ещё стоит (меньше 1,5 с)');
+  await ждать(1500);
+  п.проверить((await y()) > послеОтпуска + 5, `через 1,5 с едет дальше с нового места (${Math.round(послеОтпуска)} → ${Math.round(await y())})`);
+
+  // Скорость: ступень 2 → 5.
+  for (let i = 0; i < 3; i++) await п.э('авто-скорость').click();
+  п.проверить((await п.э('авто-скорость').getAttribute('aria-label')) === 'Скорость прокрутки: 5 из 5', 'ступень скорости — «5 из 5»');
+  await ждать(300);
+  const р5 = await скорость();
+  п.проверить(р5 > р1 * 2, `ступень 5 быстрее: ${р5.toFixed(1)} px/с против ${р1.toFixed(1)}`);
+  const сохр = JSON.parse(await стр.evaluate(() => localStorage.getItem('aiustaz:quran-autoscroll.v1')));
+  п.проверить(сохр.вкл === true && сохр.скорость === 4, 'выбор помнится на устройстве: { вкл: true, скорость: 4 }');
+
+  // Пауза.
+  await п.э('авто-кнопка').click();
+  await ждать(300);
+  const пп = await y();
+  await ждать(1000);
+  п.проверить((await состояние()) === 'выкл' && Math.abs((await y()) - пп) <= 1, 'пауза — текст стоит');
+  п.проверить((await журнал()) === 'взят:screen,отпущен', 'пауза — блокировка экрана отпущена');
+  п.проверить(await стр.evaluate(() => document.querySelector('[data-testid="сура-кнопки"]').getAttribute('aria-hidden') === null), 'пауза — панели вернулись');
+
+  // Кари читает — «Автопрокрутка» ставит чтение на паузу (одно из двух).
+  await п.э('сура-слушать').click();
+  await стр.waitForFunction(() => !!document.querySelector('[data-testid="сура-прокрутка"] [aria-current="true"]'), null, { timeout: 8000 });
+  await п.э('авто-кнопка').click();
+  await ждать(400);
+  п.проверить((await п.э('сура-слушать').getAttribute('aria-label')) === 'Продолжить чтение кари', 'нажали «Автопрокрутка» во время чтения кари — чтение на паузе');
+  п.проверить((await состояние()) === 'идёт', '…а автопрокрутка едет (включена — помнится)');
+
+  // Сура 93: включена с прошлого раза — едет сама; конец суры — стоп и «Следующая сура».
+  await стр.goto(адрес('#/quran/sura?n=93&a=1'));
+  await п.э('коран-аят-93-1-текст').waitFor({ timeout: 15000 });
+  await стр.reload();
+  await п.э('коран-аят-93-1-текст').waitFor({ timeout: 15000 });
+  await стр.evaluate(() => (window.__замок = []));
+  await ждать(400);
+  п.проверить((await состояние()) === 'идёт', 'включена с прошлого раза — новая сура едет сама');
+  await стр.evaluate(() => {
+    const с = document.querySelector('[data-testid="сура-прокрутка"]');
+    с.scrollTop = с.scrollHeight - с.clientHeight - 120;
+  });
+  await стр.waitForFunction(() => document.querySelector('[data-testid="авто"]')?.getAttribute('data-state') === 'конец', null, { timeout: 10000 });
+  const след = await п.рамка('сура-следующая');
+  п.проверить(след && след.y >= 0 && след.y + след.height <= 800, 'конец суры — стоп, «Следующая сура» на экране');
+  п.проверить((await журнал()).endsWith('отпущен'), 'конец суры — блокировка экрана отпущена');
+  await п.э('сура-следующая').click();
+  await п.э('коран-аят-94-1-текст').waitFor({ timeout: 15000 });
+  await ждать(400);
+  п.проверить((await состояние()) === 'идёт', '«Следующая сура» — сура 94 едет дальше сама');
+
+  // 360 px.
+  await стр.setViewportSize({ width: 360, height: 640 });
+  await ждать(300);
+  await п.безГоризонтальнойПрокрутки('360 px, едет');
+  await стр.setViewportSize({ width: 412, height: 800 });
+
+  // «Сплошной текст».
+  await п.э('авто-кнопка').click();
+  await стр.goto(адрес('#/quran/sura?n=2&a=1'));
+  await п.э('коран-аят-2-1-текст').waitFor({ timeout: 15000 });
+  await п.э('сура-вид').click();
+  await п.э('режим-сплошной').click();
+  await стр.keyboard.press('Escape');
+  await стр.waitForFunction(() => document.querySelectorAll('[data-testid="мусхаф"] [data-ayah="2:5"]').length > 0, null, { timeout: 15000 });
+  п.проверить(JSON.parse(await стр.evaluate(() => localStorage.getItem('aiustaz:quran-view.v1'))).режим === 'сплошной', 'выбор вида сохранён: режим «сплошной»');
+  const поток = await стр.evaluate(() => {
+    const а = [...document.querySelectorAll('[data-testid="мусхаф"] [data-ayah]')];
+    return { аятов: а.length, строкой: а.every((е) => getComputedStyle(е).display === 'inline'), знаков: a2(а), кегль: parseFloat(getComputedStyle(а[0]).fontSize), перевода: document.querySelectorAll('[data-testid$="-перевод"]').length };
+    function a2(а) {
+      return а.filter((е) => е.querySelector('[data-end]')).length;
+    }
+  });
+  п.проверить(поток.аятов >= 20 && поток.строкой && поток.знаков === поток.аятов && поток.перевода === 0, `аяты — одним потоком строкой (${поток.аятов}, display inline), у каждого знак ۝ с номером, без перевода`);
+  п.проверить(поток.кегль === 36, `крупно по умолчанию: кегль ${поток.кегль} px (размер арабского не менялся — 36)`);
+  const тексты = await стр.evaluate(() =>
+    [...document.querySelectorAll('[data-testid="мусхаф"] [data-ayah]')].map((е) => {
+      const к = е.cloneNode(true);
+      к.querySelectorAll('[data-end]').forEach((х) => х.remove());
+      к.querySelectorAll('[data-o]').forEach((х) => х.replaceWith(х.getAttribute('data-o')));
+      return { аят: Number(е.getAttribute('data-ayah').split(':')[1]), текст: к.textContent };
+    }),
+  );
+  сверитьАяты(п, данные, 2, тексты, '«Сплошной текст»');
+  п.проверить(await п.есть('мусхаф-бисмилла-2'), 'картуш и бисмилла — как в мусхафе');
+  await п.безГоризонтальнойПрокрутки('«Сплошной текст» 412 px');
+  await п.э('авто-кнопка').click();
+  await ждать(300);
+  const рс = await скорость(1500);
+  п.проверить(рс > 20, `автопрокрутка едет и в «Сплошной текст» (${рс.toFixed(1)} px/с)`);
+  await п.э('авто-кнопка').click();
+  await стр.setViewportSize({ width: 360, height: 640 });
+  await ждать(400);
+  await п.безГоризонтальнойПрокрутки('«Сплошной текст» 360 px');
+  // Ползунок размера применяется.
+  await стр.evaluate(() => localStorage.setItem('aiustaz:quran-font.v1', JSON.stringify({ версия: 1, кегль: 40 })));
+  await стр.reload();
+  await стр.waitForFunction(() => !!document.querySelector('[data-testid="мусхаф"] [data-ayah]'), null, { timeout: 15000 });
+  п.проверить((await стр.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-testid="мусхаф"] [data-ayah]')).fontSize))) === 40, '«Размер арабского текста» 40 — кегль потока 40');
+  await п.безГоризонтальнойПрокрутки('«Сплошной текст» 360 px, кегль 40');
+  await стр.setViewportSize({ width: 412, height: 800 });
+  await п.безПроблем('автопрокрутка и «Сплошной текст»: без ошибок, чужих запросов и нарушений CSP');
+  await контекст.close();
+
+  // «Уменьшить движение»: включена с прошлого раза — сама не едет; по нажатию — едет.
+  {
+    const { контекст, стр, проблемы } = await новаяСтраница(браузер, база);
+    await контекст.addInitScript(() => localStorage.setItem('aiustaz:quran-autoscroll.v1', JSON.stringify({ версия: 1, вкл: true, скорость: 1 })));
+    await стр.emulateMedia({ reducedMotion: 'reduce' });
+    const п = помощники(стр, проблемы, 'автопрокрутка: уменьшить движение', null);
+    await стр.goto(адрес('#/quran/sura?n=2&a=1'));
+    await п.э('коран-аят-2-3-текст').waitFor({ timeout: 15000 });
+    await стр.waitForTimeout(2500);
+    п.проверить((await стр.evaluate(() => document.querySelector('[data-testid="авто"]').getAttribute('data-state'))) === 'выкл', '«уменьшить движение»: включённая с прошлого раза сама не стартует');
+    await п.э('авто-кнопка').click();
+    await стр.waitForTimeout(1500);
+    п.проверить((await стр.evaluate(() => document.querySelector('[data-testid="сура-прокрутка"]').scrollTop)) > 5, '«уменьшить движение»: по нажатию едет');
+    await п.безПроблем('уменьшить движение: без ошибок');
+    await контекст.close();
+  }
+
+  // «Страницами»: книжная — пилюли нет (страница целиком); альбомная — есть и прокручивает страницу.
+  {
+    const { контекст, стр, проблемы } = await новаяСтраница(браузер, база);
+    await контекст.addInitScript(() => localStorage.setItem('aiustaz:quran-view.v1', JSON.stringify({ версия: 2, вид: 'обычный', тема: 'авто', таджвид: 'традиционные', режим: 'страницы' })));
+    const п = помощники(стр, проблемы, 'автопрокрутка: страницами', null);
+    await стр.goto(адрес('#/quran/sura?n=2&a=255'));
+    await п.э('мусхаф-страница-текст').waitFor({ timeout: 15000 });
+    await стр.waitForTimeout(500);
+    п.проверить(!(await п.есть('авто')), '«Страницами», книжная: пилюли нет (страница целиком, прокрутки нет)');
+    await стр.setViewportSize({ width: 800, height: 412 });
+    await стр.waitForFunction(() => document.querySelector('[data-testid="мусхаф-страница-текст"]')?.getAttribute('data-orientation') === 'landscape', null, { timeout: 5000 });
+    await п.э('авто-кнопка').click();
+    const верх = () => стр.evaluate(() => document.querySelector('[data-testid="мусхаф-страница-текст"]').scrollTop);
+    const а = await верх();
+    await стр.waitForTimeout(1500);
+    п.проверить((await верх()) > а + 5, '«Страницами», альбомная 800×412: автопрокрутка прокручивает страницу');
+    await п.безГоризонтальнойПрокрутки('«Страницами» 800×412');
+    await п.безПроблем('«Страницами»: без ошибок');
+    await контекст.close();
+  }
+
+  // Снимки: kk (пилюля) и «Сплошной текст» — ru и kk, День и Ночь, начало аль-Бакары.
+  if (папкаСнимков) {
+    for (const язык of ['ru', 'kk']) {
+      for (const тема of ['день', 'ночь']) {
+        const { контекст, стр, проблемы } = await новаяСтраница(браузер, база, { язык, снимки: true });
+        await контекст.addInitScript((т) => localStorage.setItem('aiustaz:quran-view.v1', JSON.stringify({ версия: 2, вид: 'обычный', тема: т, таджвид: 'традиционные', режим: 'сплошной' })), тема);
+        const п = помощники(стр, проблемы, 'снимки ' + язык, папкаСнимков);
+        await стр.goto(адрес('#/quran/sura?n=2&a=1'));
+        await стр.waitForFunction(() => !!document.querySelector('[data-testid="мусхаф"] [data-ayah="2:5"]'), null, { timeout: 15000 });
+        await п.снимок(`сплошной-${язык}-${тема}`);
+        if (язык === 'kk' && тема === 'день') {
+          await контекст.addInitScript(() => localStorage.setItem('aiustaz:quran-view.v1', JSON.stringify({ версия: 2, вид: 'обычный', тема: 'авто', таджвид: 'традиционные', режим: 'аяты' })));
+          await стр.reload();
+          await п.э('коран-аят-2-5-текст').waitFor({ timeout: 15000 });
+          await п.снимок('авто-kk-выкл');
+          await п.э('авто-кнопка').click();
+          await стр.waitForTimeout(2500);
+          await п.снимок('авто-kk-идёт');
+        }
+        await контекст.close();
+      }
+    }
+    console.log('  снимки автопрокрутки: ' + папкаСнимков);
+  }
 }

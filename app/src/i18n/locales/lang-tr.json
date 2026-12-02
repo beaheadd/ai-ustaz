@@ -431,6 +431,7 @@
    "режим": "Nasıl okunsun",
    "аяты": "Ayet ayet",
    "страницы": "Sayfalar",
+   "сплошной": "Kesintisiz metin",
    "кнопка": "Görünüm: {вид}",
    "вид": "Görünüm",
    "обычный": "Normal",
@@ -1535,6 +1536,10 @@
    "шаги.androidПриложение": "Telefon ayarları → “Uygulamalar” → AI Ustaz → “Bildirimler” → açın. Sonra: “Diğer” → “Namaz bildirimleri”.",
    "шаги.iphone": "iPhone “Ayarlar” → “Bildirimler” → AI Ustaz → “Bildirimlere İzin Ver”. Sonra: “Diğer” → “Namaz bildirimleri”.",
    "шаги.пк": "Adresin solundaki kilit simgesine tıklayın → “Bildirimler” → “İzin ver” ve sayfayı yenileyin. Sonra: “Diğer” → “Namaz bildirimleri”."
+  },
+  "components/quran/AutoScroll": {
+   "авто": "Otomatik kaydırma",
+   "скорость": "Kaydırma hızı: 5 üzerinden {н}"
   }
  },
  "таблицы": {

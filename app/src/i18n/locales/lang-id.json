@@ -431,6 +431,7 @@
    "режим": "Cara membaca",
    "аяты": "Per ayat",
    "страницы": "Halaman",
+   "сплошной": "Teks bersambung",
    "кнопка": "Tampilan: {вид}",
    "вид": "Tampilan",
    "обычный": "Biasa",
@@ -1535,6 +1536,10 @@
    "шаги.androidПриложение": "Pengaturan ponsel → “Aplikasi” → AI Ustaz → “Notifikasi” → aktifkan. Lalu: “Lainnya” → “Notifikasi salat”.",
    "шаги.iphone": "“Pengaturan” iPhone → “Notifikasi” → AI Ustaz → “Izinkan Notifikasi”. Lalu: “Lainnya” → “Notifikasi salat”.",
    "шаги.пк": "Klik ikon gembok di kiri alamat → “Notifikasi” → “Izinkan” lalu muat ulang halaman. Lalu: “Lainnya” → “Notifikasi salat”."
+  },
+  "components/quran/AutoScroll": {
+   "авто": "Gulir otomatis",
+   "скорость": "Kecepatan gulir: {н} dari 5"
   }
  },
  "таблицы": {
