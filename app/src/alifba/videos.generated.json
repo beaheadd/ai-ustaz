@@ -248,5 +248,55 @@
       "poster": "/aiustaz-media/alifba/ta-bn.f02b2f3a.jpg",
       "длительность": 116
     }
+  },
+  "nun": {
+    "kk": {
+      "src": "/aiustaz-media/alifba/nun-kk.7698cebf.mp4",
+      "src480": "/aiustaz-media/alifba/nun-kk-480.3a9da57b.mp4",
+      "poster": "/aiustaz-media/alifba/nun-kk.6bf8424c.jpg",
+      "длительность": 123
+    },
+    "ru": {
+      "src": "/aiustaz-media/alifba/nun-ru.5f2e7874.mp4",
+      "src480": "/aiustaz-media/alifba/nun-ru-480.7f2e8d52.mp4",
+      "poster": "/aiustaz-media/alifba/nun-ru.be545feb.jpg",
+      "длительность": 123
+    },
+    "en": {
+      "src": "/aiustaz-media/alifba/nun-en.37fe69c4.mp4",
+      "src480": "/aiustaz-media/alifba/nun-en-480.c70c35c4.mp4",
+      "poster": "/aiustaz-media/alifba/nun-en.cc0e9ffe.jpg",
+      "длительность": 123
+    },
+    "uz": {
+      "src": "/aiustaz-media/alifba/nun-uz.9fb058a7.mp4",
+      "src480": "/aiustaz-media/alifba/nun-uz-480.affe75e1.mp4",
+      "poster": "/aiustaz-media/alifba/nun-uz.24131a10.jpg",
+      "длительность": 123
+    },
+    "id": {
+      "src": "/aiustaz-media/alifba/nun-id.a8e95396.mp4",
+      "src480": "/aiustaz-media/alifba/nun-id-480.99eec397.mp4",
+      "poster": "/aiustaz-media/alifba/nun-id.3ec08e2f.jpg",
+      "длительность": 123
+    },
+    "tr": {
+      "src": "/aiustaz-media/alifba/nun-tr.0ebd54df.mp4",
+      "src480": "/aiustaz-media/alifba/nun-tr-480.30472306.mp4",
+      "poster": "/aiustaz-media/alifba/nun-tr.61657107.jpg",
+      "длительность": 123
+    },
+    "ur": {
+      "src": "/aiustaz-media/alifba/nun-ur.a395197d.mp4",
+      "src480": "/aiustaz-media/alifba/nun-ur-480.11440965.mp4",
+      "poster": "/aiustaz-media/alifba/nun-ur.7de1c2e6.jpg",
+      "длительность": 123
+    },
+    "bn": {
+      "src": "/aiustaz-media/alifba/nun-bn.6f08521f.mp4",
+      "src480": "/aiustaz-media/alifba/nun-bn-480.ce1e22b6.mp4",
+      "poster": "/aiustaz-media/alifba/nun-bn.0bbfe17f.jpg",
+      "длительность": 123
+    }
   }
 }
