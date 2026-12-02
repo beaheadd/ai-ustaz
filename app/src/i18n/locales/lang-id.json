@@ -752,7 +752,8 @@
    "после-намаза": "Setelah salat",
    "фильтры": "Zikir yang ditampilkan",
    "темы": "Topik doa",
-   "т.утро-вечер": "Pagi dan petang",
+   "т.утро": "Pagi",
+   "т.вечер": "Petang",
    "т.дом": "Rumah",
    "т.мечеть": "Masjid dan azan",
    "т.путь": "Perjalanan",
@@ -770,7 +771,10 @@
    "изИзбранного": "Hapus dari favorit: {название}",
    "имена": "99 Nama Allah",
    "именаПодпись": "Asmaul Husna: Arab, lafal, dan makna",
-   "естьАудио": "Ada audio qari"
+   "естьАудио": "Ada audio qari",
+   "число": "{n} doa",
+   "нетРаздела": "Bagian ini tidak ada.",
+   "кРазделам": "Ke bagian doa"
   },
   "screens/HadithCategoryScreen": {
    "раздел": "Bagian hadis",

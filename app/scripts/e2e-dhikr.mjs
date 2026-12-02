@@ -18,6 +18,10 @@
  *   4. глубокая ссылка #/dhikr/item?n=2 → «Назад» → #/dhikr → «Назад» → #/more; n больше набора — «Такого зикра нет»;
  *   5. kk, uz, en: заголовок экрана, название и произношение на языке интерфейса = данным;
  *   6. 360×640: нет горизонтальной прокрутки (список, самый длинный зикр);
+ *   6б. «Дуа» (владелец 02.12.2026: «Здесь создай разделы с картинками… И заходишь, и внутри эти дуа»): плитки разделов
+ *      по 3 в ряд (Утро и Вечер — отдельно, «Избранное» последней), у каждой — SVG-рисунок, название, число дуа, ссылка
+ *      #/dua/cat/<адрес> с подписью; раздел — только его дуа; «Назад» → плитки (и с глубокой ссылки); избранное из
+ *      раздела; Tab — кольцо фокуса, Enter; неизвестный раздел; 360 px ru/kk/uz, светлая и тёмная — без прокрутки вбок;
  *   7. произношение (владелец 30.11.2026: «аудио… с чтецом, чтобы могли прослушать и за ним говорить») — свой сервер с
  *      подделкой /aiustaz-audio/ (тоны, НЕ Коран и не «Хисн»): список «Хисн» index.json и зеркало ar.husary; значок 🔊
  *      только у зикров с аудио; «Слушать» → запрос /aiustaz-audio/hisn/<n>.mp3 своего домена, «Пауза»/«Стоп»;
@@ -58,6 +62,9 @@ const ТЕЛЕФОН = (ширина, высота) => ({
   userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
 });
 const ЗАГОЛОВКИ = { ru: 'Зикры', kk: 'Зікірлер', uz: 'Zikrlar', en: 'Dhikr' };
+/** Разделы «Дуа» (владелец 02.12.2026) по порядку плиток: раздел → адрес #/dua/cat/<адрес>; «Избранное» — последней. */
+const РАЗДЕЛЫ_ДУА = [['утро', 'morning'], ['вечер', 'evening'], ['дом', 'home'], ['мечеть', 'mosque'], ['путь', 'travel'], ['еда', 'food'], ['сон', 'sleep'], ['одежда', 'clothes'], ['туалет', 'toilet'], ['болезнь', 'illness'], ['беда', 'hardship'], ['погода', 'weather'], ['покаяние', 'repentance'], ['разное', 'other']];
+const НАЗВАНИЯ_РАЗДЕЛОВ = { утро: 'Утро', вечер: 'Вечер', дом: 'Дом', мечеть: 'Мечеть и азан', путь: 'В пути', еда: 'Еда', сон: 'Сон', одежда: 'Одежда', туалет: 'Туалет', болезнь: 'Болезнь', беда: 'Беда и трудности', погода: 'Дождь и ветер', покаяние: 'Покаяние', разное: 'Разное' };
 
 /** Набор зикров из сборки (dist/<файл из манифеста>). */
 export function данныеЗикров(папка) {
@@ -302,23 +309,113 @@ export async function зикрыСквозной(браузер, база) {
     const ключи = await стр.evaluate(() => Object.keys(localStorage).filter((к) => к.includes('dhikr')));
     п.проверить(JSON.stringify(ключи.sort()) === JSON.stringify(['aiustaz:dhikr-filter.v1', 'aiustaz:dhikr-goal.v1', 'aiustaz:dhikr.v1']), `ключи хранения — aiustaz:dhikr.v1, aiustaz:dhikr-filter.v1 и флаг салюта (${ключи.join(', ')})`);
 
-    // ── Дуа по темам (владелец 27.11.2026: «дуа для входа в мечеть, путника, повседневные») ──
+    // ── «Дуа» — плитки разделов (владелец 02.12.2026: «Так же, как на главной странице, должны быть разделы. И заходишь, и
+    //    внутри эти дуа, а не общим списком здесь»; «утро отдельно, вечер отдельно, раздели 2») ──
     await стр.goto(адрес('#/dua'));
     await п.экран('экран-дуа', '#/dua');
-    await п.э('зикры-список').waitFor({ timeout: 15000 });
+    await п.э('дуа-разделы').waitFor({ timeout: 15000 });
     const дуа = набор.зикры.filter((з) => з.дуа);
-    п.проверить(дуа.length >= 30 && (await п.карточек()) === дуа.length, `«Дуа» — все мольбы: ${дуа.length}`);
-    for (const тема of ['утро-вечер', 'мечеть', 'путь', 'еда', 'сон']) п.проверить(await п.есть('дуа-группа-' + тема), `группа «${тема}» на экране «Дуа»`);
-    await п.э('дуа-тема-мечеть').click();
+    п.проверить(дуа.length >= 30, `мольб в наборе: ${дуа.length}`);
+    п.проверить(!(await п.есть('зикры-список')) && !(await п.есть('дуа-тема-все')) && !(await п.есть('дуа-группа-дом')), 'на экране «Дуа» нет общего списка и чипов тем — только плитки');
+    const вРазделе = (р) => (р === 'избранное' ? [] : р === 'утро' || р === 'вечер' ? дуа.filter((з) => з.время.includes(р)) : дуа.filter((з) => з.тема === р));
+    const ждёмПлитки = РАЗДЕЛЫ_ДУА.filter(([р]) => вРазделе(р).length > 0).map(([, а]) => а).concat('favorites');
+    const плитки = await стр.evaluate(() => [...document.querySelectorAll('[data-testid^="дуа-раздел-"]')].map((е) => е.getAttribute('data-testid')).filter((т) => /^дуа-раздел-[a-z]+$/.test(т)).map((т) => т.slice('дуа-раздел-'.length)));
+    п.проверить(JSON.stringify(плитки) === JSON.stringify(ждёмПлитки), `плитки по порядку, «Избранное» последней: ${плитки.join(', ')}`);
+    п.проверить(плитки[0] === 'morning' && плитки[1] === 'evening' && !(await п.есть('дуа-раздел-morningevening')), '«Утро» и «Вечер» — две отдельные плитки');
+    // Сетка 3 в ряд: у первых трёх плиток один верх, у четвёртой — ниже; ширина одна.
+    const рамки = await стр.evaluate(() => [...document.querySelectorAll('[data-testid^="дуа-раздел-"]')].filter((е) => /^дуа-раздел-[a-z]+$/.test(е.getAttribute('data-testid'))).slice(0, 4).map((е) => е.getBoundingClientRect()).map((р) => ({ x: Math.round(р.x), y: Math.round(р.y), w: Math.round(р.width) })));
+    п.проверить(рамки[0].y === рамки[1].y && рамки[1].y === рамки[2].y && рамки[3].y > рамки[0].y && рамки[3].x === рамки[0].x && Math.abs(рамки[0].w - рамки[2].w) <= 1, `сетка 3 в ряд (${JSON.stringify(рамки)})`);
+    // У каждой плитки — картинка (inline SVG, без растров), название и число дуа; плитка — ссылка с подписью.
+    for (const [р, а] of РАЗДЕЛЫ_ДУА) {
+      if (!плитки.includes(а)) continue;
+      const n = вРазделе(р).length;
+      const о = await стр.evaluate((а) => {
+        const е = document.querySelector(`[data-testid="дуа-раздел-${а}"]`);
+        const р = document.querySelector(`[data-testid="дуа-рисунок-${а}"]`);
+        return { тег: е.tagName, href: е.getAttribute('href'), роль: е.getAttribute('role'), подпись: е.getAttribute('aria-label'), svg: р?.querySelectorAll('svg path, svg circle, svg rect, svg ellipse').length ?? 0, img: е.querySelectorAll('img').length, скрыт: р?.getAttribute('aria-hidden'), ширина: Math.round(р?.getBoundingClientRect().width ?? 0), число: document.querySelector(`[data-testid="дуа-раздел-${а}-число"]`)?.textContent };
+      }, а);
+      п.проверить(о.тег === 'A' && о.href.endsWith('#/dua/cat/' + а) && о.svg > 3 && о.img === 0 && о.скрыт === 'true' && о.ширина >= 72 && о.число === `${n} дуа` && о.подпись === `${НАЗВАНИЯ_РАЗДЕЛОВ[р]}. ${n} дуа`, `плитка «${НАЗВАНИЯ_РАЗДЕЛОВ[р]}»: ссылка #/dua/cat/${а}, рисунок ${о.ширина} px (${о.svg} фигур, aria-hidden), «${о.число}»`);
+    }
+    // Утро и вечер — по полю «время» (по хадису): дуа «утром и вечером» — в обоих разделах.
+    const утро = вРазделе('утро').map((з) => з.id);
+    const вечер = вРазделе('вечер').map((з) => з.id);
+    п.проверить(утро.includes('bika-asbahna') && !утро.includes('bika-amsayna') && вечер.includes('bika-amsayna') && !вечер.includes('bika-asbahna') && вечер.includes('audhu-bi-kalimat') && !утро.includes('audhu-bi-kalimat'), 'утро: «Бика асбахна», вечер: «Бика амсайна» и «А‘узу би калимат» (три раза вечером)');
+    п.проверить(['afiya', 'amsayna', 'fatir', 'bismillah-la-yadurru'].every((id) => утро.includes(id) && вечер.includes(id)), 'дуа «утром и вечером» (‘афийа, амсайна/асбахна, Фатир, Бисмиллях… ля ядурру) — в обоих разделах');
+    // Открыть раздел: только дуа этой темы.
+    await п.э('дуа-раздел-mosque').click();
+    await п.экран('экран-раздел-дуа', '#/dua/cat/mosque');
+    await п.э('зикры-список').waitFor({ timeout: 15000 });
+    const h1Раздела = await стр.evaluate(() => document.querySelector('[role="heading"][aria-level="1"], h1')?.textContent?.trim());
+    п.проверить(h1Раздела === 'Мечеть и азан' && (await п.есть('кнопка-назад')), `раздел: заголовок «${h1Раздела}», в шапке «Назад»`);
     const мечеть = дуа.filter((з) => з.тема === 'мечеть').map((з) => з.id).sort();
     const вМечети = await стр.evaluate(() => [...document.querySelectorAll('[data-testid^="зикры-строка-"]')].map((е) => е.getAttribute('data-testid')).filter((т) => /^зикры-строка-[a-z0-9-]+$/.test(т)).map((т) => т.slice('зикры-строка-'.length)).sort());
-    п.проверить(JSON.stringify(вМечети) === JSON.stringify(мечеть) && мечеть.includes('mosque-enter'), `тема «Мечеть и азан»: ${вМечети.join(', ')}`);
+    п.проверить(JSON.stringify(вМечети) === JSON.stringify(мечеть) && мечеть.includes('mosque-enter'), `раздел «Мечеть и азан» — только его дуа: ${вМечети.join(', ')}`);
+    п.проверить((await п.сырой('зикры-строка-mosque-enter-название')) === набор.зикры.find((з) => з.id === 'mosque-enter').название.ru && (await п.есть('зикры-избранное-mosque-enter')) && (await п.есть('зикры-строка-mosque-enter-счёт')), 'карточка в разделе — номер, название, произношение, счёт, звезда');
     const вход = набор.зикры.find((з) => з.id === 'mosque-enter');
     await п.э('зикры-строка-mosque-enter').click();
     await п.экран('экран-зикр', `#/dhikr/item?n=${вход.номер}`);
     await п.э('зикр-арабский').waitFor({ timeout: 15000 });
     const arВход = await стр.evaluate(() => [...document.querySelectorAll('[data-testid="зикр-арабский"] [lang="ar"]')].map((е) => е.textContent));
     п.проверить(JSON.stringify(arВход) === JSON.stringify(вход.ar) && вход.источник.hadeethenc === 65092, 'дуа входа в мечеть: арабский = данным побайтно, HadeethEnc № 65092');
+    // «Назад»: дуа → раздел → плитки.
+    await п.э('кнопка-назад').click();
+    await п.экран('экран-раздел-дуа', '#/dua/cat/mosque');
+    await п.э('кнопка-назад').click();
+    await п.экран('экран-дуа', '#/dua');
+    п.проверить(await п.есть('дуа-разделы'), '«Назад»: дуа → раздел → плитки');
+    // Избранное: звёздочка в разделе → плитка «Избранное» считает → внутри только избранные дуа.
+    await п.э('дуа-раздел-morning').click();
+    await п.экран('экран-раздел-дуа', '#/dua/cat/morning');
+    await п.э('зикры-список').waitFor({ timeout: 15000 });
+    const вУтре = await стр.evaluate(() => [...document.querySelectorAll('[data-testid^="зикры-строка-"]')].map((е) => е.getAttribute('data-testid')).filter((т) => /^зикры-строка-[a-z0-9-]+$/.test(т)).map((т) => т.slice('зикры-строка-'.length)));
+    п.проверить(JSON.stringify(вУтре) === JSON.stringify(утро), `раздел «Утро»: ${вУтре.length} дуа по порядку набора`);
+    if ((await п.э('зикры-избранное-afiya').getAttribute('aria-pressed')) !== 'true') await п.э('зикры-избранное-afiya').click();
+    п.проверить((await п.э('зикры-избранное-afiya').getAttribute('aria-pressed')) === 'true', 'звезда у дуа в разделе: aria-pressed="true"');
+    await п.э('кнопка-назад').click();
+    await п.экран('экран-дуа', '#/dua');
+    const избранныеДуа = await стр.evaluate(() => JSON.parse(localStorage.getItem('aiustaz:dhikr.v1')).избранное);
+    const ждёмИзбранные = дуа.filter((з) => избранныеДуа.includes(з.id)).map((з) => з.id);
+    п.проверить(ждёмИзбранные.includes('afiya') && (await п.текстЭ('дуа-раздел-favorites-число')) === `${ждёмИзбранные.length} дуа`, `плитка «Избранное»: ${ждёмИзбранные.length} дуа`);
+    await п.э('дуа-раздел-favorites').click();
+    await п.экран('экран-раздел-дуа', '#/dua/cat/favorites');
+    await п.э('зикры-список').waitFor({ timeout: 15000 });
+    п.проверить((await п.карточек()) === ждёмИзбранные.length && (await п.есть('зикры-строка-afiya')), '«Избранное» — только избранные дуа');
+    await п.э('зикры-избранное-afiya').click();
+    await стр.waitForFunction(() => !document.querySelector('[data-testid="зикры-строка-afiya"]'), null, { timeout: 5000 });
+    п.проверить(true, 'убрали звезду — дуа ушла из «Избранного»');
+    // Клавиатура: Tab до плитки «Утро» — кольцо фокуса; Enter открывает раздел.
+    await стр.goto(адрес('#/dua'));
+    await п.экран('экран-дуа', '#/dua');
+    await п.э('дуа-разделы').waitFor({ timeout: 15000 });
+    п.проверить((await п.э('дуа-разделы').getAttribute('role')) === 'group' && !!(await п.э('дуа-разделы').getAttribute('aria-label')), 'сетка — role="group" с подписью');
+    let фокус = null;
+    for (let i = 0; i < 40; i++) {
+      await стр.keyboard.press('Tab');
+      фокус = await стр.evaluate(() => ({ id: document.activeElement?.getAttribute('data-testid'), кольцо: getComputedStyle(document.activeElement).outlineStyle, ширина: parseFloat(getComputedStyle(document.activeElement).outlineWidth) }));
+      if (фокус.id === 'дуа-раздел-morning') break;
+    }
+    п.проверить(фокус?.id === 'дуа-раздел-morning' && фокус.кольцо === 'solid' && фокус.ширина >= 2, `Tab — на плитку «Утро», кольцо фокуса (${JSON.stringify(фокус)})`);
+    await стр.keyboard.press('Tab');
+    п.проверить((await стр.evaluate(() => document.activeElement?.getAttribute('data-testid'))) === 'дуа-раздел-evening', 'следующий Tab — «Вечер»');
+    await стр.keyboard.press('Enter');
+    await п.экран('экран-раздел-дуа', '#/dua/cat/evening');
+    await п.э('зикры-список').waitFor({ timeout: 15000 });
+    п.проверить((await п.карточек()) === вечер.length, `Enter на «Вечер» → #/dua/cat/evening, ${вечер.length} дуа`);
+    // Глубокая ссылка на раздел: «Назад» ведёт к плиткам; неизвестный раздел — «Такого раздела нет».
+    await стр.goto('about:blank');
+    await стр.goto(адрес('#/dua/cat/sleep'));
+    await п.экран('экран-раздел-дуа', '#/dua/cat/sleep');
+    await п.э('зикры-список').waitFor({ timeout: 15000 });
+    п.проверить((await п.карточек()) === вРазделе('сон').length, `глубокая ссылка #/dua/cat/sleep: ${вРазделе('сон').length} дуа`);
+    await п.э('кнопка-назад').click();
+    await п.экран('экран-дуа', '#/dua');
+    п.проверить(await п.есть('дуа-разделы'), 'глубокая ссылка на раздел → «Назад» → плитки');
+    await стр.goto(адрес('#/dua/cat/nothing'));
+    await п.экран('экран-раздел-дуа', '#/dua/cat/nothing');
+    await п.э('раздел-дуа-нет').waitFor({ timeout: 15000 });
+    await п.э('раздел-дуа-к-разделам').click();
+    await п.экран('экран-дуа', '#/dua');
+    п.проверить(true, '#/dua/cat/nothing — «Такого раздела нет» → «К разделам дуа» → плитки');
 
     // Харакат на всех дуа (владелец 29–30.11.2026, проверка устазом Харисом): салават и дуа поездки — текст «Хисн аль-муслим»
     // побайтно, в листе «Источник» — номер записи; аяты 43:13–14 внутри дуа поездки — из Tanzil, шрифтом Корана.
@@ -407,6 +504,45 @@ export async function зикрыСквозной(браузер, база) {
     const панель = await п.э('зикр-нажать').boundingBox();
     п.проверить(панель && панель.y + панель.height <= 640 + 1 && панель.height >= 180, `панель счёта видна целиком и не меньше 180 px (${Math.round(панель?.height ?? 0)})`);
     await п.безПроблем('360: нет ошибок, чужих запросов и нарушений CSP');
+    await контекст.close();
+  }
+
+  // ── 6б. «Дуа» на 360 px: ru, kk, uz, светлая и тёмная тема (владелец 02.12.2026: «картинка и название») ──
+  for (const [язык, схема] of [['ru', 'light'], ['kk', 'dark'], ['uz', 'dark']]) {
+    console.log(`\n══ «Дуа»: плитки разделов, ${язык}, 360×640, ${схема === 'dark' ? 'тёмная' : 'светлая'} ══`);
+    const контекст = await браузер.newContext({ ...ТЕЛЕФОН(360, 640), locale: 'ru-RU', timezoneId: 'Asia/Almaty', colorScheme: схема });
+    await контекст.addInitScript((прогресс) => {
+      if (location.protocol.startsWith('http') && !localStorage.getItem('aiustaz:progress.v1')) localStorage.setItem('aiustaz:progress.v1', JSON.stringify(прогресс));
+    }, ПРОГРЕСС(язык));
+    const { стр, проблемы } = await новаяСтраница(браузер, база, { контекст });
+    const п = помощники(стр, проблемы, `дуа ${язык} ${схема}`);
+    await стр.goto(адрес('#/dua'));
+    await п.экран('экран-дуа', '#/dua');
+    await п.э('дуа-раздел-favorites').waitFor({ timeout: 15000 });
+    await п.безГоризонтальнойПрокрутки(`${язык}: плитки «Дуа»`);
+    // Подписи не обрезаны и не вылезают из плитки; рисунок не меньше 72 px.
+    const тесно = await стр.evaluate(() =>
+      [...document.querySelectorAll('[data-testid^="дуа-раздел-"]')]
+        .filter((е) => /^дуа-раздел-[a-z]+$/.test(е.getAttribute('data-testid')))
+        .flatMap((е) => {
+          const р = е.getBoundingClientRect();
+          const тексты = [...е.querySelectorAll('div')].filter((д) => д.children.length === 0 && д.textContent);
+          const плохо = тексты.some((т) => т.scrollWidth > т.clientWidth + 1 || т.getBoundingClientRect().right > р.right + 1 || т.scrollHeight > т.clientHeight + 1);
+          const рис = е.querySelector('[data-testid^="дуа-рисунок-"]').getBoundingClientRect().width;
+          return плохо || рис < 72 ? [е.getAttribute('data-testid') + ' ' + тексты.map((т) => т.textContent).join(' / ') + ' ' + Math.round(рис)] : [];
+        }),
+    );
+    п.проверить(тесно.length === 0, `${язык}: подписи плиток целиком, рисунки ≥ 72 px${тесно.length ? ' — ' + тесно.join('; ') : ''}`);
+    const фон = await стр.evaluate(() => ({ арка: document.querySelector('[data-testid="дуа-рисунок-home"] svg path')?.getAttribute('fill'), плитка: getComputedStyle(document.querySelector('[data-testid="дуа-раздел-home"]')).backgroundColor }));
+    const тёмная = схема === 'dark';
+    п.проверить(фон.арка === (тёмная ? '#1F3A32' : '#E4EEE7'), `${язык}: палитра иллюстраций ${тёмная ? 'тёмная' : 'светлая'} (арка ${фон.арка}, плитка ${фон.плитка})`);
+    await стр.goto(адрес('#/dua/cat/travel'));
+    await п.экран('экран-раздел-дуа', '#/dua/cat/travel');
+    await п.э('зикры-список').waitFor({ timeout: 15000 });
+    await п.безГоризонтальнойПрокрутки(`${язык}: раздел «В пути»`);
+    const путь = набор.зикры.filter((з) => з.дуа && з.тема === 'путь');
+    п.проверить((await п.карточек()) === путь.length && (await п.сырой(`зикры-строка-${путь[0].id}-название`)) === путь[0].название[язык], `${язык}: раздел «В пути» — ${путь.length} дуа, название на языке интерфейса`);
+    await п.безПроблем(`дуа ${язык}: нет ошибок, чужих запросов и нарушений CSP`);
     await контекст.close();
   }
 

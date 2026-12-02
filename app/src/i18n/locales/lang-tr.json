@@ -752,7 +752,8 @@
    "после-намаза": "Namazdan sonra",
    "фильтры": "Hangi zikirler gösterilsin",
    "темы": "Dua konuları",
-   "т.утро-вечер": "Sabah ve akşam",
+   "т.утро": "Sabah",
+   "т.вечер": "Akşam",
    "т.дом": "Ev",
    "т.мечеть": "Cami ve ezan",
    "т.путь": "Yolculuk",
@@ -770,7 +771,10 @@
    "изИзбранного": "Favorilerden çıkar: {название}",
    "имена": "Allah'ın 99 İsmi",
    "именаПодпись": "Esmâü'l-Hüsnâ: Arapça, okunuş ve anlam",
-   "естьАудио": "Okuyucu kaydı var"
+   "естьАудио": "Okuyucu kaydı var",
+   "число": "{n} dua",
+   "нетРаздела": "Böyle bir bölüm yok.",
+   "кРазделам": "Dua bölümlerine"
   },
   "screens/HadithCategoryScreen": {
    "раздел": "Hadis bölümü",
