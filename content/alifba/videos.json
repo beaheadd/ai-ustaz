@@ -102,14 +102,14 @@
       "sha256_постер": "6465ea7c727419bcef985f526b63e6d286e93b7342b0105f60a0fab5e62bab44"
     },
     "kk": {
-      "src": "/aiustaz-media/alifba/ra-kk.0e562be0.mp4",
-      "src480": "/aiustaz-media/alifba/ra-kk-480.9b9083c7.mp4",
+      "src": "/aiustaz-media/alifba/ra-kk.439cf953.mp4",
+      "src480": "/aiustaz-media/alifba/ra-kk-480.16cc84d8.mp4",
       "poster": "/aiustaz-media/alifba/ra-kk.fef99250.jpg",
       "длительность": 115,
-      "sha256": "0e562be0e710c74fc80299b5e7ea69fefe2ccff35761a8977381435816e21159",
-      "байт": 26528600,
-      "sha256_480": "9b9083c7e141eb1a077b502df0d63b0eb1bbb9c97850f7e9e8021571b05f3a5d",
-      "байт_480": 9616788,
+      "sha256": "439cf953a92e7a52f7d9d00568377a47062f10a34f02d11366ae728e1901c22c",
+      "байт": 26526982,
+      "sha256_480": "16cc84d88867d6dc6cb992150c4ef76c8f0249c8d86d836b4290098e49edf8ce",
+      "байт_480": 9614800,
       "sha256_постер": "fef99250847444d4f9a8622c0569211472b3b7a2d64a8768159b03e120eaf9c4"
     },
     "uz": {
