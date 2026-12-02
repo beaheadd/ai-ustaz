@@ -106,6 +106,7 @@ const СТОРОНЫ: Record<import('../i18n/languages').Язык, readonly [str
   tr: ['K', 'D', 'G', 'B'], // kuzey, doğu, güney, batı — черновик
   id: ['U', 'T', 'S', 'B'], // utara, timur, selatan, barat — черновик
   ur: ['ش', 'مش', 'ج', 'مغ'], // شمال، مشرق، جنوب، مغرب — черновик
+  bn: ['উ', 'পূ', 'দ', 'প'], // উত্তর, পূর্ব, দক্ষিণ, পশ্চিম — черновик
 };
 
 export type СвойстваЦиферблата = {

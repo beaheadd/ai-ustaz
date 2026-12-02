@@ -1,5 +1,6 @@
 /**
- * Методы расчёта времени намаза по странам — одна таблица, легко править (чистые данные и функции, без импортов своих файлов).
+ * Методы расчёта времени намаза по странам — одна таблица, легко править (чистые данные и функции; из своих файлов —
+ * только i18n/tables.ts: строки bn приходят ленивым чанком lang-bn.json, таблица «prayer/methods»).
  *
  * Владелец 20.11.2026: «Не должно быть выбора страны. Мы мировое приложение. У нас должно быть все времени намаза в мире.»
  * Метод выбирается по стране места (код ISO 3166-1 alpha-2): МЕТОД_СТРАНЫ[страна] ?? 'mwl'. Параметры и статусы сверки —
@@ -17,13 +18,16 @@
  */
 
 export type Мазхаб = 'hanafi' | 'shafi';
-type Язык = import('../i18n/languages').Язык;
+import { ленивоеПоле, подставитьВ, таблица } from '../i18n/tables.ts';
+
+import { НОВЫЕ_ЯЗЫКИ, type Язык, type ЯзыкОсновной } from '../i18n/languages.ts';
 type Ключ = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 export type ПравилоШирот = 'twilightAngle' | 'seventh' | 'middle' | 'recommended';
 
 export type Метод = {
   id: string;
-  /** Ведомство — для подписи «Расчёт по методу {ведомство}». kk, uz и en — черновики для редактора-носителя. */
+  /** Ведомство — для подписи «Расчёт по методу {ведомство}». kk, uz и en — черновики для редактора-носителя.
+   * bn — геттер (таблица «prayer/methods» чанка lang-bn.json; нет — en), см. ниже. */
   ведомство: Record<Язык, string>;
   фаджр: number;
   /** Угол иши, ° или минуты после магриба (Умм аль-Кура, Катар). */
@@ -52,11 +56,16 @@ export function поправкиДУМК(широта: number): Record<Ключ,
   return { fajr: 0, sunrise: -п, dhuhr: п, asr: п, maghrib: п, isha: 0 };
 }
 
-export const МЕТОДЫ = {
+/**
+ * Ведомства — ru, kk, uz, en здесь; ar, tr, id, ur, bn — таблица «prayer/methods» (поле «ведомство») ленивого чанка языка
+ * lang-<язык>.json (i18n/tables.ts; 02.12.2026, бенгальский: главный чанк не растёт). Чанк приходит до первого кадра на
+ * своём языке; нет — английское название.
+ */
+const МЕТОДЫ_ОСНОВНЫЕ = {
   // Казахстан: ДУМК (muftyat.kz) — исходник praytimes.js и сверка с api.muftyat.kz за 2026 г. (исследование 13).
   dumk: {
     id: 'dumk',
-    ведомство: { ru: 'ДУМК', kk: 'ҚМДБ', uz: 'QMDB', en: 'SAMK', ar: 'الإدارة الدينية لمسلمي كازاخستان', tr: 'Kazakistan Müslümanları Dini İdaresi', id: 'Dewan Agama Muslim Kazakhstan', ur: 'قازقستان کے مسلمانوں کی دینی انتظامیہ' },
+    ведомство: { ru: 'ДУМК', kk: 'ҚМДБ', uz: 'QMDB', en: 'SAMK' },
     фаджр: 15,
     иша: 15,
     поправки: 'думк',
@@ -73,7 +82,7 @@ export const МЕТОДЫ = {
   // точке региона УМУз; здесь — запасной расчёт по нашей точке (владелец 20.11.2026).
   umuz: {
     id: 'umuz',
-    ведомство: { ru: 'Управления мусульман Узбекистана', kk: 'Өзбекстан мұсылмандары басқармасы', uz: 'Oʻzbekiston musulmonlari idorasi', en: 'Muslim Board of Uzbekistan', ar: 'إدارة مسلمي أوزبكستان', tr: 'Özbekistan Müslümanları İdaresi', id: 'Dewan Muslim Uzbekistan', ur: 'ازبکستان کے مسلمانوں کی انتظامیہ' },
+    ведомство: { ru: 'Управления мусульман Узбекистана', kk: 'Өзбекстан мұсылмандары басқармасы', uz: 'Oʻzbekiston musulmonlari idorasi', en: 'Muslim Board of Uzbekistan' },
     фаджр: 15.5,
     иша: 15.5,
     поправки: { maghrib: 4 },
@@ -85,7 +94,7 @@ export const МЕТОДЫ = {
   // (ДУМК и УМУз сходятся: 15°/15°, ханафитский аср), без поправок-ихтията.
   ca15: {
     id: 'ca15',
-    ведомство: { ru: 'стандарту Центральной Азии (15°/15°)', kk: 'Орталық Азия стандарты (15°/15°)', uz: 'Markaziy Osiyo standarti (15°/15°)', en: 'Central Asian standard (15°/15°)', ar: 'آسيا الوسطى (15°/15°)', tr: 'Orta Asya (15°/15°)', id: 'Asia Tengah (15°/15°)', ur: 'وسطی ایشیا (15°/15°)' },
+    ведомство: { ru: 'стандарту Центральной Азии (15°/15°)', kk: 'Орталық Азия стандарты (15°/15°)', uz: 'Markaziy Osiyo standarti (15°/15°)', en: 'Central Asian standard (15°/15°)' },
     фаджр: 15,
     иша: 15,
     поправки: {},
@@ -97,7 +106,7 @@ export const МЕТОДЫ = {
   // (ДУМ РТ) публикует свои таблицы — отдельный профиль, когда сверим.
   dumrf: {
     id: 'dumrf',
-    ведомство: { ru: 'ДУМ РФ', kk: 'РФ МДБ', uz: 'RF MDB', en: 'DUM RF (Russia)', ar: 'الإدارة الدينية لمسلمي روسيا', tr: 'Rusya Müslümanları Dini İdaresi', id: 'Dewan Agama Muslim Rusia', ur: 'روس کے مسلمانوں کی دینی انتظامیہ' },
+    ведомство: { ru: 'ДУМ РФ', kk: 'РФ МДБ', uz: 'RF MDB', en: 'DUM RF (Russia)' },
     фаджр: 16,
     иша: 15,
     поправки: {},
@@ -108,7 +117,7 @@ export const МЕТОДЫ = {
   // Турция: Диянет — adhan CalculationMethod.Turkey (18°/17°, поправки −7/+5/+4/+7). Стамбул 01.11.2026 — ≤ 1 мин.
   diyanet: {
     id: 'diyanet',
-    ведомство: { ru: 'Диянет (Турция)', kk: 'Диянет (Түркия)', uz: 'Diyanet (Turkiya)', en: 'Diyanet (Turkey)', ar: 'رئاسة الشؤون الدينية (تركيا)', tr: 'Diyanet İşleri Başkanlığı', id: 'Diyanet (Turki)', ur: 'دیانت (ترکی)' },
+    ведомство: { ru: 'Диянет (Турция)', kk: 'Диянет (Түркия)', uz: 'Diyanet (Turkiya)', en: 'Diyanet (Turkey)' },
     фаджр: 18,
     иша: 17,
     поправки: { sunrise: -7, dhuhr: 5, asr: 4, maghrib: 7 },
@@ -121,7 +130,7 @@ export const МЕТОДЫ = {
   // (В Рамадан ведомство ставит 120 мин — пока не учитываем: нужен календарь хиджры.)
   ummalqura: {
     id: 'ummalqura',
-    ведомство: { ru: 'Умм аль-Кура', kk: 'Умм әл-Құра', uz: 'Ummul-Quro', en: 'Umm al-Qura', ar: 'تقويم أم القرى', tr: 'Ümmülkurâ', id: 'Umm al-Qura', ur: 'ام القریٰ' },
+    ведомство: { ru: 'Умм аль-Кура', kk: 'Умм әл-Құра', uz: 'Ummul-Quro', en: 'Umm al-Qura' },
     фаджр: 18.5,
     иша: { минут: 90 },
     поправки: {},
@@ -133,7 +142,7 @@ export const МЕТОДЫ = {
   // Египет: Главное управление по геодезии — 19,5°/17,5° (adhan Egyptian). Каир 01.11.2026: зухр +2, остальное ≤ 0.
   egypt: {
     id: 'egypt',
-    ведомство: { ru: 'Египетского управления геодезии', kk: 'Мысыр геодезия басқармасы', uz: 'Misr geodeziya boshqarmasi', en: 'Egyptian General Authority of Survey', ar: 'الهيئة المصرية العامة للمساحة', tr: 'Mısır Genel Ölçme Kurumu', id: 'Otoritas Survei Umum Mesir', ur: 'مصری جنرل اتھارٹی برائے سروے' },
+    ведомство: { ru: 'Египетского управления геодезии', kk: 'Мысыр геодезия басқармасы', uz: 'Misr geodeziya boshqarmasi', en: 'Egyptian General Authority of Survey' },
     фаджр: 19.5,
     иша: 17.5,
     поправки: { dhuhr: 1 },
@@ -145,7 +154,7 @@ export const МЕТОДЫ = {
   // Пакистан, Индия, Бангладеш, Афганистан: Университет исламских наук, Карачи — 18°/18° (adhan Karachi).
   karachi: {
     id: 'karachi',
-    ведомство: { ru: 'Университета исламских наук (Карачи)', kk: 'Карачи ислам ғылымдары университеті', uz: 'Islom fanlari universiteti (Karachi)', en: 'University of Islamic Sciences (Karachi)', ar: 'جامعة العلوم الإسلامية (كراتشي)', tr: 'Karaçi İslami İlimler Üniversitesi', id: 'Universitas Ilmu-Ilmu Islam (Karachi)', ur: 'جامعۃ العلوم الاسلامیہ (کراچی)' },
+    ведомство: { ru: 'Университета исламских наук (Карачи)', kk: 'Карачи ислам ғылымдары университеті', uz: 'Islom fanlari universiteti (Karachi)', en: 'University of Islamic Sciences (Karachi)' },
     фаджр: 18,
     иша: 18,
     поправки: { dhuhr: 1 },
@@ -156,7 +165,7 @@ export const МЕТОДЫ = {
   // ОАЭ: 18,2°/18,2°, поправки −3/+3/+3/+3 (adhan Dubai).
   dubai: {
     id: 'dubai',
-    ведомство: { ru: 'ОАЭ (Дубай)', kk: 'БАӘ (Дубай)', uz: 'BAA (Dubay)', en: 'UAE (Dubai)', ar: 'الإمارات (دبي)', tr: 'BAE (Dubai)', id: 'UEA (Dubai)', ur: 'متحدہ عرب امارات (دبئی)' },
+    ведомство: { ru: 'ОАЭ (Дубай)', kk: 'БАӘ (Дубай)', uz: 'BAA (Dubay)', en: 'UAE (Dubai)' },
     фаджр: 18.2,
     иша: 18.2,
     поправки: { sunrise: -3, dhuhr: 3, asr: 3, maghrib: 3 },
@@ -167,7 +176,7 @@ export const МЕТОДЫ = {
   // Кувейт: 18°/17,5° (adhan Kuwait).
   kuwait: {
     id: 'kuwait',
-    ведомство: { ru: 'Кувейта', kk: 'Кувейт', uz: 'Quvayt', en: 'Kuwait', ar: 'الكويت', tr: 'Kuveyt', id: 'Kuwait', ur: 'کویت' },
+    ведомство: { ru: 'Кувейта', kk: 'Кувейт', uz: 'Quvayt', en: 'Kuwait' },
     фаджр: 18,
     иша: 17.5,
     поправки: {},
@@ -178,7 +187,7 @@ export const МЕТОДЫ = {
   // Катар: 18°, иша через 90 мин (adhan Qatar).
   qatar: {
     id: 'qatar',
-    ведомство: { ru: 'Катара', kk: 'Катар', uz: 'Qatar', en: 'Qatar', ar: 'قطر', tr: 'Katar', id: 'Qatar', ur: 'قطر' },
+    ведомство: { ru: 'Катара', kk: 'Катар', uz: 'Qatar', en: 'Qatar' },
     фаджр: 18,
     иша: { минут: 90 },
     поправки: {},
@@ -189,7 +198,7 @@ export const МЕТОДЫ = {
   // Бахрейн, Оман: «регион Залива» — 19,5°, иша через 90 мин (справочник aladhan.com, метод 8; не сверено).
   gulf: {
     id: 'gulf',
-    ведомство: { ru: 'стандарту стран Залива', kk: 'Парсы шығанағы елдері стандарты', uz: 'Fors koʻrfazi davlatlari standarti', en: 'Gulf states standard', ar: 'دول الخليج', tr: 'Körfez ülkeleri', id: 'negara-negara Teluk', ur: 'خلیجی ممالک' },
+    ведомство: { ru: 'стандарту стран Залива', kk: 'Парсы шығанағы елдері стандарты', uz: 'Fors koʻrfazi davlatlari standarti', en: 'Gulf states standard' },
     фаджр: 19.5,
     иша: { минут: 90 },
     поправки: {},
@@ -201,7 +210,7 @@ export const МЕТОДЫ = {
   // +3 фаджр, +3 зухр, +2 аср/магриб/иша — ≤ 1 мин (прежние 20° дают фаджр на 11 мин раньше таблицы).
   jakim: {
     id: 'jakim',
-    ведомство: { ru: 'JAKIM (Малайзия)', kk: 'JAKIM (Малайзия)', uz: 'JAKIM (Malayziya)', en: 'JAKIM (Malaysia)', ar: 'JAKIM (ماليزيا)', tr: 'JAKIM (Malezya)', id: 'JAKIM (Malaysia)', ur: 'JAKIM (ملائیشیا)' },
+    ведомство: { ru: 'JAKIM (Малайзия)', kk: 'JAKIM (Малайзия)', uz: 'JAKIM (Malayziya)', en: 'JAKIM (Malaysia)' },
     фаджр: 18,
     иша: 18,
     поправки: { fajr: 3, dhuhr: 3, asr: 2, maghrib: 2, isha: 2 },
@@ -213,7 +222,7 @@ export const МЕТОДЫ = {
   // Сингапур, Бруней, Индонезия: MUIS — 20°/18°, зухр +1 (adhan Singapore; для Индонезии — оценка: KEMENAG тоже 20°/18°).
   muis: {
     id: 'muis',
-    ведомство: { ru: 'MUIS (Сингапур)', kk: 'MUIS (Сингапур)', uz: 'MUIS (Singapur)', en: 'MUIS (Singapore)', ar: 'MUIS (سنغافورة)', tr: 'MUIS (Singapur)', id: 'MUIS (Singapura)', ur: 'MUIS (سنگاپور)' },
+    ведомство: { ru: 'MUIS (Сингапур)', kk: 'MUIS (Сингапур)', uz: 'MUIS (Singapur)', en: 'MUIS (Singapore)' },
     фаджр: 20,
     иша: 18,
     поправки: { dhuhr: 1 },
@@ -224,7 +233,7 @@ export const МЕТОДЫ = {
   // США, Канада: ISNA — 15°/15° (adhan NorthAmerica).
   isna: {
     id: 'isna',
-    ведомство: { ru: 'ISNA (Северная Америка)', kk: 'ISNA (Солтүстік Америка)', uz: 'ISNA (Shimoliy Amerika)', en: 'ISNA (North America)', ar: 'ISNA (أمريكا الشمالية)', tr: 'ISNA (Kuzey Amerika)', id: 'ISNA (Amerika Utara)', ur: 'ISNA (شمالی امریکہ)' },
+    ведомство: { ru: 'ISNA (Северная Америка)', kk: 'ISNA (Солтүстік Америка)', uz: 'ISNA (Shimoliy Amerika)', en: 'ISNA (North America)' },
     фаджр: 15,
     иша: 15,
     поправки: { dhuhr: 1 },
@@ -235,7 +244,7 @@ export const МЕТОДЫ = {
   // Иран: Институт геофизики Тегеранского университета — 17,7°/14°, магриб — 4,5° (adhan Tehran).
   tehran: {
     id: 'tehran',
-    ведомство: { ru: 'Института геофизики (Тегеран)', kk: 'Геофизика институты (Тегеран)', uz: 'Geofizika instituti (Tehron)', en: 'Institute of Geophysics (Tehran)', ar: 'معهد الجيوفيزياء (طهران)', tr: 'Jeofizik Enstitüsü (Tahran)', id: 'Institut Geofisika (Teheran)', ur: 'انسٹی ٹیوٹ آف جیوفزکس (تہران)' },
+    ведомство: { ru: 'Института геофизики (Тегеран)', kk: 'Геофизика институты (Тегеран)', uz: 'Geofizika instituti (Tehron)', en: 'Institute of Geophysics (Tehran)' },
     фаджр: 17.7,
     иша: 14,
     магрибУгол: 4.5,
@@ -247,7 +256,7 @@ export const МЕТОДЫ = {
   // Остальной мир, в т. ч. Европа: Всемирная исламская лига — 18°/17°.
   mwl: {
     id: 'mwl',
-    ведомство: { ru: 'Всемирной исламской лиги (MWL)', kk: 'Дүниежүзілік ислам лигасы (MWL)', uz: 'Butunjahon islom ligasi (MWL)', en: 'Muslim World League (MWL)', ar: 'رابطة العالم الإسلامي (MWL)', tr: 'Dünya İslam Birliği (MWL)', id: 'Liga Muslim Dunia (MWL)', ur: 'رابطہ عالم اسلامی (MWL)' },
+    ведомство: { ru: 'Всемирной исламской лиги (MWL)', kk: 'Дүниежүзілік ислам лигасы (MWL)', uz: 'Butunjahon islom ligasi (MWL)', en: 'Muslim World League (MWL)' },
     фаджр: 18,
     иша: 17,
     поправки: { dhuhr: 1 },
@@ -255,7 +264,24 @@ export const МЕТОДЫ = {
     мазхаб: 'shafi',
     статус: 'стандарт',
   },
-} satisfies Record<string, Метод>;
+} satisfies Record<string, Omit<Метод, 'ведомство'> & { ведомство: Pick<Метод['ведомство'], ЯзыкОсновной> }>;
+
+/** Методы с полями ведомство.ar/tr/id/ur/bn — геттеры ниже (строки — ленивые чанки языков). */
+export const МЕТОДЫ = МЕТОДЫ_ОСНОВНЫЕ as unknown as Record<keyof typeof МЕТОДЫ_ОСНОВНЫЕ, Метод>;
+
+/** bn (владелец 02.12.2026): строки подписи — таблица «prayer/methods» ленивого чанка lang-bn.json (главный чанк не растёт). */
+type ТаблицаМетодовBn = {
+  мин: string;
+  уточняется: string;
+  официально: string;
+  метод: string;
+  стандарт: string;
+  асрХанафи: string;
+  асрШафии: string;
+};
+const методовBn = () => таблица<ТаблицаМетодовBn>('bn', 'prayer/methods');
+for (const м of Object.values(МЕТОДЫ))
+  for (const я of НОВЫЕ_ЯЗЫКИ) ленивоеПоле(м.ведомство, я, () => таблица<{ ведомство?: Record<string, string> }>(я, 'prayer/methods')?.ведомство?.[м.id], () => м.ведомство.en);
 
 export type IdМетода = keyof typeof МЕТОДЫ;
 
@@ -309,12 +335,12 @@ export function подписьМетода(метод: Метод, язык: Я�
   const официальное = кратко && (метод.id === 'dumk' || метод.id === 'umuz');
   const в = метод.ведомство[язык];
   const стандарт = метод.ведомство.ru.startsWith('стандарт');
-  const мин = { ru: 'мин', kk: 'мин', uz: 'daq.', en: 'min', ar: 'د', tr: 'dk', id: 'mnt', ur: 'منٹ' }[язык];
+  const мин = { ru: 'мин', kk: 'мин', uz: 'daq.', en: 'min', ar: 'د', tr: 'dk', id: 'mnt', ur: 'منٹ', bn: методовBn()?.мин ?? 'min' }[язык];
   const хвост =
     метод.статус === 'сверено' && метод.точность
       ? ` (±${метод.точность} ${мин})`
       : метод.статус === 'оценка'
-        ? { ru: ' (уточняется)', kk: ' (нақтыланады)', uz: ' (aniqlanmoqda)', en: ' (being refined)', ar: ' (قيد التدقيق)', tr: ' (netleştiriliyor)', id: ' (sedang disempurnakan)', ur: ' (زیرِ تصحیح)' }[язык]
+        ? { ru: ' (уточняется)', kk: ' (нақтыланады)', uz: ' (aniqlanmoqda)', en: ' (being refined)', ar: ' (قيد التدقيق)', tr: ' (netleştiriliyor)', id: ' (sedang disempurnakan)', ur: ' (زیرِ تصحیح)', bn: методовBn()?.уточняется ?? ' (being refined)' }[язык]
         : '';
   if (официальное)
     return (
@@ -327,6 +353,7 @@ export function подписьМетода(метод: Метод, язык: Я�
         tr: 'Ülkenizin resmî kurumuna göre hesaplandı',
         id: 'Dihitung menurut lembaga resmi negara Anda',
         ur: 'آپ کے ملک کے سرکاری ادارے کے مطابق حساب',
+        bn: методовBn()?.официально ?? "Calculated per your country's official authority",
       }[язык] + хвост
     );
   switch (язык) {
@@ -345,6 +372,11 @@ export function подписьМетода(метод: Метод, язык: Я�
       return `Dihitung menurut ${стандарт ? 'standar' : 'metode'} ${в}${хвост}`;
     case 'ur':
       return `${в} کے ${стандарт ? 'معیار' : 'طریقے'} کے مطابق حساب${хвост}`;
+    // bn — черновик (владелец 02.12.2026).
+    case 'bn': {
+      const т = методовBn();
+      return т ? подставитьВ(стандарт ? т.стандарт : т.метод, { в, хвост }) : подписьМетода(метод, 'en') ;
+    }
     default:
       return `Расчёт по ${стандарт ? '' : 'методу '}${в}${хвост}`;
   }
@@ -361,5 +393,6 @@ export function подписьАсра(мазхаб: Мазхаб, язык: Я�
     tr: мазхаб === 'hanafi' ? 'İkindi: Hanefi' : 'İkindi: Şafii',
     id: мазхаб === 'hanafi' ? 'Asar: Hanafi' : "Asar: Syafi'i",
     ur: мазхаб === 'hanafi' ? 'عصر: حنفی' : 'عصر: شافعی',
+    bn: (мазхаб === 'hanafi' ? методовBn()?.асрХанафи : методовBn()?.асрШафии) ?? (мазхаб === 'hanafi' ? 'Asr: Hanafi' : "Asr: Shafi'i"),
   }[язык];
 }

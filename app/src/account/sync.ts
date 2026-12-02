@@ -170,7 +170,7 @@ export function записатьЛокальное(ключ: КлючСинхр�
       break;
     }
     case 'settings': {
-      if (typeof з.язык === 'string' && ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur'].includes(з.язык)) {
+      if (typeof з.язык === 'string' && ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn'].includes(з.язык)) {
         const п = нормализоватьПрогресс(взять('progress.v1') ?? null);
         if (п.язык !== з.язык) {
           положить('progress.v1', { ...п, язык: з.язык });

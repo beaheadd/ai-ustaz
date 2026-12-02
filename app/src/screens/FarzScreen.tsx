@@ -33,6 +33,7 @@ const СЛОВАРЬ = создатьСловарь({
   tr: { заголовок: '40 Farz', черновик: 'Taslak — metni bir hoca inceliyor', пунктов: 'Madde sayısı: {n}' },
   id: { заголовок: '40 Fardu', черновик: 'Draf — teks sedang diperiksa ustaz', пунктов: 'Jumlah butir: {n}' },
   ur: { заголовок: '40 فرائض', черновик: 'مسودہ — متن کی جانچ استاد کر رہے ہیں', пунктов: 'نکات: {n}' },
+  bn: { заголовок: '40 ফরজ', черновик: 'খসড়া — লেখাটি উস্তাজ যাচাই করছেন', пунктов: 'বিষয়: {n}' },
 }, 'screens/FarzScreen');
 
 type Текст4 = { ru: string; kk: string; uz: string; en: string };

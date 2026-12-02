@@ -19,6 +19,7 @@
  *   ВЕДОМСТВО_ОФИЦИАЛЬНОЕ[src] → { ru, kk } — «ДУМК» / «Управления мусульман Узбекистана».
  *   подписьОфициального(src, обновлено, язык) → «По данным ДУМК · обновлено 20.11.2026»; kk — черновик.
  */
+import { ленивоеПоле, подставитьВ, таблица } from '../i18n/tables.ts';
 import type { ВременаДня, КлючВремени } from './times';
 
 export type ИсточникОфициальный = 'dumk' | 'umuz';
@@ -125,7 +126,12 @@ type Язык = import('../i18n/languages').Язык;
 export const ВЕДОМСТВО_ОФИЦИАЛЬНОЕ: Readonly<Record<ИсточникОфициальный, Record<Язык, string>>> = {
   dumk: { ru: 'ДУМК', kk: 'ҚМДБ', uz: 'QMDB', en: 'SAMK', ar: 'الإدارة الدينية لمسلمي كازاخستان', tr: 'Kazakistan Müslümanları Dini İdaresi', id: 'Dewan Agama Muslim Kazakhstan', ur: 'قازقستان کے مسلمانوں کی دینی انتظامیہ' },
   umuz: { ru: 'Управления мусульман Узбекистана', kk: 'Өзбекстан мұсылмандары басқармасының', uz: 'Oʻzbekiston musulmonlari idorasi', en: 'the Muslim Board of Uzbekistan', ar: 'إدارة مسلمي أوزبكستان', tr: 'Özbekistan Müslümanları İdaresi', id: 'Dewan Muslim Uzbekistan', ur: 'ازبکستان کے مسلمانوں کی انتظامیہ' },
-};
+} as Record<ИсточникОфициальный, Omit<Record<Язык, string>, 'bn'>> as Record<ИсточникОфициальный, Record<Язык, string>>;
+
+/** bn (владелец 02.12.2026): строки — таблица «prayer/official» ленивого чанка lang-bn.json (главный чанк не растёт). */
+type ТаблицаОфициальногоBn = { ведомство: Record<ИсточникОфициальный, string>; краткоПравило: string; краткоДанные: string; правило: string; данные: string };
+const официальногоBn = () => таблица<ТаблицаОфициальногоBn>('bn', 'prayer/official');
+for (const к of ['dumk', 'umuz'] as const) ленивоеПоле(ВЕДОМСТВО_ОФИЦИАЛЬНОЕ[к], 'bn', () => официальногоBn()?.ведомство?.[к], () => ВЕДОМСТВО_ОФИЦИАЛЬНОЕ[к].en);
 
 /** «По данным ДУМК · обновлено 20.11.2026» / «ҚМДБ деректері бойынша · 20.11.2026 жаңартылды» /
  * «QMDB maʼlumotlari boʻyicha · 20.11.2026 yangilandi» / «Per SAMK data · updated 20.11.2026» (kk, uz и en — черновики).
@@ -145,6 +151,7 @@ export function подписьОфициального(src: ИсточникОф
       tr: `Ülkenizin resmî ${правило ? 'kuralına' : 'verilerine'} göre · güncelleme ${дата}`,
       id: `Menurut ${правило ? 'aturan' : 'data'} resmi negara Anda · diperbarui ${дата}`,
       ur: `آپ کے ملک کے سرکاری ${правило ? 'قاعدے' : 'اعداد و شمار'} کے مطابق · تازہ کاری ${дата}`,
+      bn: официальногоBn() ? подставитьВ(правило ? официальногоBn()!.краткоПравило : официальногоBn()!.краткоДанные, { дата }) : `Per your country's official ${правило ? 'rule' : 'data'} · updated ${дата}`,
     }[язык];
   const в = ВЕДОМСТВО_ОФИЦИАЛЬНОЕ[src][язык];
   // УМУз не публикует машиночитаемых таблиц: сервер считает их по правилу и точкам ведомства (как islom.uz) — честно
@@ -164,6 +171,11 @@ export function подписьОфициального(src: ИсточникОф
       return правило ? `Menurut aturan ${в} · diperbarui ${дата}` : `Menurut data ${в} · diperbarui ${дата}`;
     case 'ur':
       return правило ? `${в} کے قاعدے کے مطابق · تازہ کاری ${дата}` : `${в} کے اعداد و شمار کے مطابق · تازہ کاری ${дата}`;
+    case 'bn': {
+      const т = официальногоBn();
+      if (т) return подставитьВ(правило ? т.правило : т.данные, { в, дата });
+      return правило ? `Per ${в} rule · updated ${дата}` : `Per ${в} data · updated ${дата}`;
+    }
     default:
       return правило ? `По правилу ${в} · обновлено ${дата}` : `По данным ${в} · обновлено ${дата}`;
   }

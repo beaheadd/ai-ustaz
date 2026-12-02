@@ -25,6 +25,7 @@ import { Текст } from '../components/Text';
 import { useНавигация } from '../engine/navigation';
 import { вХэш } from '../engine/routes';
 import { создатьСловарь, useПеревод, useСловарь } from '../i18n';
+import { языкСервера } from '../i18n/languages';
 import { видХоста } from '../install/platform';
 import { ШИРИНА_КОЛОНКИ, ШРИФТ_ИНТЕРФЕЙСА, useТема } from '../theme';
 import { коммитСборки } from '../update/update';
@@ -235,7 +236,7 @@ export function ЛистСообщения({ запрос, закрыть }: { �
       ...(место ? { ref: место } : null),
       ...(контакт.trim() ? { contact: контакт.trim().slice(0, МАКС_КОНТАКТ) } : null),
       ver: коммитСборки() ?? '',
-      lang: язык,
+      lang: языкСервера(язык),
       theme: тёмная ? 'dark' : 'light',
       dev: классУстройства(),
     });

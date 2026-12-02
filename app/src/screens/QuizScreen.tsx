@@ -47,6 +47,7 @@ import { НАЖАТИЕ_СРАЗУ } from '../components/press';
 import { useНавигация } from '../engine/navigation';
 import type { ПропсыЭкрана } from '../engine/routes';
 import { ЛОКАЛЬ_INTL, useПеревод, useСловарь, type ПараметрыСтроки } from '../i18n';
+import { языкСервера } from '../i18n/languages';
 import { входДоступен, useАккаунт } from '../account/state';
 import { скопировать } from '../install/browser';
 import { поделиться } from '../native/iosShell';
@@ -228,7 +229,7 @@ export function Викторина(_: ПропсыЭкрана<'викторин
 
   const начать = useCallback(async () => {
     установить({ вид: 'загрузка' });
-    const о = await api.начатьРаунд(язык, номерУстройства());
+    const о = await api.начатьРаунд(языкСервера(язык), номерУстройства()); // bn — вопросы на en (сервер — 8 языков)
     if (!о.ок) {
       установить({ вид: 'ошибка', текст: текстОшибки(т, о.код, о.данные), можноПовторить: о.код !== 'day_limit' });
       return;

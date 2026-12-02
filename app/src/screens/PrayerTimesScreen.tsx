@@ -255,8 +255,9 @@ const ИМЕНА_ПОПРАВОК: Record<Язык, Record<string, string>> = {
   tr: { fajr: 'imsak', sunrise: 'güneş', dhuhr: 'öğle', asr: 'ikindi', maghrib: 'akşam', isha: 'yatsı' },
   id: { fajr: 'Subuh', sunrise: 'terbit', dhuhr: 'Zuhur', asr: 'Asar', maghrib: 'Magrib', isha: 'Isya' },
   ur: { fajr: 'فجر', sunrise: 'طلوع آفتاب', dhuhr: 'ظہر', asr: 'عصر', maghrib: 'مغرب', isha: 'عشاء' },
+  bn: { fajr: 'ফজর', sunrise: 'সূর্যোদয়', dhuhr: 'যোহর', asr: 'আসর', maghrib: 'মাগরিব', isha: 'এশা' },
 };
-const МИН: Record<Язык, string> = { ru: 'мин', kk: 'мин', uz: 'daq.', en: 'min', ar: 'د', tr: 'dk', id: 'mnt', ur: 'منٹ' };
+const МИН: Record<Язык, string> = { ru: 'мин', kk: 'мин', uz: 'daq.', en: 'min', ar: 'د', tr: 'dk', id: 'mnt', ur: 'منٹ', bn: 'মিনিট' };
 
 /** Текст «как считаем» для страны не РК — из таблицы метода (prayer/methods.ts), без ручных абзацев на страну. */
 function описаниеМетода(метод: Метод, мазхаб: Мазхаб, страна: string, язык: Язык, т: ТСловаря, широта: number): string {
@@ -442,7 +443,7 @@ const ТаблицаНедели = memo(function ТаблицаНедели({
   return (
     <View
       role="table"
-      aria-label={{ ru: 'Время намаза на неделю', kk: 'Аптаға арналған намаз уақыты', uz: 'Bir haftalik namoz vaqti', en: 'Prayer times for the week', ar: 'مواقيت الصلاة للأسبوع', tr: 'Haftalık namaz vakitleri', id: 'Jadwal salat sepekan', ur: 'ہفتے کے نماز کے اوقات' }[язык]}
+      aria-label={{ ru: 'Время намаза на неделю', kk: 'Аптаға арналған намаз уақыты', uz: 'Bir haftalik namoz vaqti', en: 'Prayer times for the week', ar: 'مواقيت الصلاة للأسبوع', tr: 'Haftalık namaz vakitleri', id: 'Jadwal salat sepekan', ur: 'ہفتے کے نماز کے اوقات', bn: 'সপ্তাহের নামাজের সময়' }[язык]}
       testID="намаз-неделя"
       style={{ borderRadius: радиус.l, borderWidth: 1, borderColor: цвет.граница, backgroundColor: цвет.поверхность, overflow: 'hidden' }}
     >
@@ -464,7 +465,7 @@ const ТаблицаНедели = memo(function ТаблицаНедели({
         ))}
       </View>
       <View role="row" style={{ flexDirection: 'row', backgroundColor: цвет.поверхностьВторая }}>
-        <View role="columnheader" aria-label={{ ru: 'День', kk: 'Күн', uz: 'Kun', en: 'Day', ar: 'اليوم', tr: 'Gün', id: 'Hari', ur: 'دن' }[язык]} style={деньСтолбец} />
+        <View role="columnheader" aria-label={{ ru: 'День', kk: 'Күн', uz: 'Kun', en: 'Day', ar: 'اليوم', tr: 'Gün', id: 'Hari', ur: 'دن', bn: 'দিন' }[язык]} style={деньСтолбец} />
         {КЛЮЧИ_ВРЕМЁН.map((к) => (
           <View key={к} role="columnheader" style={[столбец(к), { gap: 2, paddingHorizontal: 1 }]}>
             {узко ? null : <Значок имя={ЗНАЧКИ_НАМАЗА[к]} размер={16} цвет={к === 'sunrise' ? цвет.текстВторой : цвет.акцент} />}

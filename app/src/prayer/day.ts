@@ -33,9 +33,10 @@
  * Решение владельца 19.11.2026: главный экран — 6 блоков времени намаза, ниже обучение.
  * Владелец 20.11.2026 («Мы мировое приложение»): день и время — в поясе места (IANA), а не всегда UTC+5.
  */
+import { ленивоеПоле, подставитьВ, таблица } from '../i18n/tables.ts';
 import type { ВременаДня, ДеньРК, КлючВремени } from './times';
 
-type Язык = import('../i18n/languages').Язык;
+import { НОВЫЕ_ЯЗЫКИ, type Язык, type ЯзыкНовый, type ЯзыкОсновной } from '../i18n/languages.ts';
 
 const МИНУТА = 60_000;
 
@@ -110,20 +111,49 @@ export function поясНеРК(смещениеМин: number): boolean {
   return смещениеМин !== -300;
 }
 
-export const НАЗВАНИЯ: Record<
-  КлючВремени,
-  {
-    ru: string; kk: string; uz: string; en: string; ar: string; tr: string; id: string; ur: string;
-    послеRu: string; послеKk: string; послеUz: string; послеEn: string; послеAr: string; послеTr: string; послеId: string; послеUr: string;
-  }
-> = {
-  fajr: { ru: 'Фаджр', kk: 'Таң', uz: 'Bomdod', en: 'Fajr', ar: 'الفجر', tr: 'İmsak', id: 'Subuh', ur: 'فجر', послеRu: 'фаджра', послеKk: 'Таңнан', послеUz: 'Bomdoddan', послеEn: 'Fajr', послеAr: 'الفجر', послеTr: 'sabah namazından', послеId: 'Subuh', послеUr: 'فجر' },
-  sunrise: { ru: 'Восход', kk: 'Күн шығуы', uz: 'Quyosh', en: 'Sunrise', ar: 'الشروق', tr: 'Güneş', id: 'Terbit', ur: 'طلوع آفتاب', послеRu: 'восхода', послеKk: 'Күн шыққаннан', послеUz: 'Quyosh chiqqandan', послеEn: 'sunrise', послеAr: 'الشروق', послеTr: 'güneş doğduktan', послеId: 'matahari terbit', послеUr: 'طلوع آفتاب' },
-  dhuhr: { ru: 'Зухр', kk: 'Бесін', uz: 'Peshin', en: 'Dhuhr', ar: 'الظهر', tr: 'Öğle', id: 'Zuhur', ur: 'ظہر', послеRu: 'зухра', послеKk: 'Бесіннен', послеUz: 'Peshindan', послеEn: 'Dhuhr', послеAr: 'الظهر', послеTr: 'öğle namazından', послеId: 'Zuhur', послеUr: 'ظہر' },
-  asr: { ru: 'Аср', kk: 'Екінті', uz: 'Asr', en: 'Asr', ar: 'العصر', tr: 'İkindi', id: 'Asar', ur: 'عصر', послеRu: 'асра', послеKk: 'Екінтіден', послеUz: 'Asrdan', послеEn: 'Asr', послеAr: 'العصر', послеTr: 'ikindi namazından', послеId: 'Asar', послеUr: 'عصر' },
-  maghrib: { ru: 'Магриб', kk: 'Ақшам', uz: 'Shom', en: 'Maghrib', ar: 'المغرب', tr: 'Akşam', id: 'Magrib', ur: 'مغرب', послеRu: 'магриба', послеKk: 'Ақшамнан', послеUz: 'Shomdan', послеEn: 'Maghrib', послеAr: 'المغرب', послеTr: 'akşam namazından', послеId: 'Magrib', послеUr: 'مغرب' },
-  isha: { ru: 'Иша', kk: 'Құптан', uz: 'Xufton', en: 'Isha', ar: 'العشاء', tr: 'Yatsı', id: 'Isya', ur: 'عشاء', послеRu: 'иши', послеKk: 'Құптаннан', послеUz: 'Xuftondan', послеEn: 'Isha', послеAr: 'العشاء', послеTr: 'yatsı namazından', послеId: 'Isya', послеUr: 'عشاء' },
+/**
+ * Таблица «prayer/day» ленивого чанка нового языка (i18n/tables.ts; 02.12.2026, бенгальский — главный чанк не растёт):
+ * названия намазов, «после …», месяцы и дни недели — у ar, tr, id, ur, bn; у bn ещё «сегодня/завтра» и отсчёт.
+ */
+type ТаблицаДня = {
+  названия: Record<КлючВремени, string>;
+  после: Record<КлючВремени, string>;
+  месяцы: string[];
+  дни: string[];
 };
+type ТаблицаДняBn = ТаблицаДня & {
+  сегодня: string;
+  завтра: string;
+  отсчёт: string;
+  отсчётМин: string;
+  часов: string;
+  минут: string;
+  осталось: string;
+};
+const дня = (я: ЯзыкНовый) => таблица<ТаблицаДня>(я, 'prayer/day');
+const дняBn = () => таблица<ТаблицаДняBn>('bn', 'prayer/day');
+const ПОЛЕ_ПОСЛЕ = { ar: 'послеAr', tr: 'послеTr', id: 'послеId', ur: 'послеUr', bn: 'послеBn' } as const;
+
+type НазваниеВремени = {
+  ru: string; kk: string; uz: string; en: string; ar: string; tr: string; id: string; ur: string; bn: string;
+  послеRu: string; послеKk: string; послеUz: string; послеEn: string; послеAr: string; послеTr: string; послеId: string; послеUr: string; послеBn: string;
+};
+
+/** ru, kk, uz, en — здесь; ar, tr, id, ur, bn и после… — геттеры (таблица «prayer/day» ленивого чанка языка), ниже. */
+export const НАЗВАНИЯ = {
+  fajr: { ru: 'Фаджр', kk: 'Таң', uz: 'Bomdod', en: 'Fajr', послеRu: 'фаджра', послеKk: 'Таңнан', послеUz: 'Bomdoddan', послеEn: 'Fajr' },
+  sunrise: { ru: 'Восход', kk: 'Күн шығуы', uz: 'Quyosh', en: 'Sunrise', послеRu: 'восхода', послеKk: 'Күн шыққаннан', послеUz: 'Quyosh chiqqandan', послеEn: 'sunrise' },
+  dhuhr: { ru: 'Зухр', kk: 'Бесін', uz: 'Peshin', en: 'Dhuhr', послеRu: 'зухра', послеKk: 'Бесіннен', послеUz: 'Peshindan', послеEn: 'Dhuhr' },
+  asr: { ru: 'Аср', kk: 'Екінті', uz: 'Asr', en: 'Asr', послеRu: 'асра', послеKk: 'Екінтіден', послеUz: 'Asrdan', послеEn: 'Asr' },
+  maghrib: { ru: 'Магриб', kk: 'Ақшам', uz: 'Shom', en: 'Maghrib', послеRu: 'магриба', послеKk: 'Ақшамнан', послеUz: 'Shomdan', послеEn: 'Maghrib' },
+  isha: { ru: 'Иша', kk: 'Құптан', uz: 'Xufton', en: 'Isha', послеRu: 'иши', послеKk: 'Құптаннан', послеUz: 'Xuftondan', послеEn: 'Isha' },
+} as Record<КлючВремени, Pick<НазваниеВремени, ЯзыкОсновной | 'послеRu' | 'послеKk' | 'послеUz' | 'послеEn'>> as Record<КлючВремени, НазваниеВремени>;
+
+for (const [к, н] of Object.entries(НАЗВАНИЯ) as [КлючВремени, НазваниеВремени][])
+  for (const я of НОВЫЕ_ЯЗЫКИ) {
+    ленивоеПоле(н, я, () => дня(я)?.названия?.[к], () => н.en);
+    ленивоеПоле(н, ПОЛЕ_ПОСЛЕ[я], () => дня(я)?.после?.[к], () => н.послеEn);
+  }
 
 export const ЭТО_НАМАЗ: Record<КлючВремени, boolean> = { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true };
 
@@ -203,6 +233,11 @@ export function обратныйОтсчёт(мс: number, язык: Язык): 
   if (язык === 'tr') return ч > 0 ? `${ч} sa ${String(м).padStart(2, '0')} dk sonra` : `${м} dk sonra`;
   if (язык === 'id') return ч > 0 ? `${ч} j ${String(м).padStart(2, '0')} mnt lagi` : `${м} mnt lagi`;
   if (язык === 'ur') return ч > 0 ? `${ч} گھنٹے ${String(м).padStart(2, '0')} منٹ باقی` : `${м} منٹ باقی`;
+  if (язык === 'bn') {
+    const т = дняBn();
+    if (т) return подставитьВ(ч > 0 ? т.отсчёт : т.отсчётМин, { ч, мм: String(м).padStart(2, '0'), м });
+    return ч > 0 ? `in ${ч} h ${String(м).padStart(2, '0')} min` : `in ${м} min`;
+  }
   return ч > 0 ? `через ${ч} ч ${String(м).padStart(2, '0')} мин` : `через ${м} мин`;
 }
 
@@ -219,6 +254,11 @@ export function обратныйОтсчётПолностью(мс: number, я�
   if (язык === 'tr') return [ч ? `${ч} saat` : '', м ? `${м} dakika` : ''].filter(Boolean).join(' ') + ' sonra';
   if (язык === 'id') return [ч ? `${ч} jam` : '', м ? `${м} menit` : ''].filter(Boolean).join(' ') + ' lagi';
   if (язык === 'ur') return [ч ? `${ч} ${ч === 1 ? 'گھنٹہ' : 'گھنٹے'}` : '', м ? `${м} منٹ` : ''].filter(Boolean).join(' ') + ' باقی';
+  if (язык === 'bn') {
+    const т = дняBn();
+    if (т) return [ч ? подставитьВ(т.часов, { ч }) : '', м ? подставитьВ(т.минут, { м }) : ''].filter(Boolean).join(' ') + т.осталось;
+    return обратныйОтсчётПолностью(мс, 'en');
+  }
   const формаЧ = склонение(ч, ['час', 'часа', 'часов']);
   const формаМ = склонение(м, ['минуту', 'минуты', 'минут']);
   return 'через ' + [ч ? `${ч} ${формаЧ}` : '', м ? `${м} ${формаМ}` : ''].filter(Boolean).join(' ');
@@ -259,28 +299,25 @@ export function приглашениеПослеНамаза(сейчас: numbe
   return null;
 }
 
-const МЕСЯЦЫ: Record<Язык, string[]> = {
+const МЕСЯЦЫ = {
   ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
   kk: ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'],
   uz: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-  // ar, tr, id, ur — черновики (владелец 28.11.2026); ar — названия, принятые в Египте и Заливе (يناير…).
-  ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
-  tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
-  id: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
-  ur: ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'],
-};
-const ДНИ_НЕДЕЛИ: Record<Язык, string[]> = {
+} as Record<ЯзыкОсновной, string[]> as Record<Язык, string[]>;
+const ДНИ_НЕДЕЛИ = {
   // getUTCDay: 0 — воскресенье
   ru: ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'],
   kk: ['жс', 'дс', 'сс', 'ср', 'бс', 'жм', 'сб'], // kk — черновик (сокращения как в календарях: Дс, Сс, Ср, Бс, Жм, Сб, Жс)
   uz: ['ya', 'du', 'se', 'ch', 'pa', 'ju', 'sh'], // uz — черновик (Yakshanba, Dushanba, Seshanba, Chorshanba, Payshanba, Juma, Shanba)
   en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-  ar: ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'],
-  tr: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'],
-  id: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
-  ur: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'],
-};
+} as Record<ЯзыкОсновной, string[]> as Record<Язык, string[]>;
+// ar, tr, id, ur (черновики, владелец 28.11.2026; ar — месяцы, принятые в Египте и Заливе: يناير…) и bn (02.12.2026; Бангладеш:
+// জানুয়ারি…, রবি … শনি) — таблица «prayer/day» ленивого чанка языка.
+for (const я of НОВЫЕ_ЯЗЫКИ) {
+  ленивоеПоле(МЕСЯЦЫ, я, () => дня(я)?.месяцы, () => МЕСЯЦЫ.en);
+  ленивоеПоле(ДНИ_НЕДЕЛИ, я, () => дня(я)?.дни, () => ДНИ_НЕДЕЛИ.en);
+}
 
 /** '20 ноября' / '20 қараша' / '20-noyabr' (узбекская запись даты — через дефис) / '20 November'. */
 export function датаДня(день: ДеньРК, язык: Язык): string {
@@ -291,8 +328,8 @@ export function датаДня(день: ДеньРК, язык: Язык): stri
 /** 'Сегодня, 19 ноября' / 'Завтра, 20 ноября' / '21 ноября' (kk: 'Бүгін, 19 қараша'). */
 export function подписьДня(день: ДеньРК, язык: Язык, сегодня: ДеньРК): string {
   const дата = датаДня(день, язык);
-  if (день === сегодня) return { ru: 'Сегодня, ', kk: 'Бүгін, ', uz: 'Bugun, ', en: 'Today, ', ar: 'اليوم، ', tr: 'Bugün, ', id: 'Hari ini, ', ur: 'آج، ' }[язык] + дата;
-  if (день === сдвигДня(сегодня, 1)) return { ru: 'Завтра, ', kk: 'Ертең, ', uz: 'Ertaga, ', en: 'Tomorrow, ', ar: 'غدًا، ', tr: 'Yarın, ', id: 'Besok, ', ur: 'کل، ' }[язык] + дата;
+  if (день === сегодня) return { ru: 'Сегодня, ', kk: 'Бүгін, ', uz: 'Bugun, ', en: 'Today, ', ar: 'اليوم، ', tr: 'Bugün, ', id: 'Hari ini, ', ur: 'آج، ', bn: дняBn()?.сегодня ?? 'Today, ' }[язык] + дата;
+  if (день === сдвигДня(сегодня, 1)) return { ru: 'Завтра, ', kk: 'Ертең, ', uz: 'Ertaga, ', en: 'Tomorrow, ', ar: 'غدًا، ', tr: 'Yarın, ', id: 'Besok, ', ur: 'کل، ', bn: дняBn()?.завтра ?? 'Tomorrow, ' }[язык] + дата;
   return дата;
 }
 

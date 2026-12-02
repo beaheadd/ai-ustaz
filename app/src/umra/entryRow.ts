@@ -14,4 +14,5 @@ export const СЛОВАРЬ_СТРОКИ_УМРЫ = создатьСловарь
   tr: { подпись: 'Umre, gün gün hac, Medine ve dualar' },
   id: { подпись: 'Umrah, haji hari demi hari, Madinah, dan doa' },
   ur: { подпись: 'عمرہ، دن بہ دن حج، مدینہ اور دعائیں' },
+  bn: { подпись: 'উমরাহ, দিনে দিনে হজ, মদিনা ও দোয়া' },
 });

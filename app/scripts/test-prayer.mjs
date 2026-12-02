@@ -36,6 +36,8 @@ import { fileURLToPath } from 'node:url';
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { временаДня, поправкиДУМК, КЛЮЧИ_ВРЕМЁН } = await import('../src/prayer/times.ts');
 const day = await import('../src/prayer/day.ts');
+// Названия намазов, месяцев и ведомств ar/tr/id/ur/bn — в ленивых чанках языков (i18n/tables.ts): кладём, как приложение.
+await (await import('./node-tables.mjs')).установитьТаблицыЯзыков();
 const places = await import('../src/prayer/places.ts');
 
 const ФИКСТУРА = JSON.parse(fs.readFileSync(path.join(корень, 'scripts', 'fixtures', 'prayer-reference.json'), 'utf8'));

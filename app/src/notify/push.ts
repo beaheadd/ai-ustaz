@@ -55,6 +55,7 @@ import {
   проверитьЛокально,
   разрешениеЛокально,
 } from './local';
+import { языкСервера } from '../i18n/languages';
 import { ЗВУК_СЕРВЕРА, type ЗвукУведомления, type ПунктРасписания } from './schedule';
 import type { ЕстьВБраузере } from './support';
 
@@ -265,7 +266,7 @@ async function отправить(п: PushSubscription, данные: Данны
   const json = п.toJSON();
   const тело: Record<string, unknown> = {
     subscription: { endpoint: json.endpoint, keys: json.keys, expirationTime: json.expirationTime ?? null },
-    lang: данные.язык,
+    lang: языкСервера(данные.язык), // bn — сервер пока не знает: уведомление по-английски (languages.ts)
     city: данные.город,
     items: данные.пункты,
   };

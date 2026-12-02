@@ -18,6 +18,12 @@
  *      28.11.2026: про ДУМК — только если город в Казахстане); с Астаной — строка ДУМК на месте;
  *   7. tr, id, ur — дым: lang (и dir для ur), намазы (İmsak / Subuh / فجر), хадис — свой перевод HadeethEnc
  *      побайтно (или en с пометкой), урок «Учимся намазу» — «Перевод на ваш язык готовится»; ur — шрифт насталик в стеке.
+ *   8. bn (владелец 02.12.2026: «…Индия, Пакистан, Бангладеш» → «Да»): первый вход с телефоном bn-BD — онбординг
+ *      по-бенгальски, 9 языков (выбран বাংলা); bn-IN → bn; главная: lang="bn" dir="ltr", загружен только чанк lang-bn,
+ *      намазы ফজর · যোহর · আসর, меню «হোম», плитка «আরবি বর্ণমালা», нет кириллицы и цифр ০–৯; главная, зикры, дуа,
+ *      Коран, «Ещё», алфавит — 360 px без горизонтальной прокрутки; «Учимся намазу» — en и «Перевод готовится»; место
+ *      в Бангладеш (Дакка) — метод Карачи и ханафитский аср в «Как считаем». Снимки 390 px (BN_SHOTS=папка):
+ *      bn-home.png, bn-more.png, bn-dua.png.
  * И всё время: нет ошибок в консоли, запросов на другие адреса, нарушений CSP, горизонтальной прокрутки.
  *
  * Снимки 360×780 (LANG_SHOTS=папка): lang-<язык>-home.png, lang-<язык>-hadith.png, lang-ar-sura.png, lang-ar-chat.png.
@@ -72,7 +78,7 @@ async function страница(браузер, база, { язык, прогр
   const чанки = [];
   стр.on('request', (з) => {
     const u = з.url();
-    if (/\/lang-(ar|tr|id|ur)-[0-9a-f]+\.js$/.test(u)) чанки.push(u.match(/lang-(ar|tr|id|ur)/)[1]);
+    if (/\/lang-(ar|tr|id|ur|bn)-[0-9a-f]+\.js$/.test(u)) чанки.push(u.match(/lang-(ar|tr|id|ur|bn)/)[1]);
     if (!u.startsWith(база + '/') && !u.startsWith('data:') && !u.startsWith('blob:')) проблемы.push('запрос на другой адрес: ' + u);
   });
   стр.on('console', (с) => {
@@ -213,7 +219,7 @@ export async function языкиСквозной(браузер, база, { п�
     const h = await п.html();
     п.проверить(h.lang === 'ar' && h.dir === 'rtl', 'язык телефона ar-SA → интерфейс сразу по-арабски, dir=rtl');
     const языки = await стр.evaluate(() => [...document.querySelectorAll('[data-testid^="онбординг-язык-"]')].map((э) => э.getAttribute('data-testid').slice(15)));
-    п.проверить(JSON.stringify(языки) === JSON.stringify(['kk', 'ru', 'uz', 'en', 'ar', 'tr', 'id', 'ur']), `шаг «Язык»: 8 языков (${языки.join(', ')})`);
+    п.проверить(JSON.stringify(языки) === JSON.stringify(['kk', 'ru', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']), `шаг «Язык»: 9 языков (${языки.join(', ')})`);
     п.проверить((await стр.getByTestId('онбординг-язык-ar').getAttribute('aria-checked')) === 'true', 'выбран العربية');
     const заголовок = await стр.evaluate(() => document.body.innerText);
     п.проверить(/السلام عليكم/.test(заголовок) && /اختر اللغة/.test(заголовок), 'шаг 1: «السلام عليكم», «اختر اللغة»');
@@ -325,7 +331,134 @@ export async function языкиСквозной(браузер, база, { п�
     await п.безПроблем(`${я}: нет ошибок, чужих запросов и нарушений CSP`);
     await контекст.close();
   }
+
+  // ── 8. bn — бенгальский (владелец 02.12.2026) ──
+  await бенгальский(браузер, база, адрес, папкаСнимков);
   return проверок;
+}
+
+const БЕНГАЛЬСКИЕ_ЦИФРЫ = /[০-৯]/;
+
+async function бенгальский(браузер, база, адрес, папкаСнимков) {
+  console.log('\n══ Бенгальский: первый вход, язык телефона bn-BD ══');
+  {
+    const { контекст, стр, проблемы, чанки } = await страница(браузер, база, { язык: null, прогресс: false, локаль: 'bn-BD' });
+    const п = помощники(стр, проблемы, 'bn, онбординг', папкаСнимков);
+    await стр.goto(адрес('#/'));
+    await п.э('онбординг-язык-bn').waitFor({ timeout: 20000 });
+    const h = await п.html();
+    п.проверить(h.lang === 'bn' && h.dir === 'ltr', 'язык телефона bn-BD → интерфейс сразу по-бенгальски, dir=ltr');
+    п.проверить(JSON.stringify([...new Set(чанки)]) === JSON.stringify(['bn']), `загружен только чанк словарей bn (${[...new Set(чанки)].join(', ')})`);
+    const языки = await стр.evaluate(() => [...document.querySelectorAll('[data-testid^="онбординг-язык-"]')].map((э) => э.getAttribute('data-testid').slice(15)));
+    п.проверить(JSON.stringify(языки) === JSON.stringify(['kk', 'ru', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']), `шаг «Язык»: 9 языков (${языки.join(', ')})`);
+    п.проверить((await стр.getByTestId('онбординг-язык-bn').getAttribute('aria-checked')) === 'true', 'выбран বাংলা');
+    const текст = await стр.evaluate(() => document.body.innerText);
+    п.проверить(/আসসালামু আলাইকুম/.test(текст) && /একটি ভাষা বেছে নিন/.test(текст), 'шаг 1: «আসসালামু আলাইকুম», «একটি ভাষা বেছে নিন»');
+    await п.безГоризонтальнойПрокрутки('bn, онбординг');
+    for (let i = 0; i < 4; i++) {
+      await стр.getByText('এড়িয়ে যান', { exact: true }).first().click();
+      await стр.waitForTimeout(250);
+    }
+    await п.э('экран-главная').waitFor({ timeout: 10000 });
+    п.проверить(true, '«এড়িয়ে যান» ×4 → главная');
+    await п.безПроблем('bn, онбординг: нет ошибок, чужих запросов и нарушений CSP');
+    await контекст.close();
+  }
+  {
+    const { контекст, стр, проблемы } = await страница(браузер, база, { язык: null, прогресс: false, локаль: 'bn-IN' });
+    const п = помощники(стр, проблемы, 'bn-IN', папкаСнимков);
+    await стр.goto(адрес('#/'));
+    await п.э('онбординг-язык-bn').waitFor({ timeout: 20000 });
+    п.проверить((await п.html()).lang === 'bn', 'язык телефона bn-IN (Индия) → bn');
+    await контекст.close();
+  }
+
+  console.log('\n══ Бенгальский: главная, зикры, дуа, Коран, «Ещё», алфавит (360×780) ══');
+  {
+    const { контекст, стр, проблемы, чанки } = await страница(браузер, база, { язык: 'bn' });
+    const п = помощники(стр, проблемы, 'bn', папкаСнимков);
+    await стр.goto(адрес('#/'));
+    await п.э('экран-главная').waitFor({ timeout: 20000 });
+    const h = await п.html();
+    п.проверить(h.lang === 'bn' && h.dir === 'ltr', `<html lang="${h.lang}" dir="${h.dir}">`);
+    п.проверить(JSON.stringify([...new Set(чанки)]) === JSON.stringify(['bn']), 'загружен только чанк словарей bn');
+    const текст = await стр.evaluate(() => document.querySelector('[data-testid="экран-главная"]').innerText);
+    п.проверить(['ফজর', 'যোহর', 'আসর'].every((н) => текст.includes(н)), 'намазы: ফজর · যোহর · আসর');
+    п.проверить(текст.includes('আরবি বর্ণমালা'), 'плитка «আরবি বর্ণমালা»');
+    const меню = await стр.evaluate(() => document.querySelector('[data-testid="нижнее-меню"]').innerText);
+    п.проверить(меню.includes('হোম'), 'меню: «হোম»');
+    п.проверить(!КИРИЛЛИЦА.test(текст), 'на главной нет кириллицы');
+    п.проверить(!БЕНГАЛЬСКИЕ_ЦИФРЫ.test(текст), 'цифры — западные 0–9 (время, счёт)');
+    await п.безГоризонтальнойПрокрутки('bn, главная');
+    await п.снимок('lang-bn-home');
+    for (const [хэш, экран, что] of [
+      ['#/dhikr', 'экран-зикры', 'зикры'],
+      ['#/dua', 'экран-дуа', 'дуа'],
+      ['#/quran', 'экран-коран', 'Коран'],
+      ['#/more', 'экран-ещё', '«Ещё»'],
+      ['#/alifba', 'экран-алифба', 'алфавит'],
+      ['#/prayer', 'экран-намаз', 'время намаза'],
+    ]) {
+      await стр.goto(адрес(хэш));
+      await п.э(экран).waitFor({ timeout: 20000 });
+      await стр.waitForTimeout(300);
+      const т = await стр.evaluate((id) => document.querySelector(`[data-testid="${id}"]`).innerText, экран);
+      // Родные названия языков в переключателе «Ещё» (Русский, Қазақша) — не перевод, их не считаем.
+      const кир = т.replace(/Русский|Қазақша/g, '').match(/[^\n]*[а-яёәіңғүұқөһ][^\n]*/i)?.[0];
+      п.проверить(!кир, `bn, ${что}: нет кириллицы${кир ? ` («${кир}»)` : ''}`);
+      п.проверить(/[\u0980-\u09FF]/.test(т), `bn, ${что}: текст по-бенгальски`);
+      await п.безГоризонтальнойПрокрутки(`bn, ${что}`);
+    }
+    await стр.goto(адрес('#/alifba'));
+    await п.э('экран-алифба').waitFor({ timeout: 20000 });
+    п.проверить((await стр.evaluate(() => document.body.innerText)).includes('আরবি বর্ণমালা'), 'алфавит: заголовок «আরবি বর্ণমালা»');
+    await стр.goto(адрес('#/namaz/section?n=1'));
+    await п.э('перевод-готовится').waitFor({ timeout: 15000 });
+    п.проверить(true, '«Учимся намазу»: английский текст и строка «Перевод на ваш язык готовится»');
+    await п.безПроблем('bn: нет ошибок, чужих запросов и нарушений CSP');
+    await контекст.close();
+  }
+
+  console.log('\n══ Бенгальский: Дакка — метод Карачи, аср ханафитский ══');
+  {
+    const дакка = { вид: 'место', id: 'w:dhaka', ru: 'Дакка', kk: 'Дакка', en: 'Dhaka', широта: 23.81, долгота: 90.41, склонение: 0, страна: 'BD', пояс: 'Asia/Dhaka' };
+    const { контекст, стр, проблемы } = await страница(браузер, база, { язык: 'bn' });
+    await контекст.addInitScript((м) => localStorage.setItem('aiustaz:prayer-place.v1', JSON.stringify({ версия: 1, место: м })), дакка);
+    const п = помощники(стр, проблемы, 'bn, Дакка', папкаСнимков);
+    await стр.goto(адрес('#/prayer'));
+    await п.э('экран-намаз').waitFor({ timeout: 20000 });
+    await стр.waitForTimeout(500);
+    const т = await стр.evaluate(() => document.querySelector('[data-testid="экран-намаз"]').innerText);
+    п.проверить(/করাচি/.test(т), 'Дакка: расчёт по методу Карачи (ইসলামিক সায়েন্সেস বিশ্ববিদ্যালয় (করাচি))');
+    п.проверить(/হানাফি/.test(т), 'Дакка: аср — ханафитский');
+    п.проверить(/বাংলাদেশ/.test(т), 'Дакка: страна — বাংলাদেশ (Intl, по-бенгальски)');
+    await п.безГоризонтальнойПрокрутки('bn, время намаза (Дакка)');
+    await п.безПроблем('bn, Дакка: нет ошибок, чужих запросов и нарушений CSP');
+    await контекст.close();
+  }
+
+  // Снимки 390 px для отчёта (BN_SHOTS=папка): главная, «Ещё», дуа.
+  const папкаBn = process.env.BN_SHOTS;
+  if (папкаBn) {
+    fs.mkdirSync(папкаBn, { recursive: true });
+    const контекст = await браузер.newContext({ ...ТЕЛЕФОН, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'bn-BD', timezoneId: 'Asia/Dhaka' });
+    const дакка = { вид: 'место', id: 'w:dhaka', ru: 'Дакка', kk: 'Дакка', en: 'Dhaka', широта: 23.81, долгота: 90.41, склонение: 0, страна: 'BD', пояс: 'Asia/Dhaka' };
+    await контекст.addInitScript(({ п, м }) => {
+      localStorage.setItem('aiustaz:progress.v1', JSON.stringify(п));
+      localStorage.setItem('aiustaz:prayer-place.v1', JSON.stringify({ версия: 1, место: м }));
+      localStorage.setItem('aiustaz:quran-reciter-asked.v1', '1');
+    }, { п: ПРОГРЕСС('bn'), м: дакка });
+    const стр = await контекст.newPage();
+    await стр.clock.setFixedTime(new Date(ВРЕМЯ));
+    for (const [хэш, экран, файл] of [['#/', 'экран-главная', 'bn-home'], ['#/more', 'экран-ещё', 'bn-more'], ['#/dua', 'экран-дуа', 'bn-dua']]) {
+      await стр.goto(адрес(хэш));
+      await стр.getByTestId(экран).first().waitFor({ timeout: 20000 });
+      await стр.waitForTimeout(800);
+      await стр.screenshot({ path: path.join(папкаBn, файл + '.png') });
+    }
+    console.log(`  снимки bn 390 px → ${папкаBn}`);
+    await контекст.close();
+  }
 }
 
 // Запуск напрямую.
@@ -336,7 +469,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const сХостом = await chromium.launch({ args: флагиБраузера(new URL(сервер.адрес).port) });
   try {
     const н = await языкиСквозной(браузер, сервер.адрес, { браузерСХостом: сХостом });
-    console.log(`\nOK: языки ar, tr, id, ur — ${н} проверок`);
+    console.log(`\nOK: языки ar, tr, id, ur, bn — ${н} проверок`);
   } catch (е) {
     console.error('\n' + (е?.stack ?? е));
     process.exitCode = 1;

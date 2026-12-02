@@ -723,7 +723,7 @@ export async function главнаяСквозной(браузер, база, {
     await шагОнбординга(стр, п, 1);
     п.проверить((await стр.evaluate(() => document.documentElement.lang)) === 'kk', 'телефон на kk-KZ — интерфейс сразу казахский (lang=kk)');
     const языки = await стр.locator('[data-testid^="онбординг-язык-"]').evaluateAll((э) => э.map((х) => [х.getAttribute('data-testid').slice(-2), х.getAttribute('aria-checked')]));
-    п.проверить(JSON.stringify(языки) === JSON.stringify([['kk', 'true'], ['ru', 'false'], ['uz', 'false'], ['en', 'false'], ['ar', 'false'], ['tr', 'false'], ['id', 'false'], ['ur', 'false']]), `8 строк (владелец 28.11.2026: + ar, tr, id, ur): Қазақша (выбрана) / Русский / Oʻzbekcha / English / العربية / Türkçe / Bahasa Indonesia / اردو (${JSON.stringify(языки)})`);
+    п.проверить(JSON.stringify(языки) === JSON.stringify([['kk', 'true'], ['ru', 'false'], ['uz', 'false'], ['en', 'false'], ['ar', 'false'], ['tr', 'false'], ['id', 'false'], ['ur', 'false'], ['bn', 'false']]), `9 строк (владелец 28.11.2026: + ar, tr, id, ur; 02.12.2026: + bn): Қазақша (выбрана) / Русский / Oʻzbekcha / English / العربية / Türkçe / Bahasa Indonesia / اردو / বাংলা (${JSON.stringify(языки)})`);
     const фон = await стр.evaluate(() => getComputedStyle(document.querySelector('[data-testid="онбординг-язык-kk"]')).backgroundColor);
     п.проверить(яркость(фон) < 0.3, `выбранная строка — зелёная (${фон})`);
     await п.снимок('онбординг-kk-360-1-язык');

@@ -107,7 +107,7 @@ export const ТЕМЫ_ДУА = ['утро-вечер', 'дом', 'мечеть',
 export type ТемаДуа = (typeof ТЕМЫ_ДУА)[number];
 
 const ЯЗЫКИ_ЗИКРОВ: readonly ЯзыкОсновной[] = ['kk', 'ru', 'uz', 'en'];
-const ЯЗЫКИ_НОВЫЕ: readonly ЯзыкНовый[] = ['ar', 'tr', 'id', 'ur'];
+const ЯЗЫКИ_НОВЫЕ: readonly ЯзыкНовый[] = ['ar', 'tr', 'id', 'ur', 'bn'];
 const КЛЮЧ_КЭША = 'зикры';
 
 function строка(з: unknown): з is string {

@@ -70,7 +70,7 @@ function скрытоСразу(): string {
   }
 }
 
-const ПОСЛЕ = { ru: 'послеRu', kk: 'послеKk', uz: 'послеUz', en: 'послеEn', ar: 'послеAr', tr: 'послеTr', id: 'послеId', ur: 'послеUr' } as const;
+const ПОСЛЕ = { ru: 'послеRu', kk: 'послеKk', uz: 'послеUz', en: 'послеEn', ar: 'послеAr', tr: 'послеTr', id: 'послеId', ur: 'послеUr', bn: 'послеBn' } as const;
 
 export type Приглашение = { ключ: КлючВремени; названиеПосле: string };
 

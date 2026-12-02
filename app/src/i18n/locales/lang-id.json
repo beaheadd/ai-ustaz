@@ -19,6 +19,7 @@
   "язык.tr": "Türkçe",
   "язык.id": "Bahasa Indonesia",
   "язык.ur": "اردو",
+  "язык.bn": "বাংলা",
   "плашка.урок": "Prototipe. Draf pelajaran — sedang diperiksa ustaz",
   "плашка.общая": "Prototipe: belum ada pemeriksaan suara dengan AI",
   "плашка.общаяПроверка": "Prototipe: AI memeriksa bacaan Anda dengan petunjuk lembut dan bisa keliru",
@@ -79,7 +80,7 @@
   "запись.ошибка.занят": "Mikrofon sedang dipakai program lain.",
   "запись.ошибка.неизвестно": "Perekaman gagal. Silakan coba lagi.",
   "урок.неНайден": "Pelajaran tidak ditemukan.",
-  "оПроекте.казахский": "Teks dalam bahasa Kazakh, Uzbek, Inggris, Arab, Turki, Indonesia, dan Urdu adalah draf untuk editor penutur asli.",
+  "оПроекте.казахский": "Teks dalam bahasa Kazakh, Uzbek, Inggris, Arab, Turki, Indonesia, Urdu, dan Bengali adalah draf untuk editor penutur asli.",
   "оПроекте.версияКонтента": "Versi pelajaran: {версия} ({статус})",
   "оПроекте.удалитьДанные": "Hapus kemajuan saya di perangkat ini",
   "оПроекте.данныеУдалены": "Kemajuan di perangkat ini telah dihapus."
@@ -269,7 +270,7 @@
    "есть5": "hadis dari kitab al-Bukhari;",
    "есть6": "zikir dan doa berharakat, 99 Nama Allah;",
    "есть7": "belajar salat, salat yang terlewat, zakat, panduan umrah, dan Musabaqah — lomba pengetahuan;",
-   "есть8": "8 bahasa: Rusia, Kazakh, Uzbek, Inggris, Arab, Turki, Indonesia, dan Urdu.",
+   "есть8": "9 bahasa: Rusia, Kazakh, Uzbek, Inggris, Arab, Turki, Indonesia, Urdu, dan Bengali.",
    "скоро": "Sekitar 2 minggu lagi",
    "скоро1": "aplikasi untuk Android (Google Play) dan iPhone (App Store).",
    "потом": "Selanjutnya",
@@ -1517,6 +1518,70 @@
   "components/DhikrGoal": {
    "готово": "Masya Allah! Target hari ini tercapai",
    "дальше": "Ketuk untuk melanjutkan"
+  }
+ },
+ "таблицы": {
+  "prayer/methods": {
+   "ведомство": {
+    "dumk": "Dewan Agama Muslim Kazakhstan",
+    "umuz": "Dewan Muslim Uzbekistan",
+    "ca15": "Asia Tengah (15°/15°)",
+    "dumrf": "Dewan Agama Muslim Rusia",
+    "diyanet": "Diyanet (Turki)",
+    "ummalqura": "Umm al-Qura",
+    "egypt": "Otoritas Survei Umum Mesir",
+    "karachi": "Universitas Ilmu-Ilmu Islam (Karachi)",
+    "dubai": "UEA (Dubai)",
+    "kuwait": "Kuwait",
+    "qatar": "Qatar",
+    "gulf": "negara-negara Teluk",
+    "jakim": "JAKIM (Malaysia)",
+    "muis": "MUIS (Singapura)",
+    "isna": "ISNA (Amerika Utara)",
+    "tehran": "Institut Geofisika (Teheran)",
+    "mwl": "Liga Muslim Dunia (MWL)"
+   }
+  },
+  "prayer/day": {
+   "названия": {
+    "fajr": "Subuh",
+    "sunrise": "Terbit",
+    "dhuhr": "Zuhur",
+    "asr": "Asar",
+    "maghrib": "Magrib",
+    "isha": "Isya"
+   },
+   "после": {
+    "fajr": "Subuh",
+    "sunrise": "matahari terbit",
+    "dhuhr": "Zuhur",
+    "asr": "Asar",
+    "maghrib": "Magrib",
+    "isha": "Isya"
+   },
+   "месяцы": [
+    "Januari",
+    "Februari",
+    "Maret",
+    "April",
+    "Mei",
+    "Juni",
+    "Juli",
+    "Agustus",
+    "September",
+    "Oktober",
+    "November",
+    "Desember"
+   ],
+   "дни": [
+    "Min",
+    "Sen",
+    "Sel",
+    "Rab",
+    "Kam",
+    "Jum",
+    "Sab"
+   ]
   }
  }
 }

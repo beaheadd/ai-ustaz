@@ -21,6 +21,7 @@
  *   названиеСтраны(код, язык, индекс?) → 'Узбекистан' (Intl.DisplayNames; нет — английское из индекса или код).
  * Модуль без импортов своих файлов, кроме типов (node снимает типы сам — scripts/test-prayer.mjs).
  */
+import { ленивоеПоле, таблица } from '../i18n/tables.ts';
 import type { Место } from './places';
 
 type Язык = import('../i18n/languages').Язык;
@@ -241,7 +242,9 @@ export function склонениеВТочке(индекс: Pick<ИндексМ
 const СВОИ_СТРАНЫ: Record<string, Record<Язык, string>> = {
   KZ: { ru: 'Казахстан', kk: 'Қазақстан', uz: 'Qozogʻiston', en: 'Kazakhstan', ar: 'كازاخستان', tr: 'Kazakistan', id: 'Kazakhstan', ur: 'قازقستان' },
   UZ: { ru: 'Узбекистан', kk: 'Өзбекстан', uz: 'Oʻzbekiston', en: 'Uzbekistan', ar: 'أوزبكستان', tr: 'Özbekistan', id: 'Uzbekistan', ur: 'ازبکستان' },
-};
+} as Record<string, Omit<Record<Язык, string>, 'bn'>> as Record<string, Record<Язык, string>>;
+// bn (02.12.2026) — таблица «prayer/world» ленивого чанка lang-bn.json: главный чанк не растёт.
+for (const [код, имена] of Object.entries(СВОИ_СТРАНЫ)) ленивоеПоле(имена, 'bn', () => таблица<Record<string, string>>('bn', 'prayer/world')?.[код], () => имена.en);
 const имена = new Map<Язык, Intl.DisplayNames | null>();
 
 export function названиеСтраны(код: string, язык: Язык, индекс?: Pick<ИндексМира, 'страны'> | null): string {

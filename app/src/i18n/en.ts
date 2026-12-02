@@ -33,6 +33,7 @@ export const en: Record<КлючСтроки, string> = {
   'язык.tr': 'Türkçe',
   'язык.id': 'Bahasa Indonesia',
   'язык.ur': 'اردو',
+  'язык.bn': 'বাংলা',
 
   'плашка.урок': 'Prototype. Draft lesson — under review by an ustaz',
   'плашка.общая': 'Prototype: no AI voice check yet',
@@ -102,7 +103,7 @@ export const en: Record<КлючСтроки, string> = {
 
   'урок.неНайден': 'Lesson not found.',
 
-  'оПроекте.казахский': 'The Kazakh, Uzbek, English, Arabic, Turkish, Indonesian and Urdu texts are a draft for a native-speaker editor.',
+  'оПроекте.казахский': 'The Kazakh, Uzbek, English, Arabic, Turkish, Indonesian, Urdu and Bengali texts are a draft for a native-speaker editor.',
   'оПроекте.версияКонтента': 'Lesson version: {версия} ({статус})',
   'оПроекте.удалитьДанные': 'Delete my progress on this device',
   'оПроекте.данныеУдалены': 'Progress on this device has been deleted.',

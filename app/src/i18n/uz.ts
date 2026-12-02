@@ -32,6 +32,7 @@ export const uz: Record<КлючСтроки, string> = {
   'язык.tr': 'Türkçe',
   'язык.id': 'Bahasa Indonesia',
   'язык.ur': 'اردو',
+  'язык.bn': 'বাংলা',
 
   'плашка.урок': 'Prototip. Dars qoralamasi — ustoz tekshiruvidan oʻtmoqda',
   'плашка.общая': 'Prototip: ovozni SI hali tekshirmaydi',
@@ -101,7 +102,7 @@ export const uz: Record<КлючСтроки, string> = {
 
   'урок.неНайден': 'Dars topilmadi.',
 
-  'оПроекте.казахский': 'Qozoq, oʻzbek, ingliz, arab, turk, indonez va urdu tillaridagi matnlar — til sohibi muharriri uchun qoralama.',
+  'оПроекте.казахский': 'Qozoq, oʻzbek, ingliz, arab, turk, indonez, urdu va bengal tillaridagi matnlar — til sohibi muharriri uchun qoralama.',
   'оПроекте.версияКонтента': 'Darslar versiyasi: {версия} ({статус})',
   'оПроекте.удалитьДанные': 'Shu qurilmadagi natijalarimni oʻchirish',
   'оПроекте.данныеУдалены': 'Shu qurilmadagi natijalar oʻchirildi.',

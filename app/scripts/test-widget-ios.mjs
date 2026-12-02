@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { временаДня } = await import('../src/prayer/times.ts');
 const { чч_мм, НАЗВАНИЯ } = await import('../src/prayer/day.ts');
+await (await import('./node-tables.mjs')).установитьТаблицыЯзыков(); // названия ar/tr/id/ur/bn — из чанков языков
 const р = await import('../src/notify/schedule.ts');
 const план = await import('../src/notify/localPlan.ts');
 const местное = await import('../src/notify/local.ts');
@@ -91,6 +92,7 @@ await тест('виджет: названия и подписи на языке
     tr: ['Namaz vakitleri', 'Sıradaki namaz', 'İkindi'],
     id: ['Waktu salat', 'Salat berikutnya', 'Asar'],
     ur: ['نماز کے اوقات', 'اگلی نماز', 'عصر'],
+    bn: ['নামাজের সময়', 'পরবর্তী নামাজ', 'আসর'],
   };
   for (const [я, [заголовок, следующий, аср]] of Object.entries(ожидаемо)) {
     const д = виджет.данныеВиджета({ сейчас, времена, пояс: ПОЯС_АЛМАТЫ, язык: я, город: 'X', дней: 2 });

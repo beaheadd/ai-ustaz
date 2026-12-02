@@ -19,6 +19,7 @@
   "язык.tr": "Türkçe",
   "язык.id": "Bahasa Indonesia",
   "язык.ur": "اردو",
+  "язык.bn": "বাংলা",
   "плашка.урок": "Prototip. Taslak ders — hoca inceliyor",
   "плашка.общая": "Prototip: henüz yapay zekâ ile ses kontrolü yok",
   "плашка.общаяПроверка": "Prototip: yapay zekâ okuyuşunuzu yumuşak ipuçlarıyla kontrol eder ve hata yapabilir",
@@ -79,7 +80,7 @@
   "запись.ошибка.занят": "Mikrofonu başka bir program kullanıyor.",
   "запись.ошибка.неизвестно": "Kayıt başarısız. Lütfen tekrar deneyin.",
   "урок.неНайден": "Ders bulunamadı.",
-  "оПроекте.казахский": "Kazakça, Özbekçe, İngilizce, Arapça, Türkçe, Endonezce ve Urduca metinler, anadili bu dil olan bir editör için taslaktır.",
+  "оПроекте.казахский": "Kazakça, Özbekçe, İngilizce, Arapça, Türkçe, Endonezce, Urduca ve Bengalce metinler, anadili bu dil olan bir editör için taslaktır.",
   "оПроекте.версияКонтента": "Ders sürümü: {версия} ({статус})",
   "оПроекте.удалитьДанные": "Bu cihazdaki ilerlememi sil",
   "оПроекте.данныеУдалены": "Bu cihazdaki ilerleme silindi."
@@ -269,7 +270,7 @@
    "есть5": "Buhârî'nin derlemesinden hadisler;",
    "есть6": "harekeli zikirler ve dualar, Allah'ın 99 İsmi;",
    "есть7": "namaz öğrenelim, kaza namazları, zekât, umre rehberi ve Müsabaka — bilgi yarışması;",
-   "есть8": "8 dil: Rusça, Kazakça, Özbekçe, İngilizce, Arapça, Türkçe, Endonezce ve Urduca.",
+   "есть8": "9 dil: Rusça, Kazakça, Özbekçe, İngilizce, Arapça, Türkçe, Endonezce, Urduca ve Bengalce.",
    "скоро": "Yaklaşık 2 hafta sonra",
    "скоро1": "Android (Google Play) ve iPhone (App Store) uygulamaları.",
    "потом": "Sonra",
@@ -1517,6 +1518,70 @@
   "components/DhikrGoal": {
    "готово": "Maşallah! Bugünkü hedef tamamlandı",
    "дальше": "Devam etmek için dokunun"
+  }
+ },
+ "таблицы": {
+  "prayer/methods": {
+   "ведомство": {
+    "dumk": "Kazakistan Müslümanları Dini İdaresi",
+    "umuz": "Özbekistan Müslümanları İdaresi",
+    "ca15": "Orta Asya (15°/15°)",
+    "dumrf": "Rusya Müslümanları Dini İdaresi",
+    "diyanet": "Diyanet İşleri Başkanlığı",
+    "ummalqura": "Ümmülkurâ",
+    "egypt": "Mısır Genel Ölçme Kurumu",
+    "karachi": "Karaçi İslami İlimler Üniversitesi",
+    "dubai": "BAE (Dubai)",
+    "kuwait": "Kuveyt",
+    "qatar": "Katar",
+    "gulf": "Körfez ülkeleri",
+    "jakim": "JAKIM (Malezya)",
+    "muis": "MUIS (Singapur)",
+    "isna": "ISNA (Kuzey Amerika)",
+    "tehran": "Jeofizik Enstitüsü (Tahran)",
+    "mwl": "Dünya İslam Birliği (MWL)"
+   }
+  },
+  "prayer/day": {
+   "названия": {
+    "fajr": "İmsak",
+    "sunrise": "Güneş",
+    "dhuhr": "Öğle",
+    "asr": "İkindi",
+    "maghrib": "Akşam",
+    "isha": "Yatsı"
+   },
+   "после": {
+    "fajr": "sabah namazından",
+    "sunrise": "güneş doğduktan",
+    "dhuhr": "öğle namazından",
+    "asr": "ikindi namazından",
+    "maghrib": "akşam namazından",
+    "isha": "yatsı namazından"
+   },
+   "месяцы": [
+    "Ocak",
+    "Şubat",
+    "Mart",
+    "Nisan",
+    "Mayıs",
+    "Haziran",
+    "Temmuz",
+    "Ağustos",
+    "Eylül",
+    "Ekim",
+    "Kasım",
+    "Aralık"
+   ],
+   "дни": [
+    "Paz",
+    "Pzt",
+    "Sal",
+    "Çar",
+    "Per",
+    "Cum",
+    "Cmt"
+   ]
   }
  }
 }

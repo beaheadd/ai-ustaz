@@ -25,9 +25,10 @@
     "переводы": {
       "tr": "Bu Kur'an öğretmeni, hata yapabilen bir yapay zekâ modelidir. Yalnızca yardım amaçlıdır ve ona güvenilmemelidir. Yetkin ve icazetli bir öğretmenin yerini tutmaz; çünkü Kur'an yalnızca ağızdan ağıza (müşâfehe) alınır.",
       "id": "Guru Al-Qur'an ini adalah model kecerdasan buatan yang bisa keliru. Ia hanya dimaksudkan sebagai bantuan dan tidak boleh dijadikan sandaran. Ia bukan pengganti guru yang mahir dan berwenang (berijazah), karena Al-Qur'an hanya diterima melalui lisan secara langsung (musyafahah).",
-      "ur": "یہ قرآنی معلّم مصنوعی ذہانت کا ایک ماڈل ہے جو غلطی کر سکتا ہے۔ یہ صرف مدد کے لیے ہے اور اس پر بھروسا نہیں کیا جانا چاہیے۔ یہ کسی ماہر اور مجاز استاد کا متبادل نہیں، کیونکہ قرآن صرف زبانی روایت (مشافہہ) ہی سے حاصل کیا جاتا ہے۔"
+      "ur": "یہ قرآنی معلّم مصنوعی ذہانت کا ایک ماڈل ہے جو غلطی کر سکتا ہے۔ یہ صرف مدد کے لیے ہے اور اس پر بھروسا نہیں کیا جانا چاہیے۔ یہ کسی ماہر اور مجاز استاد کا متبادل نہیں، کیونکہ قرآن صرف زبانی روایت (مشافہہ) ہی سے حاصل کیا جاتا ہے۔",
+      "bn": "এই কুরআন শিক্ষক একটি কৃত্রিম বুদ্ধিমত্তার মডেল, যা ভুল করতে পারে। এটি কেবল সহায়তার জন্য, এর ওপর নির্ভর করা যাবে না। এটি কোনো দক্ষ ও অনুমোদিত শিক্ষকের বিকল্প নয়, কারণ কুরআন কেবল মৌখিকভাবে সরাসরি (মুশাফাহা) গ্রহণ করা হয়।"
     },
-    "источник": "quran-muaalem, файл NOTICE (QML-1.0); ar, ru и en — официальные тексты (en прочитан 20.11.2026); kk, uz, tr, id и ur — наш перевод, черновик (docs/программа-курса.md §5.1; uz — tools/content_uz.py)",
+    "источник": "quran-muaalem, файл NOTICE (QML-1.0); ar, ru и en — официальные тексты (en прочитан 20.11.2026); kk, uz, tr, id, ur и bn — наш перевод, черновик (docs/программа-курса.md §5.1; uz — tools/content_uz.py)",
     "ссылка": "github.com/obadx/quran-muaalem — файл NOTICE",
     "прочитано": "2026-11-18"
   },
