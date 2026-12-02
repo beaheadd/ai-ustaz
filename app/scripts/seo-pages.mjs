@@ -89,7 +89,7 @@ export async function построитьSEO({ папкаСборки, вид = �
     if (пути.has(с.путь)) throw new Error(`seo: путь дважды: ${с.путь}`);
     пути.add(с.путь);
   }
-  return { страницы, вид };
+  return { страницы, вид, предупреждения: намаз.предупреждения ?? [] };
 }
 
 const деньАлматы = (мс) => new Date(мс + 5 * 3_600_000).toISOString().slice(0, 10);
@@ -118,7 +118,7 @@ export function блокСсылок(вид) {
 }
 
 export async function записатьSEO(папкаСборки, { вид = видАдресов(), сейчас = Date.now() } = {}) {
-  const { страницы } = await построитьSEO({ папкаСборки, вид, сейчас });
+  const { страницы, предупреждения } = await построитьSEO({ папкаСборки, вид, сейчас });
   for (const я of ПАПКИ_SEO) fs.rmSync(path.join(папкаСборки, я), { recursive: true, force: true });
   let байт = 0;
   const поРазделам = {};
@@ -164,11 +164,12 @@ export async function записатьSEO(папкаСборки, { вид = в�
     без = без.replace('</head>', `  ${голова}\n  </head>`).replace('<body>', `<body>\n    ${блокСсылок(вид)}`);
     fs.writeFileSync(файлИндекса, без);
   }
-  return { страниц: страницы.length, байт, поРазделам, поЯзыкам, адресов: Object.values(записи).reduce((с, з) => с + з.length, 0) };
+  return { страниц: страницы.length, байт, поРазделам, поЯзыкам, адресов: Object.values(записи).reduce((с, з) => с + з.length, 0), предупреждения };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const папка = path.resolve(корень, process.argv[2] ?? 'dist');
   const итог = await записатьSEO(папка);
   console.log(`SEO: ${итог.страниц} страниц, ${(итог.байт / 1048576).toFixed(1)} МБ`, итог.поРазделам, итог.поЯзыкам);
+  for (const п of итог.предупреждения) console.warn(`ПРЕДУПРЕЖДЕНИЕ SEO: ${п}`);
 }

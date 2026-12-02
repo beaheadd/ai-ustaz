@@ -7,7 +7,8 @@
  *      lang/dir как у языка (ar, ur — rtl); мельче 12 px текста нет; у картинок есть alt; у ссылок — текст.
  *   2. Время намаза (часы браузера подменены): отсчёт до следующего намаза верный (имя и минуты из данных страницы);
  *      между асром шафиитов и ханафитов переключатель «Аср» меняет и время в карточке, и следующий намаз; строка
- *      «сегодня» в таблице подсвечена одна; через 70 дней — плашка «устарело», отсчёт скрыт.
+ *      через 40 дней после сборки (страница не пересобиралась) — карточка и таблица месяца этого дня, подсвечена одна
+ *      строка «сегодня»; за пределами 13 месяцев данных — плашка «устарело», отсчёт скрыт.
  *   3. Коран: шрифт Amiri (семейство AQ) загружен (document.fonts), аятов на странице = Tanzil.
  *   4. Lighthouse (если задан LIGHTHOUSE=путь к CLI lighthouse — в зависимости проекта его нет): 3 страницы,
  *      мобильный профиль, SEO и доступность ≥ 0,95, блокирующих отрисовку ресурсов нет.
@@ -23,6 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { запуститьСервер } from './serve-test.mjs';
+import { разжатьСтроки } from './seo-prayer.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -48,7 +50,10 @@ const ОБРАЗЦЫ = [
   'kk/namaz/',
   'ar/quran/',
 ];
-const ДАННЫЕ = (отн) => JSON.parse(fs.readFileSync(path.join(dist, отн + '.html'), 'utf8').match(/<script type="application\/json" id="d">([^<]*)<\/script>/)[1]);
+const ДАННЫЕ = (отн) => {
+  const D = JSON.parse(fs.readFileSync(path.join(dist, отн + '.html'), 'utf8').match(/<script type="application\/json" id="d">([^<]*)<\/script>/)[1]);
+  return { ...D, t: разжатьСтроки(D.t), c: D.c ? разжатьСтроки(D.c) : 0 };
+};
 
 /** Местные «день, минуты от полуночи» в поясе tz → момент UTC (мс). */
 function местноеВUTC(день, минуты, tz) {
@@ -132,8 +137,10 @@ try {
   for (const отн of ['kk/namaz/almaty', 'tr/namaz/istanbul', 'ar/namaz/mecca']) {
     await тест(`${отн}: отсчёт, переключатель «Аср», подсветка «сегодня», «устарело»`, async () => {
       const D = ДАННЫЕ(отн);
-      const день = D.b;
-      const i = Math.round((Date.parse(день) - Date.parse(D.s)) / 864e5);
+      // Без ежедневной пересборки: открываем через 40 дней после первого дня данных — другой месяц, чем в статике.
+      const i = 40;
+      const день = деньПлюс(D.s, i);
+      assert.ok(D.t.length >= 365 && D.m.length === 13, `данных ${D.t.length} дней, месяцев ${D.m.length}`);
       const [фаджр, , зухр, асрХ, асрШ, магриб] = D.t[i];
       assert.ok(асрШ < асрХ, 'аср шафиитов раньше ханафитского');
       // 1) Между фаджром и зухром: следующий — зухр.
@@ -144,6 +151,16 @@ try {
       const м = зухр - сейчас1;
       assert.ok(отсчёт.includes(String(Math.floor(м / 60))) && отсчёт.includes(String(м % 60)), `«${отсчёт}»: через ${м} мин`);
       assert.deepEqual(await стр.$$eval('tr.td', (с) => с.map((э) => э.id)), [`r-${день}`]);
+      const чм = (м) => `${String(Math.floor(м / 60) % 24).padStart(2, '0')}:${String(м % 60).padStart(2, '0')}`;
+      assert.equal(await стр.textContent('#t-fajr'), чм(фаджр), 'карточка — время этого дня');
+      assert.equal(await стр.textContent('#mh'), D.m[1], 'заголовок таблицы — месяц этого дня');
+      // Дата — на языке страницы и в браузере без данных локали (Chromium без полного ICU: kk → «2026 M12 3, Thu»).
+      const ЯЗЫК = { kk: 'kk', tr: 'tr', ar: 'ar-u-nu-latn' }[отн.split('/')[0]];
+      const полдень = new Date(Date.parse(день) + 432e5);
+      const ждёмДату = new Intl.DateTimeFormat(ЯЗЫК, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(полдень);
+      const ждёмДень = new Intl.DateTimeFormat(ЯЗЫК, { weekday: 'short', day: 'numeric', timeZone: 'UTC' }).format(полдень);
+      assert.equal(await стр.textContent('#dg'), ждёмДату, 'дата карточки');
+      assert.equal(await стр.textContent('tr.td td'), ждёмДень, 'день в таблице');
       await контекст.close();
       // 2) Между асрами: ханафитский — следующий аср; шафиитский — магриб.
       const сейчас2 = Math.floor((асрШ + асрХ) / 2);
@@ -160,8 +177,11 @@ try {
       assert.ok(магриб > асрХ);
       assert.deepEqual(ошибки, []);
       await контекст.close();
-      // 3) Через 70 дней данных нет — «устарело», отсчёт скрыт.
-      ({ контекст, стр, ошибки } = await открыть(отн, { время: местноеВUTC(деньПлюс(D.s, 70), 600, D.z) }));
+      // 3) Последний день данных — ещё без плашки; на следующий день данных нет — «устарело», отсчёт скрыт.
+      ({ контекст, стр, ошибки } = await открыть(отн, { время: местноеВUTC(деньПлюс(D.s, D.t.length - 1), 600, D.z) }));
+      assert.equal(await стр.isVisible('#st'), false, 'последний день данных — не устарело');
+      await контекст.close();
+      ({ контекст, стр, ошибки } = await открыть(отн, { время: местноеВUTC(деньПлюс(D.s, D.t.length), 600, D.z) }));
       assert.equal(await стр.isVisible('#st'), true, 'плашка «устарело»');
       assert.equal(await стр.isVisible('#nx'), false, 'отсчёт скрыт');
       assert.deepEqual(ошибки, []);

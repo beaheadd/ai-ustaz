@@ -6,7 +6,7 @@
  *      оба вида адресов (чистые и .html).
  *   2. Независимая сверка Корана: суры 1, 2, 9, 112 на ru, ar, en — каждый аят и басмала = Tanzil (свой разбор XML, не
  *      тот, что в check-seo); у суры 9 басмалы нет.
- *   3. Время намаза: строка «сегодня» в таблице месяца = карточке; описание содержит пять времён карточки.
+ *   3. Время намаза: строка «сегодня» = карточке; времён нет в title, description и FAQ; Алматы = таблице ДУМК (из кэша).
  *   4. nginx (если установлен): tools/seo-nginx.conf на этой сборке — 200, 301 (.html, index.html, без слеша), 404.
  *   5. Отрицательные: каждая порча копии (буква аята, титул-дубль, длинный титул, ссылка в никуда, чужой домен, hreflang
  *      без пары, сломанный JSON-LD, без плашки «черновик», «AI Устаз», заглушка, «коранный» арабский вне аятов,
@@ -21,6 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { записатьSEO, построитьSEO, ПАПКИ_SEO, КАРТЫ } from './seo-pages.mjs';
 import { проверитьSEO } from './check-seo.mjs';
+import { ФАЙЛ_КЭША, разжатьСтроки } from './seo-prayer.mjs';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(корень, 'dist');
@@ -30,6 +31,8 @@ if (!fs.existsSync(path.join(dist, 'index.html'))) {
 }
 // Зафиксированный момент: 2 декабря 2026, 11:00 по Алматы.
 const СЕЙЧАС = Date.UTC(2026, 11, 2, 6, 0, 0);
+// Официальные таблицы — только из кэша сборки (export:web их скачал): тест без сети и детерминирован.
+process.env.MUGALIM_SEO_OFFICIAL ??= 'cache';
 
 let проверок = 0;
 async function тест(имя, ф) {
@@ -126,19 +129,39 @@ try {
     });
   }
 
-  await тест('время намаза: строка «сегодня» в таблице = карточке, в описании — пять времён', () => {
+  await тест('время намаза: карточка = строке «сегодня»; в title, description и FAQ — ни одного времени; хиджры нет', () => {
     const html = прочитать('kk/namaz/almaty.html');
     const строка = html.match(/<tr id="r-2026-12-02"[^>]*>([\s\S]*?)<\/tr>/);
     assert.ok(строка, 'нет строки 2026-12-02');
     const вТаблице = [...строка[1].matchAll(/\b(\d\d:\d\d)\b/g)].map((м) => м[1]);
     const карточка = html.slice(html.indexOf('class="t6"'), html.indexOf('</ul>', html.indexOf('class="t6"')));
     const вКарточке = [...карточка.matchAll(/\b(\d\d:\d\d)\b/g)].map((м) => м[1]);
-    assert.ok(вКарточке.length >= 6, `в карточке ${вКарточке.length}`);
-    for (const в of вКарточке) assert.ok(вТаблице.includes(в), `${в} нет в строке таблицы`);
+    assert.equal(вКарточке.length, 7);
+    assert.deepEqual(вКарточке, вТаблице);
+    const титул = html.match(/<title>([^<]*)<\/title>/)[1];
     const описание = html.match(/<meta name="description" content="([^"]*)"/)[1];
-    assert.equal([...описание.matchAll(/\d\d:\d\d/g)].length, 5, описание);
-    for (const в of описание.match(/\d\d:\d\d/g)) assert.ok(вКарточке.includes(в), в);
+    const faq = html.match(/"@type":"FAQPage"[\s\S]*?<\/script>/)[0];
+    for (const т of [титул, описание, faq]) assert.doesNotMatch(т, /\d\d:\d\d/);
+    assert.doesNotMatch(html, /umalqura|Һижра|ХЖ/);
+    const D = JSON.parse(html.match(/<script type="application\/json" id="d">([^<]*)<\/script>/)[1]);
+    assert.ok(разжатьСтроки(D.t).length >= 365, 'данных меньше года');
   });
+
+  const кэшАлматы = ФАЙЛ_КЭША('dumk', 'almaty', 2026);
+  if (fs.existsSync(кэшАлматы)) {
+    await тест('Алматы — официальная таблица ДУМК: карточка 2 декабря = таблице, подпись как в приложении', () => {
+      const html = прочитать('ru/namaz/almaty.html');
+      const т = JSON.parse(fs.readFileSync(кэшАлматы, 'utf8'));
+      const день = т.days[Math.round((Date.UTC(2026, 11, 2) - Date.UTC(2026, 0, 1)) / 864e5)];
+      const ид = ['fajr', 'sunrise', 'dhuhr', 'asrH', 'maghrib', 'isha'];
+      ид.forEach((к, i) => assert.equal(html.match(new RegExp(`id="t-${к}">(\\d\\d:\\d\\d)<`))[1], день[i], к));
+      assert.match(html, /По официальным данным вашей страны · обновлено \d\d\.\d\d\.\d{4}/);
+      assert.match(html, /из официальной таблицы ДУМК на 2026–2027 год/);
+      const D = JSON.parse(html.match(/<script type="application\/json" id="d">([^<]*)<\/script>/)[1]);
+      assert.equal(D.o.src, 'dumk');
+      assert.equal(разжатьСтроки(D.c).length, разжатьСтроки(D.t).length);
+    });
+  } else console.log('  – кэша официальных таблиц нет (сеть?) — сверка Алматы с ДУМК пропущена');
 
   // Отрицательные: порча → ожидаемая ошибка → откат.
   function порча(имя, файл, замена, ожидание) {
@@ -182,6 +205,11 @@ try {
   await порча('второй H1', сура1, (с) => один(с, '<main class="w">', '<main class="w"><h1>x</h1>'), /<h1>: 2/);
   await порча('латиница в русском тексте', 'ru/namaz/almaty.html', (с) => один(с, '<main class="w">', '<main class="w"><p>Время prayer сегодня</p>'), /смесь языков/);
   await порча('двойная точка', 'ru/namaz/almaty.html', (с) => один(с, '<main class="w">', '<main class="w"><p>Место: 43.2° в. д..</p>'), /опечатка/);
+  await порча('время в title', 'ru/namaz/astana.html', (с) => с.replace(/<title>/, '<title>Фаджр 05:40 — '), /время в title/);
+  if (fs.existsSync(кэшАлматы))
+    await порча('время ≠ официальной таблице', 'ru/namaz/almaty.html', (с) => с.replace(/("t":\[)(\d+)/, (_, а, ч) => а + (Number(ч) + 1)), /официальной таблице/);
+  await порча('день недели ≠ шаблону дат', 'kk/namaz/almaty.html', (с) => с.replace(/(<tr id="r-2026-12-0\d"[^>]*><td>)([^<]*)/, (_, а, д) => а + д + 'x'), /≠ шаблону/);
+  await порча('статическая таблица ≠ данным', 'en/namaz/london.html', (с) => с.replace(/(<tr id="r-2026-12-0\d"[^>]*><td>[^<]*<\/td><td>)(\d\d):/, (_, а, ч) => а + String((Number(ч) + 1) % 24).padStart(2, '0') + ':'), /таблица 2026-12/);
   await порча('canonical не на себя', 'ru/namaz/almaty.html', (с) => с.replace(/(<link rel="canonical" href=")[^"]*/, '$1https://aiustaz.pro/ru/namaz/astana'), /canonical/);
   await порча('страница не в карте сайта', КАРТЫ.namaz, (с) => с.replace(/<url><loc>https:\/\/aiustaz\.pro\/ru\/namaz\/almaty<\/loc>[\s\S]*?<\/url>/, ''), /нет в карте сайта/);
   await порча('сирота', 'ru/namaz/zz-sirota.html', () => прочитать('ru/namaz/almaty.html').replace(/ru\/namaz\/almaty"/g, 'ru/namaz/zz-sirota"'), /сирота/);

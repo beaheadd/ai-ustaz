@@ -34,6 +34,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ЯЗЫКИ_SEO, ЯЗЫК_HTML, ДОМЕН, КАРТЫ, ПАПКИ_SEO, МЕТКА_ССЫЛОК } from './seo-shell.mjs';
 import { ТЕКСТЫ } from './seo-texts.mjs';
 import { SHA256_ИСТОЧНИКА } from './seo-quran.mjs';
+import { ФАЙЛ_КЭША, МЕСЯЦЕВ, разжатьСтроки } from './seo-prayer.mjs';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ФАЙЛ_TANZIL = path.join(корень, '..', 'content', 'quran', 'quran-uthmani-marks.xml');
@@ -44,7 +45,7 @@ export const ПРЕДЕЛ_ОПИСАНИЯ = 160;
 const ВНЕШНИЕ = ['https://aiustaz.pro/', 'https://tanzil.net/', 'https://quranenc.com/'];
 /** Слова латиницей, допустимые в тексте на кириллице и в арабском письме (названия, коды, единицы). */
 const ЛАТИНИЦА_МОЖНО = new Set(
-  'AI Ustaz aiustaz pro Tanzil Uthmani v1 QuranEnc com GeoNames CC BY adhan MIT UTC MWL ISNA JAKIM MUIS DUM RF SAMK QMDB Hafs net tanzil'
+  'AI Ustaz aiustaz pro muftyat kz muslim uz islom Tanzil Uthmani v1 QuranEnc com GeoNames CC BY adhan MIT UTC MWL ISNA JAKIM MUIS DUM RF SAMK QMDB Hafs net tanzil'
     .split(' ')
     .map((с) => с.toLowerCase()),
 );
@@ -214,6 +215,7 @@ export function проверитьSEO(папка) {
   const родители = new Map(); // файл → файл родителя по крошкам
   let байт = 0;
   let аятовСверено = 0;
+  const итогНамаза = { страниц: 0, официальных: 0, днейСверено: 0 };
   const поРазделам = {};
 
   for (const ф of страницыSEO) {
@@ -350,6 +352,83 @@ export function проверитьSEO(папка) {
     // раздел: намаз — плашка черновика; Коран — аяты = Tanzil, подпись Tanzil, плашки
     const плашки = new Set(тексты.filter((с) => с.классы.includes('pl')).map((с) => с.текст));
     if (раздел === 'namaz' && ф.split('/').length === 3 && !ф.endsWith('/index.html') && !плашки.has(т.черновик)) ош(`нет плашки «${т.черновик}» в «Как считаем»`);
+    // Время намаза (ведущий 02.12.2026): в title/description — ни одного времени (страница не должна устаревать в выдаче);
+    // хиджры нет (владелец 19.11.2026); данные на МЕСЯЦЕВ месяцев; таблица и карточка = данным; КЗ/УЗ — официальная
+    // таблица ведомства (кэш сборки), каждый день = таблице.
+    if (раздел === 'namaz') {
+      if (/\d{1,2}:\d\d/.test(титул + ' ' + описание)) ош('время в title или description — устареет в выдаче');
+      if (/islamic|umalqura|[Хх]иджр|Hijri|Hicri|Hijriah|Hijriy|ҺИЖРА|Һижра|هجري|ہجری|হিজরি/.test(весьТекст)) ош('хиджра на странице (владелец 19.11.2026: не показываем)');
+    }
+    const дСкрипт = скрипты.find((с) => с.атр.type === 'application/json' && с.атр.id === 'd');
+    if (раздел === 'namaz' && ф.split('/').length === 3 && дСкрипт) {
+      итогНамаза.страниц++;
+      let D = null;
+      try {
+        D = JSON.parse(дСкрипт.текст);
+      } catch {}
+      if (D && Array.isArray(D.t)) {
+        D.t = разжатьСтроки(D.t);
+        if (Array.isArray(D.c)) D.c = разжатьСтроки(D.c);
+        const дней = Array.isArray(D.t) ? D.t.length : 0;
+        if (дней < 365 || !D.t.every((r) => Array.isArray(r) && r.length === 7 && r.every(Number.isInteger))) ош(`данные времени: ${дней} дней (нужно ≥ 365 — ${МЕСЯЦЕВ} месяцев)`);
+        if (!Array.isArray(D.m) || D.m.length !== МЕСЯЦЕВ) ош('данные: нет заголовков на все месяцы');
+        if ('h' in D || 'e' in D) ош('данные: поля хиджры');
+        const чм = (в) => ((x) => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`)(((в % 1440) + 1440) % 1440);
+        // Даты в браузере — по шаблонам сборки (q, w, W, g), как их соберёт встроенный скрипт.
+        const шаблоныЕсть = Array.isArray(D.q) && D.q.length === 2 && [D.w, D.W].every((x) => Array.isArray(x) && x.length === 7) && Array.isArray(D.g) && D.g.length === МЕСЯЦЕВ;
+        if (!шаблоныЕсть) ош('данные: нет шаблонов дат (q, w, W, g)');
+        if ('l' in D) ош('данные: локаль Intl (l) — даты в браузере только по шаблонам');
+        const датаПоШаблону = (n, день) => {
+          const д = new Date(Date.parse(день) + 43_200_000);
+          const мi = (д.getUTCFullYear() - Number(D.s.slice(0, 4))) * 12 + д.getUTCMonth() - (Number(D.s.slice(5, 7)) - 1);
+          return D.q[n].replace(/\{([wdmy])\}/g, (_, к) => ({ w: (n ? D.W : D.w)[д.getUTCDay()], d: д.getUTCDate(), m: D.g[мi], y: д.getUTCFullYear() })[к]);
+        };
+        const dg = html.match(/<span id="dg">([^<]*)<\/span>/);
+        const сегодняСборки = html.match(/<tr id="r-(\d{4}-\d{2}-\d{2})" class="td">/);
+        if (шаблоныЕсть && dg && сегодняСборки && датаПоШаблону(1, сегодняСборки[1]) !== разэкр(dg[1])) ош(`дата карточки «${dg[1]}» ≠ шаблону «${датаПоШаблону(1, сегодняСборки[1])}»`);
+        // Статическая таблица = данным (строки месяца сборки).
+        for (const м of html.matchAll(/<tr id="r-(\d{4}-\d{2}-\d{2})"[^>]*><td>([^<]*)<\/td>((?:<td>.*?<\/td>){6})<\/tr>/g)) {
+          if (шаблоныЕсть && датаПоШаблону(0, м[1]) !== разэкр(м[2])) {
+            ош(`таблица ${м[1]}: день «${м[2]}» ≠ шаблону «${датаПоШаблону(0, м[1])}»`);
+            break;
+          }
+          м[2] = м[3];
+          const i = Math.round((Date.parse(м[1]) - Date.parse(D.s)) / 86_400_000);
+          const r = D.t?.[i];
+          const ячейки = [...м[2].matchAll(/\d\d:\d\d/g)].map((x) => x[0]);
+          const ждём = r ? [r[0], r[1], r[2], r[3], r[4], r[5], r[6]].map(чм) : [];
+          if (ячейки.join() !== ждём.join()) {
+            ош(`таблица ${м[1]}: ${ячейки.join(' ')} ≠ данным ${ждём.join(' ')}`);
+            break;
+          }
+        }
+        if (D.o) {
+          итогНамаза.официальных++;
+          D.o.годы.forEach((год, k) => {
+            const файл = ФАЙЛ_КЭША(D.o.src, D.o.id, год);
+            let т = null;
+            try {
+              т = JSON.parse(fs.readFileSync(файл, 'utf8'));
+            } catch {}
+            if (!т || т.sha !== D.o.sha[k] || т.year !== год || !Array.isArray(т.days)) return ош(`официальная таблица ${D.o.src}/${D.o.id}/${год}: нет в кэше сборки или другой sha`);
+            const начало = Date.UTC(год, 0, 1);
+            for (let i = 0; i < D.t.length; i++) {
+              const мс = Date.parse(D.s) + i * 86_400_000;
+              if (new Date(мс).getUTCFullYear() !== год) continue;
+              const с = т.days[Math.round((мс - начало) / 86_400_000)];
+              const r = D.t[i];
+              const наш = [r[0], r[1], r[2], r[3], r[5], r[6]].map(чм);
+              if (!с || наш.join() !== с.join()) {
+                ош(`${new Date(мс).toISOString().slice(0, 10)}: время ${наш.join(' ')} ≠ официальной таблице ${с?.join(' ')}`);
+                break;
+              }
+              итогНамаза.днейСверено++;
+            }
+          });
+          if (!Array.isArray(D.c) || D.c.length !== D.t.length) ош('официальная таблица без расчёта для шафиитского асра (c)');
+        } else if (['KZ', 'UZ'].includes(D.k)) предупреждения.push(`${ф}: КЗ/УЗ по расчёту — официальной таблицы нет`);
+      } else ош('данные страницы (#d) не разбираются');
+    }
     const сура = ф.match(/^[a-z]{2}\/quran\/(\d+)-[a-z0-9-]+\.html$/);
     if (сура) {
       const н = Number(сура[1]);
@@ -479,7 +558,7 @@ export function проверитьSEO(папка) {
 
   const итог =
     `${страницыSEO.length} страниц (${Object.entries(поРазделам).map(([к, в]) => `${к} ${в}`).join(', ')}), адресов в карте ${адресаКарты.length}, ` +
-    `аятов сверено с Tanzil ${аятовСверено}, ${(байт / 1048576).toFixed(1)} МБ, адреса ${вид === 'html' ? '.html' : 'чистые'}`;
+    `аятов сверено с Tanzil ${аятовСверено}, страниц намаза по официальной таблице ${итогНамаза.официальных} из ${итогНамаза.страниц} (дней сверено ${итогНамаза.днейСверено}), ${(байт / 1048576).toFixed(1)} МБ, адреса ${вид === 'html' ? '.html' : 'чистые'}`;
   return { ошибки, предупреждения, итог };
 }
 

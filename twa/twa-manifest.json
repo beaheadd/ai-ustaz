@@ -32,7 +32,7 @@
     }
   ],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://aiustaz.pro/pwa/manifest.f60c0a6c6b3842e23527b0dec615e6dd.json",
+  "webManifestUrl": "https://aiustaz.pro/pwa/manifest.1e42c968a5d82412f67b49252dfb4c13.json",
   "fallbackType": "customtabs",
   "features": {
     "playBilling": {

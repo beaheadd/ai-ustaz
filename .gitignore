@@ -4,6 +4,8 @@
 node_modules/
 **/node_modules/
 app/dist/
+# Кэш сборки SEO (официальные таблицы намаза; скачиваются при export:web) — не коммитим.
+app/.seo-cache/
 app/.expo/
 app/web-build/
 app/expo-env.d.ts
