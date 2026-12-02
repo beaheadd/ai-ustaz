@@ -2,6 +2,16 @@
 
 Читать перед работой, обновлять после крупного куска.
 
+## Значок сайта (favicon) — 02.12.2026, ветка claude/mg-seo, НЕ выкачено
+- **Владелец 02.12.2026 (через ведущего):** в выдаче Google у aiustaz.pro серый глобус. Был только data:-значок (книжка) в
+  index.html, /favicon.ico и др. — 404.
+- **Сделано:** `tools/icons/make-favicons.mjs` (рисунок — мечеть значков приложения, `make-icons.mjs svgЗначка`) → в
+  `app/public/`: favicon.ico (16/32/48), favicon.svg, favicon-48x48/96x96/192x192.png, apple-touch-icon.png (180), постоянные
+  имена; в index.html — три `<link rel="icon">` вместо data:. check-dist п. 1а (ровно эти файлы, размеры, ≤ 32 КБ каждый).
+- **Для выкладки через batr-world** в его `.gitignore` нужны строки (иначе release-batr.sh откажет):
+  `!web/public/aiustaz/favicon.ico`, `!web/public/aiustaz/favicon-*.png`, `!web/public/aiustaz/apple-touch-icon.png`.
+  nginx менять не нужно (`location /` отдаёт файлы; robots.txt их не закрывает).
+
 ## Экран «Азан» (как у Sajda) — 02.12.2026, ветка claude/mg-adhanscreen, НЕ выкачено
 - **Владелец 02.12.2026 (Мекка, Android):** «…чтобы можно было остановить и сразу на экране показывает, что говорит
   муэззин. Когда без звука стоит просто уведомление приходит.»

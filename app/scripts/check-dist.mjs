@@ -11,6 +11,11 @@
  *     выкладку не пропустит). Манифест pwa/manifest.<md5>.json: ссылка в index.html, scope «/» и start_url /?… (id —
  *     прежний «/aiustaz/», 29.11.2026),
  *     standalone, значки 192/512/maskable/monochrome существуют и нужного размера; apple-touch-icon 180×180.
+ *  1а. Значок сайта (владелец 02.12.2026: в выдаче Google — глобус; tools/icons/make-favicons.mjs ФАВИКОНЫ): в корне ровно
+ *     favicon.ico (ICO из PNG 16, 32, 48), favicon.svg, favicon-48x48.png, favicon-96x96.png, favicon-192x192.png,
+ *     apple-touch-icon.png (180) — второе УЗКОЕ ИСКЛЮЧЕНИЕ из п. 1, постоянные имена без хэша (п. 2); каждый ≤ 32 КБ, вместе
+ *     ≤ 64 КБ; в index.html — три <link rel="icon"> (ico 48x48, svg, png 192), значка data: нет. В batr-world/.gitignore
+ *     для них нужны исключения (п. 5 — предупреждение с точными строками; tools/release-batr.sh без них не выложит).
  *  2. У всех файлов, кроме index.html, metadata.json и privacy.html, в имени есть хэш содержимого
  *     (service worker batr.kz кэширует файлы по URL навсегда); у assets/ хэш = md5 содержимого.
  *     Карт исходников (.map) в сборке нет.
@@ -118,6 +123,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { ПАПКА_ССЫЛОК, ЯЗЫКИ_ССЫЛОК, короткиеСсылки } from './short-links.mjs';
+import { ФАВИКОНЫ, разобратьICO } from '../../tools/icons/make-favicons.mjs';
 import { ИМЯ_ЗНАЧКА, ИМЯ_МАНИФЕСТА, ОТПЕЧАТОК_SHA256, ПАКЕТ_ANDROID, ПАПКА_PWA, ПАПКА_TWA, ПРЕДЕЛ_ЗНАЧКА, ПРЕДЕЛ_ЗНАЧКОВ, ФАЙЛ_ASSETLINKS, ЗНАЧКИ_PWA } from './pwa.mjs';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -636,7 +642,9 @@ const ЧАНК_ЯЗЫКА = /^_expo\/static\/js\/web\/lang-(ar|tr|id|ur|bn)-[0-9
 // 02.12.2026 тот же выпуск («Азан», вкладки «Ещё», автопрокрутка и «Сплошной текст»): сборка без коротких ссылок —
 // 121f260 38 432 719 Б (37532,0 КБ); + вкладки «Ещё» 38 432 459; + «Азан» 39 946 699 (39010,4 КБ; запись 1,42 МБ);
 // + автопрокрутка 39 954 202 (39017,8 КБ) — в бюджете, но запас 2,2 КБ. 39020 → 39023 КБ (запас 5,2 КБ, рост — JS выше).
-const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 39023);
+// Значок сайта (владелец 02.12.2026: в выдаче Google — глобус; п. 1а): 6 файлов в корне, +36 569 байт (35,7 КБ). Сборка
+// 4abb6b0 без них — 39020,3 КБ, с ними — 39056,0 КБ. 39023 → 39060 КБ (запас 4 КБ, как был).
+const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 39060);
 
 const РАСТР = /\.(png|jpe?g|webp|gif|ico|bmp|avif|tiff?)$/i;
 /** Свои видео и аудио партнёров (content/media.json → файл_видео, аудио.файл) — только в media/. */
@@ -658,7 +666,11 @@ const ВСТРАИВАНИЕ = /youtube\.com\/embed|youtube-nocookie\.com|ytimg\
 const КОРОТКАЯ_ССЫЛКА = new RegExp(`^${ПАПКА_ССЫЛОК}/\\d+/[a-z]{2}\\.html$`);
 /** Предел всех страниц a/ вместе: 28 серий × 9 языков × ≈ 0,65 КБ (владелец 02.12.2026). Каждая страница — ≤ 1 КБ. */
 const ПРЕДЕЛ_ССЫЛОК_КБ = Number(process.env.MUGALIM_ПРЕДЕЛ_ССЫЛОК_КБ ?? 170);
-const БЕЗ_ХЭША = new Set(['index.html', 'metadata.json', 'privacy.html', 'push-sw.js', 'account-delete.html', 'support.html', 'contest.html', 'twa/assetlinks.json', 'sitemap.xml', 'robots.txt']);
+// Значок сайта (п. 1а, владелец 02.12.2026): Google и браузеры ищут его по постоянным адресам /favicon.ico и т. п.
+const ИМЕНА_ФАВИКОНОВ = new Set(ФАВИКОНЫ.map((ф) => ф.имя));
+const ПРЕДЕЛ_ФАВИКОНА = 32 * 1024;
+const ПРЕДЕЛ_ФАВИКОНОВ = 64 * 1024;
+const БЕЗ_ХЭША = new Set(['index.html', 'metadata.json', 'privacy.html', 'push-sw.js', 'account-delete.html', 'support.html', 'contest.html', 'twa/assetlinks.json', 'sitemap.xml', 'robots.txt', ...ИМЕНА_ФАВИКОНОВ]);
 const ХЭШ_В_ИМЕНИ = /[.-]([0-9a-f]{20,})\.[a-z0-9]+$/i;
 
 /** Разрешённые URL-строки в коде зависимостей: префикс → почему это не запрос. */
@@ -708,7 +720,7 @@ const файлы = обойти(папка).map((абс) => ({ абс, отн: p
 // 1–2. Растровые файлы, хэши, карты.
 for (const { абс, отн } of файлы) {
   const имя = path.basename(отн);
-  if (РАСТР.test(имя) && !(отн.startsWith(ПАПКА_PWA + '/') && отн.split('/').length === 2 && ИМЯ_ЗНАЧКА.test(имя)))
+  if (РАСТР.test(имя) && !(отн.startsWith(ПАПКА_PWA + '/') && отн.split('/').length === 2 && ИМЯ_ЗНАЧКА.test(имя)) && !ИМЕНА_ФАВИКОНОВ.has(отн))
     ошибка(`растровый файл (потеряется в batr-world): ${отн}` + (РАСТР.test(имя) && отн.startsWith(ПАПКА_PWA + '/') ? ' — в pwa/ только значки <вид>.<md5>.png из scripts/pwa.mjs' : ''));
   if (имя.endsWith('.map')) ошибка(`карта исходников в сборке: ${отн}`);
   if (МЕДИА.test(имя) && !отн.startsWith('media/')) ошибка(`медиафайл вне media/: ${отн}`);
@@ -735,8 +747,10 @@ for (const с of ссылки) {
 }
 if (!/<script[^>]+src="\/_expo\/static\/js\/web\/index-[0-9a-f]+\.js"/i.test(html)) ошибка('в index.html нет <script> основного бандла /_expo/static/js/web/index-<хэш>.js');
 if (!html.includes('http-equiv="Content-Security-Policy"')) ошибка('в index.html нет CSP (запускать сборку через npm run export:web)');
-// Значок вкладки — только встроенный SVG; PNG — только apple-touch-icon из pwa/ (ниже, п. 1, исключение 19.11.2026).
-if (/<link[^>]+rel="(?:shortcut )?icon"[^>]+href="\/[^"]+\.(png|ico)"/i.test(html)) ошибка('растровый значок вкладки в index.html');
+// Значок вкладки и выдачи (п. 1а, 02.12.2026) — свои файлы в корне; data:-значок Google не берёт.
+for (const тег of ['<link rel="icon" href="/favicon.ico" sizes="48x48"', '<link rel="icon" type="image/svg+xml" href="/favicon.svg"', '<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png"'])
+  if (!html.includes(тег)) ошибка(`index.html: нет ${тег}> (значок сайта, п. 1а)`);
+if (/<link[^>]+rel="(?:shortcut )?icon"[^>]+href="data:/i.test(html)) ошибка('index.html: значок data: — Google его не берёт, нужен /favicon.ico (п. 1а)');
 for (const м of html.matchAll(/%[A-Z_]+%/g)) ошибка(`неподставленная метка шаблона в index.html: ${м[0]}`);
 {
   // Кодировку браузер ищет в первых 1024 байтах (если сервер не прислал charset) — иначе кириллица в чанках «поедет».
@@ -745,6 +759,33 @@ for (const м of html.matchAll(/%[A-Z_]+%/g)) ошибка(`неподставл
 }
 if (!/<html[^>]*\slang="(ru|kk)"/i.test(html)) ошибка('в index.html нет <html lang="ru"> (язык из app.json)');
 if (!/<title>[^<%]+<\/title>/i.test(html)) ошибка('в index.html нет заголовка <title> (из app.json)');
+
+// 1а. Значок сайта: ровно файлы ФАВИКОНЫ в корне, размеры, предел байт.
+{
+  let сумма = 0;
+  const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  for (const ф of ФАВИКОНЫ) {
+    const абс = path.join(папка, ф.имя);
+    if (!fs.existsSync(абс)) {
+      ошибка(`нет значка сайта ${ф.имя} (app/public; node tools/icons/make-favicons.mjs)`);
+      continue;
+    }
+    const байты = fs.readFileSync(абс);
+    сумма += байты.length;
+    if (байты.length > ПРЕДЕЛ_ФАВИКОНА) ошибка(`${ф.имя}: ${(байты.length / 1024).toFixed(1)} КБ — больше ${ПРЕДЕЛ_ФАВИКОНА / 1024} КБ`);
+    if (ф.имя.endsWith('.svg')) {
+      const т = байты.toString('utf8');
+      if (!т.startsWith('<svg xmlns="http://www.w3.org/2000/svg"') || /<script|href="http|<image/i.test(т)) ошибка(`${ф.имя}: только чистый SVG без скриптов, ссылок и картинок`);
+      continue;
+    }
+    const кадры = ф.имя.endsWith('.ico')
+      ? разобратьICO(байты)
+      : байты.subarray(0, 8).equals(PNG) ? [{ ширина: байты.readUInt32BE(16), высота: байты.readUInt32BE(20) }] : null;
+    const есть = (кадры ?? []).map((к) => (к.ширина === к.высота ? к.ширина : -1)).join(',');
+    if (есть !== ф.размеры.join(',')) ошибка(`${ф.имя}: нужны размеры ${ф.размеры.join(', ')} px, а в файле — ${кадры ? есть || 'нет кадров' : 'не PNG/ICO'}`);
+  }
+  if (сумма > ПРЕДЕЛ_ФАВИКОНОВ) ошибка(`значки сайта вместе ${(сумма / 1024).toFixed(1)} КБ — больше ${ПРЕДЕЛ_ФАВИКОНОВ / 1024} КБ`);
+}
 
 // 1б. PWA: значки (исключение из п. 1) и манифест.
 const pwaЗначки = {};
@@ -853,9 +894,13 @@ if (fs.existsSync(path.join(batr, '.git')) && fs.existsSync(path.join(batr, '.gi
   // Значки PWA (исключение 19.11.2026): пока в batr-world/.gitignore нет `!web/public/aiustaz/pwa/*.png` — предупреждение
   // (сборка для aiustaz.pro годна); выкладку в batr-world (tools/release-batr.sh) без исключения не пропустит своя проверка.
   const значкиPwa = игнорируемые.filter((п) => п.startsWith(ПУТЬ_В_BATR + ПАПКА_PWA + '/') && ИМЯ_ЗНАЧКА.test(path.basename(п)));
-  for (const п of игнорируемые) if (!значкиPwa.includes(п)) ошибка(`batr-world/.gitignore отбросит: ${п}`);
+  // Значок сайта (п. 1а, 02.12.2026) — так же: предупреждение с точными строками для batr-world/.gitignore.
+  const фавиконы = игнорируемые.filter((п) => ИМЕНА_ФАВИКОНОВ.has(п.slice(ПУТЬ_В_BATR.length)));
+  for (const п of игнорируемые) if (!значкиPwa.includes(п) && !фавиконы.includes(п)) ошибка(`batr-world/.gitignore отбросит: ${п}`);
   if (значкиPwa.length)
     предупреждения.push(`batr-world/.gitignore отбросит значки PWA (${значкиPwa.length}) — добавьте в batr-world/.gitignore строку \`!${ПУТЬ_В_BATR}${ПАПКА_PWA}/*.png\` до выкладки`);
+  if (фавиконы.length)
+    предупреждения.push(`batr-world/.gitignore отбросит значок сайта (${фавиконы.length}: ${фавиконы.map((п) => path.basename(п)).join(', ')}) — добавьте в batr-world/.gitignore строки \`!${ПУТЬ_В_BATR}favicon.ico\`, \`!${ПУТЬ_В_BATR}favicon-*.png\`, \`!${ПУТЬ_В_BATR}apple-touch-icon.png\` до выкладки`);
   проверкаGit = `git check-ignore в ${batr}: ${игнорируемые.length ? 'есть отброшенные' : 'все пути попадут в git'}`;
 }
 
