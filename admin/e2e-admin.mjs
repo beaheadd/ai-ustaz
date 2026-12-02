@@ -18,6 +18,10 @@
  * постоянные, DAU/WAU/MAU, когорты по неделям, «Откуда пришли», «Кампании (UTM)», iPhone в «как открывают»; «Интеграции»
  * (коды Google / Яндекс / Bing → файлы подтверждения, «Проверить», журнал). Снимки — SHOTS_INTEGR=папка
  * (admin-интеграции.png, admin-откуда-пришли.png, admin-пришли-остались.png, admin-период.png).
+ * Владелец 02.12.2026: «можем ли сюда добавить установки с Apple и активные клиенты? Сколько активных людей, то есть
+ * каждый день пользуется?» → плитки «Из App Store (iPhone)» и «Каждый день (7 из 7)» в главных; блок «Активные
+ * пользователи» сразу под ними (активные сегодня, в среднем за день, неделя, месяц, 7 из 7, 4+ из 7, липкость, D1, D7,
+ * столбики за 30 дней). Снимки 390 px — SHOTS_ACTIVE=папка (admin-главные-плитки-390.png, admin-активные-390.png).
  * Встроенный режим (владелец 30.11.2026: админка во фрейме приложения #/admin): ?embed=1 во фрейме своего сайта — без своей
  * шапки, «Выйти» последней таблеткой, тема theme=dark, переходы — replaceState (история родителя не растёт), родителю —
  * postMessage только {тип, раздел, номер}; вне фрейма ?embed=1 не действует.
@@ -128,6 +132,8 @@ try {
   проверить((await стр.getByTestId('стат-периоды').locator('tbody tr').count()) === 6, 'таблица периодов: устройства, новые, вернувшиеся, сеансы, время, просмотры');
   проверить(Number((await стр.getByTestId('стат-twa').locator('.значение').innerText()).replace(/\s/g, '')) > 0, 'установки из Google Play');
   проверить(Number((await стр.getByTestId('стат-pwa').locator('.значение').innerText()).replace(/\s/g, '')) > 0, 'установки с сайта (PWA)');
+  проверить(Number((await стр.getByTestId('стат-ios').locator('.значение').innerText()).replace(/\s/g, '')) > 0, 'установки из App Store (iPhone)');
+  проверить(Number((await стр.getByTestId('стат-каждый-день-главное').locator('.значение').innerText()).replace(/\s/g, '')) >= 5, 'главная плитка «Каждый день (7 из 7)»');
   for (const т of ['Сайт в браузере', 'Установлено с сайта (PWA)', 'Приложение из Google Play']) проверить(await стр.getByText(т, { exact: true }).first().isVisible(), 'как открывают: ' + т);
   проверить(await стр.getByText('🇰🇿 Казахстан').first().isVisible(), 'страны — по-русски, с флагом (Казахстан)');
   проверить(await стр.getByTestId('стат-города').getByText('Алматы').isVisible(), 'города: Алматы');
@@ -224,15 +230,36 @@ try {
   await стр.getByRole('button', { name: '30 дней' }).first().click();
   await стр.getByTestId('стат-пришли-остались').waitFor();
   const главное = стр.getByTestId('стат-пришли-остались');
-  проверить(await главное.evaluate((э) => э.previousElementSibling?.getAttribute('aria-label') === 'Главное'), '«Пришли и остались» — сразу под главными плитками');
+  const активные = стр.getByTestId('стат-активные');
+  проверить(await активные.evaluate((э) => э.previousElementSibling?.getAttribute('aria-label') === 'Главное'), '«Активные пользователи» — сразу под главными плитками');
+  проверить(await главное.evaluate((э) => э.previousElementSibling?.getAttribute('data-testid') === 'стат-активные'), '«Пришли и остались» — следом');
   проверить(Number((await стр.getByTestId('стат-пришло').locator('.значение').innerText()).replace(/\s/g, '')) > 0, 'пришло новых за период');
   проверить(/%$/.test(await стр.getByTestId('стат-d1').locator('.значение').innerText()), 'D1 — в процентах');
   проверить((await стр.getByTestId('стат-d30').locator('.значение').innerText()) === 'ещё рано', 'D30 за 30 дней данных — «ещё рано», а не 0');
-  проверить(Number((await стр.getByTestId('стат-постоянные').locator('.значение').innerText()).replace(/\s/g, '')) > 0, 'постоянные пользователи (≥ 4 дня из 30)');
-  for (const ид of ['стат-dau', 'стат-wau', 'стат-mau', 'стат-регулярность']) проверить(await стр.getByTestId(ид).isVisible(), 'плитка ' + ид);
+  проверить(Number((await стр.getByTestId('стат-постоянные').locator('.значение').innerText()).replace(/\s/g, '')) >= 5, 'постоянные (4+ дня из 7)');
+  for (const ид of ['стат-dau', 'стат-dau7', 'стат-wau', 'стат-mau', 'стат-каждый-день', 'стат-липкость', 'стат-акт-d1', 'стат-акт-d7'])
+    проверить(await активные.getByTestId(ид).isVisible(), 'активные: плитка ' + ид);
+  const числоПлитки = async (ид) => Number((await стр.getByTestId(ид).locator('.значение').innerText()).replace(/\s/g, '').replace(',', '.'));
+  проверить(await числоПлитки('стат-каждый-день') >= 5 && await числоПлитки('стат-каждый-день') <= await числоПлитки('стат-постоянные'), '7 из 7 ≤ 4+ из 7');
+  проверить(await числоПлитки('стат-dau') <= await числоПлитки('стат-wau') && await числоПлитки('стат-wau') <= await числоПлитки('стат-mau'), 'DAU ≤ WAU ≤ MAU');
+  проверить(/^\d+%$/.test(await стр.getByTestId('стат-липкость').locator('.значение').innerText()), 'липкость — в процентах');
+  проверить(/^(\d+%|—)$/.test(await стр.getByTestId('стат-акт-d1').locator('.значение').innerText()), 'вернулись на 2-й день — % (или «—», если новых вчера не было)');
   проверить((await стр.getByTestId('стат-когорты').locator('tbody tr').count()) === 8, 'когорты: 8 недель');
   проверить((await стр.getByTestId('стат-когорты').locator('td.тепло:not(.рано)').count()) > 0, 'когорты: тепловые ячейки с долей');
-  проверить((await главное.locator('.график .линия').count()) === 1, '«Активные в день» — график');
+  проверить((await активные.locator('.график-столбики .столбец').count()) >= 29, 'активные по дням — столбики за 30 дней');
+  await активные.locator('.график-столбики').hover({ position: { x: 300, y: 60 } });
+  проверить(await активные.locator('.подсказка-графика').isVisible(), 'столбики: наведение — подсказка с числом');
+  const снимкиАкт = process.env.SHOTS_ACTIVE ?? null;
+  if (снимкиАкт) {
+    fs.mkdirSync(снимкиАкт, { recursive: true });
+    // Снимок всей страницы, вырезка по блоку: липкая шапка не закрывает верх плиток.
+    await стр.mouse.move(1, 1);
+    await стр.evaluate(() => window.scrollTo(0, 0));
+    await стр.waitForTimeout(300);
+    const рамка = (сел) => стр.locator(сел).evaluate((э) => { const р = э.getBoundingClientRect(); return { x: 0, y: р.top + window.scrollY - 8, width: window.innerWidth, height: р.height + 16 }; });
+    await стр.screenshot({ path: path.join(снимкиАкт, 'admin-главные-плитки-390.png'), fullPage: true, clip: await рамка('section[aria-label="Главное"]') });
+    await стр.screenshot({ path: path.join(снимкиАкт, 'admin-активные-390.png'), fullPage: true, clip: await рамка('[data-testid="стат-активные"]') });
+  }
   await снимокИнт('пришли-остались', главное);
   const откуда = стр.getByTestId('стат-откуда');
   проверить(await откуда.getByText('Instagram', { exact: true }).isVisible() && await откуда.getByText('Google', { exact: true }).isVisible()

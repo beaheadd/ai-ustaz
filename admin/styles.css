@@ -170,6 +170,10 @@ select { width: auto; }
 .график .линия { fill: none; stroke: var(--серия); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .график .точка { fill: var(--серия); stroke: var(--поверхность); stroke-width: 2; }
 .график .курсор { stroke: var(--второй); stroke-dasharray: 3 3; }
+/* Активные по дням (02.12.2026): столбики одной серии; сегодня — бледнее (день ещё идёт, так и подписано). */
+.график .столбец { fill: var(--серия); }
+.график .столбец.сегодня { fill-opacity: 0.45; }
+.график .курсор-столбца { fill: var(--сетка); }
 .подсказка-графика { position: absolute; top: 0; width: 180px; background: var(--текст); color: var(--фон); font-size: 0.8rem; padding: 6px 8px; border-radius: 8px; pointer-events: none; }
 .полосы { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .полосы li { display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; gap: 8px; align-items: center; font-size: 0.9rem; }
