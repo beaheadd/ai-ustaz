@@ -120,6 +120,9 @@
  *      apple-touch-icon в index.html, манифест и значки; Android Chrome (beforeinstallprompt → «Установить», шаги ⋮),
  *      iPhone Safari («Поделиться» → «На экран „Домой“»), Instagram («откройте в браузере», копирование ссылки),
  *      компьютер, batr.kz (ставить с aiustaz.pro, манифест убран), «уже установлено»; ru и kk;
+ *  17а. (один раз) мягкие приглашения на главной — scripts/e2e-prompts.mjs (E2E_PROMPTS=0 — пропустить; владелец 02.12.2026):
+ *      лист уведомлений через 2–3 с, «Не сейчас» → 3 и 7 дней, не больше 3 раз, установка — в другой визит (не больше 2),
+ *      denied — строка «как включить», подписан — не предлагаем, iPhone Safari — App Store, внутри приложений — ничего;
  *  17. (один раз) уведомления о времени намаза — scripts/e2e-notify.mjs (E2E_NOTIFY=0 — пропустить; владелец 20.11.2026):
  *      aiustaz.pro (эмуляция, PushManager/Notification/SW подменены): нажатие — сразу системный запрос (30.11.2026),
  *      подписка и расписание на 30 дней без координат (POST /api/push/subscribe), сразу проверочное (POST /api/push/test),
@@ -212,6 +215,7 @@ import { аккаунтСквозной } from './e2e-account.mjs';
 import { админкаВПриложении } from './e2e-admin-embed.mjs';
 import { переводСквозной } from './e2e-trans.mjs';
 import { уведомленияСквозной } from './e2e-notify.mjs';
+import { мягкиеПриглашенияСквозной } from './e2e-prompts.mjs';
 import { айфонСквозной } from './e2e-ios.mjs';
 import { планшетСквозной } from './e2e-tablet.mjs';
 import { официальноеСквозной } from './e2e-official.mjs';
@@ -1821,6 +1825,17 @@ try {
       итоги.push(['уведомления (нажатие → разрешение → подписка → сразу проверочное, без координат, отписка, batr.kz, iPhone, kk, push-sw.js)', 'OK']);
     } catch (е) {
       итоги.push(['уведомления (нажатие → разрешение → подписка → сразу проверочное, без координат, отписка, batr.kz, iPhone, kk, push-sw.js)', 'ОШИБКА']);
+      console.error('\n' + (е?.stack ?? е));
+      process.exitCode = 1;
+    }
+  }
+  if (process.env.E2E_PROMPTS !== '0') {
+    try {
+      console.log('\n══ Мягкие приглашения на главной (уведомления, установка) ══');
+      всегоПроверок += await мягкиеПриглашенияСквозной(браузер);
+      итоги.push(['приглашения (лист через 2–3 с, 3/7 дней, лимиты, установка в другой визит, denied — строка, iPhone — App Store)', 'OK']);
+    } catch (е) {
+      итоги.push(['приглашения (лист через 2–3 с, 3/7 дней, лимиты, установка в другой визит, denied — строка, iPhone — App Store)', 'ОШИБКА']);
       console.error('\n' + (е?.stack ?? е));
       process.exitCode = 1;
     }

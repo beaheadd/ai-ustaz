@@ -14,7 +14,7 @@
  *    в iPhone-приложении (оболочка ios-app/, владелец 30.11.2026) строки нет, вместо неё — «Поделиться AI Ustaz»
  *    (системный лист iOS, testID ещё-поделиться);
  *    только на вебе; подпись — по среде (уже установлено / ставить с aiustaz.pro / на iPhone в браузере — «Приложение для
- *    iPhone — бета через TestFlight», владелец 30.11.2026 / значок на экране «Домой»).
+ *    iPhone — в App Store», владелец 02.12.2026 / значок на экране «Домой»).
  * 1. Настройки: язык интерфейса, оформление, город для времени намаза → #/prayer-city (подстраница раздела:
  *    после выбора — назад сюда); «Уведомления о намазе» → #/notifications (владелец 20.11.2026) — только на своём
  *    домене aiustaz.pro; на batr.kz вместо строки — пояснение «уведомления — на aiustaz.pro» (без нажатия).
@@ -48,7 +48,7 @@ import { СЛОВАРЬ_ВХОДА_ИГР } from '../game/entry';
 import type { ПропсыЭкрана } from '../engine/routes';
 import { создатьСловарь, useПеревод, useСловарь } from '../i18n';
 import { useУстановка } from '../install/useInstall';
-import { АДРЕС_САЙТА, показатьTestFlight } from '../install/platform';
+import { АДРЕС_САЙТА, показатьAppStore } from '../install/platform';
 import { естьМодуль, поделиться } from '../native/iosShell';
 import { названиеМеста } from '../prayer/places';
 import { useМестоНамаза } from '../prayer/store';
@@ -75,7 +75,7 @@ const СЛОВАРЬ = создатьСловарь({
     установкаПояснение: 'Значок на экране «Домой», без адресной строки',
     установкаЕсть: 'Уже установлено на этом телефоне',
     установкаBatr: 'Ставится с сайта aiustaz.pro',
-    установкаIPhone: 'Приложение для iPhone — бета через TestFlight',
+    установкаIPhone: 'Приложение для iPhone — в App Store',
     поделиться: 'Поделиться AI Ustaz',
     поделитьсяПодпись: 'Ссылка на приложение — через «Поделиться»',
     настройки: 'Настройки',
@@ -118,7 +118,7 @@ const СЛОВАРЬ = создатьСловарь({
     установкаПояснение: '«Үй» экранында белгіше, мекенжай жолағынсыз',
     установкаЕсть: 'Осы телефонда орнатылған',
     установкаBatr: 'aiustaz.pro сайтынан орнатылады',
-    установкаIPhone: 'iPhone-ға арналған қолданба — TestFlight арқылы бета',
+    установкаIPhone: 'iPhone-ға арналған қолданба — App Store-да',
     поделиться: 'AI Ustaz-пен бөлісу',
     поделитьсяПодпись: 'Қолданба сілтемесі — «Бөлісу» арқылы',
     настройки: 'Баптаулар',
@@ -161,7 +161,7 @@ const СЛОВАРЬ = создатьСловарь({
     установкаПояснение: '«Uy» ekranida belgi, manzil satrisiz',
     установкаЕсть: 'Bu telefonda allaqachon oʻrnatilgan',
     установкаBatr: 'aiustaz.pro saytidan oʻrnatiladi',
-    установкаIPhone: 'iPhone uchun ilova — TestFlight orqali beta',
+    установкаIPhone: 'iPhone uchun ilova — App Storeʼda',
     поделиться: 'AI Ustaz bilan ulashish',
     поделитьсяПодпись: 'Ilova havolasi — «Ulashish» orqali',
     настройки: 'Sozlamalar',
@@ -204,7 +204,7 @@ const СЛОВАРЬ = создатьСловарь({
     установкаПояснение: 'An icon on the Home screen, no address bar',
     установкаЕсть: 'Already installed on this phone',
     установкаBatr: 'Installed from the aiustaz.pro website',
-    установкаIPhone: 'iPhone app — beta via TestFlight',
+    установкаIPhone: 'iPhone app — on the App Store',
     поделиться: 'Share AI Ustaz',
     поделитьсяПодпись: 'A link to the app via “Share”',
     настройки: 'Settings',
@@ -280,7 +280,7 @@ export function Ещё(_: ПропсыЭкрана<'ещё'>) {
       ? т('установкаЕсть')
       : сценарий === 'batr'
         ? т('установкаBatr')
-        : показатьTestFlight(среда, сценарий)
+        : показатьAppStore(среда, сценарий)
           ? т('установкаIPhone')
           : т('установкаПояснение');
 

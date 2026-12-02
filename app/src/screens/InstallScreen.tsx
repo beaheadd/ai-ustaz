@@ -6,7 +6,7 @@
  * кладёт scripts/after-export.mjs, пакет Google Play (TWA) — папка twa/ в корне репозитория.
  *
  * Контракт: ПропсыЭкрана<'установка'>; подстраница раздела «Ещё» (строка «Установить приложение» — первая в «Ещё»;
- * баннер на главной — useБаннерУстановки). Что показать — сценарий(среда, естьПредложение)
+ * лист «Установить приложение» на главной — notify/PromptLayer.tsx). Что показать — сценарий(среда, естьПредложение)
  * (install/platform.ts, чистая функция, тест scripts/test-install.mjs):
  *   установлено      — «Приложение уже установлено» (display-mode standalone, navigator.standalone, TWA, ?source=);
  *   batr             — страница на batr.kz: ставить нужно с aiustaz.pro (там проверка голосом) — ссылка и «Скопировать»;
@@ -17,24 +17,27 @@
  *   ios-поделиться   — Chrome/Firefox/Edge на iOS 16.4+: то же через их «Поделиться»; нет пункта — открыть в Safari;
  *   ios-только-safari — старый iOS в другом браузере: «Откройте aiustaz.pro в Safari»;
  *   компьютер        — «Откройте aiustaz.pro на телефоне» (адрес текстом; если Chrome предложил — «Установить на компьютер»).
- * На Android ниже — «Google Play — скоро» (без ссылки).
+ * Android и Google Play (владелец 02.12.2026: «Пока предлагай андроидам установку, пока не выйдет на Play Market»):
+ * пока install/links.ts ПЛЕЙ_ОПУБЛИКОВАН = false — ниже «Google Play — скоро» (без ссылки); true — сверху карточка с
+ * кнопкой «Скачать в Google Play» (установка-play-скачать), установка с сайта — второй.
  * iPhone/iPad в браузере (ios-safari, ios-поделиться, ios-только-safari; не в нашем iPhone-приложении — там сценарий
- * «установлено»): сверху — «Приложение для iPhone», бета через TestFlight (components/InstallTestFlight.tsx, ссылка —
- * install/links.ts; владелец 30.11.2026: «Apple одобрила внешнее тестирование»), шаги «На экран „Домой“» — вторыми.
+ * «установлено»): сверху — «Приложение AI Ustaz для iPhone» с кнопкой «Скачать в App Store» (components/InstallAppStore.tsx,
+ * ссылка — install/links.ts; владелец 02.12.2026: «айфонам сразу приложение»), «Или значок сайта на экране „Домой“» — вторым.
  * testID: экран-установка, установка-вступление, установка-сценарий-<сценарий>, установка-установлено, установка-batr,
  *   установка-открыть-сайт, установка-встроенный, установка-кнопка, установка-установить, установка-итог, установка-android, установка-ios, установка-шаги, установка-шаг-<n>,
- *   установка-iphone-карточка, установка-iphone, установка-testflight(-шаг-<n>, -appstore, -подпись),
+ *   установка-iphone-карточка, установка-iphone, установка-appstore(-подпись), установка-play-скачать,
  *   установка-адрес, установка-скопировать, установка-скопировано, установка-компьютер, установка-play, установка-ios-хранилище.
  * Правила: без счётчиков, рейтингов, рекламы; без растров; kk — черновик для редактора-носителя.
  */
 import { useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { Карточка, Кнопка, Плашка, Текст, Значок, Экран, type ИмяЗначка } from '../components';
-import { ПриложениеIPhone } from '../components/InstallTestFlight';
+import { КнопкаМагазина, ПриложениеIPhone } from '../components/InstallAppStore';
+import { ПЛЕЙ_ОПУБЛИКОВАН, ССЫЛКА_GOOGLE_PLAY } from '../install/links';
 import type { ПропсыЭкрана } from '../engine/routes';
 import { создатьСловарь, useСловарь } from '../i18n';
 import { скопировать } from '../install/browser';
-import { АДРЕС_УСТАНОВКИ, показатьTestFlight, type Среда } from '../install/platform';
+import { АДРЕС_УСТАНОВКИ, показатьAppStore, type Среда } from '../install/platform';
 import { useУстановка } from '../install/useInstall';
 import { useТема } from '../theme';
 
@@ -44,7 +47,7 @@ const СЛОВАРЬ = создатьСловарь({
     вступление:
       'AI Ustaz можно поставить на телефон как приложение: значок на экране «Домой», открывается без адресной строки. Это тот же сайт aiustaz.pro — бесплатно, без рекламы, обновляется сам.',
     вступлениеIPhone:
-      'На iPhone AI Ustaz можно скачать как приложение (бета через TestFlight) или поставить значок сайта на экран «Домой». Бесплатно, без рекламы.',
+      'На iPhone AI Ustaz — приложение в App Store: бесплатно, без рекламы. Можно и просто добавить значок сайта на экран «Домой».',
     установленоЗаголовок: 'Приложение уже установлено',
     установленоТекст: 'Вы открыли AI Ustaz как приложение. Новые уроки и исправления приходят сами — ничего обновлять не нужно.',
     batrЗаголовок: 'Ставьте с aiustaz.pro',
@@ -75,7 +78,9 @@ const СЛОВАРЬ = создатьСловарь({
     play: 'Google Play',
     playСкоро: 'Скоро',
     playТекст: 'Приложение в Google Play готовится. До выхода ставьте с сайта — это то же самое приложение.',
-    iosЗаголовок: 'Добавить на экран «Домой»',
+    playСкачать: 'Скачать в Google Play',
+    playПодсказка: 'Откроется Google Play',
+    iosЗаголовок: 'Или значок сайта на экране «Домой»',
     iosШаг1: 'Нажмите «Поделиться» — квадрат со стрелкой вверх, внизу экрана (на iPad — вверху). Не видно — сначала нажмите ··· рядом с адресом.',
     iosШаг2: 'Прокрутите список вниз и выберите «На экран „Домой“».',
     iosШаг3: 'Нажмите «Добавить» вверху справа. Значок AI Ustaz появится на экране «Домой».',
@@ -104,7 +109,7 @@ const СЛОВАРЬ = создатьСловарь({
     вступление:
       'AI Ustaz-ты телефонға қолданба ретінде орнатуға болады: «Үй» экранында белгіше пайда болады, мекенжай жолағынсыз ашылады. Бұл сол aiustaz.pro сайты — тегін, жарнамасыз, өзі жаңарады.',
     вступлениеIPhone:
-      'iPhone-да AI Ustaz-ты қолданба ретінде жүктеуге (TestFlight арқылы бета) немесе сайт белгішесін «Үй» экранына қосуға болады. Тегін, жарнамасыз.',
+      'iPhone-да AI Ustaz — App Store-дағы қолданба: тегін, жарнамасыз. Сайт белгішесін «Үй» экранына қосуға да болады.',
     установленоЗаголовок: 'Қолданба орнатылған',
     установленоТекст: 'Сіз AI Ustaz-ты қолданба ретінде аштыңыз. Жаңа сабақтар мен түзетулер өзі келеді — ештеңе жаңартудың қажеті жоқ.',
     batrЗаголовок: 'aiustaz.pro сайтынан орнатыңыз',
@@ -135,7 +140,9 @@ const СЛОВАРЬ = создатьСловарь({
     play: 'Google Play',
     playСкоро: 'Жақында',
     playТекст: 'Google Play-дегі қолданба дайындалуда. Шыққанға дейін сайттан орнатыңыз — бұл сол қолданба.',
-    iosЗаголовок: '«Үй» экранына қосу',
+    playСкачать: 'Google Play-ден жүктеу',
+    playПодсказка: 'Google Play ашылады',
+    iosЗаголовок: 'Немесе сайт белгішесі «Үй» экранында',
     iosШаг1: '«Бөлісу» түймесін басыңыз — жоғары бағытталған нұсқары бар шаршы, экранның төменгі жағында (iPad-та — жоғарыда). Көрінбесе — алдымен мекенжай қасындағы ··· басыңыз.',
     iosШаг2: 'Тізімді төмен айналдырып, «„Үй“ экранына» таңдаңыз.',
     iosШаг3: 'Жоғарғы оң жақтағы «Қосу» түймесін басыңыз. AI Ustaz белгішесі «Үй» экранында пайда болады.',
@@ -163,7 +170,7 @@ const СЛОВАРЬ = создатьСловарь({
     вступление:
       'AI Ustazni telefonga ilova sifatida oʻrnatish mumkin: «Uy» ekranida belgi, manzil satrisiz ochiladi. Bu oʻsha aiustaz.pro sayti — bepul, reklamasiz, oʻzi yangilanadi.',
     вступлениеIPhone:
-      'iPhoneʼda AI Ustazni ilova sifatida yuklab olish (TestFlight orqali beta) yoki sayt belgisini «Uy» ekraniga qoʻshish mumkin. Bepul, reklamasiz.',
+      'iPhoneʼda AI Ustaz — App Storeʼdagi ilova: bepul, reklamasiz. Sayt belgisini «Uy» ekraniga qoʻshish ham mumkin.',
     установленоЗаголовок: 'Ilova allaqachon oʻrnatilgan',
     установленоТекст: 'Siz AI Ustazni ilova sifatida ochdingiz. Yangi darslar va tuzatishlar oʻzi keladi — hech narsani yangilash shart emas.',
     batrЗаголовок: 'aiustaz.pro saytidan oʻrnating',
@@ -194,7 +201,9 @@ const СЛОВАРЬ = создатьСловарь({
     play: 'Google Play',
     playСкоро: 'Tez orada',
     playТекст: 'Google Playʼdagi ilova tayyorlanmoqda. U chiqquncha saytdan oʻrnating — bu xuddi shu ilova.',
-    iosЗаголовок: '«Uy» ekraniga qoʻshish',
+    playСкачать: 'Google Playʼdan yuklab olish',
+    playПодсказка: 'Google Play ochiladi',
+    iosЗаголовок: 'Yoki sayt belgisi «Uy» ekranida',
     iosШаг1: '«Ulashish»ni bosing — ekranning pastidagi yuqoriga strelkali kvadrat (iPadʼda — yuqorida). Koʻrinmasa — avval manzil yonidagi ··· ni bosing.',
     iosШаг2: 'Roʻyxatni pastga aylantiring va «„Uy“ ekraniga»ni tanlang.',
     iosШаг3: 'Yuqori oʻngdagi «Qoʻshish»ni bosing. AI Ustaz belgisi «Uy» ekranida paydo boʻladi.',
@@ -223,7 +232,7 @@ const СЛОВАРЬ = создатьСловарь({
     вступление:
       'You can install AI Ustaz on your phone as an app: an icon on the Home screen, it opens without the address bar. It is the same aiustaz.pro website — free, no ads, updates itself.',
     вступлениеIPhone:
-      'On iPhone you can download AI Ustaz as an app (beta via TestFlight) or add the website icon to the Home Screen. Free, no ads.',
+      'On iPhone, AI Ustaz is an app on the App Store: free, no ads. You can also just add the website icon to the Home Screen.',
     установленоЗаголовок: 'The app is already installed',
     установленоТекст: 'You opened AI Ustaz as an app. New lessons and fixes arrive by themselves — nothing to update.',
     batrЗаголовок: 'Install from aiustaz.pro',
@@ -254,7 +263,9 @@ const СЛОВАРЬ = создатьСловарь({
     play: 'Google Play',
     playСкоро: 'Soon',
     playТекст: 'The Google Play app is being prepared. Until then, install from the website — it is the same app.',
-    iosЗаголовок: 'Add to Home Screen',
+    playСкачать: 'Get it on Google Play',
+    playПодсказка: 'Opens Google Play',
+    iosЗаголовок: 'Or the website icon on the Home Screen',
     iosШаг1: 'Tap “Share” — the square with an up arrow, at the bottom of the screen (on iPad — at the top). Not visible — first tap ··· next to the address.',
     iosШаг2: 'Scroll down the list and choose “Add to Home Screen”.',
     iosШаг3: 'Tap “Add” at the top right. The AI Ustaz icon will appear on the Home Screen.',
@@ -383,8 +394,9 @@ export function Установка(_: ПропсыЭкрана<'установк
   const { цвет, отступ } = useТема();
   const { среда, сценарий, предложить, естьПредложение } = useУстановка();
   const [ответ, установитьОтвет] = useState<'нет' | 'принято' | 'отклонено'>('нет');
-  // iPhone/iPad в браузере: сверху — «Приложение для iPhone» (TestFlight, владелец 30.11.2026), «На экран „Домой“» — ниже.
-  const testFlight = показатьTestFlight(среда, сценарий);
+  // iPhone/iPad в браузере: сверху — «Приложение для iPhone» (App Store, владелец 02.12.2026), «На экран „Домой“» — ниже.
+  const appStore = показатьAppStore(среда, сценарий);
+  const плей = среда.ос === 'android' && сценарий !== 'установлено';
 
   const нажатьУстановить = () => {
     void предложить().then((р) => установитьОтвет(р === 'принято' ? 'принято' : 'отклонено'));
@@ -509,9 +521,17 @@ export function Установка(_: ПропсыЭкрана<'установк
 
   return (
     <Экран заголовок={т('заголовок')} testID="экран-установка">
-      {сценарий === 'установлено' ? null : <Текст testID="установка-вступление">{т(testFlight ? 'вступлениеIPhone' : 'вступление')}</Текст>}
+      {сценарий === 'установлено' ? null : <Текст testID="установка-вступление">{т(appStore ? 'вступлениеIPhone' : 'вступление')}</Текст>}
       <View style={{ gap: отступ.m }} testID={'установка-сценарий-' + сценарий}>
-        {testFlight ? (
+        {плей && ПЛЕЙ_ОПУБЛИКОВАН ? (
+          <Карточка вид="акцент" testID="установка-play">
+            <Текст вид="подзаголовок" accessibilityRole="header" уровень={2}>
+              {т('play')}
+            </Текст>
+            <КнопкаМагазина адрес={ССЫЛКА_GOOGLE_PLAY} надпись={т('playСкачать')} подсказка={т('playПодсказка')} testID="установка-play-скачать" />
+          </Карточка>
+        ) : null}
+        {appStore ? (
           <Карточка вид="акцент" testID="установка-iphone-карточка">
             <ПриложениеIPhone префикс="установка" />
           </Карточка>
@@ -523,7 +543,7 @@ export function Установка(_: ПропсыЭкрана<'установк
           {т('iosХранилище')}
         </Текст>
       ) : null}
-      {среда.ос === 'android' && сценарий !== 'установлено' ? (
+      {плей && !ПЛЕЙ_ОПУБЛИКОВАН ? (
         <Карточка вид="песок" testID="установка-play">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: отступ.s, flexWrap: 'wrap' }}>
             <Текст вид="подзаголовок">{т('play')}</Текст>

@@ -360,6 +360,15 @@ def test_звук_в_подписке():
         ошибка(dict(тело(), sound=кривое), 'sound')
 
 
+def test_звук_полный_и_часть_азана():
+    # Владелец 02.12.2026: «полный азан, часть азана и простое уведомление» — значения прежние, старые подписки работают:
+    # adhan = «Полный азан», takbir = «Часть азана», phone = «Обычное уведомление», silent = «Без звука».
+    assert push.ЗВУКИ == ('phone', 'silent', 'adhan', 'takbir')
+    assert push.СВОИ_ЗВУКИ == ('adhan', 'takbir')
+    for новое in ('adhan_full', 'adhan_part', 'full', 'part'):
+        ошибка(dict(тело(), sound=новое), 'sound')
+
+
 def test_диагностика():
     assert push.разобрать_диагностику({'step': 'subscribe', 'error': 'AbortError', 'browser': 'twa', 'perm': 'granted'}) \
         == 'subscribe|AbortError|twa|granted'

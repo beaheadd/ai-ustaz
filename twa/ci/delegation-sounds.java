@@ -1,5 +1,6 @@
     // ── AI Ustaz: азан и такбир в уведомлениях о намазе (вставляет twa/ci/twa-ci.mjs звуки; владелец 01.12.2026:
-    // «чтобы азан звучал, обычное уведомление и… между азаном и этим. Голос. Аллаху Акбар»).
+    // «чтобы азан звучал, обычное уведомление и… между азаном и этим. Голос. Аллаху Акбар»; 02.12.2026: «полный азан,
+    // часть азана и простое уведомление» — :adhan = «Полный азан», :takbir = «Часть азана», «Аллаху акбар» ×4).
     // Chrome отдаёт уведомления сайта aiustaz.pro этому приложению (делегирование TWA): platformTag — id уведомления
     // Chrome, в конце — тег из service worker'а (app/public/push-sw.js): «aiustaz-namaz:adhan» / «aiustaz-namaz:takbir».
     // По метке — свой канал со звуком из res/raw (азан или такбир, записи живого муэдзина: content/sounds/sources.json);
@@ -37,7 +38,7 @@
                 String канал = азан ? "aiustaz-adhan-v1" : "aiustaz-takbir-v1";
                 android.app.NotificationChannel к = менеджер.getNotificationChannel(канал);
                 if (к == null) {
-                    к = new android.app.NotificationChannel(канал, азан ? "Азан · Adhan" : "Такбир · Takbir",
+                    к = new android.app.NotificationChannel(канал, азан ? "Полный азан · Full adhan" : "Часть азана · Adhan (beginning)",
                             android.app.NotificationManager.IMPORTANCE_HIGH);
                     к.setSound(звук, new android.media.AudioAttributes.Builder()
                             .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)

@@ -1,21 +1,17 @@
 /**
- * Хуки установки AI Ustaz на телефон (экран #/install и строка на главной).
+ * Хуки установки AI Ustaz на телефон (экран #/install, лист-приглашение на главной).
  *
  * Контракт:
  *   useУстановка() → { среда, сценарий, естьПредложение, предложить } — среда и сценарий (install/platform.ts)
  *     пересчитываются, когда приходит beforeinstallprompt или appinstalled; предложить() — системное окно Chrome.
- *   useБаннерУстановки() → { показать, скрыть } — баннер вверху главной (components/InstallHint.tsx): на телефоне,
- *     на aiustaz.pro или batr.kz, пока приложение не установлено и баннер не закрыт «×» (ключ aiustaz:install-banner.v1
- *     — только отметка «закрыт», без личных данных). Установили — баннер уходит сам (среда.установлено / appinstalled).
+ * Баннер «Установите AI Ustaz» на главной убран (владелец 02.12.2026: установку не предлагать дважды) — установку
+ * предлагает лист-приглашение (notify/PromptLayer.tsx) по правилам notify/prompts.ts.
  * Решения владельца 19.11.2026 (установка на экран «Домой») и 26.11.2026 («кнопку установить прям наверху времени
  * намаза поставь… X нажимает — уходит, если устанавливает — тоже уходит»).
  */
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { прочитатьJSON, записатьJSON } from '../engine/storage';
+import { useMemo, useSyncExternalStore } from 'react';
 import { естьПредложение, подписаться, предложитьУстановку, прочитатьСреду, версия } from './browser';
-import { сценарий, этоТелефон, type Сценарий, type Среда } from './platform';
-
-export const КЛЮЧ_БАННЕРА = 'install-banner.v1';
+import { сценарий, type Сценарий, type Среда } from './platform';
 
 export function useУстановка(): {
   среда: Среда;
@@ -31,24 +27,4 @@ export function useУстановка(): {
     // в — номер изменения: пересчитать после beforeinstallprompt / appinstalled
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [в]);
-}
-
-export function useБаннерУстановки(): { показать: boolean; скрыть: () => void } {
-  const { среда } = useУстановка();
-  const [закрыт, установитьЗакрыт] = useState(true);
-  useEffect(() => {
-    let жив = true;
-    void прочитатьJSON<{ закрыт?: boolean } | null>(КЛЮЧ_БАННЕРА, null).then((з) => {
-      if (жив) установитьЗакрыт(з?.закрыт === true);
-    });
-    return () => {
-      жив = false;
-    };
-  }, []);
-  const скрыть = useCallback(() => {
-    установитьЗакрыт(true);
-    void записатьJSON(КЛЮЧ_БАННЕРА, { закрыт: true });
-  }, []);
-  const показать = !закрыт && (среда.хост === 'свой' || среда.хост === 'batr') && этоТелефон(среда) && !среда.установлено;
-  return { показать, скрыть };
 }

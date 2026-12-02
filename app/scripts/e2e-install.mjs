@@ -3,18 +3,17 @@
  * Сквозной тест установки AI Ustaz на экран «Домой» (Playwright, Chromium, подмена userAgent).
  *   0. index.html: <link rel="manifest">, apple-touch-icon 180, apple-mobile-web-app-*, два theme-color; манифест —
  *      валидный JSON (scope/start_url/id в /, standalone), значки отдаются сервером и нужных размеров (PNG);
- *   1. Android Chrome на https://aiustaz.pro (страницы отдаёт page.route из папки сборки — без сети): на главной над
- *      временем намаза — баннер «Установите AI Ustaz на телефон» (владелец 26.11.2026); Chrome прислал
- *      beforeinstallprompt (событие подставляет тест) → в баннере «Установить» → системное окно → баннер уходит и не
- *      возвращается; «Ещё» — первая строка «Установить приложение» → кнопка → «Готово»; без события — в баннере
- *      «⋮ → Установить приложение», «×» убирает баннер навсегда, в «Ещё» установка остаётся; «Google Play — скоро»
- *      без ссылки; iPhone Safari на aiustaz.pro — в баннере три шага со значками (kk);
- *   2. iPhone Safari: сверху «Приложение для iPhone» (владелец 30.11.2026) — «Скачать через TestFlight» = <a
- *      href=https://testflight.apple.com/join/SWDbPsHk target=_blank rel=noopener…>, шаг 1 — TestFlight в App Store,
- *      «Принять» → «Установить», «Бета-версия»; в «Ещё» — «Приложение для iPhone»; ниже «Поделиться» → «На экран
- *      „Домой“» → «Добавить» — три шага, у каждого SVG-значок, растров нет; в баннере (kk) — TestFlight над шагами;
- *   2а. внутри iPhone-приложения (userAgent AIUstazIOS) — TestFlight нет; на Android — тоже нет;
- *      про отдельную память приложения на iPhone; баннера на главной нет на 127.0.0.1 (только aiustaz.pro и batr.kz);
+ *   1. Android Chrome на https://aiustaz.pro (страницы отдаёт page.route из папки сборки — без сети): баннера
+ *      «Установите AI Ustaz» на главной нет (владелец 02.12.2026: установку предлагает только лист-приглашение —
+ *      e2e-prompts.mjs); beforeinstallprompt перехвачен; «Ещё» — первая строка «Установить приложение» → кнопка →
+ *      «Готово»; без события — шаги «⋮ → Установить приложение»; «Google Play — скоро» без ссылки; iPhone Safari на
+ *      aiustaz.pro — баннера и App Store на главной нет;
+ *   2. iPhone Safari: сверху «Приложение AI Ustaz для iPhone» (владелец 02.12.2026: «айфонам сразу приложение») —
+ *      «Скачать в App Store» = <a href=https://apps.apple.com/app/id6840612263 target=_blank rel=noopener…>,
+ *      в «Ещё» — «Приложение для iPhone — в App Store»; ниже «Поделиться» → «На экран „Домой“» → «Добавить» — три
+ *      шага, у каждого SVG-значок, растров нет;
+ *   2а. внутри iPhone-приложения (userAgent AIUstazIOS) — App Store нет; на Android — тоже нет;
+ *      про отдельную память приложения на iPhone;
  *   3. Instagram (Android): «Откройте ссылку в браузере», «Скопировать ссылку» → в буфере https://aiustaz.pro/#/install;
  *   4. компьютер 1280×800: «Откройте на телефоне», адрес aiustaz.pro; на главной баннера нет;
  *   5. https://batr.kz (эмуляция): «Ставьте с aiustaz.pro», ссылка на https://aiustaz.pro/#/install; в DOM нет
@@ -40,8 +39,9 @@ const { chromium } = require('playwright');
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const КЛЮЧ = 'aiustaz:progress.v1';
 const АДРЕС = 'https://aiustaz.pro/#/install';
-const TESTFLIGHT = 'https://testflight.apple.com/join/SWDbPsHk';
-const TESTFLIGHT_APP_STORE = 'https://apps.apple.com/app/testflight/id899247664';
+const APP_STORE = 'https://apps.apple.com/app/id6840612263';
+/** Листы-приглашения на главной (notify/PromptLayer.tsx) — здесь не нужны: лимиты исчерпаны (их тест — e2e-prompts.mjs). */
+const БЕЗ_ПРИГЛАШЕНИЙ = JSON.stringify({ версия: 1, визит: 0, первый: 0, уведомления: { показов: 3, последний: 0 }, установка: { показов: 2, последний: 0 }, листВизит: null, строка: 4e12 });
 const прогресс = (язык) => ({ версия: 1, язык, предупреждениеПоказано: true, пояснениеМикрофонаПоказано: false, согласиеПроверкиГолосом: false, уроки: {}, дниЗанятий: [] });
 const ТИПЫ = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.css': 'text/css', '.png': 'image/png' };
 
@@ -72,11 +72,12 @@ export async function установкаСквозной(браузер, баз�
   async function открыть({ профиль, язык = 'ru', сайт = база, путь = '#/', событие = false, разрешения = [] }) {
     const контекст = await браузер.newContext({ ...профиль, locale: 'ru-RU', colorScheme: 'light', permissions: разрешения });
     await контекст.addInitScript(
-      ({ ключ, значение, событие }) => {
+      ({ ключ, значение, событие, приглашения }) => {
         window.__csp = [];
         document.addEventListener('securitypolicyviolation', (е) => window.__csp.push(е.blockedURI + ' ' + е.violatedDirective));
         try {
           if (!localStorage.getItem(ключ)) localStorage.setItem(ключ, JSON.stringify(значение));
+          if (!localStorage.getItem('aiustaz:prompts.v1')) localStorage.setItem('aiustaz:prompts.v1', приглашения);
         } catch {}
         window.__окно = 0;
         if (событие) {
@@ -94,7 +95,7 @@ export async function установкаСквозной(браузер, баз�
           );
         }
       },
-      { ключ: КЛЮЧ, значение: прогресс(язык), событие },
+      { ключ: КЛЮЧ, значение: прогресс(язык), событие, приглашения: БЕЗ_ПРИГЛАШЕНИЙ },
     );
     if (сайт !== база) {
       await контекст.route(сайт + '/**', async (маршрут) => {
@@ -140,12 +141,11 @@ export async function установкаСквозной(браузер, баз�
     const а = э.closest('a') ?? э;
     return { тег: а.tagName, href: а.getAttribute('href'), target: а.getAttribute('target'), rel: а.getAttribute('rel') ?? '' };
   });
-  const проверитьTestFlight = async (стр, префикс, где) => {
-    const к = await ссылкаПо(стр, префикс + '-testflight');
-    проверить(к.тег === 'A' && к.href === TESTFLIGHT && к.target === '_blank' && /\bnoopener\b/.test(к.rel), `${где}: «Скачать через TestFlight» — <a href="${к.href}" target="${к.target}" rel="${к.rel}">`);
-    const а = await ссылкаПо(стр, префикс + '-testflight-appstore');
-    проверить(а.тег === 'A' && а.href === TESTFLIGHT_APP_STORE && а.target === '_blank' && /\bnoopener\b/.test(а.rel), `${где}: шаг 1 — TestFlight в App Store (${а.href}, _blank)`);
-    проверить(await есть(стр, префикс + '-testflight-шаг-2') && (await есть(стр, префикс + '-testflight-подпись')), `${где}: шаг 2 и подпись «бета»`);
+  const проверитьAppStore = async (стр, префикс, где) => {
+    const к = await ссылкаПо(стр, префикс + '-appstore');
+    проверить(к.тег === 'A' && к.href === APP_STORE && к.target === '_blank' && /\bnoopener\b/.test(к.rel), `${где}: «Скачать в App Store» — <a href="${к.href}" target="${к.target}" rel="${к.rel}">`);
+    проверить(await есть(стр, префикс + '-appstore-подпись'), `${где}: подпись «Бесплатно, без рекламы»`);
+    проверить((await стр.locator('a[href*="testflight"]').count()) === 0, `${где}: TestFlight больше нет`);
   };
   const вЕщё = async (стр) => {
     await стр.getByTestId('меню-ещё').first().click();
@@ -183,27 +183,17 @@ export async function установкаСквозной(браузер, баз�
   }
 
   // ── 1. Android Chrome на aiustaz.pro ──
-  console.log('1. Android Chrome, https://aiustaz.pro: баннер над временем намаза, «Ещё», кнопка «Установить»');
+  console.log('1. Android Chrome, https://aiustaz.pro: без баннера на главной, «Ещё», кнопка «Установить»');
   {
     const сайт = 'https://aiustaz.pro';
     const { контекст, стр, проблемы } = await открыть({ профиль: { ...ТЕЛЕФОН, userAgent: UA.android }, сайт, событие: true });
     await ждать(стр, 'экран-главная');
-    await ждать(стр, 'главная-установка-установить');
-    проверить((await текст(стр, 'главная-установка')).includes('Установите AI Ustaz на телефон'), 'главная (aiustaz.pro, Android): баннер «Установите AI Ustaz на телефон»');
-    проверить(await есть(стр, 'главная-установка-сценарий-кнопка'), 'Android + beforeinstallprompt → в баннере кнопка «Установить»');
-    const [yБаннера, yНамаза] = await стр.evaluate(() => ['главная-установка', 'карточка-намаза'].map((id) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect().top ?? -1));
-    проверить(yБаннера >= 0 && yНамаза > yБаннера, `баннер выше времени намаза (${Math.round(yБаннера)} < ${Math.round(yНамаза)})`);
+    await ждать(стр, 'карточка-намаза');
     await стр.waitForFunction(() => window.__отменено !== undefined);
     проверить(await стр.evaluate(() => window.__отменено === true), 'beforeinstallprompt перехвачен (preventDefault — без всплывающей полоски Chrome)');
-    await стр.getByTestId('главная-установка-установить').first().click();
-    await стр.waitForFunction(() => window.__окно === 1);
-    await стр.waitForTimeout(300);
-    проверить(!(await есть(стр, 'главная-установка')), 'нажали «Установить» и согласились → баннер ушёл');
-    await стр.reload();
-    await ждать(стр, 'экран-главная');
-    await стр.waitForTimeout(400);
-    проверить(!(await есть(стр, 'главная-установка')), 'после установки баннер не возвращается');
-    await безПроблем(стр, проблемы, 'Android, баннер');
+    await стр.waitForTimeout(3500);
+    проверить(!(await есть(стр, 'главная-установка')), 'главная (aiustaz.pro, Android): баннера «Установите AI Ustaz» больше нет (владелец 02.12.2026 — установку предлагает только лист, e2e-prompts)');
+    await безПроблем(стр, проблемы, 'Android, главная без баннера');
     await контекст.close();
   }
   {
@@ -235,40 +225,25 @@ export async function установкаСквозной(браузер, баз�
   {
     const сайт = 'https://aiustaz.pro';
     const { контекст, стр, проблемы } = await открыть({ профиль: { ...ТЕЛЕФОН, userAgent: UA.android }, сайт });
-    await ждать(стр, 'главная-установка');
-    проверить(await есть(стр, 'главная-установка-сценарий-android-меню'), 'Android без beforeinstallprompt → в баннере «⋮ → Установить приложение» и «Как установить»');
-    проверить((await текст(стр, 'главная-установка')).includes('⋮'), 'баннер: шаг через меню ⋮');
-    await стр.getByTestId('главная-установка-скрыть').first().click();
-    проверить(!(await есть(стр, 'главная-установка')), 'баннер: «×» убирает его');
-    await стр.reload();
-    await ждать(стр, 'экран-главная');
-    await стр.waitForTimeout(400);
-    проверить(!(await есть(стр, 'главная-установка')), 'закрытый баннер не возвращается после перезагрузки');
+    await ждать(стр, 'карточка-намаза');
     await вЕщё(стр);
-    проверить(await есть(стр, 'ещё-установка'), 'после «×» установка остаётся в «Ещё»');
+    проверить(await есть(стр, 'ещё-установка'), 'установка остаётся в «Ещё»');
     await стр.goto(сайт + '/index.html#/install');
     await ждать(стр, 'установка-android');
     проверить(await есть(стр, 'установка-сценарий-android-меню'), 'Android без beforeinstallprompt → шаги меню');
     проверить((await текст(стр, 'установка-шаги')).includes('⋮') && (await текст(стр, 'установка-шаги')).includes('Установить приложение'), 'шаги: ⋮ → «Установить приложение»');
     проверить((await стр.locator('[data-testid="установка-шаги"] svg').count()) >= 3, 'у каждого шага — SVG-значок');
-    проверить(!(await есть(стр, 'установка-iphone')) && !(await есть(стр, 'установка-testflight')) && (await стр.locator('a[href*="testflight"]').count()) === 0, 'Android: «Приложения для iPhone» (TestFlight) нет');
+    проверить(!(await есть(стр, 'установка-iphone')) && !(await есть(стр, 'установка-appstore')) && (await стр.locator('a[href*="apps.apple.com"]').count()) === 0, 'Android: «Приложения для iPhone» (App Store) нет');
+    проверить((await есть(стр, 'установка-play')) && !(await есть(стр, 'установка-play-скачать')) && (await стр.locator('a[href*="play.google.com"]').count()) === 0, 'Android: Google Play ещё не опубликован — «скоро», без ссылки (ставить с сайта)');
     await безПроблем(стр, проблемы, 'Android, без события');
     await контекст.close();
   }
   {
     const { контекст, стр, проблемы } = await открыть({ профиль: { ...ТЕЛЕФОН, userAgent: UA.iphone }, сайт: 'https://aiustaz.pro', язык: 'kk' });
-    await ждать(стр, 'главная-установка-шаги');
-    проверить(await есть(стр, 'главная-установка-сценарий-ios-safari'), 'iPhone Safari (aiustaz.pro) → баннер с тремя шагами');
-    const шаги = await текст(стр, 'главная-установка-шаги');
-    проверить(шаги.includes('«Бөлісу»') && шаги.includes('«Қосу»'), 'kk: «Бөлісу» → «„Үй“ экранына» → «Қосу»');
-    for (let i = 1; i <= 3; i++) проверить((await стр.locator(`[data-testid="главная-установка-шаг-${i}"] svg`).count()) === 1, `баннер, шаг ${i}: SVG-значок`);
-    await ждать(стр, 'главная-установка-testflight');
-    await проверитьTestFlight(стр, 'главная-установка', 'баннер iPhone (kk)');
-    проверить((await текст(стр, 'главная-установка-iphone')).includes('iPhone-ға арналған қолданба') && (await текст(стр, 'главная-установка-testflight')).includes('TestFlight арқылы жүктеу'), 'баннер kk: «iPhone-ға арналған қолданба», «TestFlight арқылы жүктеу»');
-    const [yТФ, yШагов] = await стр.evaluate(() => ['главная-установка-testflight', 'главная-установка-шаги'].map((id) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect().top ?? -1));
-    проверить(yТФ >= 0 && yШагов > yТФ, `баннер: TestFlight сверху, «На экран „Домой“» ниже (${Math.round(yТФ)} < ${Math.round(yШагов)})`);
-    await снимок(стр, 'banner-iphone-kk');
-    await безПроблем(стр, проблемы, 'iPhone, баннер');
+    await ждать(стр, 'карточка-намаза');
+    await стр.waitForTimeout(3500);
+    проверить(!(await есть(стр, 'главная-установка')) && (await стр.locator('a[href*="apps.apple.com"]').count()) === 0, 'iPhone Safari (aiustaz.pro, лимиты листов исчерпаны): на главной баннера и App Store нет — только лист и #/install');
+    await безПроблем(стр, проблемы, 'iPhone, главная без баннера');
     await контекст.close();
   }
 
@@ -277,27 +252,27 @@ export async function установкаСквозной(браузер, баз�
   for (const язык of ['ru', 'kk']) {
     const { контекст, стр, проблемы } = await открыть({ профиль: { ...ТЕЛЕФОН, userAgent: UA.iphone }, язык, путь: '#/install' });
     await ждать(стр, 'установка-ios');
-    проверить(await есть(стр, 'установка-сценарий-ios-safari'), `iPhone Safari (${язык}) → пошаговое объяснение`);
+    проверить(await есть(стр, 'установка-сценарий-ios-safari'), `iPhone Safari (${язык}) → App Store и, вторым, пошаговое «На экран „Домой“»`);
     const шаги = await текст(стр, 'установка-шаги');
-    if (язык === 'ru') проверить(шаги.includes('«Поделиться»') && шаги.includes('На экран „Домой“') && шаги.includes('«Добавить»'), 'три шага: «Поделиться» → «На экран „Домой“» → «Добавить»');
+    if (язык === 'ru') проверить(шаги.includes('«Поделиться»') && шаги.includes('На экран „Домой“') && шаги.includes('«Добавить»'), 'вторым: «Поделиться» → «На экран „Домой“» → «Добавить»');
     else проверить(шаги.includes('«Бөлісу»') && шаги.includes('«Қосу»') && (await стр.title()).includes('Қолданбаны орнату'), 'kk (черновик): «Бөлісу» → «„Үй“ экранына» → «Қосу», заголовок «Қолданбаны орнату»');
     for (let i = 1; i <= 3; i++) проверить((await стр.locator(`[data-testid="установка-шаг-${i}"] svg`).count()) === 1, `шаг ${i}: нарисованный SVG-значок (${язык})`);
     проверить(await есть(стр, 'установка-ios-хранилище'), 'про отдельную память приложения на iPhone');
     проверить(!(await есть(стр, 'установка-play')), 'на iPhone строки Google Play нет');
-    await ждать(стр, 'установка-testflight');
-    await проверитьTestFlight(стр, 'установка', `iPhone Safari (${язык})`);
-    проверить(await стр.getByTestId('установка-testflight').first().isVisible(), `iPhone Safari (${язык}): кнопка TestFlight видна`);
+    await ждать(стр, 'установка-appstore');
+    await проверитьAppStore(стр, 'установка', `iPhone Safari (${язык})`);
+    проверить(await стр.getByTestId('установка-appstore').first().isVisible(), `iPhone Safari (${язык}): кнопка App Store видна без прокрутки`);
     const тфТекст = await текст(стр, 'установка-iphone');
     if (язык === 'ru')
-      проверить(тфТекст.includes('Приложение для iPhone') && тфТекст.includes('Скачать через TestFlight') && тфТекст.includes('«Принять» → «Установить»') && тфТекст.includes('Бета-версия; скоро — в App Store'), '«Приложение для iPhone»: «Скачать через TestFlight», «Принять» → «Установить», «Бета-версия; скоро — в App Store»');
-    else проверить(тфТекст.includes('iPhone-ға арналған қолданба') && тфТекст.includes('App Store'), 'kk (черновик): «iPhone-ға арналған қолданба»');
+      проверить(тфТекст.includes('Приложение AI Ustaz для iPhone') && тфТекст.includes('Скачать в App Store') && тфТекст.includes('Бесплатно, без рекламы'), '«Приложение AI Ustaz для iPhone»: «Скачать в App Store», «Бесплатно, без рекламы»');
+    else проверить(тфТекст.includes('iPhone-ға арналған AI Ustaz қолданбасы') && тфТекст.includes('App Store'), 'kk (черновик): «iPhone-ға арналған AI Ustaz қолданбасы»');
     const [yКарточки, yДомой] = await стр.evaluate(() => ['установка-iphone-карточка', 'установка-ios'].map((id) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect().top ?? -1));
     проверить(yКарточки >= 0 && yДомой > yКарточки, `iPhone: «Приложение для iPhone» сверху, «На экран „Домой“» вторым (${Math.round(yКарточки)} < ${Math.round(yДомой)})`);
     if (язык === 'ru') {
       await вЕщё(стр);
-      проверить((await текст(стр, 'ещё-установка')).includes('Приложение для iPhone'), '«Ещё» на iPhone: «Установить приложение» — «Приложение для iPhone — бета через TestFlight»');
+      проверить((await текст(стр, 'ещё-установка')).includes('Приложение для iPhone — в App Store'), '«Ещё» на iPhone: «Установить приложение» — «Приложение для iPhone — в App Store»');
       await стр.goto(база + '/index.html#/install');
-      await ждать(стр, 'установка-testflight');
+      await ждать(стр, 'установка-appstore');
     }
     await снимок(стр, 'iphone-' + язык);
     await безПроблем(стр, проблемы, 'iPhone Safari ' + язык);
@@ -310,16 +285,16 @@ export async function установкаСквозной(браузер, баз�
     await контекст.close();
   }
 
-  // ── 2а. Внутри iPhone-приложения (AIUstazIOS) — TestFlight не показываем ──
-  console.log('2а. iPhone-приложение (userAgent AIUstazIOS): без TestFlight');
+  // ── 2а. Внутри iPhone-приложения (AIUstazIOS) — App Store не показываем ──
+  console.log('2а. iPhone-приложение (userAgent AIUstazIOS): без App Store');
   {
     const { контекст, стр, проблемы } = await открыть({ профиль: { ...ТЕЛЕФОН, userAgent: UA.iphoneApp }, путь: '#/install' });
     await ждать(стр, 'установка-установлено');
-    проверить(!(await есть(стр, 'установка-iphone')) && !(await есть(стр, 'установка-testflight')) && (await стр.locator('a[href*="testflight"]').count()) === 0, 'iPhone-приложение: «Установить» — «уже установлено», ссылки TestFlight нет');
+    проверить(!(await есть(стр, 'установка-iphone')) && !(await есть(стр, 'установка-appstore')) && (await стр.locator('a[href*="apps.apple.com"]').count()) === 0, 'iPhone-приложение: «Установить» — «уже установлено», ссылки App Store нет');
     await стр.goto(база + '/index.html#/');
     await ждать(стр, 'экран-главная');
     await стр.waitForTimeout(400);
-    проверить(!(await есть(стр, 'главная-установка-testflight')), 'iPhone-приложение: на главной TestFlight нет');
+    проверить(!(await есть(стр, 'главная-установка-appstore')), 'iPhone-приложение: на главной App Store нет');
     await безПроблем(стр, проблемы, 'iPhone-приложение');
     await контекст.close();
   }
