@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <!--
-      Шаблон веб-страницы AI Ustaz для `expo export` (web.output "single"; язык и заголовок подставляет Expo из app.json —
+      Шаблон веб-страницы AI Ustaz для `expo export` (web.output "single"; язык подставляет Expo из app.json, заголовок — свой (SEO) —
       метки в этом комментарии писать нельзя: Expo заменяет только первое вхождение).
       Источник: expo/expo packages/@expo/cli/static/template/index.html, опубликован как @expo/cli@58.1.21 (MIT);
       коммит в npm-пакете не указан (нет gitHead) — запись в docs/источники-кода.md делает ведущий.
@@ -22,7 +22,10 @@
     -->
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>%WEB_TITLE%</title>
+    <!-- Заголовок для поисковиков (владелец 02.12.2026, SEO; как карточка aiustaz.pro: «AI Ustaz — ИИ-наставник по исламу»);
+         описание — app.json web.description; canonical, Open Graph, JSON-LD и ссылки на страницы разделов (<noscript>)
+         ставит scripts/seo-pages.mjs (after-export п. 12). Экраны приложения меняют document.title сами. -->
+    <title>AI Ustaz — ИИ-наставник по исламу: намаз, Коран, алфавит</title>
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
     <!-- Значок сайта (владелец 02.12.2026: в выдаче Google — глобус вместо значка; data:-значок Google не берёт) — постоянные

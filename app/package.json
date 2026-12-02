@@ -6,8 +6,10 @@
   "scripts": {
     "start": "expo start",
     "web": "expo start --web",
-    "export:web": "expo export --platform web --clear && node scripts/after-export.mjs",
-    "check:dist": "node scripts/check-dist.mjs",
+    "export:web": "expo export --platform web --clear && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/after-export.mjs",
+    "check:dist": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-dist.mjs",
+    "check:seo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-seo.mjs",
+    "test:seo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-seo.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/e2e-seo.mjs",
     "build:web": "npm run export:web && npm run check:dist",
     "serve:test": "node scripts/serve-test.mjs",
     "test:web": "node scripts/smoke-test.mjs",

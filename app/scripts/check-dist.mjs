@@ -112,6 +112,12 @@
  *     отпечатки SHA-256 вида AB:CD:… (пустой список — предупреждение: адресная строка в приложении), других файлов в twa/
  *     нет; privacy.html, account-delete.html, support.html, contest.html (условия конкурса приглашений, 29.11.2026) — страницы для магазинов: без скриптов, CSP default-src 'none',
  *     адреса только aiustaz.pro (и mailto:), без старого /aiustaz/. Все — без хэша в имени (постоянные адреса).
+ * 20. SEO-страницы (владелец 02.12.2026: «Да, начинай SEO с намаза и сур»; «всю работу делай тщательно без ошибок! СЕО
+ *     хорошо проработай!»; scripts/seo-pages.mjs): <язык>/… — постоянные адреса без хэша (п. 2), свой бюджет вне общего
+ *     (п. 6: ПРЕДЕЛ_SEO_КБ, в отчёте — и оценка gzip); всё остальное — scripts/check-seo.mjs (ссылки и сироты, title,
+ *     description, h1, canonical, hreflang, JSON-LD, карта сайта, robots.txt, Коран байт в байт = Tanzil, плашки «черновик»,
+ *     бренд, смесь языков). sitemap.xml — индекс карт (п. 13в); index.html: JSON-LD (type="application/ld+json", не
+ *     исполняется) и ссылки на хабы <noscript> разрешены (п. 3).
  * 13г. Короткие ссылки для описаний на YouTube (владелец 02.12.2026; scripts/short-links.mjs): a/<серия>/<язык>.html — ровно
  *     серии content/alifba/episodes.json × языки интерфейса, содержимое = свежей сборке, других файлов в a/ нет; каждая
  *     ≤ 1 КБ, все вместе ≤ ПРЕДЕЛ_ССЫЛОК_КБ (вне общего бюджета сборки — свой предел); без хэша в имени (постоянные адреса).
@@ -124,6 +130,8 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { ПАПКА_ССЫЛОК, ЯЗЫКИ_ССЫЛОК, короткиеСсылки } from './short-links.mjs';
 import { ФАВИКОНЫ, разобратьICO } from '../../tools/icons/make-favicons.mjs';
+import { ПАПКИ_SEO, КАРТЫ } from './seo-shell.mjs';
+import { проверитьSEO } from './check-seo.mjs';
 import { ИМЯ_ЗНАЧКА, ИМЯ_МАНИФЕСТА, ОТПЕЧАТОК_SHA256, ПАКЕТ_ANDROID, ПАПКА_PWA, ПАПКА_TWA, ПРЕДЕЛ_ЗНАЧКА, ПРЕДЕЛ_ЗНАЧКОВ, ФАЙЛ_ASSETLINKS, ЗНАЧКИ_PWA } from './pwa.mjs';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -672,6 +680,11 @@ const ПРЕДЕЛ_ФАВИКОНА = 32 * 1024;
 const ПРЕДЕЛ_ФАВИКОНОВ = 64 * 1024;
 const БЕЗ_ХЭША = new Set(['index.html', 'metadata.json', 'privacy.html', 'push-sw.js', 'account-delete.html', 'support.html', 'contest.html', 'twa/assetlinks.json', 'sitemap.xml', 'robots.txt', ...ИМЕНА_ФАВИКОНОВ]);
 const ХЭШ_В_ИМЕНИ = /[.-]([0-9a-f]{20,})\.[a-z0-9]+$/i;
+/** SEO-страницы (п. 20, 02.12.2026): <язык>/… .html — постоянные адреса для поисковиков, без хэша; карты сайта. */
+const SEO_СТРАНИЦА = new RegExp(`^(?:${ПАПКИ_SEO.join('|')})/(?:[a-z0-9-]+/)*[a-z0-9-]+\\.html$`);
+for (const к of Object.values(КАРТЫ)) БЕЗ_ХЭША.add(к);
+/** Предел всех SEO-страниц вместе (сырые байты; 02.12.2026: группа 1 — намаз и Коран, замер ≈ 43,4 МБ, gzip ≈ 9 МБ). */
+const ПРЕДЕЛ_SEO_КБ = Number(process.env.MUGALIM_ПРЕДЕЛ_SEO_КБ ?? 46000);
 
 /** Разрешённые URL-строки в коде зависимостей: префикс → почему это не запрос. */
 const РАЗРЕШЁННЫЕ_URL = [
@@ -685,6 +698,9 @@ const РАЗРЕШЁННЫЕ_URL = [
   ['https://accounts.google.com/gsi/', '«Войти через Google» (владелец 28.11.2026): src/account/google.ts вставляет скрипт …/gsi/client ТОЛЬКО по нажатию кнопки на aiustaz.pro; в index.html — только CSP (script-src …/gsi/client, connect-src и frame-src …/gsi/, style-src …/gsi/style; п. 8)'],
   ['https://apps.apple.com/app/id', 'install/links.ts: iPhone-приложение AI Ustaz в App Store (владелец 02.12.2026: «айфонам сразу приложение») — кнопка «Скачать в App Store» на экране установки, в баннере и листах главной; ссылка-переход (<a target=_blank>), не загрузка'],
   ['https://play.google.com/store/apps/details?id=', 'install/links.ts: Android-приложение в Google Play — кнопка появится, когда ПЛЕЙ_ОПУБЛИКОВАН = true (владелец 02.12.2026); ссылка-переход (<a target=_blank>), не загрузка'],
+  ['https://schema.org', 'SEO-страницы и index.html (п. 20): «@context» JSON-LD — словарь schema.org для поисковиков; не загружается'],
+  ['https://tanzil.net/', 'SEO-страницы сур (п. 20): ссылка на источник текста Корана (условие Tanzil); переход по нажатию, не загрузка'],
+  ['https://quranenc.com/', 'SEO-страницы сур (п. 20): ссылка на издание перевода смыслов (условие QuranEnc); переход по нажатию, не загрузка'],
   ['https://hadeethenc.com/', 'hadith/: поле link HadeethEnc — ссылка «Источник: HadeethEnc.com» на страницу хадиса (условие HadeethEnc: ясная ссылка на источник); переход по нажатию, не загрузка'],
 ];
 /** Точные строки (не префиксы): схемы без адреса и фиктивные базы для new URL(). */
@@ -725,7 +741,7 @@ for (const { абс, отн } of файлы) {
   if (имя.endsWith('.map')) ошибка(`карта исходников в сборке: ${отн}`);
   if (МЕДИА.test(имя) && !отн.startsWith('media/')) ошибка(`медиафайл вне media/: ${отн}`);
   if (отн.startsWith('media/') && !МЕДИА.test(имя)) ошибка(`в media/ — только аудио и видео: ${отн}`);
-  if (БЕЗ_ХЭША.has(отн) || КОРОТКАЯ_ССЫЛКА.test(отн)) continue;
+  if (БЕЗ_ХЭША.has(отн) || КОРОТКАЯ_ССЫЛКА.test(отн) || SEO_СТРАНИЦА.test(отн)) continue;
   const хэш = имя.match(ХЭШ_В_ИМЕНИ)?.[1];
   if (!хэш) {
     ошибка(`нет хэша в имени (SW закэширует навсегда): ${отн}`);
@@ -742,8 +758,15 @@ const html = fs.readFileSync(path.join(папка, 'index.html'), 'utf8');
 const ссылки = [...html.matchAll(/\b(?:src|href)\s*=\s*"([^"]*)"/gi)].map((м) => м[1]);
 for (const с of ссылки) {
   if (с.startsWith('data:') || с.startsWith('#')) continue;
+  // <link rel="canonical" href="https://aiustaz.pro/"> (п. 20): поисковикам нужен абсолютный адрес; не загрузка.
+  if (с === 'https://aiustaz.pro/' && html.includes(`<link rel="canonical" href="${с}">`)) continue;
   if (!с.startsWith(БАЗА)) ошибка(`путь в index.html не от ${БАЗА}: ${с}`);
-  else if (!файлы.some((ф) => БАЗА + ф.отн === с.split(/[?#]/)[0])) ошибка(`index.html ссылается на несуществующий файл: ${с}`);
+  else {
+    // Ссылки на хабы SEO (п. 20) — чистые адреса: /ru/ → ru/index.html, /ru/namaz/ → ru/namaz/index.html.
+    const п = с.split(/[?#]/)[0];
+    const есть = (о) => файлы.some((ф) => БАЗА + ф.отн === о);
+    if (!есть(п) && !(п.endsWith('/') && есть(п + 'index.html')) && !есть(п + '.html')) ошибка(`index.html ссылается на несуществующий файл: ${с}`);
+  }
 }
 if (!/<script[^>]+src="\/_expo\/static\/js\/web\/index-[0-9a-f]+\.js"/i.test(html)) ошибка('в index.html нет <script> основного бандла /_expo/static/js/web/index-<хэш>.js');
 if (!html.includes('http-equiv="Content-Security-Policy"')) ошибка('в index.html нет CSP (запускать сборку через npm run export:web)');
@@ -938,7 +961,12 @@ if (js / 1024 > БЮДЖЕТ_JS_КБ) ошибка(`JS ${кб(js)} КБ боль
 }
 // Короткие ссылки (п. 13г) — свой предел, вне общего бюджета: каждая серия добавляет 9 страниц по ≈ 0,7 КБ.
 const байтСсылок = файлы.filter((ф) => КОРОТКАЯ_ССЫЛКА.test(ф.отн)).reduce((с, ф) => с + fs.statSync(ф.абс).size, 0);
-if ((всего - байтСсылок) / 1024 > БЮДЖЕТ_ВСЕГО_КБ) ошибка(`сборка ${кб(всего - байтСсылок)} КБ (без коротких ссылок) больше бюджета ${БЮДЖЕТ_ВСЕГО_КБ} КБ`);
+// SEO-страницы (п. 20) — свой предел, вне общего бюджета; в отчёте — и оценка gzip (как отдаёт nginx).
+const файлыSEO = файлы.filter((ф) => SEO_СТРАНИЦА.test(ф.отн) || Object.values(КАРТЫ).includes(ф.отн));
+const байтSEO = файлыSEO.reduce((с, ф) => с + fs.statSync(ф.абс).size, 0);
+const gzipSEO = файлыSEO.reduce((с, ф) => с + zlib.gzipSync(fs.readFileSync(ф.абс), { level: 6 }).length, 0);
+if (байтSEO / 1024 > ПРЕДЕЛ_SEO_КБ) ошибка(`SEO-страницы — ${кб(байтSEO)} КБ, больше предела ${ПРЕДЕЛ_SEO_КБ} КБ (MUGALIM_ПРЕДЕЛ_SEO_КБ)`);
+if ((всего - байтСсылок - байтSEO) / 1024 > БЮДЖЕТ_ВСЕГО_КБ) ошибка(`сборка ${кб(всего - байтСсылок - байтSEO)} КБ (без коротких ссылок и SEO-страниц) больше бюджета ${БЮДЖЕТ_ВСЕГО_КБ} КБ`);
 if (байтСсылок / 1024 > ПРЕДЕЛ_ССЫЛОК_КБ) ошибка(`короткие ссылки a/ — ${кб(байтСсылок)} КБ, больше предела ${ПРЕДЕЛ_ССЫЛОК_КБ} КБ`);
 if (js / 1024 > БЮДЖЕТ_JS_КБ * 0.8) предупреждения.push(`JS близко к бюджету: ${кб(js)} из ${БЮДЖЕТ_JS_КБ} КБ`);
 
@@ -959,7 +987,8 @@ for (const { абс, отн } of файлы) {
   if (директива('frame-src') !== `frame-src 'self' ${GIS}`) ошибка(`CSP: нужен frame-src 'self' ${GIS} (своя админка и кнопка Google), сейчас «${директива('frame-src')}»`);
   // Встроенный скрипт — ровно один, каркас главной (#aiustaz-karkas-skript, быстрая первая загрузка 29.11.2026), и в
   // script-src разрешён только его sha256 (не 'unsafe-inline'): хэш = тексту скрипта в этой сборке.
-  const встроенные = [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)].filter((м) => !/\ssrc=/i.test(м[1] ?? ''));
+  // JSON-LD (type="application/ld+json", п. 20) — данные для поисковиков, браузер их не исполняет и CSP их не касается.
+  const встроенные = [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)].filter((м) => !/\ssrc=/i.test(м[1] ?? '') && !/\stype="application\/ld\+json"/i.test(м[1] ?? ''));
   const скриптКаркаса = встроенные.length === 1 && /\sid="aiustaz-karkas-skript"/.test(встроенные[0][1] ?? '') ? встроенные[0][2] : null;
   if (!скриптКаркаса) ошибка(`index.html: встроенный скрипт — только каркас главной (<script id="aiustaz-karkas-skript">), найдено встроенных: ${встроенные.length}`);
   const хэшКаркаса = скриптКаркаса == null ? '' : `'sha256-${crypto.createHash('sha256').update(скриптКаркаса, 'utf8').digest('base64')}'`;
@@ -1476,8 +1505,8 @@ let строкаМахраджей = 'нет makharij-index/';
 
 // Итог.
 console.log(`Сборка: ${path.relative(корень, папка)} — файлов ${файлы.length}, всего ${кб(всего)} КБ; JS ${кб(js)} КБ (gzip ≈ ${кб(jsGzip)} КБ)`);
-// Файлы мест (prayer/w, prayer/t — сотни мелких) — одной строкой ниже, не по одному.
-for (const { абс, отн } of файлы) if (!/^prayer\/[wt]\//.test(отн)) console.log(`  ${отн}  ${кб(fs.statSync(абс).size)} КБ`);
+// Файлы мест (prayer/w, prayer/t — сотни мелких) и SEO-страницы (п. 20, больше тысячи) — одной строкой ниже, не по одному.
+for (const { абс, отн } of файлы) if (!/^prayer\/[wt]\//.test(отн) && !SEO_СТРАНИЦА.test(отн)) console.log(`  ${отн}  ${кб(fs.statSync(абс).size)} КБ`);
 console.log(`batr-world .gitignore: ${проверкаGit}`);
 console.log(`Коран (dist/quran): ${строкаКорана}`);
 console.log(`Service worker уведомлений (push-sw.js): ${строкаSW}`);
@@ -1650,17 +1679,20 @@ let строкаКарты = 'нет';
   const роботы = path.join(папка, 'robots.txt');
   if (!fs.existsSync(карта)) ошибка('нет sitemap.xml (app/public) — карта сайта для Search Console');
   else {
+    // С 02.12.2026 — индекс карт (sitemap-main.xml, sitemap-namaz.xml, sitemap-quran.xml); адреса, lastmod и что каждая
+    // страница есть в карте — scripts/check-seo.mjs (п. 20).
     const xml = fs.readFileSync(карта, 'utf8');
-    const адреса = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((м) => м[1]);
-    if (!xml.startsWith('<?xml') || !xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')) ошибка('sitemap.xml: не карта сайта (urlset 0.9)');
-    if (!адреса.includes('https://aiustaz.pro/')) ошибка('sitemap.xml: нет корня https://aiustaz.pro/');
-    for (const а of адреса) {
-      if (!а.startsWith('https://aiustaz.pro/') || а.includes('#') || а.includes('?')) ошибка(`sitemap.xml: только адреса https://aiustaz.pro/ без # и ?: ${а}`);
-      else if (а !== 'https://aiustaz.pro/' && !fs.existsSync(path.join(папка, а.slice('https://aiustaz.pro/'.length)))) ошибка(`sitemap.xml: страницы нет в сборке: ${а}`);
+    const карты = [...xml.matchAll(/<sitemap><loc>([^<]*)<\/loc>/g)].map((м) => м[1]);
+    if (!xml.startsWith('<?xml') || !xml.includes('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')) ошибка('sitemap.xml: не индекс карт (sitemapindex 0.9)');
+    let адреса = [];
+    for (const к of карты) {
+      const имя = к.slice('https://aiustaz.pro/'.length);
+      if (!к.startsWith('https://aiustaz.pro/') || !fs.existsSync(path.join(папка, имя))) ошибка(`sitemap.xml: нет карты ${к}`);
+      else адреса = адреса.concat([...fs.readFileSync(path.join(папка, имя), 'utf8').matchAll(/<loc>([^<]*)<\/loc>/g)].map((м) => м[1]));
     }
+    if (!адреса.includes('https://aiustaz.pro/')) ошибка('карта сайта: нет корня https://aiustaz.pro/');
     const дни = [...xml.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map((м) => м[1]);
-    if (дни.length !== адреса.length || !дни.every((д) => /^\d{4}-\d{2}-\d{2}$/.test(д))) ошибка('sitemap.xml: у каждого адреса — lastmod ГГГГ-ММ-ДД');
-    строкаКарты = `${адреса.length} адресов, lastmod ${дни[0] ?? '—'}`;
+    строкаКарты = `индекс: ${карты.length} карт, ${адреса.length} адресов, lastmod ${дни[0] ?? '—'}`;
   }
   if (!fs.existsSync(роботы)) ошибка('нет robots.txt (app/public)');
   else {
@@ -1700,6 +1732,13 @@ let строкаСсылок = 'нет';
 }
 console.log(`Короткие ссылки (${ПАПКА_ССЫЛОК}/<серия>/<язык>.html): ${строкаСсылок}`);
 
+// 20. SEO-страницы (владелец 02.12.2026) — scripts/check-seo.mjs.
+{
+  const { ошибки: ош, предупреждения: пр, итог } = проверитьSEO(папка);
+  for (const о of ош) ошибка(`SEO: ${о}`);
+  for (const п of пр) предупреждения.push(`SEO: ${п}`);
+  console.log(`SEO-страницы: ${итог}; ${кб(байтSEO)} КБ из ${ПРЕДЕЛ_SEO_КБ} (gzip ≈ ${кб(gzipSEO)} КБ)`);
+}
 console.log(`Азан (media/): ${строкаАзана}`);
 console.log(`Зикры (dhikr/): ${строкаЗикров}`);
 console.log(`99 имён Аллаха (names/): ${строкаИмён}`);

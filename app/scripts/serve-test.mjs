@@ -5,7 +5,10 @@
  * Владелец 29.11.2026: приложение — в корне https://aiustaz.pro/ (было /aiustaz/). Как nginx aiustaz.pro
  * (batr-world deploy/aiustaz-app.nginx.conf):
  *   / и /index.html     → app/dist/index.html (no-cache);
- *   /<файл>             → app/dist/<файл>, если такой ФАЙЛ есть (каталоги не отдаются), иначе 404;
+ *   /<файл>             → app/dist/<файл>, если такой ФАЙЛ есть, иначе 404;
+ *   чистые адреса SEO-страниц (02.12.2026, scripts/seo-pages.mjs) — как nginx `try_files $uri $uri.html $uri/index.html
+ *                         =404`: /ru/namaz/almaty → ru/namaz/almaty.html, /ru/ → ru/index.html (выключить: чистые: false
+ *                         или SERVE_CLEAN_URLS=0 — как прежний `try_files $uri =404`);
  *   /aiustaz, /aiustaz/… → 301 на /… с тем же ?query (старые ссылки и установленные PWA; #hash браузер сохраняет сам);
  *   стараяПапка         — только для теста переезда (e2e-update): /aiustaz/… отдаётся из этой папки как раньше, без
  *                         редиректа (сервер.переехать() включает редирект);
@@ -56,7 +59,7 @@ export const ЗАГЛУШКА_BATR = `<!doctype html>
 /** Сжимаемые типы — как gzip_types nginx aiustaz.pro (+ text/html, его nginx сжимает всегда). */
 const СЖИМАЕМЫЕ = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt', '.ttf', '.otf', '.woff2']);
 
-export function запуститьСервер({ порт = Number(process.env.PORT ?? 5390), папка = process.env.DIST ?? path.join(корень, 'dist'), хост = '127.0.0.1', аудио = null, стараяПапка = null, сжатие = process.env.SERVE_COMPRESS || null } = {}) {
+export function запуститьСервер({ порт = Number(process.env.PORT ?? 5390), папка = process.env.DIST ?? path.join(корень, 'dist'), хост = '127.0.0.1', аудио = null, стараяПапка = null, сжатие = process.env.SERVE_COMPRESS || null, чистые = process.env.SERVE_CLEAN_URLS !== '0' } = {}) {
   const база = path.resolve(папка);
   let старая = стараяПапка ? path.resolve(стараяПапка) : null;
   const сжатые = new Map();
@@ -142,6 +145,8 @@ export function запуститьСервер({ порт = Number(process.env.P
       return;
     }
     if (отдатьФайл(ответ, база, путь === '/' ? '/index.html' : путь, запрос)) return;
+    // Чистые адреса SEO-страниц (02.12.2026) — как nginx try_files $uri $uri.html $uri/index.html =404.
+    if (чистые && путь !== '/' && (отдатьФайл(ответ, база, путь + '.html', запрос) || отдатьФайл(ответ, база, путь.replace(/\/$/, '') + '/index.html', запрос))) return;
     if (путь === '/version.json') {
       // На сервере его кладёт tools/release-batr.sh (тот же коммит, что метка сборки) — здесь так же, из index.html.
       let коммит = null;

@@ -48,7 +48,9 @@
  *    в src/adhan/adhan.ts; другое — сборка падает).
  * 11) короткие ссылки для описаний на YouTube (владелец 02.12.2026): a/<серия>/<язык>.html → задания урока на языке
  *    ролика (scripts/short-links.mjs; check-dist п. 13г).
- * 10) sitemap.xml (владелец 29.11.2026: Search Console) — <lastmod> = день сборки по Алматы; robots.txt — как в app/public.
+ * 10) sitemap.xml (владелец 29.11.2026: Search Console) — с 02.12.2026 индекс карт, пишет п. 12; robots.txt — как в app/public.
+ * 12) SEO-страницы (владелец 02.12.2026): /<язык>/ — хабы, время намаза по городам, 114 сур; карта сайта; canonical, Open
+ *    Graph, JSON-LD и ссылки на хабы в index.html (scripts/seo-pages.mjs; проверка — scripts/check-seo.mjs, check-dist п. 20).
  *
  * Контракт: node scripts/after-export.mjs [папка-сборки=dist]; повторный запуск ничего не меняет.
  */
@@ -58,6 +60,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { записатьКороткиеСсылки } from './short-links.mjs';
+import { записатьSEO } from './seo-pages.mjs';
 import { ИМЯ_МАНИФЕСТА, ПАПКА_PWA, ПАПКА_TWA, ФАЙЛ_ASSETLINKS, ЦВЕТ_ТЕМЫ_СВЕТЛАЯ, ЦВЕТ_ТЕМЫ_ТЁМНАЯ, найтиЗначки, построитьAssetLinks, построитьМанифест } from './pwa.mjs';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -314,24 +317,26 @@ export const ОБОЛОЧКА_ОФЛАЙН = ['_expo/', 'assets/', 'pwa/'];
   console.log(`TWA: ${ПАПКА_TWA}/${ФАЙЛ_ASSETLINKS} — ${ссылки[0].target.package_name}, отпечатков: ${число}` + (число ? '' : ' (пока нет — адресная строка в приложении видна)'));
 }
 
-// 10. Карта сайта для поисковиков (владелец 29.11.2026: Search Console, /sitemap.xml был 404): lastmod — день сборки по
-// Алматы (UTC+5). Адреса — в app/public/sitemap.xml; check-dist (п. 13в) сверяет их со страницами сборки.
-{
-  const файлКарты = path.join(папка, 'sitemap.xml');
-  if (fs.existsSync(файлКарты)) {
-    const день = new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10);
-    const было = fs.readFileSync(файлКарты, 'utf8');
-    const стало = было.replace(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g, `<lastmod>${день}</lastmod>`);
-    if (стало !== было) fs.writeFileSync(файлКарты, стало);
-    console.log(`sitemap.xml: ${(стало.match(/<loc>/g) ?? []).length} адресов, lastmod ${день}`);
-  }
-}
+// 10. Карта сайта для поисковиков (владелец 29.11.2026: Search Console) — с 02.12.2026 её пишет п. 12 (SEO-страницы):
+// sitemap.xml — индекс карт, адреса статических страниц — из app/public/sitemap.xml (sitemap-main.xml).
 
 // 11. Короткие ссылки для описаний на YouTube (владелец 02.12.2026: «ссылка на этот же урок… На том языке, на котором
 // ты выкладываешь видео»): a/<серия>/<язык>.html → /?lang=…&utm_…#/alifba/train?n=… (scripts/short-links.mjs).
 {
   const число = записатьКороткиеСсылки(папка);
   console.log(`Короткие ссылки (a/<серия>/<язык>.html): ${число} страниц — node scripts/short-links.mjs --list`);
+}
+
+// 12. SEO-страницы (владелец 02.12.2026: «Да, начинай SEO с намаза и сур»; «У каждой страницы должна быть своя ссылка!»):
+// /<язык>/…: хабы языков, время намаза по городам, 114 сур; карта сайта (индекс + по разделу); в index.html — canonical,
+// Open Graph, JSON-LD сайта и ссылки на хабы (scripts/seo-pages.mjs; проверка — scripts/check-seo.mjs из check-dist п. 20).
+// Адреса — MUGALIM_SEO_URLS (по умолчанию чистые: nginx try_files $uri $uri.html $uri/index.html =404).
+{
+  const итог = await записатьSEO(папка);
+  console.log(
+    `SEO-страницы: ${итог.страниц} (${Object.entries(итог.поРазделам).map(([к, в]) => `${к} ${в}`).join(', ')}), ` +
+      `${(итог.байт / 1048576).toFixed(1)} МБ, адресов в карте сайта ${итог.адресов}`,
+  );
 }
 
 // 8. Коммит сборки — для полосы «Вышло обновление» (владелец 28.11.2026).
