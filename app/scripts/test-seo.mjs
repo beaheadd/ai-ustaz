@@ -76,7 +76,7 @@ try {
     await записатьSEO(папка, { вид: 'чистые', сейчас: СЕЙЧАС });
     const html = прочитать('index.html');
     assert.ok(html === первый, 'index.html изменился при повторной сборке');
-    assert.match(html, /\n {2}<!--aiustaz-seo-->[^\n]*<!--\/aiustaz-seo-->\n {2}<\/head>/);
+    assert.match(html, /\n([ \t]*)<!--aiustaz-seo-->[^\n]*<!--\/aiustaz-seo-->\n\1<\/head>/);
     assert.equal(html.split('<!--aiustaz-seo-->').length, 2);
     assert.equal(html.split('data-aiustaz-seo').length, 2);
     assert.deepEqual(проверитьSEO(папка).ошибки, []);
@@ -211,6 +211,26 @@ try {
     // og:locale — язык_ТЕРРИТОРИЯ.
     assert.match(прочитать('kk/namaz/almaty.html'), /<meta property="og:locale" content="kk_KZ">/);
     assert.match(прочитать('bn/index.html'), /<meta property="og:locale" content="bn_BD">/);
+  });
+
+  await тест('алфавит (группа 2): уроки 1–5 — видео на языке страницы и VideoObject, уроки 6–7 — без видео; без YouTube', () => {
+    const зай = прочитать('kk/alphabet/zay.html');
+    const источники = [...зай.matchAll(/<source src="([^"]+)"/g)].map((м) => м[1]);
+    assert.equal(источники.length, 1);
+    assert.match(источники[0], /^\/aiustaz-media\/alifba\/zay-kk\.[0-9a-f]+\.mp4$/);
+    assert.match(зай, /<video [^>]*preload="none"/);
+    assert.doesNotMatch(зай, /autoplay/);
+    assert.match(зай, /синтезделген дауыс/);
+    assert.match(зай, /"@type":"VideoObject"/);
+    assert.match(зай, /media-src 'self'/);
+    for (const ф of ['ru/alphabet/nun.html', 'ru/alphabet/ya.html']) {
+      const h = прочитать(ф);
+      assert.doesNotMatch(h, /<video|VideoObject|media-src/, ф);
+      assert.match(h, /alifba\/train\?n=\d+/, ф);
+    }
+    const все = fs.readdirSync(папка, { recursive: true }).filter((ф) => /^[a-z]{2}\/(?:alphabet|tajweed)\/.+\.html$/.test(ф));
+    assert.ok(все.length >= 290, `страниц алфавита и таджвида ${все.length}`);
+    for (const ф of все) assert.doesNotMatch(прочитать(ф), /youtube\.com|youtu\.be/i, ф);
   });
 
   await тест('официальные таблицы КЗ/УЗ: без таблицы сборка падает; расчёт — только MUGALIM_SEO_OFFICIAL=off', async () => {
