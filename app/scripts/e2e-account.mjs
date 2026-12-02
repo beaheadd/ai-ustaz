@@ -292,8 +292,8 @@ export async function аккаунтСквозной(браузер, { папк�
       await стр.waitForFunction(() => location.hash.startsWith('#/admin'), null, { timeout: 15000 });
       await э(стр, 'админка-фрейм').waitFor({ timeout: 15000 });
       const кадр = стр.frameLocator('[data-testid="админка-фрейм"]');
-      await кадр.locator('.меню a.пункт').first().waitFor({ timeout: 15000 });
-      проверить((await кадр.locator('.меню > :last-child').innerText()).trim() === 'Выйти' && (await кадр.locator('#код').count()) === 0 && await э(стр, 'нижнее-меню').isVisible(),
+      await кадр.locator('.меню a.группа').first().waitFor({ timeout: 15000 });
+      проверить((await кадр.locator('.меню a.группа').count()) === 4 && (await кадр.locator('#код').count()) === 0 && await э(стр, 'нижнее-меню').isVisible(),
         'админка открылась во фрейме приложения уже вошедшим, без второго кода; нижнее меню на месте');
       const куки = await контекст.cookies('https://aiustaz.pro/api/admin/me');
       проверить(куки.some((к) => к.name === 'aiustaz_admin' && к.httpOnly && к.path === '/api/admin' && к.sameSite === 'Strict'), 'cookie админки — своя: Path=/api/admin, SameSite=Strict');

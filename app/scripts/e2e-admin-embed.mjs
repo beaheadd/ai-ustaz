@@ -16,6 +16,11 @@
  *   3б. Телефон 360 и 412 px: на каждом разделе (все таблетки) ни страница приложения, ни документ фрейма не шире экрана —
  *      scrollWidth ≤ clientWidth (владелец 02.12.2026, скриншот #/admin на Android 412 px: статистика шире экрана и сдвинута
  *      влево; причина — длинная UTM-ссылка в «Кампаниях» раздувала сетку). Полная статистика — только с MUGALIM_TEST_PG.
+ *   3в. Группы (владелец 02.12.2026: «Оставь основные 4-5 блока и внутри них расположи все вот эти блоки, Коран, хадисы в
+ *      один блок»): сверху 4 группы — Статистика · Содержимое · Люди · Настройки, по умолчанию «Статистика» без второго
+ *      ряда; все 13 разделов — группа → вкладка (на 360 и 412 px, ряд групп без прокрутки); «Выйти» — последней вкладкой
+ *      «Настроек»; ссылки #/admin?p=hadith, #/admin?n=2&p=quran — своя группа и вкладка; повторный вход в «Админ-панель» —
+ *      последняя группа устройства. Снимки групп 412 px — SHOTS_ADMIN_GROUPS=папка (admin-embed-группа-*.png).
  *   4. Не админ (роль null): строки «Админ-панель» нет; #/admin — «Нет доступа», фрейма и запросов к /api/admin/ нет. Без
  *      входа — тоже «Нет доступа».
  * С MUGALIM_TEST_PG (временный PostgreSQL) /api/admin/* после моста отвечает настоящий admin/test_server.py (выдуманные
@@ -45,7 +50,7 @@ async function настоящийСервер() {
   const порт = 8000 + Math.floor(Math.random() * 900);
   const адрес = `http://127.0.0.1:${порт}`;
   const процесс = spawn('python3', [path.join(корень, '..', 'admin', 'test_server.py'), String(порт)], { stdio: ['ignore', 'inherit', 'inherit'], env: process.env });
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 240; i++) { // до 2 мин: заполнение временной базы на медленной машине — около минуты
     try {
       if ((await fetch(адрес + '/api/content/config')).ok) break;
     } catch {}
@@ -153,12 +158,25 @@ export async function админкаВПриложении(браузер, { п�
     for (let i = 0; i < 100; i++) {
       const к = стр.frames().find((f) => f.url().includes('/admin/?embed=1'));
       if (к) {
-        await к.locator('.меню a.пункт').first().waitFor({ timeout: 15000 });
+        await к.locator('.меню a.группа').first().waitFor({ timeout: 15000 });
         return к;
       }
       await стр.waitForTimeout(100);
     }
     throw new Error('фрейм админки не загрузился');
+  };
+  // Группы меню админки (admin/src/groups.ts): раздел → группа; переход — кнопка группы, затем вкладка.
+  const ГРУППА = {
+    '#/': 'статистика',
+    '#/quran': 'содержимое', '#/reciters': 'содержимое', '#/hadith': 'содержимое', '#/dhikr': 'содержимое', '#/namaz': 'содержимое',
+    '#/feedback': 'люди', '#/game': 'люди', '#/notify': 'люди',
+    '#/integrations': 'настройки', '#/admins': 'настройки', '#/audit': 'настройки', '#/sessions': 'настройки',
+  };
+  const вРаздел = async (к, адрес) => {
+    await к.locator(`a.группа[data-группа="${ГРУППА[адрес]}"]`).click();
+    if (ГРУППА[адрес] !== 'статистика') await к.locator(`.подразделы a.пункт[href="${адрес}"]`).click();
+    await к.locator(`a.группа[data-группа="${ГРУППА[адрес]}"][aria-current="true"]`).waitFor({ timeout: 8000 });
+    if (ГРУППА[адрес] !== 'статистика') await к.locator(`.подразделы a.пункт[href="${адрес}"][aria-current="page"]`).waitFor({ timeout: 8000 });
   };
   const снимок = async (стр, имя) => {
     if (!снимки) return;
@@ -196,15 +214,17 @@ export async function админкаВПриложении(браузер, { п�
       проверить(место.ф.top >= место.н.bottom - 1 && место.ф.bottom <= место.м.top + 1 && место.ф.height > 500 && Math.abs(место.ф.width - место.ширина) <= 1,
         `фрейм — на всю высоту между шапкой и меню (${Math.round(место.ф.top)}…${Math.round(место.ф.bottom)}, меню с ${Math.round(место.м.top)}, ширина ${место.ф.width})`);
       проверить(место.прокрутка <= 1, 'страница приложения не прокручивается — прокрутка только внутри фрейма (без двойной)');
-      проверить(!(await к.locator('.шапка').isVisible()) && (await к.locator('.меню a.пункт').count()) >= 8, 'в фрейме — без своей шапки, разделы таблетками');
-      проверить((await к.locator('.меню > :last-child').innerText()).trim() === 'Выйти', '«Выйти» — последней таблеткой разделов');
+      проверить(!(await к.locator('.шапка').isVisible()) && JSON.stringify(await к.locator('.группы a.группа .название-группы').allInnerTexts()) === JSON.stringify(['Статистика', 'Содержимое', 'Люди', 'Настройки']),
+        'в фрейме — без своей шапки, сверху 4 группы: Статистика · Содержимое · Люди · Настройки');
+      проверить((await к.locator('a.группа[aria-current="true"]').getAttribute('data-группа')) === 'статистика' && await к.locator('.подразделы').isHidden(),
+        'по умолчанию — «Статистика», без второго ряда');
       проверить(await к.evaluate(() => document.documentElement.classList.contains('встроена') && document.documentElement.dataset.theme === 'light'), 'админка во встроенном режиме, тема light');
       if (сервер) await к.locator('.плитка').first().waitFor({ timeout: 20000 });
       await снимок(стр, 'admin-embed-stats.png');
 
       // Смена раздела внутри — адрес приложения, без новых записей истории.
-      await к.locator('a.пункт[href="#/feedback"]').click();
-      await ждатьХэш(стр, '#/admin?p=feedback', '«Ошибки» внутри фрейма');
+      await вРаздел(к, '#/feedback');
+      await ждатьХэш(стр, '#/admin?p=feedback', '«Люди» → «Ошибки» внутри фрейма');
       проверить(await к.evaluate(() => location.hash) === '#/feedback', 'в фрейме — #/feedback (replaceState)');
       проверить(await стр.evaluate(() => history.length) === длина + 1, '«Ошибки» — без новой записи истории (history.length тот же)');
       if (сервер) await к.locator('.ссылка-карты').first().waitFor({ timeout: 20000 });
@@ -216,8 +236,8 @@ export async function админкаВПриложении(браузер, { п�
         await к.locator('a.назад').click();
         await ждатьХэш(стр, '#/admin?p=feedback', '«← Все сообщения»');
       }
-      await к.locator('a.пункт[href="#/quran"]').click();
-      await ждатьХэш(стр, '#/admin?p=quran', '«Коран»');
+      await вРаздел(к, '#/quran');
+      await ждатьХэш(стр, '#/admin?p=quran', '«Содержимое» → «Коран»');
       await к.locator('a.сура-строка[href="#/quran/1"]').click({ timeout: 15000 });
       await ждатьХэш(стр, '#/admin?n=1&p=quran', 'сура 1 — номер в адресе');
       проверить(await стр.evaluate(() => history.length) === длина + 1, 'листание разделов и сур — история не растёт');
@@ -231,10 +251,12 @@ export async function админкаВПриложении(браузер, { п�
       // Снова — сеанс админки уже есть: моста нет; «Главная» в нижнем меню — сразу на главную.
       await стр.getByTestId('ещё-админка').click();
       к = await кадр(стр);
-      await ждатьХэш(стр, '#/admin?p=stats', 'снова «Админ-панель»');
+      // Память устройства: снова «Админ-панель» (#/admin без p=) — последняя группа «Содержимое», её раздел «Коран».
+      await ждатьХэш(стр, '#/admin?p=quran', 'снова «Админ-панель» — последняя группа «Содержимое»');
+      проверить((await к.locator('a.группа[aria-current="true"]').getAttribute('data-группа')) === 'содержимое', 'снова: выбрана группа «Содержимое»');
       проверить(состояние.журнал.filter((ж) => ж.путь === '/api/account/admin').length === 1, 'сеанс админки уже открыт — второго моста нет');
-      await к.locator('a.пункт[href="#/game"]').click();
-      await ждатьХэш(стр, '#/admin?p=game', '«Игры»');
+      await вРаздел(к, '#/game');
+      await ждатьХэш(стр, '#/admin?p=game', '«Люди» → «Игры»');
 
       // Сообщения: чужой источник, неверный раздел, лишние поля.
       await стр.evaluate(() => window.postMessage({ тип: 'aiustaz-admin', раздел: 'hadith' }, location.origin));
@@ -258,12 +280,24 @@ export async function админкаВПриложении(браузер, { п�
       await экран(стр, 'экран-админка');
       const к = await кадр(стр);
       проверить((await стр.getByTestId('админка-фрейм').getAttribute('src')) === '/admin/?embed=1&theme=light#/feedback', 'фрейм открыт сразу на «Ошибках» (#/feedback)');
-      проверить((await к.locator('a.пункт[aria-current="page"]').innerText()).includes('Ошибки'), 'в фрейме выбран раздел «Ошибки»');
+      проверить((await к.locator('a.группа[aria-current="true"]').getAttribute('data-группа')) === 'люди' && (await к.locator('a.пункт[aria-current="page"]').innerText()).includes('Ошибки'),
+        'в фрейме выбрана группа «Люди», вкладка «Ошибки»');
       await ждатьХэш(стр, '#/admin?p=feedback', 'адрес тот же');
       await стр.goBack();
       await экран(стр, 'экран-ещё');
       проверить(await хэш(стр) === '#/more', 'ссылка: «Назад» → «Ещё»');
       await безПроблем(стр, проблемы, 'ссылка на раздел');
+      await контекст.close();
+    }
+    for (const [путь, раздел, группа, вкладка] of [['#/admin?p=hadith', '#/hadith', 'содержимое', 'Хадисы'], ['#/admin?n=2&p=quran', '#/quran/2', 'содержимое', 'Коран'], ['#/admin?p=integrations', '#/integrations', 'настройки', 'Интеграции']]) {
+      const { контекст, стр, проблемы } = await открыть({ путь });
+      await экран(стр, 'экран-админка');
+      const к = await кадр(стр);
+      await к.locator(`a.группа[data-группа="${группа}"][aria-current="true"]`).waitFor({ timeout: 8000 });
+      проверить((await стр.getByTestId('админка-фрейм').getAttribute('src')) === `/admin/?embed=1&theme=light${раздел}` && (await к.locator('a.пункт[aria-current="page"]').innerText()).trim() === вкладка,
+        `ссылка ${путь} → группа «${группа}», вкладка «${вкладка}»`);
+      await ждатьХэш(стр, путь, 'адрес тот же');
+      await безПроблем(стр, проблемы, 'ссылка ' + путь);
       await контекст.close();
     }
 
@@ -288,19 +322,32 @@ export async function админкаВПриложении(браузер, { п�
       const { контекст, стр, проблемы } = await открыть({ путь: '#/admin', ширина });
       await экран(стр, 'экран-админка');
       const к = await кадр(стр);
-      const разделы = await к.locator('.меню a.пункт').evaluateAll((а) => а.map((э) => э.getAttribute('href')));
+      const разделы = Object.keys(ГРУППА);
+      const снимкиГрупп = ширина === 412 ? process.env.SHOTS_ADMIN_GROUPS ?? null : null;
+      if (снимкиГрупп) fs.mkdirSync(снимкиГрупп, { recursive: true });
       // clientWidth, не innerWidth: на телефоне страница шире экрана отдаляется, и innerWidth растёт вместе с ней.
       const лишнее = (где) => где.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       const выступ = [];
+      const снятые = new Set();
       for (const р of разделы) {
-        await к.evaluate((х) => { location.hash = х; }, р);
-        await к.locator(`a.пункт[href="${р}"][aria-current="page"]`).waitFor({ timeout: 8000 });
+        await вРаздел(к, р);
         if (сервер) await к.waitForFunction(() => !document.querySelector('.содержимое .загрузка, .тело-статистики > .тихо:only-child'), null, { timeout: 20000 }).catch(() => undefined);
         await стр.waitForTimeout(сервер ? 600 : 200);
         const [в, с] = [await лишнее(к), await лишнее(стр)];
-        if (в > 1 || с > 1) выступ.push(`${р}: фрейм +${в} px, страница +${с} px`);
+        const группы = await к.evaluate(() => {
+          const г = document.querySelector('.группы');
+          const подписи = [...document.querySelectorAll('.название-группы')].map((п) => п.scrollWidth - п.clientWidth);
+          return г.scrollWidth - г.clientWidth + Math.max(0, ...подписи);
+        });
+        if (в > 1 || с > 1 || группы > 0) выступ.push(`${р}: фрейм +${в} px, страница +${с} px, группы +${группы} px`);
+        if (ГРУППА[р] === 'настройки' && (await к.locator('.подразделы > :last-child').innerText()).trim() !== 'Выйти') выступ.push(`${р}: «Выйти» не последней вкладкой`);
+        if (снимкиГрупп && !снятые.has(ГРУППА[р])) {
+          снятые.add(ГРУППА[р]);
+          await к.evaluate(() => window.scrollTo(0, 0));
+          await стр.screenshot({ path: path.join(снимкиГрупп, `admin-embed-группа-${ГРУППА[р]}-412.png`) });
+        }
       }
-      проверить(разделы.length >= 8 && выступ.length === 0, `${ширина} px: ${разделы.length} разделов — ни страница, ни фрейм не шире экрана (scrollWidth ≤ clientWidth)` + (выступ.length ? ':\n      ' + выступ.join('\n      ') : ''));
+      проверить(выступ.length === 0, `${ширина} px: все ${разделы.length} разделов — через группу и вкладку; ряд групп без прокрутки; ни страница, ни фрейм не шире экрана (scrollWidth ≤ clientWidth); «Выйти» — последней вкладкой «Настроек»` + (выступ.length ? ':\n      ' + выступ.join('\n      ') : ''));
       await безПроблем(стр, проблемы, `${ширина} px`);
       await контекст.close();
     }

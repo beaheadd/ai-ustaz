@@ -30,6 +30,10 @@
  * Встроенный режим (владелец 30.11.2026: админка во фрейме приложения #/admin): ?embed=1 во фрейме своего сайта — без своей
  * шапки, «Выйти» последней таблеткой, тема theme=dark, переходы — replaceState (история родителя не растёт), родителю —
  * postMessage только {тип, раздел, номер}; вне фрейма ?embed=1 не действует.
+ * Меню — 4 группы и вкладки (владелец 02.12.2026: «Оставь основные 4-5 блока и внутри них расположи все вот эти блоки»):
+ * по умолчанию «Статистика» без второго ряда; каждый из 13 разделов — группа → вкладка; на 360 и 412 px ряд групп без
+ * прокрутки и ни один раздел не шире экрана; ссылки #/<раздел> выбирают свою группу и вкладку; #/ без параметров — последняя
+ * группа устройства. Снимки групп — SHOTS_GROUPS=папка (admin-группа-*.png, 412 px и 1280 px).
  * И всё время: ни исключений, ни нарушений CSP, ни горизонтальной прокрутки на 390 px.
  * Снимки 390×844 — SHOTS_ADMIN=папка. Запуск (из корня mugalim, после node admin/build.mjs и сборки app/dist):
  *   MUGALIM_TEST_PG=postgresql://postgres@127.0.0.1:55432/postgres node admin/e2e-admin.mjs
@@ -60,7 +64,7 @@ const проверить = (условие, что) => {
 const сервер = spawn('python3', [path.join(корень, 'admin', 'test_server.py'), String(ПОРТ)], { stdio: ['ignore', 'inherit', 'inherit'], env: process.env });
 const стоп = () => сервер.kill('SIGINT');
 process.on('exit', стоп);
-for (let i = 0; i < 120; i++) {
+for (let i = 0; i < 240; i++) { // до 2 мин: заполнение временной базы на медленной машине — около минуты
   try {
     if ((await fetch(АДРЕС + '/api/content/config')).ok) break;
   } catch {}
@@ -94,6 +98,19 @@ try {
     проверить(проблемы.length === 0, где + ': без исключений, CSP и горизонтальной прокрутки' + (проблемы.length ? ':\n      ' + проблемы.join('\n      ') : ''));
   };
 
+  // Группы меню (admin/src/groups.ts): раздел → группа. Переход — как человек: кнопка группы, затем вкладка.
+  const ГРУППА = {
+    '#/': 'статистика',
+    '#/quran': 'содержимое', '#/reciters': 'содержимое', '#/hadith': 'содержимое', '#/dhikr': 'содержимое', '#/namaz': 'содержимое',
+    '#/feedback': 'люди', '#/game': 'люди', '#/notify': 'люди',
+    '#/integrations': 'настройки', '#/admins': 'настройки', '#/audit': 'настройки', '#/sessions': 'настройки',
+  };
+  const вРаздел = async (где, адрес) => {
+    await где.locator(`a.группа[data-группа="${ГРУППА[адрес]}"]`).click();
+    if (ГРУППА[адрес] !== 'статистика') await где.locator(`.подразделы a.пункт[href="${адрес}"]`).click();
+    await где.locator(`a.группа[data-группа="${ГРУППА[адрес]}"][aria-current="true"]`).waitFor({ timeout: 8000 });
+  };
+
   // Вход.
   await стр.goto(АДРЕС + '/admin/');
   await стр.locator('#почта').waitFor();
@@ -120,7 +137,12 @@ try {
   await снимок('статистика');
   проверить(await стр.getByTestId('плитка-ошибок').waitFor({ timeout: 5000 }).then(() => true, () => false), 'статистика: плитка «Сообщений об ошибках за 7 дней»');
   проверить(/^4$/.test((await стр.getByTestId('плитка-ошибок').locator('.значение').innerText()).trim()), 'плитка ошибок: 4 за неделю');
-  проверить((await стр.locator('a.пункт[href="#/feedback"] .число-новых').innerText()) === '4', 'пункт «Ошибки»: значок 4 новых');
+  // По умолчанию — «Статистика»: 4 группы, второго ряда нет (у группы один раздел).
+  проверить(JSON.stringify(await стр.locator('.группы a.группа .название-группы').allInnerTexts()) === JSON.stringify(['Статистика', 'Содержимое', 'Люди', 'Настройки']),
+    'меню: 4 группы — Статистика · Содержимое · Люди · Настройки');
+  проверить((await стр.locator('a.группа[aria-current="true"]').getAttribute('data-группа')) === 'статистика' && await стр.locator('.подразделы').isHidden(),
+    'по умолчанию — «Статистика», без второго ряда');
+  проверить((await стр.locator('a.группа[data-группа="люди"] .число-новых').innerText()) === '4', 'группа «Люди»: значок 4 новых ошибок');
   await стр.locator('.график-по-дням .график').hover({ position: { x: 200, y: 80 } });
   проверить(await стр.locator('.график-по-дням .подсказка-графика').isVisible(), 'наведение на график — подсказка с числами');
   await стр.getByRole('button', { name: '7 дней' }).click();
@@ -322,7 +344,7 @@ try {
   await безПроблем('периоды и «Пришли и остались»');
 
   // Интеграции (владелец 29.11.2026): коды подтверждения сайта — файлы без скриптов.
-  await стр.click('a.пункт[href="#/integrations"]');
+  await вРаздел(стр, '#/integrations');
   await стр.getByTestId('интеграция-google').waitFor();
   проверить((await стр.request.get(АДРЕС + '/google1a2b3c4d5e6f7a8b.html')).status() === 404, 'пока кода нет — файл Google 404');
   проверить(await стр.getByTestId('проверить-google').isHidden(), 'без кода — кнопки «Проверить» нет');
@@ -354,7 +376,7 @@ try {
   await безПроблем('интеграции');
 
   // Коран.
-  await стр.click('a.пункт[href="#/quran"]');
+  await вРаздел(стр, '#/quran');
   await стр.locator('.сура-строка').first().waitFor();
   проверить((await стр.locator('.сура-строка').count()) === 114, '114 сур');
   проверить(await стр.getByText('совпадает').isVisible(), 'сверка sha256 Tanzil — совпадает');
@@ -375,7 +397,7 @@ try {
   await безПроблем('Коран');
 
   // Чтецы.
-  await стр.click('a.пункт[href="#/reciters"]');
+  await вРаздел(стр, '#/reciters');
   await стр.locator('article.чтец').first().waitFor();
   проверить((await стр.locator('article.чтец').count()) >= 5, 'все чтецы из audio-sources.json');
   await снимок('чтецы');
@@ -387,7 +409,7 @@ try {
   await безПроблем('чтецы');
 
   // Хадисы.
-  await стр.click('a.пункт[href="#/hadith"]');
+  await вРаздел(стр, '#/hadith');
   await стр.locator('li.хадис').first().waitFor({ timeout: 20000 });
   await снимок('хадисы');
   const первый = стр.locator('li.хадис').first();
@@ -405,7 +427,7 @@ try {
   await безПроблем('хадисы');
 
   // Ошибки (владелец 28.11.2026: «Любой человек увидел ошибку, нажал, он попадает к нам и обрабатывает»).
-  await стр.click('a.пункт[href="#/feedback"]');
+  await вРаздел(стр, '#/feedback');
   await стр.locator('li.сообщение-ошибки').first().waitFor();
   const номераОшибок = await стр.locator('li.сообщение-ошибки .хадис-шапка strong').allInnerTexts();
   проверить(номераОшибок.length === 4 && номераОшибок[0] === '№ 4' && номераОшибок[3] === '№ 1', 'список ошибок: 4, новые сверху');
@@ -437,13 +459,14 @@ try {
   await стр.fill('#заметка-ошибки', 'Исправили в таджвиде 2:255, проверил кари.');
   await стр.getByRole('button', { name: 'Сохранить' }).click();
   await стр.getByText('Сохранено. Изменение записано в журнал.').waitFor();
-  await стр.waitForFunction(() => document.querySelector('a.пункт[href="#/feedback"] .число-новых')?.textContent === '3');
-  проверить(true, 'статус «исправлено» и заметка сохранены, значок новых — 3');
+  await стр.waitForFunction(() => document.querySelector('a.пункт[href="#/feedback"] .число-новых')?.textContent === '3' &&
+    document.querySelector('a.группа[data-группа="люди"] .число-новых')?.textContent === '3');
+  проверить(true, 'статус «исправлено» и заметка сохранены, значок новых — 3 (вкладка «Ошибки» и группа «Люди»)');
   if (снимкиОшибок) await стр.setViewportSize({ width: 390, height: 844 });
   await безПроблем('ошибки: сообщение');
 
   // Админы.
-  await стр.click('a.пункт[href="#/admins"]');
+  await вРаздел(стр, '#/admins');
   await стр.locator('article.админ').first().waitFor();
   проверить((await стр.locator('article.админ').count()) === 3, 'список админов');
   await стр.fill('#новая-почта', 'novyi@example.org');
@@ -455,7 +478,7 @@ try {
   await безПроблем('админы');
 
   // Игры: викторина и конкурс приглашений (владелец 29.11.2026: «Должны быть соревнования… список лидеров… своя ссылка»).
-  await стр.click('a.пункт[href="#/game"]');
+  await вРаздел(стр, '#/game');
   await стр.getByRole('heading', { name: 'Банк вопросов' }).waitFor();
   await стр.locator('section.карта .таблица tbody tr').first().waitFor();
   const игры = await стр.locator('#содержимое').innerText();
@@ -476,7 +499,7 @@ try {
   await безПроблем('игры');
 
   // Журнал и входы.
-  await стр.click('a.пункт[href="#/audit"]');
+  await вРаздел(стр, '#/audit');
   await стр.getByRole('heading', { name: 'Журнал действий' }).waitFor(); // до него на «Играх» тоже были таблицы
   await стр.locator('.таблица tbody tr').first().waitFor();
   проверить(await стр.getByText('админ добавлен').first().isVisible(), 'журнал: «админ добавлен»');
@@ -484,15 +507,87 @@ try {
   проверить(await стр.getByText('игры: модерация').first().isVisible() && await стр.getByText('игры: конкурс').first().isVisible(), 'журнал: «игры: модерация», «игры: конкурс»');
   проверить(await стр.getByText('интеграции: коды подтверждения').first().isVisible(), 'журнал: «интеграции: коды подтверждения»');
   await снимок('журнал');
-  await стр.click('a.пункт[href="#/sessions"]');
+  await вРаздел(стр, '#/sessions');
   await стр.getByText('Этот вход').waitFor();
   проверить(true, 'мои входы: этот вход');
   await безПроблем('журнал и входы');
 
+  // Группы (владелец 02.12.2026: «Оставь основные 4-5 блока и внутри них расположи все вот эти блоки»): каждый раздел —
+  // группа → вкладка; на 360 и 412 px ряд групп без прокрутки, ни один раздел не шире экрана.
+  {
+    const снимкиГрупп = process.env.SHOTS_GROUPS ?? null;
+    if (снимкиГрупп) fs.mkdirSync(снимкиГрупп, { recursive: true });
+    for (const ширина of [360, 412]) {
+      await стр.setViewportSize({ width: ширина, height: 800 });
+      const выступ = [];
+      for (const адрес of Object.keys(ГРУППА)) {
+        await вРаздел(стр, адрес);
+        if (адрес !== '#/') await стр.locator(`.подразделы a.пункт[href="${адрес}"][aria-current="page"]`).waitFor({ timeout: 8000 });
+        await стр.locator('#содержимое h1').first().waitFor({ timeout: 20000 });
+        await стр.waitForFunction(() => !document.querySelector('.содержимое .загрузка'), null, { timeout: 20000 }).catch(() => undefined);
+        await стр.waitForTimeout(250);
+        const м = await стр.evaluate(() => {
+          const гр = document.querySelector('.группы');
+          const кнопки = [...document.querySelectorAll('a.группа')].map((к) => к.getBoundingClientRect());
+          const подписи = [...document.querySelectorAll('.название-группы')].map((п) => п.scrollWidth - п.clientWidth);
+          return { лишнее: document.documentElement.scrollWidth - document.documentElement.clientWidth, группы: гр.scrollWidth - гр.clientWidth,
+            вЭкране: кнопки.every((р) => р.left >= 0 && р.right <= innerWidth + 0.5), обрезано: Math.max(...подписи), хэш: location.hash };
+        });
+        if (м.лишнее > 1 || м.группы > 0 || !м.вЭкране || м.обрезано > 0) выступ.push(`${адрес}: ${JSON.stringify(м)}`);
+        if (адрес !== '#/' && !м.хэш.startsWith(адрес)) выступ.push(`${адрес}: адрес ${м.хэш}`);
+      }
+      проверить(выступ.length === 0, `${ширина} px: все 13 разделов — через группу и вкладку; группы без прокрутки и без обрезанных подписей; ни один раздел не шире экрана` +
+        (выступ.length ? ':\n      ' + выступ.join('\n      ') : ''));
+    }
+    await стр.setViewportSize({ width: 390, height: 844 });
+    // Ссылки #/<раздел> (приложение #/admin?p=…, уведомления, закладки) выбирают свою группу и вкладку.
+    for (const [адрес, группа, вкладка] of [['#/hadith', 'содержимое', 'Хадисы'], ['#/feedback/1', 'люди', 'Ошибки'], ['#/quran/2', 'содержимое', 'Коран'], ['#/audit', 'настройки', 'Журнал'], ['#/?period=7', 'статистика', null]]) {
+      const п = await контекст.newPage();
+      await п.goto(АДРЕС + '/admin/' + адрес);
+      await п.locator(`a.группа[data-группа="${группа}"][aria-current="true"]`).waitFor({ timeout: 20000 });
+      const текущая = вкладка ? (await п.locator('.подразделы a.пункт[aria-current="page"]').innerText()).trim() : null;
+      проверить(текущая === вкладка && (вкладка !== null || await п.locator('.подразделы').isHidden()) && (await п.evaluate(() => location.hash)) === адрес,
+        `ссылка ${адрес} → группа «${группа}»${вкладка ? `, вкладка «${вкладка}»` : ''}`);
+      await п.close();
+    }
+    // Память устройства: #/ без параметров — последняя группа и её раздел; кнопка группы — её последний раздел.
+    await вРаздел(стр, '#/game');
+    const п = await контекст.newPage();
+    await п.goto(АДРЕС + '/admin/#/');
+    await п.locator('a.группа[data-группа="люди"][aria-current="true"]').waitFor({ timeout: 20000 });
+    проверить((await п.evaluate(() => location.hash)) === '#/game' && (await п.locator('.подразделы a.пункт[aria-current="page"]').innerText()).trim() === 'Игры',
+      'память: #/ без параметров — последняя группа «Люди», вкладка «Игры»');
+    проверить((await п.locator('a.группа[data-группа="содержимое"]').getAttribute('href')) === '#/quran' && (await п.locator('a.группа[data-группа="настройки"]').getAttribute('href')) === '#/audit',
+      'кнопка группы — её последний раздел (после ссылок выше: Содержимое → Коран, Настройки → Журнал)');
+    await п.close();
+    const битое = await контекст.newPage();
+    await битое.addInitScript(() => { try { localStorage.setItem('aiustaz-admin:группа.v1', '{"группа":"чужое","разделы":{"люди":"../x"}}'); } catch {} });
+    await битое.goto(АДРЕС + '/admin/#/');
+    await битое.locator('.плитка').first().waitFor({ timeout: 20000 });
+    проверить((await битое.locator('a.группа[aria-current="true"]').getAttribute('data-группа')) === 'статистика', 'битая память — «Статистика»');
+    await битое.close();
+    if (снимкиГрупп) {
+      for (const [ш, в] of [[412, 915], [1280, 900]]) {
+        const к = await браузер.newContext({ viewport: { width: ш, height: в }, deviceScaleFactor: ш > 1000 ? 1 : 2, isMobile: ш < 1000, hasTouch: ш < 1000, locale: 'ru-RU', colorScheme: 'light' });
+        await к.addCookies(await контекст.cookies());
+        const с = await к.newPage();
+        for (const [адрес, имя] of [['#/', 'статистика'], ['#/quran', 'содержимое'], ['#/feedback', 'люди'], ['#/integrations', 'настройки']]) {
+          await с.goto(АДРЕС + '/admin/' + адрес);
+          await с.locator('#содержимое h1').first().waitFor({ timeout: 20000 });
+          await с.waitForTimeout(600);
+          await с.screenshot({ path: path.join(снимкиГрупп, `admin-группа-${имя}-${ш}.png`) });
+        }
+        await к.close();
+      }
+    }
+    await вРаздел(стр, '#/sessions');
+    await безПроблем('группы и вкладки');
+  }
+
   // Тёмная тема — снимок статистики.
   if (снимки) {
     await стр.emulateMedia({ colorScheme: 'dark' });
-    await стр.click('a.пункт[href="#/"]');
+    await вРаздел(стр, '#/');
     await стр.locator('.график-по-дням .график .линия').waitFor();
     await снимок('статистика-тёмная');
     await стр.emulateMedia({ colorScheme: 'light' });
@@ -510,7 +605,7 @@ try {
     }));
     await стр.goto(АДРЕС + '/__embed.html');
     const ф = стр.frameLocator('#ф');
-    await ф.locator('.меню a.пункт').first().waitFor({ timeout: 20000 });
+    await ф.locator('.меню a.группа').first().waitFor({ timeout: 20000 });
     const кадр = стр.frames().find((к) => к.url().includes('/admin/?embed=1'));
     const длина = await стр.evaluate(() => history.length);
     const последнее = () => стр.evaluate(() => window.__с[window.__с.length - 1] ?? null);
@@ -519,9 +614,9 @@ try {
         .then(() => true, () => false);
       return ок;
     };
-    проверить(!(await ф.locator('.шапка').isVisible()) && (await ф.locator('.меню a.пункт').count()) >= 8, 'embed: своей шапки (логотип, «Выйти» сверху) нет, разделы — таблетками');
-    проверить((await ф.locator('.меню > :last-child').innerText()).trim() === 'Выйти' && (await ф.locator('.меню > :last-child').evaluate((э) => э.tagName)) === 'BUTTON', 'embed: «Выйти» — последней таблеткой');
-    проверить((await ф.locator('a.пункт[aria-current="page"]').innerText()).includes('Ошибки'), 'embed: раздел из адреса фрейма (#/feedback)');
+    проверить(!(await ф.locator('.шапка').isVisible()) && (await ф.locator('.меню a.группа').count()) === 4, 'embed: своей шапки (логотип, «Выйти» сверху) нет, сверху — 4 группы');
+    проверить((await ф.locator('a.группа[aria-current="true"]').getAttribute('data-группа')) === 'люди' && (await ф.locator('a.пункт[aria-current="page"]').innerText()).includes('Ошибки'),
+      'embed: раздел из адреса фрейма (#/feedback) — группа «Люди», вкладка «Ошибки»');
     const тема = await кадр.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor, document.documentElement.classList.contains('встроена')]);
     проверить(тема[0] === 'dark' && тема[1] === 'rgb(18, 17, 14)' && тема[2], `embed: theme=dark → data-theme и тёмный фон (${тема[1]})`);
     await стр.waitForFunction(() => window.__с.length > 0, null, { timeout: 8000 });
@@ -531,9 +626,13 @@ try {
     await ф.getByTestId('ошибка-контакт').waitFor();
     const ид = Number((await кадр.evaluate(() => location.hash)).split('/').pop());
     проверить(ид > 0 && await ждатьРаздел('feedback', ид), `embed: сообщение № ${ид} — раздел feedback и номер ${ид}`);
-    await ф.locator('a.пункт[href="#/"]').click();
+    await ф.locator('a.группа[data-группа="настройки"]').click();
+    await ф.locator('a.пункт[href="#/sessions"][aria-current="page"]').waitFor({ timeout: 8000 });
+    проверить((await ф.locator('.подразделы > :last-child').innerText()).trim() === 'Выйти' && (await ф.locator('.подразделы > :last-child').evaluate((э) => э.tagName)) === 'BUTTON',
+      'embed: «Выйти» — последней вкладкой «Настроек»');
+    await ф.locator('a.группа[data-группа="статистика"]').click();
     проверить(await ждатьРаздел('stats'), 'embed: «Статистика» — раздел stats');
-    await ф.locator('a.пункт[href="#/quran"]').click();
+    await вРаздел(ф, '#/quran');
     await ф.locator('a.сура-строка[href="#/quran/36"]').click();
     проверить(await ждатьРаздел('quran', 36), 'embed: сура 36 — раздел quran, номер 36');
     const п = await последнее();
@@ -544,7 +643,11 @@ try {
     await стр.goto(АДРЕС + '/admin/?embed=1#/');
     await стр.locator('.шапка').waitFor();
     проверить(await стр.locator('.шапка').isVisible() && !(await стр.evaluate(() => document.documentElement.classList.contains('встроена'))), 'embed=1 не во фрейме — обычная админка (ссылки и закладки как раньше)');
+    // Память общая с фреймом (тот же сайт): #/ — последняя группа «Содержимое», раздел «Коран».
     await стр.goto(АДРЕС + '/admin/#/');
+    await стр.locator('a.группа[data-группа="содержимое"][aria-current="true"]').waitFor({ timeout: 20000 });
+    проверить((await стр.evaluate(() => location.hash)) === '#/quran', 'после фрейма: #/ — последняя группа «Содержимое» (#/quran)');
+    await вРаздел(стр, '#/');
     await стр.locator('.плитка').first().waitFor({ timeout: 20000 });
   }
 

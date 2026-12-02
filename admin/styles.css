@@ -101,25 +101,33 @@ code { font-size: 0.85em; background: var(--акцент-мягкий); padding:
 .кто { display: flex; flex-direction: column; align-items: flex-end; font-size: 0.85rem; max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .кто small { opacity: 0.8; }
 .шапка .кнопка.тихая { color: var(--на-акценте); border-color: currentColor; background: transparent; }
-.меню { min-width: 0; position: sticky; top: 60px; z-index: 4; display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; background: var(--поверхность); border-bottom: 1px solid var(--граница); scrollbar-width: none; }
-.меню::-webkit-scrollbar { display: none; }
-.пункт { flex: none; padding: 8px 12px; border-radius: 999px; text-decoration: none; color: var(--текст); border: 1px solid var(--граница); white-space: nowrap; min-height: 40px; display: inline-flex; align-items: center; }
-.пункт[aria-current='page'] { background: var(--акцент); color: var(--на-акценте); border-color: var(--акцент); }
 .содержимое { min-width: 0; padding: 16px; max-width: 980px; width: 100%; margin: 0 auto; outline: none; }
-@media (min-width: 900px) {
-  .каркас { grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .шапка { grid-column: 1 / -1; }
-  .меню { position: static; flex-direction: column; overflow: visible; border-bottom: 0; border-right: 1px solid var(--граница); padding: 16px; }
-  .пункт { border-radius: 10px; border-color: transparent; }
+/* Меню — 4 группы и вкладки внутри (владелец 02.12.2026: «Оставь основные 4-5 блока и внутри них расположи все вот эти
+   блоки»). Верхний ряд — группы во всю ширину, без прокрутки (на 360 px — значок над подписью); под ним — вкладки
+   выбранной группы, своя прокрутка вбок (страница шире экрана не становится). На широком экране — значок слева от подписи,
+   ряды по ширине содержимого. */
+.меню { min-width: 0; position: sticky; top: 60px; z-index: 4; background: var(--поверхность); border-bottom: 1px solid var(--граница); }
+.группы { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 6px 8px; max-width: 980px; margin: 0 auto; }
+.группа { position: relative; min-width: 0; min-height: 52px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 12px; text-decoration: none; color: var(--второй); font-size: 0.76rem; letter-spacing: -0.01em; font-weight: 600; line-height: 1.15; text-align: center; }
+.группа svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.название-группы { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.группа[aria-current='true'] { background: var(--акцент-мягкий); color: var(--акцент); }
+.группа .число-новых { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; min-width: 20px; height: 20px; font-size: 0.72rem; }
+.подразделы { display: flex; gap: 6px; overflow-x: auto; padding: 2px 16px 10px; max-width: 980px; margin: 0 auto; scrollbar-width: none; }
+.подразделы::-webkit-scrollbar { display: none; }
+.пункт { flex: none; padding: 6px 14px; border-radius: 999px; text-decoration: none; color: var(--текст); border: 1px solid var(--граница); white-space: nowrap; min-height: 40px; display: inline-flex; align-items: center; }
+.пункт[aria-current='page'] { background: var(--акцент); color: var(--на-акценте); border-color: var(--акцент); }
+@media (min-width: 700px) {
+  .группы { grid-auto-columns: max-content; justify-content: start; gap: 6px; padding: 8px 16px; }
+  .группа { flex-direction: row; gap: 8px; min-height: 44px; padding: 6px 14px; font-size: 0.95rem; letter-spacing: normal; }
+  .группа .число-новых { position: static; margin-left: 2px; }
 }
 /* Встроенный режим (?embed=1 во фрейме приложения, владелец 30.11.2026: «админ-панель должна открыться как новые страницы
-   здесь»): своей шапки нет — её место у приложения («‹ Назад · Админ-панель»), разделы — «таблетки» сверху и на любой
-   ширине, «Выйти» — последней таблеткой. Прокрутка — только внутри фрейма. */
+   здесь»): своей шапки нет — её место у приложения («‹ Назад · Админ-панель»), меню прилипает к верху фрейма, «Выйти» —
+   последней вкладкой «Настроек». Прокрутка — только внутри фрейма. */
 .встроена .шапка { display: none; }
-.встроена .каркас { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-.встроена .меню { position: sticky; top: 0; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--граница); padding: 10px 16px; }
-.встроена .пункт { border-radius: 999px; border-color: var(--граница); }
-.встроена .пункт[aria-current='page'] { border-color: var(--акцент); }
+.встроена .каркас { grid-template-rows: auto 1fr; }
+.встроена .меню { top: 0; }
 /* Над нижним меню приложения выступает круг «AI Ustaz» — низ раздела не прячется под ним. */
 .встроена .содержимое { padding-bottom: 56px; }
 .пункт.выход { font: inherit; background: transparent; color: var(--второй); cursor: pointer; }
