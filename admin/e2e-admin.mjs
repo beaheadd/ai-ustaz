@@ -87,7 +87,9 @@ try {
   };
   const безПроблем = async (где) => {
     for (const н of await стр.evaluate(() => window.__csp ?? [])) проблемы.push('CSP: ' + н);
-    const лишнее = await стр.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    // С clientWidth, не innerWidth: на телефоне (isMobile) браузер отдаляет страницу шире экрана, и innerWidth растёт вместе с
+    // ней — выступ был не виден (02.12.2026: пример UTM-ссылки раздувал «Кампании», во фрейме приложения — прокрутка вбок).
+    const лишнее = await стр.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (лишнее > 1) проблемы.push(`горизонтальная прокрутка ${лишнее} px`);
     проверить(проблемы.length === 0, где + ': без исключений, CSP и горизонтальной прокрутки' + (проблемы.length ? ':\n      ' + проблемы.join('\n      ') : ''));
   };
@@ -177,7 +179,7 @@ try {
       await п.screenshot({ path: path.join(снимкиСтат, имя + '.png') });
       if (схема === 'light') {
         await п.screenshot({ path: path.join(снимкиСтат, имя + '-вся.png'), fullPage: true });
-        const лишнее = await п.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        const лишнее = await п.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         проверить(лишнее <= 1, `снимок ${ш}×${в}: без горизонтальной прокрутки`);
       }
       await к.close();

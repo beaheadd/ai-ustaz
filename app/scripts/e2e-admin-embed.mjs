@@ -13,6 +13,9 @@
  *      «Главная» в нижнем меню — сразу на главную. Глубокая ссылка #/admin?p=feedback — фрейм #/feedback, «Назад» → «Ещё».
  *   2. Сообщения: чужой источник (сама страница), неверный раздел, лишние поля — адрес не меняют (лишние поля не попадают).
  *   3. Тёмная тема приложения — theme=dark, в админке data-theme="dark" и тёмный фон.
+ *   3б. Телефон 360 и 412 px: на каждом разделе (все таблетки) ни страница приложения, ни документ фрейма не шире экрана —
+ *      scrollWidth ≤ clientWidth (владелец 02.12.2026, скриншот #/admin на Android 412 px: статистика шире экрана и сдвинута
+ *      влево; причина — длинная UTM-ссылка в «Кампаниях» раздувала сетку). Полная статистика — только с MUGALIM_TEST_PG.
  *   4. Не админ (роль null): строки «Админ-панель» нет; #/admin — «Нет доступа», фрейма и запросов к /api/admin/ нет. Без
  *      входа — тоже «Нет доступа».
  * С MUGALIM_TEST_PG (временный PostgreSQL) /api/admin/* после моста отвечает настоящий admin/test_server.py (выдуманные
@@ -71,9 +74,9 @@ export async function админкаВПриложении(браузер, { п�
   const сервер = await настоящийСервер();
 
   /** Контекст и страница: подмена сайта, вход в аккаунт (роль — что отдаёт /api/account/me). */
-  async function открыть({ путь = '#/more', роль = 'owner', вход = true, тема = 'light' } = {}) {
+  async function открыть({ путь = '#/more', роль = 'owner', вход = true, тема = 'light', ширина = 390 } = {}) {
     const состояние = { сеансАдминки: false, журнал: [] };
-    const контекст = await браузер.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ru-RU', timezoneId: 'Asia/Almaty', userAgent: UA, colorScheme: тема });
+    const контекст = await браузер.newContext({ viewport: { width: ширина, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ru-RU', timezoneId: 'Asia/Almaty', userAgent: UA, colorScheme: тема });
     await контекст.addInitScript(({ прогресс, вход, роль, почта }) => {
       try {
         if (!localStorage.getItem('aiustaz:progress.v1')) {
@@ -135,7 +138,7 @@ export async function админкаВПриложении(браузер, { п�
     await стр.waitForFunction(() => !document.querySelector('[data-testid="экран-заглушка"]') && !document.querySelector('[aria-busy="true"]'), null, { timeout: 15000 });
   };
   const безПроблем = async (стр, проблемы, где) => {
-    const лишнее = await стр.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const лишнее = await стр.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (лишнее > 1) проблемы.push(`горизонтальная прокрутка: ${лишнее} px`);
     проверить(проблемы.length === 0, где + ': без исключений, чужих запросов и горизонтальной прокрутки' + (проблемы.length ? ':\n      ' + проблемы.join('\n      ') : ''));
     проблемы.length = 0;
@@ -276,6 +279,29 @@ export async function админкаВПриложении(браузер, { п�
       if (сервер) await к.locator('.плитка').first().waitFor({ timeout: 20000 });
       await снимок(стр, 'admin-embed-dark.png');
       await безПроблем(стр, проблемы, 'тёмная тема');
+      await контекст.close();
+    }
+
+    // ── 3б. Телефон 360 и 412 px: ничего не шире экрана ни на одном разделе ──
+    console.log('\n══ Админ-панель: ширина на телефоне ══');
+    for (const ширина of [360, 412]) {
+      const { контекст, стр, проблемы } = await открыть({ путь: '#/admin', ширина });
+      await экран(стр, 'экран-админка');
+      const к = await кадр(стр);
+      const разделы = await к.locator('.меню a.пункт').evaluateAll((а) => а.map((э) => э.getAttribute('href')));
+      // clientWidth, не innerWidth: на телефоне страница шире экрана отдаляется, и innerWidth растёт вместе с ней.
+      const лишнее = (где) => где.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      const выступ = [];
+      for (const р of разделы) {
+        await к.evaluate((х) => { location.hash = х; }, р);
+        await к.locator(`a.пункт[href="${р}"][aria-current="page"]`).waitFor({ timeout: 8000 });
+        if (сервер) await к.waitForFunction(() => !document.querySelector('.содержимое .загрузка, .тело-статистики > .тихо:only-child'), null, { timeout: 20000 }).catch(() => undefined);
+        await стр.waitForTimeout(сервер ? 600 : 200);
+        const [в, с] = [await лишнее(к), await лишнее(стр)];
+        if (в > 1 || с > 1) выступ.push(`${р}: фрейм +${в} px, страница +${с} px`);
+      }
+      проверить(разделы.length >= 8 && выступ.length === 0, `${ширина} px: ${разделы.length} разделов — ни страница, ни фрейм не шире экрана (scrollWidth ≤ clientWidth)` + (выступ.length ? ':\n      ' + выступ.join('\n      ') : ''));
+      await безПроблем(стр, проблемы, `${ширина} px`);
       await контекст.close();
     }
 
