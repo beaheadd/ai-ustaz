@@ -58,7 +58,7 @@ export const НАЗВАНИЯ_БУКВ: Readonly<Record<string, { ru: string; kk
   alif: { ru: 'алиф', kk: 'алиф', uz: 'alif', en: 'alif', тр: '', трUz: '', трEn: '' },
   hamza: { ru: 'хамза', kk: 'хамза', uz: 'hamza', en: 'hamza', тр: '’', трUz: 'ʼ', трEn: 'ʾ' },
   ra: { ru: 'ра', kk: 'ра', uz: 'ro', en: 'ra', тр: 'р', трUz: 'r', трEn: 'r' },
-  zay: { ru: 'зай', kk: 'зай', uz: 'zay', en: 'zay', тр: 'з', трUz: 'z', трEn: 'z' },
+  zay: { ru: 'зай', kk: 'зә', uz: 'zay', en: 'zay', тр: 'з', трUz: 'z', трEn: 'z' },
   mim: { ru: 'мим', kk: 'мим', uz: 'mim', en: 'mim', тр: 'м', трUz: 'm', трEn: 'm' },
   ta: { ru: 'та', kk: 'та', uz: 'to', en: 'ta', тр: 'т', трUz: 't', трEn: 't' },
   nun: { ru: 'нун', kk: 'нун', uz: 'nun', en: 'nun', тр: 'н', трUz: 'n', трEn: 'n' },
