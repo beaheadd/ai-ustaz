@@ -145,7 +145,7 @@ async function тестовыйИсточник(контекст, сек = 0.6) 
   const счёт = { чанков: 0, файлов: 0 };
   // Любой чанк: с 29.11.2026 плеер и его источники — не в главном чанке, а в ленивом (screens/lazy.ts, audio/presence.ts).
   await контекст.route(/\/_expo\/static\/js\/web\/[^/]+\.js$/, async (маршрут) => {
-    const ответ = await маршрут.fetch();
+    const ответ = await (async () => { for (let i = 0; ; i++) { try { return await маршрут.fetch(); } catch (о) { if (i >= 3) throw о; await new Promise((r) => setTimeout(r, 400 * (i + 1))); } } })(); // повтор: под нагрузкой тестовый сервер изредка рвёт соединение (ECONNRESET)
     const тело = (await ответ.text()).replace(ЗАПИСЬ_ИСТОЧНИКА, () => {
       счёт.чанков += 1;
       return ТЕСТОВАЯ_ЗАПИСЬ;
@@ -185,7 +185,7 @@ async function безРазрешенийCdn(контекст) {
   const счёт = { замен: 0 };
   // Любой чанк: с 29.11.2026 плеер и его источники — не в главном чанке, а в ленивом (screens/lazy.ts, audio/presence.ts).
   await контекст.route(/\/_expo\/static\/js\/web\/[^/]+\.js$/, async (маршрут) => {
-    const ответ = await маршрут.fetch();
+    const ответ = await (async () => { for (let i = 0; ; i++) { try { return await маршрут.fetch(); } catch (о) { if (i >= 3) throw о; await new Promise((r) => setTimeout(r, 400 * (i + 1))); } } })(); // повтор: под нагрузкой тестовый сервер изредка рвёт соединение (ECONNRESET)
     const тело = (await ответ.text()).replace(РАЗРЕШЕНИЕ_CDN, () => {
       счёт.замен += 1;
       return 'разрешено:!1,дата_разрешения:"2026-11-27"';

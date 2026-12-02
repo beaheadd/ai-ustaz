@@ -1267,7 +1267,7 @@ function тихийWav() {
 async function подменитьМедиа(контекст, { клип = null, разрешить = false } = {}) {
   const счёт = { чанков: 0, клипов: 0, разрешений: 0, звуков: 0 };
   await контекст.route(/\/_expo\/static\/js\/web\/media-[0-9a-f]+\.js$/, async (маршрут) => {
-    const ответ = await маршрут.fetch();
+    const ответ = await (async () => { for (let i = 0; ; i++) { try { return await маршрут.fetch(); } catch (о) { if (i >= 3) throw о; await new Promise((r) => setTimeout(r, 400 * (i + 1))); } } })(); // повтор: под нагрузкой тестовый сервер изредка рвёт соединение (ECONNRESET)
     let тело = await ответ.text();
     счёт.чанков += 1;
     if (клип) {

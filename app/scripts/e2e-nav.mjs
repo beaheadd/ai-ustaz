@@ -631,7 +631,7 @@ export async function навигацияСквозной(браузер, баз�
     const { контекст, стр, проблемы } = await новаяСтраница(браузер, база);
     let подменено = 0;
     await контекст.route(/\/quran\/index\.[0-9a-f]+\.json$/, async (маршрут) => {
-      const ответ = await маршрут.fetch();
+      const ответ = await (async () => { for (let i = 0; ; i++) { try { return await маршрут.fetch(); } catch (о) { if (i >= 3) throw о; await new Promise((r) => setTimeout(r, 400 * (i + 1))); } } })(); // повтор: под нагрузкой тестовый сервер изредка рвёт соединение (ECONNRESET)
       // Индекс сур (sha256 — в манифесте бандла): меняем одну цифру числа аятов первой суры — сверка не проходит.
       const тело = (await ответ.text()).replace(/("аятов":\s*)(\d)/, (_, н, ц) => {
         подменено += 1;
