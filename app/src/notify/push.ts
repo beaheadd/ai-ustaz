@@ -17,6 +17,10 @@
  *     расписание сразу); service worker остаётся — он же работает без сети (offline/offline.ts, 27.11.2026).
  *   проверить() → 'отправлено' | 'нет-подписки' | 'часто' | 'нет-сети' | 'ошибка' — POST /api/push/test: сервер сразу
  *     шлёт «Уведомления включены» и следующий намаз своего расписания (владелец 30.11.2026).
+ *   device — меткаУстройства(): случайные 16 байт этой установки (localStorage «aiustaz:push-device»; не из железа и не из
+ *     аккаунта, в синхронизацию аккаунта не входит). Сервер хранит её хэш и при подписке с новым адресом удаляет прежние
+ *     подписки той же установки (владелец 02.12.2026, скрин в Мекке: «Проверить уведомление» — два одинаковых на одном
+ *     Android). Старый сервер ответит 400 'fields' — повтор без device, затем без sound.
  *   данные = { язык, город, пункты, звук? } — пункты из notify/schedule.ts; КООРДИНАТ НЕТ. звук (notify/schedule.ts:
  *     'азан' | 'такбир' | 'обычный' | 'тихо') уходит полем sound = ЗВУК_СЕРВЕРА[звук] ('adhan' | 'takbir' | 'silent';
  *     'phone' — без поля); сервер до 01.12.2026 ответит 400 'fields' — повтор без него.
@@ -138,6 +142,23 @@ export function причина(): Причина | null {
 }
 
 const МЕТКА_ЗВУКОВ = 'aiustaz:twa-sounds';
+const МЕТКА_УСТРОЙСТВА = 'aiustaz:push-device';
+
+/** Случайная метка этой установки для сервера (одна подписка на установку); нет localStorage или crypto — null. */
+export function меткаУстройства(): string | null {
+  try {
+    let м = localStorage.getItem(МЕТКА_УСТРОЙСТВА);
+    if (!м || !/^[\w-]{16,64}$/.test(м)) {
+      const б = new Uint8Array(16);
+      crypto.getRandomValues(б);
+      м = btoa(String.fromCharCode(...б)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      localStorage.setItem(МЕТКА_УСТРОЙСТВА, м);
+    }
+    return м;
+  } catch {
+    return null;
+  }
+}
 
 export function своиЗвуки(): boolean {
   try {
@@ -272,12 +293,15 @@ async function отправить(п: PushSubscription, данные: Данны
   };
   const звук = данные.звук ? ЗВУК_СЕРВЕРА[данные.звук] : 'phone';
   if (звук !== 'phone') тело.sound = звук;
+  const метка = меткаУстройства();
+  if (метка) тело.device = метка;
   let ответ: Response;
   try {
     ответ = await запрос('subscribe', тело);
-    // Сервер до 01.12.2026 не знает поля sound (400 'fields') — подписываемся без него (звук телефона).
-    if (ответ.status === 400 && тело.sound && (await ответ.clone().json().catch(() => ({}))).ошибка === 'fields') {
-      delete тело.sound;
+    // Сервер до 02.12.2026 не знает поля device, до 01.12.2026 — sound (400 'fields'): повтор без device, затем без sound.
+    for (const поле of ['device', 'sound']) {
+      if (ответ.status !== 400 || !(поле in тело) || (await ответ.clone().json().catch(() => ({}))).ошибка !== 'fields') continue;
+      delete тело[поле];
       ответ = await запрос('subscribe', тело);
     }
   } catch {

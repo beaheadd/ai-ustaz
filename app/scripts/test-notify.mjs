@@ -8,7 +8,8 @@
  *                        восход следующим не бывает), не больше 12 пунктов в сутки, правило сервера time = at + before
  *                        (server/push.py), в данных нет координат; сохранённые настройки (кривое — по умолчанию).
  *   notify/support.ts  — где можно включить: aiustaz.pro, batr.kz, iPhone не с экрана «Домой», iOS < 16.4, Instagram.
- *   public/push-sw.js  — service worker в песочнице node:vm: push → showNotification (значки, tag, кнопки, тихое),
+ *   public/push-sw.js  — service worker в песочнице node:vm: push → showNotification (значки, tag, кнопки, тихое), одно
+ *                        живое на шторке при смене метки звука и повторе push (владелец 02.12.2026),
  *                        мусор не показывает; нажатие → окно /index.html#/prayer|#/qibla; fetch — только свои файлы (без сети, 27.11.2026).
  *   Тексты примера на экране = формат сервера (server/push.py ТЕКСТЫ).
  */
@@ -334,6 +335,51 @@ for (const [имя, ф] of Object.entries({
     assert.deepEqual(переходы, ['https://aiustaz.pro/index.html#/prayer']);
     assert.equal(п.открыто.length, 2, 'новое окно не открывали');
     assert.equal(закрыто, 3);
+  },
+  'SW: один телефон — одно уведомление (владелец 02.12.2026, Мекка: «Проверить уведомление» — два одинаковых)': async () => {
+    // Шторка Android: тот же тег — замена; метку звука в теге приложение из Google Play не снимает (сборка PWABuilder).
+    const п = песочница();
+    const шторка = [];
+    п.контекст.registration.showNotification = async (title, параметры) => {
+      п.показано.push({ заголовок: title, параметры });
+      const н = { title, body: параметры.body, tag: параметры.tag, timestamp: параметры.timestamp, close: () => шторка.splice(шторка.indexOf(н), 1) };
+      const был = шторка.findIndex((х) => х.tag === н.tag);
+      if (был >= 0) шторка.splice(был, 1, н);
+      else шторка.push(н);
+    };
+    п.контекст.registration.getNotifications = async () => [...шторка];
+    const послать = async (д) => {
+      const { событие, готово } = await п.ждать({ data: данные(д) });
+      п.обработчики.push(событие);
+      await готово();
+    };
+    const ПРОВЕРКА = { ...НАГРУЗКА, v: 2, kind: 'test', title: 'Уведомления включены · AI Ustaz', body: 'Следующий намаз: Магриб · 17:38 · Мекка', tag: 'aiustaz-test', url: '#/notifications' };
+    // уведомление прежнего worker'а (тег по намазу и дню) и «обновите время» — уже на экране
+    шторка.push({ title: 'Аср · 14:39', body: 'Мекка', tag: 'aiustaz-asr-2026-12-02', timestamp: 1, close() { шторка.splice(шторка.indexOf(this), 1); } });
+    await послать({ ...НАГРУЗКА, kind: 'refresh', silent: true, tag: 'aiustaz-refresh' });
+    // «Уведомления включены» сразу после включения (звук «Часть азана»), затем «Проверить уведомление» (звук сменили)
+    await послать({ ...ПРОВЕРКА, sound: 'takbir', ts: 1796315940000 });
+    await послать({ ...ПРОВЕРКА, sound: 'adhan', ts: 1796315970000 });
+    assert.deepEqual(шторка.map((н) => н.tag).sort(), ['aiustaz-namaz:adhan', 'aiustaz-refresh'], 'живое — одно, «обновите» не тронуто');
+    await послать({ ...ПРОВЕРКА, ts: 1796315990000 }); // обычный звук — тег без метки
+    assert.deepEqual(шторка.filter((н) => н.tag.startsWith('aiustaz-namaz')).map((н) => н.tag), ['aiustaz-namaz']);
+    // тот же push второй раз (повтор доставки) — не показывается заново (без второго звука)
+    const было = п.показано.length;
+    await послать({ ...ПРОВЕРКА, ts: 1796315990000 });
+    assert.equal(п.показано.length, было);
+    // намаз после проверочного — замена в том же живом уведомлении (тег стабилен: aiustaz-namaz)
+    await послать({ ...НАГРУЗКА, title: 'Магриб · 17:38', body: 'Далее: Иша 19:08 · Мекка', ts: 1796316280000 });
+    assert.deepEqual(шторка.map((н) => [н.tag, н.title]).sort(), [['aiustaz-namaz', 'Магриб · 17:38'], ['aiustaz-refresh', НАГРУЗКА.title]]);
+  },
+  'SW: старый движок без getNotifications — как раньше (показ с тегом)': async () => {
+    const п = песочница();
+    п.контекст.registration.getNotifications = async () => {
+      throw new TypeError('нет');
+    };
+    const { событие, готово } = await п.ждать({ data: данные({ ...НАГРУЗКА, kind: 'test', sound: 'adhan' }) });
+    п.обработчики.push(событие);
+    await готово();
+    assert.deepEqual(п.показано.map((у) => у.параметры.tag), ['aiustaz-namaz:adhan']);
   },
 })) {
   await ф();

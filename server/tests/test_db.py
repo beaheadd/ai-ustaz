@@ -241,3 +241,32 @@ def test_звук_подписки_и_диагностика_в_журнале(�
                           (з.хэш, 'prayer', 201, None)]
         with pytest.raises(psycopg.errors.CheckViolation):
             с.execute("UPDATE push_subscriptions SET sound = 'loud'")
+
+
+def test_одна_установка_одна_подписка(база, pg_адрес):
+    """Миграция 036 (владелец 02.12.2026: два одинаковых уведомления на одном телефоне): подписка той же установки с новым
+    адресом заменяет прежнюю вместе с расписанием; другие установки и клиенты без метки — как раньше."""
+    метка = 'Zk3vQ9x_aB-cD1eF2gH3iA'
+    новый = 'https://fcm.googleapis.com/fcm/send/def456:APA91bNEW' + 'y' * 40
+    старая = push.разобрать_подписку(dict(тело(), device=метка), СЕЙЧАС)
+    база.сохранить(старая, СЕЙЧАС)
+    чужая = push.разобрать_подписку(dict(тело(адрес=АДРЕС_FCM + 'z'), device='Q' * 22), СЕЙЧАС)
+    база.сохранить(чужая, СЕЙЧАС)
+    без_метки = push.разобрать_подписку(тело(адрес=АДРЕС_FCM + 'w'), СЕЙЧАС)
+    база.сохранить(без_метки, СЕЙЧАС)
+    новая = push.разобрать_подписку(dict(тело(адрес=новый), device=метка), СЕЙЧАС)
+    база.сохранить(новая, СЕЙЧАС)
+    assert база.подписка(старая.хэш) is None and база.подписка(новая.хэш) is not None
+    assert база.подписка(чужая.хэш) is not None and база.подписка(без_метки.хэш) is not None
+    пары = база.взять_наступившие(момент('2026-11-20', '14:40'))
+    assert sorted(п[0]['хэш'] for п in пары) == sorted([новая.хэш, чужая.хэш, без_метки.хэш])  # по одному на установку
+    # повтор без метки (старый клиент) метку не стирает; та же метка — снова одна подписка
+    база.сохранить(push.разобрать_подписку(тело(адрес=новый), СЕЙЧАС), СЕЙЧАС)
+    база.сохранить(push.разобрать_подписку(dict(тело(адрес=новый), device=метка), СЕЙЧАС), СЕЙЧАС)
+    with psycopg.connect(pg_адрес) as с:
+        assert с.execute('SELECT count(*) FROM push_subscriptions WHERE device_hash = %s', (push.хэш_устройства(метка),)).fetchone()[0] == 1
+        assert с.execute("SELECT count(*) FROM push_items i JOIN push_subscriptions s ON s.id = i.subscription_id WHERE s.endpoint_hash = %s",
+                         (старая.хэш,)).fetchone()[0] == 0
+        assert с.execute("SELECT endpoint_hash FROM push_log WHERE event = 'replaced'").fetchall() == [(старая.хэш,)]
+        # метка целиком нигде не хранится — только хэш
+        assert с.execute("SELECT count(*) FROM push_subscriptions WHERE device_hash = %s", (метка,)).fetchone()[0] == 0

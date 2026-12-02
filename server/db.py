@@ -4,7 +4,9 @@
   Хранилище(адрес)                          — адрес проверяет страж boot.py (чужую базу не открываем)
   .применить_миграции() -> list[str]        — migrations/NNN_*.sql по порядку, один раз (таблица schema_migrations)
   .соединение()                             — контекст соединения со стражем (stats.py, admin.py, content_admin.py; 007)
-  .сохранить(запрос: push.Запрос, сейчас)   — подписка + расписание: невзятые пункты заменяются целиком
+  .сохранить(запрос: push.Запрос, сейчас)   — подписка + расписание: невзятые пункты заменяются целиком; у запроса с
+        меткой установки (device_hash, миграция 036; владелец 02.12.2026 — два одинаковых уведомления на одном телефоне)
+        прежние подписки той же установки с другим адресом удаляются в той же транзакции (журнал: 'replaced')
   .удалить(хэш) -> bool                     — отписка: подписка и расписание удаляются сразу
   .подписка(хэш) -> dict | None              — для «Проверить уведомление»
   .ближайший(id, сейчас) -> push.Пункт | None — следующий намаз расписания (не восход, не «заранее») для «Уведомления
@@ -101,13 +103,13 @@ class Хранилище:
             ид = с.execute(
                 """
                 INSERT INTO push_subscriptions (endpoint, endpoint_hash, p256dh, auth, lang, lang_ui, lang_code, lang_tag, city,
-                                                schedule_end, refresh_sent, updated_at, sound)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, FALSE, %s, %s)
+                                                schedule_end, refresh_sent, updated_at, sound, device_hash)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, FALSE, %s, %s, %s)
                 ON CONFLICT (endpoint_hash) DO UPDATE SET
                     endpoint = EXCLUDED.endpoint, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, lang = EXCLUDED.lang,
                     lang_ui = EXCLUDED.lang_ui, lang_code = EXCLUDED.lang_code, lang_tag = EXCLUDED.lang_tag, city = EXCLUDED.city,
                     schedule_end = EXCLUDED.schedule_end, refresh_sent = FALSE, updated_at = EXCLUDED.updated_at,
-                    sound = EXCLUDED.sound
+                    sound = EXCLUDED.sound, device_hash = COALESCE(EXCLUDED.device_hash, push_subscriptions.device_hash)
                 RETURNING id
                 """,
                 # Старые столбцы — с запасными значениями в пределах своих ограничений: lang (001) — ru/kk, иначе 'ru';
@@ -116,8 +118,16 @@ class Хранилище:
                 (запрос.адрес, запрос.хэш, запрос.p256dh, запрос.auth, запрос.язык if запрос.язык in ('ru', 'kk') else 'ru',
                  запрос.язык if запрос.язык in ('ru', 'kk', 'uz') else 'ru',
                  запрос.язык if запрос.язык in ('ru', 'kk', 'uz', 'en') else 'en', запрос.язык,
-                 запрос.город, _вр(запрос.конец or сейчас), _вр(сейчас), запрос.звук),
+                 запрос.город, _вр(запрос.конец or сейчас), _вр(сейчас), запрос.звук, запрос.устройство),
             ).fetchone()[0]
+            if запрос.устройство:
+                # Та же установка с другим адресом (браузер сменил подписку, вторая регистрация worker'а) — прежняя
+                # подписка и её расписание уходят (ON DELETE CASCADE): один телефон — одно уведомление на событие.
+                for (старый,) in с.execute(
+                    'DELETE FROM push_subscriptions WHERE device_hash = %s AND id <> %s RETURNING endpoint_hash',
+                    (запрос.устройство, ид),
+                ).fetchall():
+                    с.execute('INSERT INTO push_log (endpoint_hash, event) VALUES (%s, %s)', (старый, 'replaced'))
             # Невзятые пункты заменяем целиком (новый город, другие намазы, напоминание). Взятые (уже отправленные)
             # остаются до уборки: если новый пункт совпал с отправленным — он не вставится второй раз (PRIMARY KEY).
             с.execute('DELETE FROM push_items WHERE subscription_id = %s AND sent_at IS NULL', (ид,))

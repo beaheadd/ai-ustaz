@@ -8,7 +8,8 @@
  *    (kind prayer|soon|test) — под одним тегом ЖИВОЙ: новое заменяет прежнее, со звуком (renotify), «Тихо» (silent) —
  *    тихо. Азан и такбир (владелец 01.12.2026; sound adhan|takbir) — метка «:adhan»/«:takbir» в конце тега: по ней
  *    Android-приложение выбирает канал со своим звуком и снимает метку (twa/ci/twa-ci.mjs звуки). Сервер до 30.11 шлёт
- *    тот же kind — тоже живое.
+ *    тот же kind — тоже живое. 02.12.2026 (два одинаковых на Android): сборка из Google Play метку не снимает — живые с
+ *    другим вариантом тега перед показом закрываем; повтор того же push не показываем.
  * 2) Без сети (27.11.2026): список файлов — offline/files.<хэш>.json (подставляет after-export); оболочка — при
  *    установке, группы — по «докачать» со страницы; cache-first только для файлов с хэшем; index.html — сеть, без неё
  *    (или дольше 2,5 с) — копия; копии нет — страница «Нет связи» (НЕТ_СВЯЗИ). Внешних адресов нет (check-dist, п. 10).
@@ -25,6 +26,8 @@ const КНОПКИ = new Set(['prayer', 'qibla']);
 const ЖИВОЙ = 'aiustaz-namaz';
 const ЖИВЫЕ = new Set(['prayer', 'soon', 'test']);
 const СВОИ_ЗВУКИ = new Set(['adhan', 'takbir']);
+// Живые теги: общий (с меткой звука), «включены» и по намазу и дню (worker'ы до 30.11.2026).
+const ЖИВЫЕ_ТЕГИ = /^aiustaz-(?:namaz(?::[a-z]+)?|test|(?:soon-)?[a-z]+-\d{4}-\d{2}-\d{2})$/;
 const ОФЛАЙН = '__ОФЛАЙН__';
 const СТРАНИЦА = ОБЛАСТЬ + 'index.html';
 const НЕТ_СВЯЗИ =
@@ -36,7 +39,7 @@ const КЭШ_СТРАНИЦЫ = 'aiustaz-страница-v1';
 const С_ХЭШЕМ = /^\/(?:_expo|assets|pwa|quran|quran-words|quran-trans|fonts|hadith|dhikr|names|umra|makharij|makharij-index|prayer|offline)\/[^?#]*[.-][0-9a-f]{16,}\.[a-z0-9]+$/i;
 const ПОТОКОВ = 4;
 const КЭШ_АУДИО = 'aiustaz-аудио-v1';
-// Аяты зеркала (/aiustaz-audio/<битрейт>/<издание>/<n>.mp3) и записи «Хисн аль-муслим» зикров (/aiustaz-audio/hisn/<n>.mp3, 30.11.2026).
+// Аяты зеркала (/aiustaz-audio/<битрейт>/<издание>/<n>.mp3) и зикры (/aiustaz-audio/hisn/<n>.mp3).
 const АУДИО = /^\/aiustaz-audio\/(?:\d+\/[a-z]{2}\.[a-z0-9-]+|hisn)\/\d+\.mp3$/;
 
 // ── Без сети ──
@@ -63,7 +66,7 @@ function список() {
   return списокОбещание;
 }
 
-/** Ждёт ли новый worker (не этот) своей очереди — тогда долгие загрузки этого worker'а надо прервать. */
+/** Ждёт ли новый worker своей очереди (тогда загрузки этого — прервать). */
 function заменяют() {
   const ждёт = self.registration && self.registration.waiting;
   return !!ждёт && ждёт !== self.serviceWorker;
@@ -168,10 +171,8 @@ self.addEventListener('activate', (событие) => {
 });
 
 /**
- * Страница: сеть, а сохранённая копия — если сети нет или она молчит дольше ТЕРПЕНИЕ_СТРАНИЦЫ_МС (быстрая первая
- * загрузка, владелец 29.11.2026: «долго грузится»; слабая связь — например, в роуминге). Пришедший позже ответ сети всё
- * равно кладётся в кэш (следующее открытие — уже с ним), а полоса «Обновить» (app/src/update) сравнивает метку сборки
- * страницы с version.json и предложит новую версию. При обычной связи — как раньше, всегда свежая страница из сети.
+ * Страница: сеть; копия — если сети нет или она молчит дольше ТЕРПЕНИЕ_СТРАНИЦЫ_МС (владелец 29.11.2026: «долго
+ * грузится»). Поздний ответ сети всё равно кладётся в кэш; новую версию предложит полоса «Обновить» (app/src/update).
  */
 const ТЕРПЕНИЕ_СТРАНИЦЫ_МС = 2500;
 const НЕТ_СВЯЗИ_ОТВЕТ = () => new Response(НЕТ_СВЯЗИ, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -189,7 +190,7 @@ function страница(запрос, событие) {
       try {
         return await сеть;
       } catch (ошибка) {
-        // Первый запуск без сети (копии ещё нет): своя страница «Нет связи» вместо ошибки браузера (TWA, 29.11.2026).
+        // Первый запуск без сети: своя страница «Нет связи» (TWA, 29.11.2026).
         if (запрос.mode === 'navigate') return НЕТ_СВЯЗИ_ОТВЕТ();
         throw ошибка;
       }
@@ -284,6 +285,7 @@ function разобрать(данные) {
   const тихо = д.silent === true;
   return {
     заголовок,
+    живое,
     параметры: {
       body: строка(д.body, 240),
       tag: живое ? ЖИВОЙ + (СВОИ_ЗВУКИ.has(д.sound) ? ':' + д.sound : '') : строка(д.tag, 80) || 'aiustaz',
@@ -301,12 +303,33 @@ function разобрать(данные) {
   };
 }
 
-self.addEventListener('push', (событие) => {
-  const у = разобрать(событие.data);
-  if (!у) return;
+/** Закрыть живые с другим тегом; true — это же уведомление уже на экране. */
+async function прибрать(у) {
+  const п = у.параметры;
+  let есть = [];
+  try {
+    есть = (await self.registration.getNotifications()) || [];
+  } catch (_) {
+    return false; // старый движок — как раньше
+  }
+  let уже = false;
+  for (const н of есть) {
+    if (н.tag === п.tag) уже = уже || (н.title === у.заголовок && н.body === п.body && н.timestamp === п.timestamp);
+    else if (у.живое && ЖИВЫЕ_ТЕГИ.test(н.tag || '')) н.close();
+  }
+  return уже;
+}
+
+async function показать(у) {
+  if (await прибрать(у)) return;
   const п = у.параметры;
   // Не принял параметры (старый движок) — показать проще: уведомление о намазе важнее кнопок.
-  событие.waitUntil(self.registration.showNotification(у.заголовок, п).catch(() => self.registration.showNotification(у.заголовок, { body: п.body, tag: п.tag, icon: п.icon, data: п.data })));
+  await self.registration.showNotification(у.заголовок, п).catch(() => self.registration.showNotification(у.заголовок, { body: п.body, tag: п.tag, icon: п.icon, data: п.data }));
+}
+
+self.addEventListener('push', (событие) => {
+  const у = разобрать(событие.data);
+  if (у) событие.waitUntil(показать(у));
 });
 
 self.addEventListener('notificationclick', (событие) => {

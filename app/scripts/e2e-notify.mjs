@@ -258,8 +258,10 @@ export async function уведомленияСквозной(браузер, { �
   // звук: по умолчанию 'adhan' (владелец 02.12.2026: «Проба 6 мединский оставляй по умолчанию на азан время намаза» —
   // поле sound: 'adhan'); 'phone' — «Обычное уведомление», без поля sound (как у клиентов до 01.12.2026).
   function проверитьТело(тело, { город, язык, без = [], заранее = 0, звук = 'adhan' }, где) {
-    const поля = ['city', 'items', 'lang', ...(звук === 'phone' ? [] : ['sound']), 'subscription'];
+    const поля = ['city', 'device', 'items', 'lang', ...(звук === 'phone' ? [] : ['sound']), 'subscription'];
     проверить(JSON.stringify(Object.keys(тело).sort()) === JSON.stringify(поля), `${где}: в теле только ${поля.join(', ')} (${Object.keys(тело).sort().join(', ')})`);
+    // Владелец 02.12.2026 (два одинаковых уведомления на одном телефоне): случайная метка установки — одна на браузер.
+    проверить(/^[\w-]{22}$/.test(тело.device), `${где}: device — случайная метка установки (16 байт base64url)`);
     if (звук !== 'phone') проверить(тело.sound === звук, `${где}: sound = ${звук} (${тело.sound})`);
     проверить(тело.city === город && тело.lang === язык, `${где}: город строкой «${тело.city}», язык ${тело.lang}`);
     проверить(/^https:\/\/fcm\.googleapis\.com\//.test(тело.subscription.endpoint) && тело.subscription.keys?.p256dh && тело.subscription.keys?.auth, `${где}: подписка браузера (endpoint push-сервиса и ключи)`);
@@ -364,6 +366,7 @@ export async function уведомленияСквозной(браузер, { �
     await стр.getByTestId('уведомления-намаз-asr').first().click();
     проверить(await ждатьЗапросов(стр, api, '/api/push/subscribe', 2), 'выключили Аср — новое расписание отправлено само');
     проверитьТело(подписки(api)[1].тело, { город: 'Астана', язык: 'ru', без: ['asr'] }, 'без асра');
+    проверить(подписки(api)[1].тело.device === с1[0].тело.device, 'та же установка — та же метка device (сервер держит одну подписку)');
     await стр.getByTestId('заранее-10').first().click();
     проверить(await ждатьЗапросов(стр, api, '/api/push/subscribe', 3), '«Напомнить за 10 мин» — новое расписание');
     проверитьТело(подписки(api)[2].тело, { город: 'Астана', язык: 'ru', без: ['asr'], заранее: 10 }, 'за 10 мин');
@@ -640,6 +643,17 @@ export async function уведомленияСквозной(браузер, { �
         `намаз заменил напоминание: одно уведомление «${н?.title}» — «${н?.body}», тег ${н?.tag}, со звуком (renotify) — всего ${показано.length}`);
       проверить(/\/pwa\/icon-192\.[0-9a-f]{32}\.png$/.test(н.icon) && /\/pwa\/icon-mono-512\.[0-9a-f]{32}\.png$/.test(н.badge), 'значок — эмблема-фонарь (icon-192), badge — монохромный (icon-mono-512)');
       проверить(JSON.stringify(н.actions) === JSON.stringify(['Время намаза', 'Кибла']) && н.silent === false, 'кнопки «Время намаза» и «Кибла», звук — системный');
+      // Владелец 02.12.2026 (Мекка, «Проверить уведомление» — два одинаковых): «включены» со звуком «Часть азана», затем со
+      // «Полным азаном» и тот же push повторно — на шторке одно живое (метку звука сборка из Google Play не снимает).
+      const проверка = { v: 2, kind: 'test', title: 'Уведомления включены · AI Ustaz', body: 'Следующий намаз: Магриб · 17:38 · Мекка', tag: 'aiustaz-test', live: 'aiustaz-namaz', renotify: true, url: '#/notifications', actions: [], silent: false, lang: 'ru' };
+      const t0 = Date.now();
+      for (const д of [{ ...проверка, sound: 'takbir', ts: t0 }, { ...проверка, sound: 'adhan', ts: t0 + 30_000 }, { ...проверка, sound: 'adhan', ts: t0 + 30_000 }]) {
+        await cdp.send('ServiceWorker.deliverPushMessage', { origin: 'https://aiustaz.pro', registrationId: String(ид), data: JSON.stringify(д) });
+        await стр.waitForTimeout(600);
+      }
+      показано = await уведомления();
+      проверить(показано.length === 1 && показано[0].tag === 'aiustaz-namaz:adhan' && показано[0].body === проверка.body,
+        `два «Проверить уведомление» с разным звуком и повтор push — одно уведомление (${JSON.stringify(показано.map((х) => х.tag))})`);
       const csp = await стр.evaluate(() => window.__csp);
       проверить(csp.length === 0 && ошибки.length === 0, 'настоящий worker: без нарушений CSP и ошибок');
       await контекст.close();
