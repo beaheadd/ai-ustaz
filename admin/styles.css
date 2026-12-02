@@ -281,3 +281,16 @@ textarea { font: inherit; color: var(--текст); background: var(--повер
 .таблица.компактная td:not(:first-child) { text-align: right; }
 @media (max-width: 520px) { .таблица.компактная th { white-space: normal; } }
 .плитка.рано .значение { font-size: 1.2rem; color: var(--второй); }
+/* «Откуда открыли» и строка отсеянных автоматов (владелец 02.12.2026: «Реально 100 человек пользуются?» → «Да»). */
+.строка-автоматов { margin: 10px 0 0; }
+.таблица-входов thead th { text-align: right; }
+.таблица-входов thead th:first-child, .таблица-входов th[scope='row'] { text-align: left; }
+.таблица-входов th[scope='row'] { font-weight: 500; white-space: normal; min-width: 92px; }
+.таблица-входов tr.подстрока th[scope='row'] { font-weight: 400; color: var(--второй); padding-left: 14px; white-space: nowrap; }
+@media (max-width: 520px) {
+  .таблица.компактная.таблица-входов th, .таблица.компактная.таблица-входов td { padding: 6px 2px; font-size: 0.8rem; }
+  .таблица.компактная.таблица-входов th[scope='row'] { min-width: 0; width: 30%; }
+  .таблица.компактная.таблица-входов tr.подстрока th[scope='row'] { padding-left: 8px; }
+}
+.таблица-входов tr.подстрока td { color: var(--второй); }
+.подсказка-входов { border-left: 3px solid var(--граница); padding: 6px 10px; margin: 12px 0 6px; color: var(--второй); }

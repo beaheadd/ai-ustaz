@@ -19,12 +19,30 @@ Play: первое открытие в оболочке ios-app/ (app_shell 'ios
 пользователи» (сводка['активные']): активные сегодня (DAU), в среднем за день за 7 полных дней, WAU, MAU, «каждый день»
 (7 из 7 полных дней), «постоянные» (4+ из 7), липкость (DAU/MAU), «вернулись на 2-й день» (D1: новые вчера → сегодня) и
 через неделю (D7: новые 7 дней назад → сегодня), DAU по дням за 30 дней. Устройство — тот же анонимный sid, сутки — Алматы.
+Владелец 02.12.2026 (по админке: «Активные сегодня 60, за месяц 489, каждый день 0, вернулись на 2-й день 0%»): «Реально
+100 человек пользуются?» → на предложение «1) отсеять ботов и наши автоматические проверки; 2) показывать, откуда открыли —
+браузер, встроенный браузер мессенджера, установленное приложение» — «Да» (миграция 035):
+  1) автоматы (вид_автомата: боты и предпросмотры ссылок по строке браузера, безголовые браузеры — HeadlessChrome,
+     Playwright, puppeteer, Lighthouse; флаг клиента wd — navigator.webdriver) в «людей» не пишутся вовсе: ни в устройства,
+     ни в активные дни, сеансы, установки, просмотры и время — только в stats_auto (сеанс в день и вид); в админке —
+     мелкой строкой «отсеяно автоматических заходов: N за период»;
+  2) «откуда открыли» (ВХОДЫ): browser — браузер, inapp — встроенный браузер мессенджера или соцсети (приложение_ua:
+     WhatsApp, Instagram, Facebook — FBAN/FBAV, Telegram, TikTok, Line, Snapchat, other — WebView другого приложения
+     Android), pwa — значок с сайта, twa — Google Play, ios — App Store; сегодня и за 7 дней — людей, новых и вернувшихся
+     хотя бы раз на другой день (у встроенных браузеров своё хранилище — почти каждое открытие ссылки = «новое устройство»);
+  3) честное «вернулись на 2-й день» по установленным (pwa / twa / ios — номер устройства стабильный): поставили (первое
+     открытие приложения) в день X → открыли снова в день X+1.
+  Строку User-Agent по-прежнему не храним: сервер смотрит на неё в памяти при приёме, в базу — только вывод. Прошлое
+  пересчитать нельзя (строки браузера в сырых сеансах нет) — отсев и «откуда открыли» действуют с ОТСЕВ_С.
 Дизайн и приватность — docs/дизайн/12-админка-и-статистика.md. CLAUDE.md: без рекламы и рекламного трекинга, без
 сторонней аналитики, данные пользователей не продаём и не передаём; база — на сервере в РК.
 
 Что приходит (POST /api/stats/e, только с aiustaz.pro; клиент — app/src/stats/stats.ts):
-  {v: 1, sid, sess, lang, dev, os, st: 0|1, src?: 'web'|'pwa'|'twa'|'ios', ref, ver, utm?: {s?, m?, c?},
+  {v: 1, sid, sess, lang, dev, os, st: 0|1, src?: 'web'|'pwa'|'twa'|'ios', ref, ver, utm?: {s?, m?, c?}, wd?: 1,
    ev: [{t: 'o'|'v'|'b'|'i'|'a', s?: 'quran/sura', n?: 2, d?: 30}]}
+  wd: 1 — navigator.webdriver === true (автоматизированный браузер; 02.12.2026); клиент шлёт поле только тогда, у людей
+  его нет. Заголовок User-Agent запроса сервер сводит в памяти к выводу: вид_автомата (→ stats_auto, не в людей) и
+  приложение_ua (встроенный браузер → stats_sessions.inapp); саму строку не хранит.
   sid — случайный анонимный id устройства (localStorage), sess — id сеанса (новый после 30 мин тишины);
   t: 'o' — открытие, 'v' — просмотр экрана s (путь экрана латиницей из routes.ts, n — номер суры/хадиса/урока),
   'b' — пульс раз в 30 с, пока страница видна: d секунд (≤ 60) на экране s; 'i' — браузер сообщил «установлено»
@@ -63,11 +81,21 @@ User-Agent, координаты, содержимое экранов, текс�
           d1 {сегодня, вчера}: {день — день прихода, новых, вернулись} — новые в день прихода, открывшие на следующий день
             (сегодня: новые вчера → сегодня, день ещё идёт; вчера: новые позавчера → вчера),
           d7 {сегодня, вчера} — то же через 7 дней (новые 7 дней назад → сегодня; 8 дней назад → вчера),
-          поДням [{день, активные}] — DAU за 30 дней по сегодня (сырые stats_active).
+          поДням [{день, активные}] — DAU за 30 дней по сегодня (сырые stats_active),
+          d1Установленные (035) {сегодня, вчера}: {день, новых, вернулись} — поставили приложение (pwa / twa / ios) в день
+            → открыли на следующий; за7 {с, по, новых, вернулись} — то же по дням установки с … по … (у всех день X+1 прошёл).
+      Поля 02.12.2026 (035):
+        автоматы: {с, заходов, устройств, поВидам {webdriver|headless|bot|preview|empty: заходов}, сегодня} — отсеянные
+          автоматические заходы за период (заход — сеанс в день); с — с какого дня отсев действует (ОТСЕВ_С);
+        откудаОткрыли: {с, сегодня, '7', приложения7} — по ВХОДЫ (сегодня; 7 дней по сегодня) и по приложениям встроенных
+          браузеров (7 дней): [{ключ, люди, новые, вернулись, сеансы}]; люди — устройства с сеансом в окне, новые — сеанс
+          в первый день устройства, вернулись — устройство открывало AI Ustaz хотя бы в 2 разных дня (сырые 90 дней).
     .csv(дней, сейчас_мс, вид='days'|'full', с_дня=None, по_дня=None) -> str — выгрузка суточных итогов (/api/admin/stats.csv)
     .дозаполнить_группы() -> int — группа источника для сеансов до миграции 030 (из прежнего столбца ref)
   группа_источника(строка) -> str — домен или группа → группа (ГРУППЫ_ИСТОЧНИКОВ или домен второго уровня)
   метка_utm(строка) -> str — UTM-метка в нашем виде ('' — нет)
+  вид_автомата(user_agent) -> str — '' (человек) | 'empty' | 'preview' | 'headless' | 'bot' (035)
+  приложение_ua(user_agent) -> str — '' (обычный браузер) | приложение встроенного браузера из ПРИЛОЖЕНИЯ_ВХОДА (035)
     .убрать_старое(сейчас_мс) -> dict — сырые события старше 90 дней (итоги остаются)
   register(app, *, статистика, хранилище, ключ_лимита, место_запроса=None, часы, источники) — маршрут POST /api/stats/e;
     место_запроса(запрос) -> geo.Место (app.py: IP из X-Real-IP своего nginx → geo.ЧитательГео.найти)
@@ -158,6 +186,40 @@ _ГРУППА_SQL = "COALESCE(ref_group, 'direct')"
 УСТРОЙСТВА = ('phone', 'tablet', 'desktop')
 СИСТЕМЫ = ('android', 'ios', 'windows', 'mac', 'linux', 'other')
 
+# ───── Автоматы и «откуда открыли» (владелец 02.12.2026: «Реально 100 человек пользуются?» → «Да»; миграция 035) ─────
+ОТСЕВ_С = date(2026, 12, 2)    # раньше строку браузера не смотрели — прошлые заходы пересчитать нельзя
+ВИДЫ_АВТОМАТА = ('webdriver', 'headless', 'bot', 'preview', 'empty')
+# Предпросмотры ссылок мессенджеров и соцсетей: сервер приложения забирает страницу, чтобы показать карточку ссылки.
+# WhatsApp: предпросмотр — «WhatsApp/2.23… A» без Mozilla; встроенный браузер — обычная строка с «WhatsApp» внутри.
+_UA_ПРЕДПРОСМОТР = re.compile(
+    r'^WhatsApp/|facebookexternalhit|facebookcatalog|meta-externalagent|TelegramBot|Twitterbot|Slackbot|Discordbot|'
+    r'LinkedInBot|SkypeUriPreview|vkShare|Pinterestbot|redditbot|Embedly|Iframely|Viber/|Google-PageRenderer|Snap URL Preview',
+    re.I)
+# Безголовые и управляемые браузеры: наши проверки (Playwright, puppeteer), Lighthouse / PageSpeed, Selenium.
+_UA_БЕЗГОЛОВЫЙ = re.compile(r'HeadlessChrome|Headless|Playwright|puppeteer|PhantomJS|Lighthouse|PageSpeed|PTST/|Selenium|'
+                            r'webdriver|jsdom|Cypress', re.I)
+# Поисковики, сканеры, мониторинг, HTTP-библиотеки. «bot» — как слово/имя (Googlebot/, YandexBot, bingbot), но не
+# CUBOT (марка телефонов Android).
+_UA_БОТ = re.compile(r'(?<!cu)bot(?![a-z])|crawl|spider|slurp|scrap|archiver|uptime|pingdom|statuscake|monitoring|'
+                     r'Google-InspectionTool|AdsBot|Mediapartners|^curl/|^Wget|python-requests|python-urllib|aiohttp|httpx|'
+                     r'Go-http-client|node-fetch|undici|axios/|^okhttp/|^Java/|libwww|HttpClient', re.I)
+# «Откуда открыли»: browser — браузер; inapp — встроенный браузер приложения (мессенджер, соцсеть); pwa — значок с сайта;
+# twa — Google Play; ios — App Store (iPhone-приложение).
+ВХОДЫ = ('browser', 'inapp', 'pwa', 'twa', 'ios')
+ПРИЛОЖЕНИЯ_ВХОДА = ('whatsapp', 'instagram', 'facebook', 'telegram', 'tiktok', 'line', 'snapchat', 'other')
+_UA_ПРИЛОЖЕНИЯ: tuple[tuple[str, re.Pattern], ...] = (
+    ('instagram', re.compile(r'\bInstagram\b', re.I)),
+    ('facebook', re.compile(r'FBAN/|FBAV/|FB_IAB|FBIOS|FB4A|\[FB|MessengerForiOS|MessengerLite|FBMD/')),
+    ('whatsapp', re.compile(r'WhatsApp', re.I)),
+    ('telegram', re.compile(r'Telegram', re.I)),
+    ('tiktok', re.compile(r'musical_ly|BytedanceWebview|TikTok|trill_\d|ByteLocale', re.I)),
+    ('line', re.compile(r'\bLine/\d')),
+    ('snapchat', re.compile(r'Snapchat', re.I)),
+)
+_UA_WEBVIEW = re.compile(r'Android.*; wv\)')
+_ВХОД_SQL = ("CASE WHEN app_shell = 'ios' THEN 'ios' WHEN source IN ('pwa', 'twa') THEN source "
+             "WHEN inapp <> '' THEN 'inapp' ELSE 'browser' END")
+
 
 class ОшибкаСтатистики(ValueError):
     def __init__(self, код: str) -> None:
@@ -188,6 +250,9 @@ class Пакет:
     группа: str = 'direct'                 # группа источника (группа_источника)
     utm: tuple[str, str, str] = ('', '', '')  # utm_source, utm_medium, utm_campaign
     оболочка: str = ''    # 'ios' — iPhone-приложение (src 'ios'), иначе ''
+    webdriver: bool = False   # wd: 1 — navigator.webdriver (035)
+    автомат: str = ''     # вид из ВИДЫ_АВТОМАТА — не человек (ставит register по wd и строке браузера), '' — человек
+    приложение: str = ''  # встроенный браузер из ПРИЛОЖЕНИЯ_ВХОДА (по строке браузера), '' — обычный браузер
 
     @property
     def просмотров(self) -> int:
@@ -257,10 +322,45 @@ def метка_utm(з: object) -> str:
     return re.sub(r'[^a-z0-9_.-]', '', т)[:МАКС_UTM]
 
 
+def вид_автомата(ua: object) -> str:
+    """Автомат по строке браузера (владелец 02.12.2026: «отсеять ботов и наши автоматические проверки»): '' — похоже на
+    человека; 'empty' — строки нет (браузер всегда её шлёт); 'preview' — предпросмотр ссылки мессенджера или соцсети;
+    'headless' — безголовый или управляемый браузер; 'bot' — поисковик, сканер, мониторинг, HTTP-библиотека.
+    Встроенные браузеры приложений (Instagram, FBAN/FBAV, WhatsApp внутри обычной строки) — люди, не автоматы."""
+    if not isinstance(ua, str) or not ua.strip():
+        return 'empty'
+    if _UA_ПРЕДПРОСМОТР.search(ua):
+        return 'preview'
+    if _UA_БЕЗГОЛОВЫЙ.search(ua):
+        return 'headless'
+    if _UA_БОТ.search(ua):
+        return 'bot'
+    return ''
+
+
+def приложение_ua(ua: object) -> str:
+    """Встроенный браузер приложения по строке браузера: 'instagram', 'facebook' (FBAN/FBAV, Messenger), 'whatsapp',
+    'telegram', 'tiktok', 'line', 'snapchat'; 'other' — WebView другого приложения Android («; wv)»); '' — обычный браузер.
+    У встроенного браузера своё хранилище, часто очищаемое: почти каждое открытие ссылки — «новое устройство»."""
+    if not isinstance(ua, str):
+        return ''
+    for имя, шаблон in _UA_ПРИЛОЖЕНИЯ:
+        if шаблон.search(ua):
+            return имя
+    return 'other' if _UA_WEBVIEW.search(ua) else ''
+
+
+def отметить_по_ua(п: Пакет, ua: object) -> Пакет:
+    """Вывод из строки браузера и флага wd — в пакет (саму строку не сохраняем): автомат или встроенный браузер."""
+    п.автомат = вид_автомата(ua) or ('webdriver' if п.webdriver else '')
+    п.приложение = '' if п.автомат else приложение_ua(ua)
+    return п
+
+
 def разобрать(данные: object) -> Пакет:
     if not isinstance(данные, dict) or данные.get('v') != 1:
         raise ОшибкаСтатистики('body')
-    лишние = set(данные) - {'v', 'sid', 'sess', 'lang', 'dev', 'os', 'st', 'src', 'ref', 'ver', 'ev', 'utm'}
+    лишние = set(данные) - {'v', 'sid', 'sess', 'lang', 'dev', 'os', 'st', 'src', 'ref', 'ver', 'ev', 'utm', 'wd'}
     if лишние:
         raise ОшибкаСтатистики('extra')
     sid = _строка(данные, 'sid', ID)
@@ -308,7 +408,8 @@ def разобрать(данные: object) -> Пакет:
     utm = (метка_utm(метки.get('s', '')), метка_utm(метки.get('m', '')), метка_utm(метки.get('c', '')))
     сырое_ref = данные.get('ref')
     return Пакет(sid, сеанс, язык, устройство, система, данные.get('st') in (1, True), _откуда(сырое_ref),
-                 версия, события, источник, группа_источника(сырое_ref if isinstance(сырое_ref, str) else ''), utm, оболочка)
+                 версия, события, источник, группа_источника(сырое_ref if isinstance(сырое_ref, str) else ''), utm, оболочка,
+                 webdriver=данные.get('wd') in (1, True))
 
 
 def _вр(мс: int) -> datetime:
@@ -362,6 +463,15 @@ class ХранилищеСтатистики:
         момент = _вр(сейчас)
         язык_007 = п.язык if п.язык in ЯЗЫКИ_007 else '-'
         язык_тег = п.язык if п.язык in ЯЗЫКИ else None
+        if п.автомат in ВИДЫ_АВТОМАТА:
+            # Автомат (035): в «людей» не пишем ничего — ни устройства, ни дня, ни сеанса, ни установки; только отметку.
+            with self._с() as с:
+                с.execute(
+                    """INSERT INTO stats_auto (day, sess, sid, kind) VALUES (%s, %s, %s, %s)
+                       ON CONFLICT (day, sess) DO UPDATE SET hits = stats_auto.hits + 1""",
+                    (день, п.сеанс, п.sid, п.автомат))
+            return
+        вход = п.приложение if п.приложение in ПРИЛОЖЕНИЯ_ВХОДА else ''
         with self._с() as с:
             с.execute(
                 """INSERT INTO stats_devices (sid, first_day, last_day) VALUES (%s, %s, %s)
@@ -374,8 +484,8 @@ class ХранилищеСтатистики:
             с.execute(
                 """INSERT INTO stats_sessions (id, sid, day, started_at, last_at, seconds, views, lang, device, os, standalone, ref, ver,
                                                lang_tag, source, country, city, city_ru,
-                                               ref_group, utm_source, utm_medium, utm_campaign, app_shell)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                               ref_group, utm_source, utm_medium, utm_campaign, app_shell, inapp)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                    ON CONFLICT (id) DO UPDATE SET
                      last_at = EXCLUDED.last_at,
                      seconds = LEAST(stats_sessions.seconds + EXCLUDED.seconds,
@@ -397,11 +507,12 @@ class ХранилищеСтатистики:
                                          THEN EXCLUDED.utm_campaign ELSE stats_sessions.utm_campaign END,
                      utm_source = CASE WHEN stats_sessions.utm_source || stats_sessions.utm_medium || stats_sessions.utm_campaign = ''
                                        THEN EXCLUDED.utm_source ELSE stats_sessions.utm_source END,
-                     app_shell = CASE WHEN stats_sessions.app_shell = '' THEN EXCLUDED.app_shell ELSE stats_sessions.app_shell END
+                     app_shell = CASE WHEN stats_sessions.app_shell = '' THEN EXCLUDED.app_shell ELSE stats_sessions.app_shell END,
+                     inapp = CASE WHEN stats_sessions.inapp = '' THEN EXCLUDED.inapp ELSE stats_sessions.inapp END
                    WHERE stats_sessions.sid = EXCLUDED.sid""",
                 (п.сеанс, п.sid, день, момент, момент, п.секунд, п.просмотров, язык_007, п.устройство, п.система,
                  п.установлено, п.откуда, п.версия, язык_тег, п.источник, место.страна, место.город, место.город_ru,
-                 п.группа, *п.utm, п.оболочка),
+                 п.группа, *п.utm, п.оболочка, вход),
             )
             просмотры = [(момент, день, п.sid, п.сеанс, с_.экран, с_.номер) for с_ in п.события if с_.вид == 'v']
             if просмотры:
@@ -463,7 +574,7 @@ class ХранилищеСтатистики:
             for экран, сек in с.execute('SELECT screen, seconds FROM stats_screen_time WHERE day = %s', (день,)).fetchall():
                 строки.append(('screen_seconds', экран, int(сек)))
             for поле, метрика in ((_ЯЗЫК_SQL, 'lang'), ('device', 'device'), ('os', 'os'), ('ref', 'ref'), (_ИСТОЧНИК_SQL, 'source'),
-                                  ('ver', 'ver'), ('country', 'country'), (_ГРУППА_SQL, 'ref_group')):
+                                  ('ver', 'ver'), ('country', 'country'), (_ГРУППА_SQL, 'ref_group'), (_ВХОД_SQL, 'entry')):
                 for ключ, раз in с.execute(
                     f'SELECT {поле}, count(DISTINCT sid) FROM stats_sessions WHERE day = %s GROUP BY 1', (день,)
                 ).fetchall():
@@ -471,6 +582,12 @@ class ХранилищеСтатистики:
             for ключ, раз in с.execute(
                 f'SELECT {_ИСТОЧНИК_SQL}, count(*) FROM stats_sessions WHERE day = %s GROUP BY 1', (день,)).fetchall():
                 строки.append(('source_sessions', ключ, int(раз)))
+            # «Откуда открыли» (035): приложения встроенных браузеров; отсеянные автоматы — заходов (сеансов) по видам.
+            for ключ, раз in с.execute(
+                "SELECT inapp, count(DISTINCT sid) FROM stats_sessions WHERE day = %s AND inapp <> '' GROUP BY 1", (день,)).fetchall():
+                строки.append(('inapp', ключ, int(раз)))
+            for ключ, раз in с.execute('SELECT kind, count(*) FROM stats_auto WHERE day = %s GROUP BY 1', (день,)).fetchall():
+                строки.append(('auto', ключ, int(раз)))
             # Кампании (UTM): «источник|канал|кампания», не больше 100 в день.
             for и_, к_, км, раз in с.execute(
                 """SELECT utm_source, utm_medium, utm_campaign, count(DISTINCT sid) FROM stats_sessions
@@ -530,7 +647,8 @@ class ХранилищеСтатистики:
             сеансы = с.execute('DELETE FROM stats_sessions WHERE day < %s', (граница,)).rowcount
             активность = с.execute('DELETE FROM stats_active WHERE day < %s', (граница,)).rowcount
             время = с.execute('DELETE FROM stats_screen_time WHERE day < %s', (граница,)).rowcount
-        return {'просмотры': просмотры, 'сеансы': сеансы, 'активность': активность, 'время': время}
+            автоматы = с.execute('DELETE FROM stats_auto WHERE day < %s', (граница,)).rowcount
+        return {'просмотры': просмотры, 'сеансы': сеансы, 'активность': активность, 'время': время, 'автоматы': автоматы}
 
     # ───────────── сводка для админки ─────────────
     def сводка(self, дней: int, сейчас: int, с_дня: date | None = None, по_дня: date | None = None) -> dict:
@@ -595,6 +713,14 @@ class ХранилищеСтатистики:
                          'вернулись': int(р[5]), 'сеансы': int(р[6])}
                         for р in по_источникам('s.utm_source, s.utm_medium, s.utm_campaign', 3,
                                                "s.utm_source || s.utm_medium || s.utm_campaign <> ''")]
+            откуда_открыли = self._откуда_открыли(с, сегодня)
+            автоматы_по_видам = {к: 0 for к in ВИДЫ_АВТОМАТА}
+            for вид, раз in с.execute('SELECT kind, count(*) FROM stats_auto WHERE day >= %s AND day <= %s GROUP BY 1',
+                                      (с_дня, по_дня)).fetchall():
+                автоматы_по_видам[вид] = int(раз)
+            автоматы = {'с': ОТСЕВ_С.isoformat(), 'заходов': sum(автоматы_по_видам.values()), 'поВидам': автоматы_по_видам,
+                        'устройств': одно('SELECT count(DISTINCT sid) FROM stats_auto WHERE day >= %s AND day <= %s', с_дня, по_дня),
+                        'сегодня': одно('SELECT count(*) FROM stats_auto WHERE day = %s', сегодня)}
             секунды = [int(р[0]) for р in с.execute(
                 'SELECT seconds FROM stats_sessions WHERE day >= %s AND day <= %s', (с_дня, по_дня)).fetchall()]
             по_устройствам_дням = [int(р[0]) for р in с.execute(
@@ -746,6 +872,7 @@ class ХранилищеСтатистики:
                 'сегодня': сегодня.isoformat(), 'началоСбора': min(начало_сбора, сегодня).isoformat(),
                 'сырыеС': (сегодня - timedelta(days=ХРАНИТЬ_ДНЕЙ - 1)).isoformat(),
                 'откудаГруппы': откуда_группы, 'кампании': кампании,
+                'автоматы': автоматы, 'откудаОткрыли': откуда_открыли,
                 'пришлиОстались': пришли, 'когорты': когорты, 'активные': активные,
                 'окнаВозврата': {к: list(з) for к, з in ОКНА_ВОЗВРАТА.items()},
                 'онлайн': онлайн, 'карточки': карточки,
@@ -786,7 +913,27 @@ class ХранилищеСтатистики:
         по_дням = {р[0]: int(р[1]) for р in с.execute(
             'SELECT day, count(*) FROM stats_active WHERE day >= %s AND day <= %s GROUP BY 1',
             (сегодня - timedelta(days=29), сегодня)).fetchall()}
+
+        # Честный D1 (035): только установленные (pwa / twa / ios) — у них номер устройства стабильный. День установки —
+        # первое открытие приложения на устройстве (любого вида); вернулись — открыли AI Ustaz на следующий день.
+        def возврат_установленных(от: date, до: date) -> tuple[int, int]:
+            новых, вернулось = с.execute(
+                """WITH у AS (SELECT sid, min(day) AS day FROM (SELECT sid, day FROM stats_installs
+                                                              UNION ALL SELECT sid, day FROM stats_installs_ios) в GROUP BY sid)
+                   SELECT count(*), count(*) FILTER (WHERE EXISTS (
+                       SELECT 1 FROM stats_active a WHERE a.sid = у.sid AND a.day = у.day + 1))
+                   FROM у WHERE у.day >= %s AND у.day <= %s""", (от, до)).fetchone()
+            return int(новых), int(вернулось)
+
+        def д1у(пришли: date) -> dict:
+            н, в = возврат_установленных(пришли, пришли)
+            return {'день': пришли.isoformat(), 'новых': н, 'вернулись': в}
+
+        с_у, по_у = сегодня - timedelta(days=8), сегодня - timedelta(days=2)   # у всех день X+1 уже прошёл
+        н7, в7 = возврат_установленных(с_у, по_у)
         return {
+            'd1Установленные': {'сегодня': д1у(вчера), 'вчера': д1у(вчера - timedelta(days=1)),
+                                'за7': {'с': с_у.isoformat(), 'по': по_у.isoformat(), 'новых': н7, 'вернулись': в7}},
             'окно7': {'с': с7.isoformat(), 'по': вчера.isoformat(), 'дней': дней7},
             'среднее7': round(int(сумма7) / дней7, 1) if дней7 else 0,
             'каждыйДень': int(каждый), 'постоянные7': int(постоянные7),
@@ -795,6 +942,29 @@ class ХранилищеСтатистики:
             'поДням': [{'день': (сегодня - timedelta(days=29 - i)).isoformat(),
                         'активные': по_дням.get(сегодня - timedelta(days=29 - i), 0)} for i in range(30)],
         }
+
+    @staticmethod
+    def _откуда_открыли(с, сегодня: date) -> dict:
+        """«Откуда открыли» (владелец 02.12.2026, «Да»): сегодня и 7 дней по сегодня — по ВХОДЫ; приложения встроенных
+        браузеров — за 7 дней. Люди — устройства с сеансом в окне (одно устройство может открыть по-разному — тогда оно в
+        нескольких строках); новые — сеанс в первый день устройства; вернулись — открывали AI Ustaz хотя бы в 2 разных дня."""
+        def строки(поле: str, от: date, где: str = 'TRUE') -> list[dict]:
+            return [{'ключ': р[0], 'люди': int(р[1]), 'новые': int(р[2]), 'вернулись': int(р[3]), 'сеансы': int(р[4])}
+                    for р in с.execute(
+                f"""WITH дни AS (SELECT sid, count(*) AS n FROM stats_active GROUP BY sid)
+                    SELECT {поле}, count(DISTINCT s.sid), count(DISTINCT s.sid) FILTER (WHERE s.day = d.first_day),
+                           count(DISTINCT s.sid) FILTER (WHERE дни.n >= 2), count(*)
+                    FROM stats_sessions s JOIN stats_devices d ON d.sid = s.sid LEFT JOIN дни ON дни.sid = s.sid
+                    WHERE s.day >= %s AND s.day <= %s AND {где}
+                    GROUP BY 1 ORDER BY 2 DESC, 1""", (от, сегодня)).fetchall()]
+
+        def по_входам(от: date) -> list[dict]:
+            есть = {р['ключ']: р for р in строки(_ВХОД_SQL, от)}
+            return [есть.get(к, {'ключ': к, 'люди': 0, 'новые': 0, 'вернулись': 0, 'сеансы': 0}) for к in ВХОДЫ]
+
+        с7 = сегодня - timedelta(days=6)
+        return {'с': ОТСЕВ_С.isoformat(), 'сегодня': по_входам(сегодня), '7': по_входам(с7),
+                'приложения7': строки('s.inapp', с7, "s.inapp <> ''")}
 
     # ───────────── выгрузка CSV ─────────────
     def csv(self, дней: int, сейчас: int, вид: str = 'days', с_дня: date | None = None, по_дня: date | None = None) -> str:
@@ -871,6 +1041,8 @@ def register(app, *, статистика: ХранилищеСтатистик�
             return ошибка(400, getattr(е, 'код', 'json'))
         if not await run_in_threadpool(хранилище.учесть, 'statsd:' + пакет.sid, 60, 30, сейчас):
             return ошибка(429, 'rate')
+        # Автомат или встроенный браузер — по строке браузера в памяти (035); сама строка дальше не идёт.
+        отметить_по_ua(пакет, запрос.headers.get('user-agent'))
         if статистика is not None:
             # Место — по IP этого запроса, в памяти; сам IP дальше не идёт (в базу — только страна и город).
             место = НЕТ_МЕСТА

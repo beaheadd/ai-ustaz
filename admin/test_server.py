@@ -121,6 +121,19 @@ def заполнить(х: Хранилище, статистика: stats.Хр�
             статистика.принять(stats.Пакет(sid, secrets.token_urlsafe(15), 'ru', 'phone', 'ios' if н == 0 else 'android', н == 0, '',
                                            'fb8cceb', [stats.Событие('o'), stats.Событие('v', '', None)], 'web', 'direct',
                                            ('', '', ''), 'ios' if н == 0 else ''), момент, место_устройства[sid])
+    # Владелец 02.12.2026 («Реально 100 человек пользуются?» → «Да»): открытия ссылки во встроенных браузерах мессенджеров
+    # (каждое — «новое устройство») и автоматы (боты, предпросмотры ссылок, наши проверки) — в людей не попадают.
+    for день in range(6, -1, -1):
+        for н, приложение in enumerate(['whatsapp', 'whatsapp', 'instagram', 'instagram', 'instagram', 'telegram', 'facebook', 'tiktok']
+                                       [: 4 + с.randint(0, 4)]):
+            момент = min(полночь - день * 86_400_000 + (13 + н) * 3_600_000, сейчас - 90_000)
+            статистика.принять(stats.Пакет(secrets.token_urlsafe(15), secrets.token_urlsafe(15), 'kk', 'phone', 'android', False, приложение,
+                                           'fb8cceb', [stats.Событие('o'), stats.Событие('v', 'quran/sura', 36)], 'web', приложение,
+                                           приложение=приложение), момент, место_устройства[устройства[н]])
+        for вид in ['bot'] * с.randint(3, 9) + ['preview'] * с.randint(1, 4) + ['headless'] * 2 + ['webdriver']:
+            момент = min(полночь - день * 86_400_000 + с.randint(0, 23) * 3_600_000, сейчас - 60_000)
+            статистика.принять(stats.Пакет(secrets.token_urlsafe(15), secrets.token_urlsafe(15), 'ru', 'desktop', 'linux', False, '',
+                                           'fb8cceb', [stats.Событие('o'), stats.Событие('v', '', None)], 'web', автомат=вид), момент)
     # Сейчас онлайн: несколько устройств за последние минуты.
     for sid in устройства[:4]:
         статистика.принять(stats.Пакет(sid, secrets.token_urlsafe(15), 'kk', 'phone', 'android', True, '', 'fb8cceb',

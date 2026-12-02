@@ -20,6 +20,9 @@
  *   3. «Ещё» → «Анонимная статистика» — выключить: дальше запросов /api/stats/ нет (и после перезагрузки).
  *   4. «Не отслеживать» (globalPrivacyControl) — запросов /api/stats/ нет.
  *   5. https://batr.kz — ни /api/stats/, ни /api/content/.
+ *   6. Автоматы (владелец 02.12.2026: «Реально 100 человек пользуются?» → отсеять ботов и наши проверки — «Да»): под
+ *      Playwright navigator.webdriver === true — в пакете wd: 1 (сервер не считает человеком); у «человека» (webdriver
+ *      false) поля wd нет.
  * И всё время: ни исключений, ни запросов на другие адреса, ни горизонтальной прокрутки.
  * Запуск (из app/, после сборки): node scripts/e2e-stats.mjs (DIST=папка сборки); из e2e.mjs — статистикаСквозной(браузер)
  * (E2E_STATS=0 — пропустить).
@@ -36,7 +39,7 @@ const require = createRequire(import.meta.url);
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ТИПЫ = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.css': 'text/css', '.png': 'image/png' };
 const ПРОГРЕСС = { версия: 1, язык: 'ru', предупреждениеПоказано: true, пояснениеМикрофонаПоказано: false, согласиеПроверкиГолосом: false, уроки: {}, дниЗанятий: [], онбордингПройден: true };
-const ПОЛЯ = ['v', 'sid', 'sess', 'lang', 'dev', 'os', 'st', 'src', 'ref', 'ver', 'ev', 'utm'];
+const ПОЛЯ = ['v', 'sid', 'sess', 'lang', 'dev', 'os', 'st', 'src', 'ref', 'ver', 'ev', 'utm', 'wd'];
 
 export async function статистикаСквозной(браузер, { папка = process.env.DIST ?? path.join(корень, 'dist') } = {}) {
   let проверок = 0;
@@ -51,20 +54,21 @@ export async function статистикаСквозной(браузер, { п�
   const проверенный = свободные[1].id;
   const НАСТРОЙКИ = { формат: 1, версия: 3, sha256: 'c'.repeat(64), чтецы: { включены: null, поУмолчанию: null }, хадисы: { скрыты: [скрытый], проверены: { [String(проверенный)]: ['Устаз Тест', '2026-11-27'] } } };
 
-  async function открыть({ сайт = 'https://aiustaz.pro', путь = '', gpc = false, автономно = false, контекст: готовый = null, реферер = undefined } = {}) {
+  async function открыть({ сайт = 'https://aiustaz.pro', путь = '', gpc = false, автономно = false, человек = false, контекст: готовый = null, реферер = undefined } = {}) {
     const контекст = готовый ?? (await браузер.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ru-RU', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36' }));
     const журнал = { статистика: [], настройки: [] };
     if (!готовый) {
-      await контекст.addInitScript(({ прогресс, gpc, автономно }) => {
+      await контекст.addInitScript(({ прогресс, gpc, автономно, человек }) => {
         try {
           if (!localStorage.getItem('aiustaz:progress.v1')) localStorage.setItem('aiustaz:progress.v1', JSON.stringify(прогресс));
         } catch {}
         if (gpc) Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true });
+        if (человек) Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
         if (автономно) {
           const исходная = window.matchMedia.bind(window);
           window.matchMedia = (з) => (/display-mode:\s*standalone/.test(з) ? { matches: true, media: з, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : исходная(з));
         }
-      }, { прогресс: ПРОГРЕСС, gpc, автономно });
+      }, { прогресс: ПРОГРЕСС, gpc, автономно, человек });
     }
     await контекст.unroute('**/*').catch(() => undefined);
     await контекст.route(сайт + '/**', async (маршрут) => {
@@ -123,6 +127,7 @@ export async function статистикаСквозной(браузер, { п�
     проверить(первый.тело.lang === 'ru' && первый.тело.dev === 'phone' && первый.тело.os === 'android', 'язык ru, телефон, android — без строки браузера');
     проверить(!JSON.stringify(первый.тело).includes('Mozilla') && !JSON.stringify(первый.тело).includes('Pixel'), 'строки браузера в событиях нет');
     проверить(первый.тело.ev[0].t === 'o', 'первое событие — открытие');
+    проверить(первый.тело.wd === 1 && журнал.статистика.every((з) => з.тело.wd === 1), 'Playwright (navigator.webdriver) — wd: 1 в каждом пакете: сервер не считает человеком');
     проверить(первый.тело.src === 'web' && первый.тело.st === 0, 'вкладка браузера — src web');
     const коммит = (await стр.evaluate(() => document.querySelector('meta[name="aiustaz-commit"]')?.getAttribute('content') ?? '')).slice(0, 7);
     проверить(первый.тело.ver === коммит, 'ver — коммит сборки: ' + (первый.тело.ver || '—'));
@@ -205,9 +210,10 @@ export async function статистикаСквозной(браузер, { п�
     await контекст.close();
   }
   {
-    const { контекст, стр, журнал } = await открыть({ реферер: 'https://aiustaz.pro/privacy.html' });
+    const { контекст, стр, журнал } = await открыть({ реферер: 'https://aiustaz.pro/privacy.html', человек: true });
     проверить(await подождать(стр, () => журнал.статистика.length > 0), 'свой реферер: статистика отправлена');
     проверить(журнал.статистика[0].тело.ref === '' && !('utm' in журнал.статистика[0].тело), 'свой домен и без меток — прямой заход: ref пустой, utm нет');
+    проверить(журнал.статистика.every((з) => !('wd' in з.тело)), 'человек (navigator.webdriver false) — поля wd нет');
     await контекст.close();
   }
 

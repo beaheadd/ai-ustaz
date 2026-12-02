@@ -22,6 +22,11 @@
  * каждый день пользуется?» → плитки «Из App Store (iPhone)» и «Каждый день (7 из 7)» в главных; блок «Активные
  * пользователи» сразу под ними (активные сегодня, в среднем за день, неделя, месяц, 7 из 7, 4+ из 7, липкость, D1, D7,
  * столбики за 30 дней). Снимки 390 px — SHOTS_ACTIVE=папка (admin-главные-плитки-390.png, admin-активные-390.png).
+ * Владелец 02.12.2026 («Реально 100 человек пользуются?» → «1) отсеять ботов и наши автоматические проверки; 2) показывать,
+ * откуда открыли» — «Да»): строка «отсеяно автоматических заходов: N» под главными плитками, «Вернулись на 2-й день
+ * (установленные)», блок «Откуда открыли» (браузер / мессенджер / значок / Google Play / App Store, сегодня и 7 дней,
+ * приложения мессенджеров, подсказка про «новое устройство»). Снимки 390 px — SHOTS_ENTRY=папка
+ * (admin-автоматы-390.png, admin-откуда-открыли-390.png, admin-активные-уст-390.png).
  * Встроенный режим (владелец 30.11.2026: админка во фрейме приложения #/admin): ?embed=1 во фрейме своего сайта — без своей
  * шапки, «Выйти» последней таблеткой, тема theme=dark, переходы — replaceState (история родителя не растёт), родителю —
  * postMessage только {тип, раздел, номер}; вне фрейма ?embed=1 не действует.
@@ -259,6 +264,32 @@ try {
     const рамка = (сел) => стр.locator(сел).evaluate((э) => { const р = э.getBoundingClientRect(); return { x: 0, y: р.top + window.scrollY - 8, width: window.innerWidth, height: р.height + 16 }; });
     await стр.screenshot({ path: path.join(снимкиАкт, 'admin-главные-плитки-390.png'), fullPage: true, clip: await рамка('section[aria-label="Главное"]') });
     await стр.screenshot({ path: path.join(снимкиАкт, 'admin-активные-390.png'), fullPage: true, clip: await рамка('[data-testid="стат-активные"]') });
+  }
+  // Автоматы и «Откуда открыли» (владелец 02.12.2026: «Реально 100 человек пользуются?» → «Да»).
+  const строкаАвт = await стр.getByTestId('стат-автоматы').innerText();
+  const отсеяно = Number((/Отсеяно автоматических заходов: ([\d\s]+)/.exec(строкаАвт)?.[1] ?? '').replace(/\s/g, ''));
+  проверить(отсеяно > 0 && /наши проверки/.test(строкаАвт) && /не входят/.test(строкаАвт), 'строка «отсеяно автоматических заходов: N за период»: ' + строкаАвт.slice(0, 120));
+  проверить(await стр.getByTestId('стат-автоматы').evaluate((э) => э.closest('section')?.getAttribute('aria-label') === 'Главное'), 'строка автоматов — под главными плитками');
+  проверить(/Отсев — с 2 декабря 2026/.test(строкаАвт), 'подсказка: отсев с 2 декабря 2026, прошлое пересчитать нельзя');
+  проверить(await активные.getByTestId('стат-акт-d1-уст').isVisible()
+    && /^(\d+%|—)$/.test(await активные.getByTestId('стат-акт-d1-уст').locator('.значение').innerText()), '«Вернулись на 2-й день (установленные)» — %');
+  const входы = стр.getByTestId('стат-входы');
+  проверить((await входы.locator('tbody tr[data-ключ]').evaluateAll((р) => р.map((э) => э.getAttribute('data-ключ')))).join('|') === 'browser|inapp|pwa|twa|ios',
+    '«Откуда открыли»: браузер, мессенджер, значок, Google Play, App Store');
+  const ячейкиМесс = await входы.locator('tbody tr[data-ключ="inapp"] td').allInnerTexts();
+  проверить(Number(ячейкиМесс[2].replace(/\s/g, '')) > 0 && ячейкиМесс[2] === ячейкиМесс[3], 'мессенджеры за 7 дней: людей = новых (каждое открытие — новое устройство)');
+  проверить(await входы.locator('tr.подстрока').getByText('Instagram').isVisible() && await входы.locator('tr.подстрока').getByText('WhatsApp').isVisible(), 'мессенджеры по приложениям: Instagram, WhatsApp');
+  проверить(/новое устройство/.test(await стр.getByTestId('подсказка-мессенджеров').innerText()), 'подсказка: встроенный браузер мессенджера даёт «новое устройство»');
+  const снимкиВход = process.env.SHOTS_ENTRY ?? null;
+  if (снимкиВход) {
+    fs.mkdirSync(снимкиВход, { recursive: true });
+    await стр.mouse.move(1, 1);
+    await стр.evaluate(() => window.scrollTo(0, 0));
+    await стр.waitForTimeout(300);
+    const рамка = (сел) => стр.locator(сел).evaluate((э) => { const р = э.getBoundingClientRect(); return { x: 0, y: р.top + window.scrollY - 8, width: window.innerWidth, height: р.height + 16 }; });
+    await стр.screenshot({ path: path.join(снимкиВход, 'admin-автоматы-390.png'), fullPage: true, clip: await рамка('section[aria-label="Главное"]') });
+    await стр.screenshot({ path: path.join(снимкиВход, 'admin-активные-уст-390.png'), fullPage: true, clip: await рамка('[data-testid="стат-активные"]') });
+    await стр.screenshot({ path: path.join(снимкиВход, 'admin-откуда-открыли-390.png'), fullPage: true, clip: await рамка('[data-testid="стат-откуда-открыли"]') });
   }
   await снимокИнт('пришли-остались', главное);
   const откуда = стр.getByTestId('стат-откуда');
