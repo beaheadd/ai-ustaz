@@ -77,9 +77,10 @@ function мечеть({ монохром = false, небо = true, ид = 'м' }
  * SVG значка размера размер×размер.
  * вид: 'any' (скругление 22 %, прозрачные углы) | 'maskable' (во весь квадрат, рисунок в безопасной зоне — круг 80 %) |
  *      'apple' (во весь квадрат) | 'mono' (прозрачный фон, белый силуэт) | 'прозрачный' (цветной рисунок без неба — баннер Play);
- * доля — масштаб рисунка (для 'прозрачный' и 'mono').
+ * доля — масштаб рисунка (для 'прозрачный' и 'mono'); ид — приставка id градиентов (favicon.svg — латиницей, 02.12.2026;
+ * id «угл» → «<ид>-угл»: на байты PNG не влияет — проверено перерисовкой, значки pwa/ не менялись).
  */
-export function svgЗначка(размер, вид = 'any', доля) {
+export function svgЗначка(размер, вид = 'any', доля, ид = 'м') {
   const м = размер / 512;
   if (вид === 'mono' || вид === 'прозрачный') {
     const д = доля ?? 0.82;
@@ -91,8 +92,8 @@ export function svgЗначка(размер, вид = 'any', доля) {
     const с = (512 * (1 - д)) / 2;
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${размер}" height="${размер}" viewBox="0 0 ${размер} ${размер}"><g transform="scale(${м})"><rect width="512" height="512" fill="#0F4C45"/><g transform="translate(${с} ${с}) scale(${д})">${мечеть({ ид: 'мм' })}</g></g></svg>`;
   }
-  const клип = вид === 'any' ? `<defs><clipPath id="угл"><rect width="512" height="512" rx="${512 * 0.22}"/></clipPath></defs>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${размер}" height="${размер}" viewBox="0 0 ${размер} ${размер}">${клип}<g transform="scale(${м})"${вид === 'any' ? ' clip-path="url(#угл)"' : ''}>${мечеть()}</g></svg>`;
+  const клип = вид === 'any' ? `<defs><clipPath id="${ид}-угл"><rect width="512" height="512" rx="${512 * 0.22}"/></clipPath></defs>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${размер}" height="${размер}" viewBox="0 0 ${размер} ${размер}">${клип}<g transform="scale(${м})"${вид === 'any' ? ` clip-path="url(#${ид}-угл)"` : ''}>${мечеть({ ид })}</g></svg>`;
 }
 
 export const ЗНАЧКИ = [
