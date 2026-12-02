@@ -46,6 +46,11 @@ content/quran/quran-uthmani-marks.xml (с 19.11.2026). Всё, что показ
   (л) перевод смыслов и тафсир QuranEnc.com (владелец 28.11.2026) — tools/quran_trans/build_translations.py: сырьё
       content/quran-trans/raw = ЭТАЛОНЫ = sources.json («quranenc»), 114 сур и 6236 аятов каждого издания, без HTML,
       без текста Корана QuranEnc (arabic_text не публикуется), производные app/public/quran-trans и манифест = свежей сборке.
+  (м) alifba/videos.json — видеоуроки «Арабский алфавит»: поле youtube (id ролика на канале @aiustaz_pro — только для
+      обратной ссылки из описаний на YouTube; в приложении кнопки YouTube нет, владелец 02.12.2026) — ровно 11 символов
+      [A-Za-z0-9_-], у разных языков буквы разные ролики; адреса файлов и sha256 сверяет app/scripts/check-dist.mjs
+      (п. 8а); облегчённая копия для приложения app/src/alifba/videos.generated.json = свежей сборке
+      tools/alifba/build_videos.py (без sha256, «байт» и youtube).
   (и) audio-sources.json — источники чтения Корана для плеера: tools/audio/check_audio.py («разрешено» — только с датой,
       условиями и базой на своём домене; без разрешения база пустая; шаблон с {sura3}{aya3}; аудиофайлов Корана
       в app/public, app/src и content нет).
@@ -73,6 +78,9 @@ import build_namaz  # noqa: E402
 import build_names  # noqa: E402
 import build_umra  # noqa: E402
 import build_words as тайминги_слов  # noqa: E402
+# В конец пути (не вперёд): в tools/alifba свой build_words.py — не перекрывать quran_words/build_words.py выше.
+sys.path.append(str(pathlib.Path(__file__).resolve().parent / 'alifba'))
+import build_videos as видео_алифбы  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'kb'))
 import build_from_site as база_сайта  # noqa: E402
 import build_server_quran as аяты_сервера  # noqa: E402
@@ -303,6 +311,32 @@ def проверить_задания(имя, данные, отчёт):
         отчёт.ошибка(имя, 'статус', 'без подписи устаза и совета — только «черновик»')
 
 
+ЭТО_ID_YOUTUBE = re.compile(r'[A-Za-z0-9_-]{11}')
+
+
+def проверить_видео_алифбы(имя, данные, отчёт):
+    """alifba/videos.json: youtube — id ролика (11 символов [A-Za-z0-9_-]), у каждого языка буквы свой."""
+    if not isinstance(данные, dict):
+        отчёт.ошибка(имя, '-', 'ожидается объект { буква: { язык: запись } }')
+        return
+    for буква, языки in данные.items():
+        if not isinstance(языки, dict):
+            отчёт.ошибка(имя, буква, 'ожидается объект { язык: запись }')
+            continue
+        видели = {}
+        for язык, запись in языки.items():
+            if not isinstance(запись, dict) or 'youtube' not in запись:
+                continue
+            yt = запись['youtube']
+            if not isinstance(yt, str) or not ЭТО_ID_YOUTUBE.fullmatch(yt):
+                отчёт.ошибка(имя, f'{буква}.{язык}.youtube', f'id ролика YouTube — 11 символов [A-Za-z0-9_-], сейчас {yt!r}')
+                continue
+            if yt in видели:
+                отчёт.ошибка(имя, f'{буква}.{язык}.youtube', f'тот же ролик, что у {буква}.{видели[yt]}')
+            видели[yt] = язык
+            отчёт.счёт('роликов алфавита на YouTube')
+
+
 def проверить_курс(курс, отчёт):
     номера = set()
     for у in курс['уровни']:
@@ -361,6 +395,8 @@ def main():
         проверить_id(имя, данные, отчёт, общие_уроков if урок_ли else None)
         if имя != 'alifba/videos.json':  # там у языка — запись ролика {src, sha256…}, не строка текста
             проверить_тексты(имя, данные, отчёт)
+        else:
+            проверить_видео_алифбы(имя, данные, отчёт)
         if урок_ли:
             проверить_учебные(имя, данные, имя.startswith('lessons/level1/') or имя == 'lesson0.json',
                               тексты_аятов, отчёт)
@@ -384,6 +420,10 @@ def main():
             отчёт.счёт(к, в)
     else:
         print('  (полный Коран app/public/quran не сверялся: указан другой --tanzil или --content)')
+
+    if КОНТЕНТ == КОРЕНЬ / 'content':
+        for о in видео_алифбы.проверить():
+            отчёт.ошибка('alifba/videos.json', 'app/src/alifba/videos.generated.json', о)
 
     ошибки_медиа, счёт_медиа = check_media.проверить(КОНТЕНТ)
     отчёт.ошибки.extend(ошибки_медиа)

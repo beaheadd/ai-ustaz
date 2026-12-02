@@ -42,7 +42,12 @@
  *       видео без разрешения авторов) — ошибка, если не сказано MUGALIM_TARGET=preview.
  *  8а. Видеоуроки «Арабский алфавит» (владелец 01.12.2026, вертикальные 9:16): content/alifba/videos.json — только свой
  *     домен /aiustaz-media/alifba/<имя>.<sha256[:8]>.mp4|jpg|webp (как отдаёт nginx aiustaz.pro), sha256 записи = хэшу в
- *     имени src, языки интерфейса; CSP img-src (постер) — только 'self' (+ data:, blob:).
+ *     имени src, языки интерфейса; CSP img-src (постер) — только 'self' (+ data:, blob:). В JS — только облегчённая
+ *     копия app/src/alifba/videos.generated.json (= tools/alifba/build_videos.py: без sha256, «байт» и youtube). Поле
+ *     youtube в content — id ролика на канале (11 символов [A-Za-z0-9_-]) только для обратной ссылки из описаний на
+ *     YouTube. Владелец 02.12.2026: «Нам не нужно людей отправлять наоборот на YouTube… Там не должно быть такой кнопки.
+ *     Пусть человек смотрит у нас видео… и дальше выполняет задание» — «youtube.com» в JS — ошибка; исключение — только
+ *     чанк данных content/media.json (media-<хэш>.js: ссылки на уроки учителей-партнёров, решение 19.11.2026, п. 8).
  *  9. Полный Коран для показа (решение владельца 19.11.2026; tools/quran/build_quran.py → app/public/quran → dist/quran):
  *     — индекс из манифеста src/quran/manifest.generated.ts есть, его sha256 = манифесту; 114 файлов сур из индекса есть,
  *       sha256 каждого = индексу, хэш в имени = началу sha256; других файлов в quran/ нет;
@@ -916,12 +921,37 @@ let строкаВидеоАлифбы = 'нет роликов';
         if (typeof адрес !== 'string' || !ИМЯ_МЕДИА.test(адрес) || !вид.test(адрес))
           ошибка(`${где}.${поле}: только свой файл /aiustaz-media/alifba/<имя>.<sha256[:8]>.${поле === 'poster' ? 'jpg|webp' : 'mp4'}, сейчас «${адрес}»`);
       }
+      if (з?.youtube != null && !(typeof з.youtube === 'string' && /^[A-Za-z0-9_-]{11}$/.test(з.youtube)))
+        ошибка(`${где}.youtube: id ролика YouTube — 11 символов [A-Za-z0-9_-], сейчас «${з.youtube}»`);
       if (з?.sha256 != null && !(typeof з.sha256 === 'string' && /^[0-9a-f]{64}$/.test(з.sha256) && String(з.src).includes('.' + з.sha256.slice(0, 8) + '.')))
         ошибка(`${где}: sha256 не совпадает с хэшем в имени src`);
       языки.set(я, (языки.get(я) ?? 0) + 1);
     }
   }
   if (языки.size) строкаВидеоАлифбы = [...языки].map(([я, ч]) => `${я} ${ч}`).join(', ') + ' (/aiustaz-media/alifba/, вне сборки)';
+  // В чанк идёт облегчённая копия (tools/alifba/build_videos.py): только поля приложения, без sha256, «байт» и youtube.
+  const ПОЛЯ_ПРИЛОЖЕНИЯ = ['src', 'src480', 'poster', 'длительность'];
+  const облегчённая = Object.fromEntries(
+    Object.entries(видео && typeof видео === 'object' ? видео : {}).map(([id, поЯзыкам]) => [
+      id,
+      Object.fromEntries(Object.entries(поЯзыкам ?? {}).map(([я, з]) => [я, Object.fromEntries(Object.entries(з ?? {}).filter(([к]) => ПОЛЯ_ПРИЛОЖЕНИЯ.includes(к)))])),
+    ]),
+  );
+  try {
+    const копия = JSON.parse(fs.readFileSync(path.join(корень, 'src', 'alifba', 'videos.generated.json'), 'utf8'));
+    if (JSON.stringify(копия) !== JSON.stringify(облегчённая))
+      ошибка('app/src/alifba/videos.generated.json ≠ облегчённой content/alifba/videos.json — python3 -I -B tools/alifba/build_videos.py');
+  } catch (е) {
+    ошибка('app/src/alifba/videos.generated.json не читается: ' + е.message);
+  }
+  for (const { абс, отн } of файлы)
+    if (отн.endsWith('.js') && /"sha256_постер"|sha256_постер:|"байт_480"|байт_480:/.test(fs.readFileSync(абс, 'utf8')))
+      ошибка(`${отн}: поля выкладки видео (sha256, «байт») в JS — приложению нужна облегчённая копия videos.generated.json`);
+  // Владелец 02.12.2026: с YouTube — к нам, не от нас. youtube.com в JS — только чанк данных content/media.json.
+  const ЧАНК_МЕДИА_ПАРТНЁРОВ = /^_expo\/static\/js\/web\/media-[0-9a-f]+\.js$/;
+  for (const { абс, отн } of файлы)
+    if (отн.endsWith('.js') && !ЧАНК_МЕДИА_ПАРТНЁРОВ.test(отн) && /youtube\.com/i.test(fs.readFileSync(абс, 'utf8')))
+      ошибка(`${отн}: «youtube.com» в JS — ни кнопок, ни ссылок, ни встраивания YouTube (владелец 02.12.2026: «Там не должно быть такой кнопки»); исключение — только media-<хэш>.js (content/media.json)`);
 }
 const ПРЕДПРОСМОТР_РАЗРЕШЁН = process.env.MUGALIM_TARGET === 'preview';
 const меткаПредпросмотра = html.match(/<meta name="aiustaz-media-preview" content="(on|off)"/)?.[1];

@@ -28,6 +28,11 @@
  *      ролика → «Перейти к заданиям» (#/alifba/train?n=1) и aiustaz:alifba.video.v1 = [alif]; ролика на языке нет — у ru
  *      вертикальная заглушка ≈ 40 % окна; kk — свой ролик, нет kk — русский и «Бейне орыс тілінде»; en на 3g — 480p
  *      и «Video in Russian»; 1280×800 — 9:16, ≤ 70vh, по центру колонки; 360×640 — без горизонтальной прокрутки;
+ *  7б. настоящие ролики content/alifba/videos.json (владелец 02.12.2026: ru, kk, uz, en, id, ur, bn) через облегчённую
+ *      копию alifba/videos.generated.json: на каждом из 7 языков — свой постер и play() со своим 720p, без подписи
+ *      «Видео на …»; ar и tr — русский ролик с подписью; конец ролика → «Перейти к заданиям» сразу под плеером; YouTube
+ *      нигде (владелец 02.12.2026: «Нам не нужно людей отправлять наоборот на YouTube… Там не должно быть такой
+ *      кнопки»): ни ссылок, ни iframe, ни слова «YouTube» на шаге алифа, ни запросов к youtube;
  *   8. тренажёр (владелец 01.12.2026: план 17, этап 1): шаг «ба» → блок «Задания» → «Перейти к заданиям» →
  *      #/alifba/train?n=8: фокусный экран «Задания» без меню (владелец 02.12.2026: «Жаттықтырғыш деген маған ұнап тұрған
  *      жоқ. Это не тренажер» — слов «Тренажёр» / «Жаттықтырғыш» на экранах раздела нет), «Черновик», «Задание 1 из N» (10–15), повтор знакомой буквы с меткой «Повторяем»; все задания проходятся
@@ -45,7 +50,8 @@
  * и всё время: нет запросов к /api/ и на другие адреса, нет ошибок в консоли, исключений, нарушений CSP, чужих ключей
  * localStorage; микрофон — только в «Скажи вслух» тренажёра (вне его getUserMedia не вызывается).
  * Снимки (E2E_SHOTS=<папка>): alifba-home.png, alifba-path.png, alifba-letter.png, alifba-game.png, video-390.png,
- * video-390-playing.png, video-390-ended.png, video-placeholder-390.png, video-1280.png (1280×800), trainer-*.png
+ * video-390-playing.png, video-390-ended.png, video-placeholder-390.png, video-1280.png (1280×800), alif-ru.png,
+ * alif-kk.png (настоящие ролики, 390×844), trainer-*.png
  * (найди, сёстры, слово, форма, слог, обводка, скажи, итог, карточка родителю, повтор на пути) — 390×844.
  *
  * Запуск (из app/, после npm run build:web): node scripts/e2e-alifba.mjs (сервер поднимается сам). Из e2e.mjs:
@@ -147,22 +153,32 @@ async function чистыеФункции() {
     Object.entries(видеоДанные).every(([id, я]) => Object.keys(я).length === Object.keys(в.проверитьВидео(видеоДанные)[id] ?? {}).length),
     'content/alifba/videos.json: все записи проходят проверку',
   );
+  {
+    const копия = fs.readFileSync(path.join(корень, 'src', 'alifba', 'videos.generated.json'), 'utf8');
+    const к = JSON.parse(копия);
+    проверить(
+      !/youtube|sha256|байт/i.test(копия) &&
+        Object.entries(видеоДанные).every(([id, я]) => Object.entries(я).every(([язык, з]) => к[id]?.[язык]?.src === з.src && к[id][язык].poster === з.poster && к[id][язык].src480 === з.src480)),
+      'alifba/videos.generated.json: те же src, src480, poster; без youtube, sha256 и «байт»',
+    );
+  }
   const п = д.отметитьПройдено(д.отметитьПройдено(д.проверитьПрогресс({ пройдено: ['ra', 'чужое', 7] }), 'ba'), 'ba');
   проверить(п.пройдено.join() === 'ra,ba' && д.проверитьПрогресс(null).пройдено.length === 0, 'прогресс: только id букв, без повторов');
   проверить(д.названиеБуквы(ба, 'ar') === 'بَاء' && д.названиеБуквы(ба, 'tr') === 'ba' && д.названиеБуквы(ба, 'kk') === 'ба', 'названия: ar — арабское, tr — en, kk — своё');
 }
 
-async function новаяСтраница(браузер, база, { ширина = 390, высота = 844, язык = 'ru', видео = {}, связь = null, компьютер = false } = {}) {
+async function новаяСтраница(браузер, база, { ширина = 390, высота = 844, язык = 'ru', видео = {}, связь = null, компьютер = false, своиВидео = false } = {}) {
   const экран = компьютер ? { viewport: { width: ширина, height: высота }, deviceScaleFactor: 1 } : ТЕЛЕФОН(ширина, высота);
   const контекст = await браузер.newContext({ ...экран, locale: 'ru-RU', timezoneId: 'Asia/Almaty', colorScheme: 'light' });
   await контекст.addInitScript(
     ({ прогресс, видео, связь }) => {
       // Видеоуроки: список роликов — тестовый (только localhost, alifba/video.ts КЛЮЧ_ТЕСТА_ВИДЕО); play() и «на весь
       // экран» — подделка со счётчиком (файлов роликов в тесте нет); сеть — подделка navigator.connection.
+      // видео = null — список не подменяется: настоящие ролики из сборки (alifba/videos.generated.json).
       window.__play = [];
       window.__полныйЭкран = 0;
-      if (видео) {
-        if (location.protocol.startsWith('http')) localStorage.setItem('aiustaz:alifba-videos-test', JSON.stringify(видео));
+      {
+        if (видео && location.protocol.startsWith('http')) localStorage.setItem('aiustaz:alifba-videos-test', JSON.stringify(видео));
         HTMLMediaElement.prototype.play = function () {
           window.__play.push(this.getAttribute('src'));
           return Promise.resolve();
@@ -189,7 +205,7 @@ async function новаяСтраница(браузер, база, { ширин
         };
       }
     },
-    { прогресс: ПРОГРЕСС(язык), видео, связь },
+    { прогресс: ПРОГРЕСС(язык), видео: своиВидео ? null : видео, связь },
   );
   const стр = await контекст.newPage();
   await стр.clock.setFixedTime(new Date(ВРЕМЯ));
@@ -557,6 +573,53 @@ async function видеоСквозной(браузер, база, адрес, 
     п.проверить((await стр.evaluate(() => window.__play)).join() === ТЕСТ_ВИДЕО.alif.ru.src480, 'медленная сеть (3g) → 480p');
     await п.безПроблем('видео en: нет ошибок', api);
     await контекст.close();
+  }
+
+  // ── 7б. Настоящие ролики; YouTube — нигде ──
+  console.log('\n══ Әліппе: настоящие ролики (content/alifba/videos.json) на 7 языках; YouTube на шаге нет ══');
+  {
+    const данные = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'alifba', 'videos.json'), 'utf8')).alif;
+    const языки = ['ru', 'kk', 'uz', 'en', 'id', 'ur', 'bn'];
+    if (языки.some((я) => !данные?.[я]?.src)) throw new Error('content/alifba/videos.json: у alif нет ролика на одном из 7 языков');
+    for (const язык of [...языки, 'ar', 'tr']) {
+      const свой = !!данные[язык];
+      const з = данные[язык] ?? данные.ru;
+      const { контекст, стр, проблемы, api } = await новаяСтраница(браузер, база, { язык, своиВидео: true });
+      const п = помощники(стр, проблемы, 'ролик ' + язык);
+      await стр.goto(адрес('#/alifba/letter?n=1'));
+      await ждать(п, 1);
+      await п.э('алифба-видео-файл').waitFor({ timeout: 10000 });
+      await п.э('алифба-карточка').waitFor({ timeout: 10000 });
+      const постер = await стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-файл"]').getAttribute('poster'));
+      п.проверить(постер === з.poster && (await п.есть('алифба-видео-язык')) === !свой, `${язык}: ${свой ? 'свой постер, без подписи «Видео на …»' : 'русский постер и подпись (своего ролика нет)'}`);
+      const ютуб = () =>
+        стр.evaluate(() => {
+          const найдено = [...document.querySelectorAll('*')]
+            .filter((е) => ['href', 'src', 'poster', 'data', 'action'].some((а) => /youtu/i.test(е.getAttribute(а) ?? '')) || е.tagName === 'IFRAME')
+            .map((е) => е.outerHTML.slice(0, 120));
+          if (/youtube|ютуб|یوٹیوب|يوتيوب/i.test(document.body.innerText)) найдено.push('текст: ' + document.body.innerText.match(/.{0,40}(youtube|ютуб|یوٹیوب|يوتيوب).{0,40}/i)[0]);
+          return найдено;
+        });
+      п.проверить((await ютуб()).length === 0, `${язык}: на шаге алифа нет YouTube — ни ссылок, ни iframe, ни слова «YouTube»`);
+      if ((язык === 'kk' || язык === 'ru') && СНИМКИ) {
+        await стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-рамка"]').scrollIntoView({ block: 'start' }));
+        await п.снимок('alif-' + язык);
+      }
+      await п.э('алифба-видео-смотреть').click();
+      await стр.waitForFunction(() => window.__play.length > 0, null, { timeout: 5000 });
+      п.проверить((await стр.evaluate(() => window.__play)).join() === з.src, `${язык}: play() — свой файл ${з.src}`);
+      await стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-файл"]').dispatchEvent(new Event('ended')));
+      await п.э('алифба-видео-к-тренажёру').waitFor({ timeout: 5000 });
+      const зазор = await стр.evaluate(() => {
+        const р = document.querySelector('[data-testid="алифба-видео-рамка"]').getBoundingClientRect();
+        const к = document.querySelector('[data-testid="алифба-видео-к-тренажёру"]').getBoundingClientRect();
+        return к.top - р.bottom;
+      });
+      п.проверить(зазор >= 0 && зазор <= 120, `${язык}: после ролика «${(await п.сырой('алифба-видео-к-тренажёру'))?.trim()}» — сразу под плеером (${Math.round(зазор)} px)`);
+      п.проверить((await ютуб()).length === 0, `${язык}: и после ролика YouTube нигде нет`);
+      await п.безПроблем(`ролик ${язык}: нет запросов к youtube и другим адресам, ошибок, CSP`, api);
+      await контекст.close();
+    }
   }
 
   console.log('\n══ Әліппе: видео на компьютере 1280×800 и телефоне 360×640 ══');

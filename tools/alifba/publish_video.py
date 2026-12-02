@@ -18,7 +18,11 @@ deploy/aiustaz-app.nginx.conf), CSP media-src и img-src 'self'; без рекл
   4) проверяет результат (h264 High, yuv420p, 720×1280 / 480×854, moov перед mdat), считает sha256 и даёт имена
      <буква>-<язык>[-480].<sha256[:8]>.mp4 и <буква>-<язык>.<sha256[:8]>.jpg (имя с хэшем не меняется — кэш на год);
   5) пишет запись { src, src480, poster, длительность, sha256, байт, … } в content/alifba/videos.json (буквы — по
-     порядку «Муаллим сани», языки — ru kk uz en ar tr id ur) и печатает команды:
+     порядку «Муаллим сани», языки — ru kk uz en ar tr id ur bn; поле youtube — id ролика на канале @aiustaz_pro
+     для обратной ссылки из описаний на YouTube, ставится руками после загрузки на YouTube, при перевыкладке файла
+     сохраняется; в приложение не идёт), пересобирает облегчённую копию
+     для приложения app/src/alifba/videos.generated.json (tools/alifba/build_videos.py; после правки videos.json руками —
+     запустить его) и печатает команды:
        (1) GitHub Release asset через `gh api` в beaheadd/ai-ustaz (тег alifba-media),
        (2) workflow batr-world «AI Ustaz media» (.github/workflows/aiustaz-media.yml) — upload с url/name/sha256,
        (3) проверка с aiustaz.pro, (4) выпуск mugalim с новой записью.
@@ -37,10 +41,13 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import build_videos  # noqa: E402
+
 КОРЕНЬ = pathlib.Path(__file__).resolve().parents[2]
 БУКВЫ = КОРЕНЬ / 'content' / 'letters.json'
 ВИДЕО_JSON = КОРЕНЬ / 'content' / 'alifba' / 'videos.json'
-ЯЗЫКИ = ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur']
+ЯЗЫКИ = ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']
 ПАПКА_САЙТА = '/aiustaz-media/alifba/'
 РЕПОЗИТОРИЙ_МЕДИА = 'beaheadd/ai-ustaz'
 ТЕГ = 'alifba-media'
@@ -188,6 +195,9 @@ def порядок_букв():
 
 def записать_json(путь, буква, язык, запись, порядок):
     данные = json.loads(путь.read_text('utf-8')) if путь.exists() else {}
+    прежняя = данные.get(буква, {}).get(язык) or {}
+    if прежняя.get('youtube'):  # id ролика на YouTube (обратная ссылка из описаний) — не теряем при перевыкладке файла
+        запись = {**запись, 'youtube': прежняя['youtube']}
     данные.setdefault(буква, {})[язык] = запись
     упорядочено = {б: {я: данные[б][я] for я in ЯЗЫКИ if я in данные[б]} for б in порядок if б in данные}
     путь.write_text(json.dumps(упорядочено, ensure_ascii=False, indent=2) + '\n', 'utf-8')
@@ -271,6 +281,8 @@ def main(argv=None):
         запись['байт_480'] = ролик480.stat().st_size
     запись['sha256_постер'] = сумма_п
     записать_json(а.videos_json, а.letter, а.lang, запись, порядок)
+    if а.videos_json.resolve() == ВИДЕО_JSON.resolve():
+        build_videos.записать()  # облегчённая копия для приложения (app/src/alifba/videos.generated.json)
     print('\nФайлы (в git не кладём):')
     for путь, с, _ in файлы:
         print(f'  {путь}  {путь.stat().st_size:,} байт  sha256 {с}'.replace(',', ' '))
