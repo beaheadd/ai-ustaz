@@ -16,7 +16,7 @@
     "test:e2e": "node scripts/e2e.mjs",
     "test:speech": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-speech.mjs",
     "test:theme": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-theme.mjs",
-    "test:prayer": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-prayer.mjs",
+    "test:prayer": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-prayer.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-prayer-month.mjs",
     "test:qibla": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-qibla.mjs",
     "test:quran": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-quran.mjs",
     "test:quran-font": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-quran-font.mjs",

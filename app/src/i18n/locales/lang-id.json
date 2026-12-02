@@ -1149,6 +1149,7 @@
   "screens/PrayerTimesScreen": {
    "заголовок": "Waktu salat",
    "неделя": "Sepekan",
+   "месяц": "Jadwal bulanan",
    "сегодня": "hari ini",
    "пояс": "Waktu menurut waktu Kazakhstan (UTC+5), format 24 jam.",
    "метод": "Cara kami menghitung",
