@@ -216,8 +216,17 @@ try {
   await тест('алфавит (группа 2): уроки 1–5 — видео на языке страницы и VideoObject, уроки 6–7 — без видео; без YouTube', () => {
     const зай = прочитать('kk/alphabet/zay.html');
     const источники = [...зай.matchAll(/<source src="([^"]+)"/g)].map((м) => м[1]);
-    assert.equal(источники.length, 1);
-    assert.match(источники[0], /^\/aiustaz-media\/alifba\/zay-kk\.[0-9a-f]+\.mp4$/);
+    // Сначала 480p, запасной — 720p; в VideoObject contentUrl — 720p.
+    assert.equal(источники.length, 2);
+    assert.match(источники[0], /^\/aiustaz-media\/alifba\/zay-kk-480\.[0-9a-f]+\.mp4$/);
+    assert.match(источники[1], /^\/aiustaz-media\/alifba\/zay-kk\.[0-9a-f]+\.mp4$/);
+    const видеоLd = JSON.parse(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema\.org","@type":"VideoObject"[\s\S]*?)<\/script>/.exec(зай)[1]);
+    assert.equal(видеоLd.contentUrl, `https://aiustaz.pro${источники[1]}`);
+    assert.match(видеоLd.uploadDate, /^\d{4}-\d{2}-\d{2}T00:00:00\+05:00$/);
+    // Название буквы в name — как в H1 («Буква Зай»).
+    const ruЗай = прочитать('ru/alphabet/zay.html');
+    assert.match(ruЗай, /<h1>Буква Зай — /);
+    assert.match(ruЗай, /"name":"Арабский алфавит, урок 3: буква Зай"/);
     assert.match(зай, /<video [^>]*preload="none"/);
     assert.doesNotMatch(зай, /autoplay/);
     assert.match(зай, /синтезделген дауыс/);
@@ -231,6 +240,22 @@ try {
     const все = fs.readdirSync(папка, { recursive: true }).filter((ф) => /^[a-z]{2}\/(?:alphabet|tajweed)\/.+\.html$/.test(ф));
     assert.ok(все.length >= 290, `страниц алфавита и таджвида ${все.length}`);
     for (const ф of все) assert.doesNotMatch(прочитать(ф), /youtube\.com|youtu\.be/i, ф);
+  });
+
+  await тест('алфавит: махрадж каждой из 28 букв — по связи приложения (content/makharij.json → буквы[id].махрадж)', () => {
+    const мх = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'makharij.json'), 'utf8'));
+    const связи = Array.isArray(мх.буквы) ? Object.fromEntries(мх.буквы.map((з) => [з.id, з])) : мх.буквы;
+    const файлы = fs.readdirSync(path.join(папка, 'ru', 'alphabet')).filter((ф) => ф !== 'index.html');
+    assert.equal(файлы.length, 28);
+    for (const я of ['ru', 'kk'])
+      for (const ф of файлы) {
+        const id = ф.replace(/\.html$/, '');
+        const ссылки = [...прочитать(`${я}/alphabet/${ф}`).matchAll(/href="\/[a-z]{2}\/tajweed\/makharij\/([a-z-]+)(?:\.html)?"/g)].map((м) => м[1]);
+        assert.deepEqual(ссылки, [связи[id].махрадж], `${я}/alphabet/${id}`);
+      }
+    // Ревью группы 2: و — губы (№ 16), ي — середина языка (№ 7), а не «полость» (№ 1).
+    assert.match(прочитать('ru/alphabet/waw.html'), /махрадж № 16 — /);
+    assert.match(прочитать('ru/alphabet/ya.html'), /махрадж № 7 — /);
   });
 
   await тест('официальные таблицы КЗ/УЗ: без таблицы сборка падает; расчёт — только MUGALIM_SEO_OFFICIAL=off', async () => {

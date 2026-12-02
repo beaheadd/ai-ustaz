@@ -336,7 +336,13 @@ export function проверитьSEO(папка) {
           const п = String(о[к] ?? '');
           if (!п.startsWith(ДОМЕН + '/aiustaz-media/') || медиа.get(п.slice(ДОМЕН.length)) !== язык) ош(`VideoObject ${к}: ${п} — не ролик этого языка из videos.json`);
         }
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(о.uploadDate ?? '')) ош('VideoObject: uploadDate не ГГГГ-ММ-ДД');
+        if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(о.uploadDate ?? '')) ош('VideoObject: uploadDate — нужны дата, время и пояс (ГГГГ-ММ-ДДTчч:мм:сс+05:00)');
+        {
+          const h1 = (/<h1>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? '').replace(/<[^>]+>/g, '');
+          const имяБуквы = /^(?:Буква|The letter|حرف|Huruf|হরফ) (.+?) — |^(.+?) (?:әрпі|harfi) — /.exec(разэкр(h1));
+          const и = имяБуквы?.[1] ?? имяБуквы?.[2];
+          if (и && !String(о.name ?? '').includes(и)) ош(`VideoObject: в name нет названия буквы как в H1 («${и}»)`);
+        }
         if (!/синтез|sintez|synthes|سنتھیسائزڈ|مُركَّب|sentezlen|sintetis|সংশ্লেষিত/i.test(о.description ?? '')) ош('VideoObject: в описании нет «синтезированный голос» (CLAUDE.md, правило 7)');
         if (!видео.some((в) => html.includes(`<source src="${о.contentUrl.slice(ДОМЕН.length)}"`))) ош('VideoObject: ролика нет в <video> страницы');
       }

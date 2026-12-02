@@ -236,9 +236,11 @@ try {
     const { контекст, стр, ошибки } = await открыть('kk/alphabet/zay');
     const в = await стр.evaluate(() => {
       const v = document.querySelector('video');
-      return { src: v.querySelector('source').getAttribute('src'), poster: v.getAttribute('poster'), autoplay: v.autoplay, preload: v.preload, ширина: v.getBoundingClientRect().width };
+      return { src: v.querySelector('source').getAttribute('src'), запасной: v.querySelectorAll('source')[1]?.getAttribute('src'), poster: v.getAttribute('poster'), autoplay: v.autoplay, preload: v.preload, ширина: v.getBoundingClientRect().width };
     });
-    assert.match(в.src, /^\/aiustaz-media\/alifba\/zay-kk\.[0-9a-f]{8}\.mp4$/);
+    // Сначала облегчённый 480p, запасной — 720p (он же contentUrl в VideoObject).
+    assert.match(в.src, /^\/aiustaz-media\/alifba\/zay-kk-480\.[0-9a-f]{8}\.mp4$/);
+    assert.match(в.запасной, /^\/aiustaz-media\/alifba\/zay-kk\.[0-9a-f]{8}\.mp4$/);
     assert.match(в.poster, /^\/aiustaz-media\/alifba\/zay-kk\.[0-9a-f]{8}\.jpg$/);
     assert.equal(в.autoplay, false);
     assert.equal(в.preload, 'none');

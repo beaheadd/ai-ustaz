@@ -190,6 +190,24 @@ const Т = {
 };
 export const ТЕКСТЫ_АЛФАВИТА = Т;
 
+/** uploadDate VideoObject: дата выкладки (ГГГГ-ММ-ДД, content/alifba/video-dates.json) — полночь по Алматы (UTC+5). */
+export function датаВидео(дата) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(дата)) throw new Error(`seo-alphabet: дата ролика «${дата}» — не ГГГГ-ММ-ДД`);
+  return `${дата}T00:00:00+05:00`;
+}
+
+/** id буквы → махрадж: связь content/makharij.json буквы[id].махрадж (как alifba/scheme.tsx); у каждой буквы — своя. */
+export function махраджиБукв(махраджи, буквы) {
+  const связи = Array.isArray(махраджи.буквы) ? Object.fromEntries(махраджи.буквы.map((з) => [з.id, з])) : махраджи.буквы ?? {};
+  const итог = new Map();
+  for (const б of буквы) {
+    const м = махраджи.махраджи.find((х) => х.id === связи[б.id]?.махрадж);
+    if (!м) throw new Error(`seo-alphabet: у буквы ${б.id} нет махраджа в content/makharij.json → буквы`);
+    итог.set(б.id, м);
+  }
+  return итог;
+}
+
 const заглавная = (с, я) => (с ? с[0].toLocaleUpperCase(ЛОКАЛЬ[я]) + с.slice(1) : с);
 /** Заголовок ≤ 60 знаков (check-seo): длинный — без « | AI Ustaz»; всё равно длинный — ошибка сборки. */
 function титулНе60(титул, где) {
@@ -231,8 +249,10 @@ export async function страницыАлфавита({ вид }) {
   }
   const слова = проверитьСлова(json(path.join(контент, 'alifba', 'words.json')));
   const махраджи = json(path.join(контент, 'makharij.json'));
-  const махраджБуквы = new Map();
-  for (const м of махраджи.махраджи) for (const id of м.буквы ?? []) if (!махраджБуквы.has(id)) махраджБуквы.set(id, м);
+  // Махрадж буквы — как в приложении (alifba/scheme.tsx СхемаЗвука): content/makharij.json → буквы[id].махрадж, а не
+  // первый махрадж, в списке которого есть буква (و и ي есть и в «полости» — как буквы мадда, — но их махрадж — губы и
+  // середина языка). Нет связи у буквы алфавита — ошибка сборки.
+  const махраджБуквы = махраджиБукв(махраджи, буквы);
 
   const А = словарьИзTsx('src/screens/AlifbaScreen.tsx', 'СЛОВАРЬ');
   const Л = словарьИзTsx('src/components/quran/TajweedLegend.tsx', 'СЛОВАРЬ');
@@ -276,10 +296,13 @@ export async function страницыАлфавита({ вид }) {
       const ld = [];
       let блокВидео = '';
       if (ролик) {
-        const вНазвание = заглавная(подставить(т.вНазвание, { n: серия ?? '', N }), я);
+        // Название буквы — как в H1 («Буква Зай»; bn — латиницей, как есть).
+        const вНазвание = заглавная(подставить(т.вНазвание, { n: серия ?? '', N: я === 'bn' ? N : з.N }), я);
         блокВидео =
           `<section class="k vd"><h2>${экр(а.видео)}${серия ? ` · ${экр(подставить(т.урок, { n: серия }))}` : ''}</h2>` +
           `<video controls playsinline preload="none" width="720" height="1280"${ролик.poster ? ` poster="${экр(ролик.poster)}"` : ''} aria-label="${экр(вНазвание)}">` +
+          // Сначала облегчённый 480p (страница открывается и с телефона), 720p — запасной и в VideoObject contentUrl.
+          (ролик.src480 ? `<source src="${экр(ролик.src480)}" type="video/mp4">` : '') +
           `<source src="${экр(ролик.src)}" type="video/mp4"></video>` +
           `<p class="m">${ролик.длительность ? `${длительностьТекстом(ролик.длительность)} · ` : ''}${экр(т.синтез)}</p></section>`;
         if (дата && ролик.poster && серия)
@@ -289,7 +312,7 @@ export async function страницыАлфавита({ вид }) {
             name: вНазвание,
             description: `${вНазвание}. ${т.синтез}`,
             thumbnailUrl: ДОМЕН + ролик.poster,
-            uploadDate: дата,
+            uploadDate: датаВидео(дата),
             contentUrl: ДОМЕН + ролик.src,
             ...(ролик.длительность ? { duration: длительностьISO(ролик.длительность) } : {}),
             inLanguage: я,
