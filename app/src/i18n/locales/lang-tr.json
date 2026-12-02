@@ -1501,10 +1501,12 @@
    "группа": "Bildirim sesi",
    "азан": "Ezanın tamamı",
    "такбир": "Ezanın bir kısmı",
-   "такбир.подпись": "Başlangıcı: “Allahu ekber” dört kez",
+   "такбир.подпись": "Başlangıcı: “Allahu ekber” iki kez",
    "обычный": "Normal bildirim",
    "тихо": "Sessiz",
-   "стандартный": "Bu cihazda standart ses çalar."
+   "стандартный": "Bu cihazda standart ses çalar.",
+   "предел30": "iPhone'da bildirim sesi en fazla 30 saniyedir: ezanın başı duyulur.",
+   "черновик": "Ezan kaydı taslak, bir hoca dinliyor"
   },
   "notify/PromptLayer": {
    "заголовок": "Namaz vakitlerini hatırlatalım mı?",

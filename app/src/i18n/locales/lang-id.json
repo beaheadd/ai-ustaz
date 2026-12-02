@@ -1501,10 +1501,12 @@
    "группа": "Suara notifikasi",
    "азан": "Azan lengkap",
    "такбир": "Sebagian azan",
-   "такбир.подпись": "Awal azan: “Allahu akbar” empat kali",
+   "такбир.подпись": "Awal azan: “Allahu akbar” dua kali",
    "обычный": "Notifikasi biasa",
    "тихо": "Tanpa suara",
-   "стандартный": "Di perangkat ini terdengar suara standar."
+   "стандартный": "Di perangkat ini terdengar suara standar.",
+   "предел30": "Di iPhone suara notifikasi paling lama 30 detik: terdengar awal azan.",
+   "черновик": "Rekaman azan masih draf, sedang diperiksa ustaz"
   },
   "notify/PromptLayer": {
    "заголовок": "Ingatkan waktu salat?",

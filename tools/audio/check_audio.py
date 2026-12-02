@@ -15,7 +15,10 @@
   (в) шаблон имени файла с {sura3} и {aya3} (.mp3/.m4a/.ogg/.opus), бисмилла — null или имя файла;
   (г) в данных нет внешних адресов (://);
   (д) в репозитории приложения нет аудиофайлов Корана: ни одного аудиофайла в app/public, app/src и content
-      (файлы чтения лежат только на сервере своего домена, вне сборки и git);
+      (файлы чтения лежат только на сервере своего домена, вне сборки и git). Исключение — азан уведомлений о намазе
+      (владелец 02.12.2026: «Проба 6 мединский оставляй по умолчанию на азан время намаза»): content/sounds/adhan.* и
+      takbir.* (ogg, mp3, wav, m4a, caf) — живой муэдзин, не Коран; только файл, записанный в content/sounds/sources.json
+      «файлы» с тем же sha256, автором и лицензией (полная проверка — ios-app/scripts/check-ios.mjs, twa/ci/twa-ci.mjs);
   (е) произношение зикров и дуа умры (владелец 30.11.2026): поле «аудио» собранных app/public/dhikr/*.json и
       app/public/umra/*.json — «Хисн»: файл hisn/<n>.mp3 (только имя на своём сервере, без адресов), у записи
       «Хисн» есть аудио, sha256/байт = content/dhikr/audio.json; в content/dhikr/audio.json нет лишних номеров;
@@ -28,6 +31,7 @@
       запрещены — их подставляет приложение (audio/mirror.ts), а в app/src/audio/mirror.ts путь кэша — ЗЕРКАЛО + '/cdn'.
       Внешние адреса приложения: прямой https://cdn.islamic.network — только CSP media-src (запасной путь и чужой хост).
 """
+import hashlib
 import json
 import pathlib
 import re
@@ -39,13 +43,30 @@ import sys
 ШАБЛОН = re.compile(r'^(?=.*\{sura3\})(?=.*\{aya3\})[A-Za-z0-9_{}-]+\.(mp3|m4a|ogg|opus)$')
 ФАЙЛ_БИСМИЛЛЫ = re.compile(r'^[A-Za-z0-9_-]+\.(mp3|m4a|ogg|opus)$')
 ДАТА = re.compile(r'^\d{4}-\d{2}-\d{2}$')
-АУДИО = re.compile(r'\.(mp3|m4a|ogg|oga|opus|wav|flac|aac|weba|webm)$', re.I)
+АУДИО = re.compile(r'\.(mp3|m4a|ogg|oga|opus|wav|flac|aac|weba|webm|caf|aiff?)$', re.I)
+# Азан уведомлений (не Коран): content/sounds/<имя> — только с записью в content/sounds/sources.json.
+ЗВУК_УВЕДОМЛЕНИЯ = re.compile(r'^(adhan|takbir)\.(ogg|mp3|wav|m4a|caf)$')
 ГДЕ_НЕТ_АУДИО = ('app/public', 'app/src', 'content')
 # CDN с разрешением (владелец 27.11.2026: AlQuran Cloud, учебное использование, стриминг) — тот же список, что
 # РАЗРЕШЁННЫЕ_CDN в app/src/audio/sources.ts и media-src в scripts/after-export.mjs.
 РАЗРЕШЁННЫЕ_CDN = ('cdn.islamic.network',)
 ИЗДАНИЕ = re.compile(r'^[a-z]{2}\.[a-z0-9-]+$')
 БИТРЕЙТЫ = (32, 40, 48, 64, 128, 192)
+
+
+def звук_уведомления(ф, корень):
+    """content/sounds/adhan.*|takbir.* с записью в sources.json: тот же sha256, автор, лицензия (без NC/ND), страница."""
+    if ф.parent != корень / 'content' / 'sounds' or not ЗВУК_УВЕДОМЛЕНИЯ.match(ф.name):
+        return False
+    try:
+        файлы = json.loads((ф.parent / 'sources.json').read_text(encoding='utf-8')).get('файлы') or []
+    except (OSError, ValueError):
+        return False
+    sha = hashlib.sha256(ф.read_bytes()).hexdigest()
+    return any(isinstance(з, dict) and з.get('файл') == ф.name and з.get('sha256') == sha and з.get('автор') and
+               isinstance(з.get('лицензия'), str) and not re.search(r'NC|ND', з['лицензия']) and
+               (з['лицензия'].startswith('Договор ') or str(з.get('ссылка', '')).startswith('https://'))
+               for з in файлы)
 
 
 def локализованный(з):
@@ -147,6 +168,9 @@ def проверить(контент, корень=КОРЕНЬ):
             continue
         for ф in папка.rglob('*'):
             if ф.is_file() and АУДИО.search(ф.name) and 'node_modules' not in ф.parts:
+                if звук_уведомления(ф, pathlib.Path(корень)):
+                    счёт['записей азана уведомлений'] = счёт.get('записей азана уведомлений', 0) + 1
+                    continue
                 ошибки.append(f'аудиофайл в репозитории: {ф.relative_to(корень)} — чтение кари только на сервере своего домена')
         счёт['папок без аудиофайлов'] = счёт.get('папок без аудиофайлов', 0) + 1
     return ошибки, счёт

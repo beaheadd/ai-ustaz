@@ -1,0 +1,15 @@
+# Источник: Wikimedia Commons, File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg (по странице — Freesound #33937,
+# freesound.org/people/ejaz215/sounds/33937/; сам freesound из облачной сессии закрыт, страницу там не проверяли).
+# Выбор владельца 02.12.2026: «Проба 6 мединский оставляй по умолчанию на азан время намаза». Файлы — content/sounds/
+# (sha256 — content/sounds/sources.json), обработка — adhan-scripts/process3.py (сессия 02.12.2026). Строки с «#» — шапка.
+Азан в уведомлениях о времени намаза («Полный азан», «Часть азана»): «Call to prayer from the Prophet's Mosque» —
+ejaz215 (Freesound #33937), via Wikimedia Commons — commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg
+Лицензия: Creative Commons Attribution 3.0 Unported (CC BY 3.0) — creativecommons.org/licenses/by/3.0/
+
+Что изменено: сведено в моно; фильтр низких частот — срез ниже 60 Гц; выравнивание громкости (−16 LUFS, ограничитель
+пиков −3 dBFS); обрезка для уведомления: полный азан (185,8 с, Android), начало азана 29,5 с (iPhone: звук уведомления
+iOS — не дольше 30 с), «Аллаху акбар» дважды — первая фраза, 17,7 с («Часть азана»); затухание в начале и в конце.
+Темп, высота и паузы не менялись; синтеза и клонирования голоса нет (живой муэдзин).
+
+Запись предоставляется «как есть», без каких-либо гарантий (CC BY 3.0, раздел 5). Автор не одобряет AI Ustaz и
+не связан с ним.

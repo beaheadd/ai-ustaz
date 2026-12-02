@@ -1,20 +1,92 @@
 {
-  "_о": "Звуки уведомлений о намазе — ОДНО место и одни имена для iPhone-приложения и Android (TWA). Владелец 02.12.2026: «И поставь вариант уведомления: полный азан, часть азана и простое уведомление» — на экране «Полный азан» (adhan.*), «Часть азана» (takbir.*: начало той же записи, «Аллаху акбар» четыре раза), «Обычное уведомление» (системный звук) и «Без звука». Файлы: adhan.<ext> и takbir.<ext>; исходник, из которого нарезаны, — adhan-source.<ext> (по желанию). Android берёт ogg|mp3|wav|m4a (сначала ogg) — adhan.ogg может быть ПОЛНЫМ азаном (≤ 5 МБ); iOS берёт caf|wav — adhan.caf не длиннее 30 с (предел iOS: на iPhone «Полный азан» — первые ≈ 30 с). iOS: фаза сборки «Copy notification sounds» (ios-app) кладёт adhan.caf|wav и takbir.caf|wav в пакет как namaz-azan.* и namaz-takbir.* (AiUstazPlugin.sounds()). Android: twa/ci/twa-ci.mjs звуки берёт adhan.* и takbir.* (нужны обе) → res/raw и каналы «Полный азан»/«Часть азана». Настройка — app/src/notify/schedule.ts «звук»: 'азан' | 'такбир' | 'обычный' | 'тихо' (на сервер — sound 'adhan' | 'takbir' | 'phone' | 'silent'; значения с 01.12.2026 не менялись). Пока «файлы» пусты, приложения играют стандартный сигнал, а экран под выбором пишет «На этом устройстве звучит стандартный сигнал». Запись в «файлы» — для исходника и каждой нарезки: { \"файл\": \"adhan.caf\", \"sha256\": \"…\", \"из\": \"adhan-source.ogg\", \"автор\": \"…\", \"лицензия\": \"CC BY-SA 4.0\", \"ссылка\": \"https://…\", \"секунд\": 29.5 }. Проверяют ios-app/scripts/check-ios.mjs (имя, sha256, автор, ссылка, лицензия без NC/ND, длина PCM ≤ 30 с) и twa/ci/twa-ci.mjs звуки (sha256, автор, лицензия, ссылка).",
+  "_о": "Звуки уведомлений о намазе — ОДНО место и одни имена для iPhone-приложения и Android (TWA). Владелец 02.12.2026: «И поставь вариант уведомления: полный азан, часть азана и простое уведомление» — на экране «Полный азан» (adhan.*), «Часть азана» (takbir.*: начало той же записи — первая фраза, «Аллаху акбар» дважды; владелец 02.12.2026: «Проба 6 мединский оставляй по умолчанию на азан время намаза» — запись «Мединский», «Полный азан» — выбор по умолчанию), «Обычное уведомление» (системный звук) и «Без звука». Файлы: adhan.<ext> и takbir.<ext>; исходник, из которого нарезаны, — adhan-source.<ext> (по желанию). Android берёт ogg|mp3|wav|m4a (сначала ogg) — adhan.ogg может быть ПОЛНЫМ азаном (≤ 5 МБ); iOS берёт caf|wav — adhan.caf не длиннее 30 с (предел iOS: на iPhone «Полный азан» — первые ≈ 30 с). iOS: фаза сборки «Copy notification sounds» (ios-app) кладёт adhan.caf|wav и takbir.caf|wav в пакет как namaz-azan.* и namaz-takbir.* (AiUstazPlugin.sounds()). Android: twa/ci/twa-ci.mjs звуки берёт adhan.* и takbir.* (нужны обе) → res/raw и каналы «Полный азан»/«Часть азана». Настройка — app/src/notify/schedule.ts «звук»: 'азан' | 'такбир' | 'обычный' | 'тихо' (на сервер — sound 'adhan' | 'takbir' | 'phone' | 'silent'; значения с 01.12.2026 не менялись). Где записи нет (сайт в браузере, старые сборки приложений), звучит стандартный сигнал, а экран под выбором пишет «На этом устройстве звучит стандартный сигнал». Запись в «файлы» — для исходника и каждой нарезки: { \"файл\": \"adhan.caf\", \"sha256\": \"…\", \"из\": \"adhan-source.ogg\", \"автор\": \"…\", \"лицензия\": \"CC BY-SA 4.0\", \"ссылка\": \"https://…\", \"секунд\": 29.5 }. Проверяют ios-app/scripts/check-ios.mjs (имя, sha256, автор, ссылка, лицензия без NC/ND; у CC BY и CC BY-SA — атрибуция и ссылка на лицензию, запись в licenses/README.md и на экране «Лицензии» — content/sources.json; длина PCM ≤ 30 с) и twa/ci/twa-ci.mjs звуки (sha256, автор, лицензия, ссылка; у CC BY / CC BY-SA — атрибуция и ссылка на лицензию). tools/audio/check_audio.py пропускает в content/ только эти записи (имя adhan|takbir, sha256 = «файлы»): чтения Корана в репозитории нет по-прежнему.",
   "требования": [
     "только живой муэдзин; синтез и клонирование голоса — нельзя (CLAUDE.md, правило 3); без музыки и эффектов",
     "своя запись владельца (договор/согласие муэдзина на использование в приложении) или открытая лицензия, разрешающая распространение и изменение (нарезку): CC0, CC BY, CC BY-SA, общественное достояние; без NC и ND",
     "страница файла (или договор) и автор проверены вручную; атрибуция — licenses/README.md, licenses/sounds/ и экран «Лицензии» (app/src/legal/)",
-    "религиозный контент: перед выпуском запись слушает устаз (CLAUDE.md, правило 11); до этого вариант не включать",
+    "религиозный контент (CLAUDE.md, правило 11): запись слушает устаз; пока не прослушал — у записи «статус»: «черновик», «утверждено»: { кем: null, дата: null }, а под выбором звука — плашка «Запись азана — черновик, слушает устаз» (notify/SoundPicker.tsx ЗАПИСЬ_ПРОВЕРЕНА = false; test-notify сверяет с этим файлом). Владелец 02.12.2026 выбрал запись сам («Проба 6 мединский оставляй по умолчанию на азан время намаза») — она включена до прослушивания, с плашкой",
     "adhan.ogg (Android) — полный азан с начала до конца, тихий хвост ≤ 1 с; adhan.caf (iOS) — начало той же записи ≤ 29,5 с с затуханием в конце",
-    "takbir — «Часть азана»: начало той же записи, «Аллаху акбар» четыре раза (обычно 10–20 с), ≤ 29,5 с, затухание 0,5 с",
-    "iOS: PCM 16 бит моно 44,1 кГц в .caf (или .wav); Android: .ogg (Vorbis), ≤ 5 МБ; громкость выровнена (≈ −16 LUFS), без щелчков в начале"
+    "takbir — «Часть азана»: начало той же записи — целые фразы «Аллаху акбар» (у мединской записи 4 такбира — 31,3 с голоса, в 29,5 с не входят: берётся первая фраза, «Аллаху акбар» дважды, 17,7 с), ≤ 29,5 с, затухание 0,5–1 с; темп и паузы не менять",
+    "iOS: PCM 16 бит моно 44,1 кГц в .caf (или .wav); Android: .ogg (Vorbis), ≤ 5 МБ; громкость выровнена (≈ −16 LUFS), без щелчков в начале",
+    "открытая лицензия с условием атрибуции (CC BY, CC BY-SA): в записи — «атрибуция» (название, автор, источник, лицензия, «изменено: …») и «лицензияСсылка»; та же строка — в licenses/README.md и в content/sources.json (экран «Лицензии»); проверяют check-ios и twa-ci"
   ],
   "нарезка": [
-    "ffmpeg -i adhan-source.<ext> -ac 1 -ar 44100 -af \"loudnorm=I=-16\" -c:a libvorbis -q:a 5 adhan.ogg   # полный — Android",
-    "ffmpeg -i adhan-source.<ext> -t 29.5 -af \"loudnorm=I=-16,afade=t=out:st=28:d=1.5\" -ac 1 -ar 44100 -c:a pcm_s16le adhan.caf   # iOS",
-    "ffmpeg -i adhan-source.<ext> -t <конец 4-го «Аллаху акбар»> -af \"loudnorm=I=-16,afade=t=out:st=<длина−0.5>:d=0.5\" -ac 1 -ar 44100 -c:a pcm_s16le takbir.caf",
-    "ffmpeg -i takbir.caf -c:a libvorbis -q:a 5 takbir.ogg"
+    "мединский азан (02.12.2026): scratchpad adhan-scripts/process3.py — срез ниже 60 Гц, линейное усиление до −16 LUFS (замер loudnorm), ограничитель −3 dBFS, затухание в начале 0,05 с",
+    "adhan.ogg: исходник 0,8–186,55 с, затухание 0,6 с, libvorbis -q:a 4, 44,1 кГц моно (Android — полный азан)",
+    "adhan.caf: исходник 0,8–30,3 с (29,5 с), затухание 1,5 с, pcm_s16le 44,1 кГц моно (iOS — начало азана)",
+    "takbir.ogg / takbir.caf: исходник 0,8–18,5 с (17,7 с: «Аллаху акбар» дважды), затухание 0,8 с"
   ],
-  "где_искать": "Wikimedia Commons, категория Adhan (commons.wikimedia.org/wiki/Category:Adhan) — у каждого файла проверить «Licensing» и автора; из облачной сессии 30.11.2026 Wikimedia недоступна (сеть), записи не скачаны и не проверены.",
-  "файлы": []
+  "где_искать": "Wikimedia Commons, категория Adhan (commons.wikimedia.org/wiki/Category:Adhan) — у каждого файла проверить «Licensing» и автора. 02.12.2026 скачаны и сравнены 8 записей (казахская, «простая», египетские, балканская, мединская, стамбульская, мекканская); владелец выбрал мединскую (№6).",
+  "файлы": [
+    {
+      "файл": "adhan.ogg",
+      "sha256": "14777e90588d14f2dff571089676aefc2fd4ce2168500712c7d330c9d68c8dae",
+      "из": "33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg (Wikimedia Commons; исходник в репозиторий не кладём)",
+      "автор": "ejaz215 (Freesound #33937, via Wikimedia Commons)",
+      "лицензия": "CC BY 3.0",
+      "лицензияСсылка": "https://creativecommons.org/licenses/by/3.0/",
+      "ссылка": "https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg",
+      "атрибуция": "«Call to prayer from the Prophet's Mosque» — ejaz215 (Freesound #33937), CC BY 3.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg. Изменено: моно, фильтр низких частот (срез ниже 60 Гц), выравнивание громкости (−16 LUFS, ограничитель пиков), обрезка для уведомления (полный азан; начало 29,5 с для iPhone; «Аллаху акбар» дважды, 17,7 с), затухание.",
+      "секунд": 185.75,
+      "что": "«Полный азан» — Android (res/raw, канал «Полный азан»), Ogg Vorbis 44,1 кГц моно",
+      "статус": "черновик"
+    },
+    {
+      "файл": "adhan.caf",
+      "sha256": "216b6f15eba0f37630c63fe30ba02ceba447f7cc8af7cbdd10e8c87e0a69cbc7",
+      "из": "33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg (Wikimedia Commons; исходник в репозиторий не кладём)",
+      "автор": "ejaz215 (Freesound #33937, via Wikimedia Commons)",
+      "лицензия": "CC BY 3.0",
+      "лицензияСсылка": "https://creativecommons.org/licenses/by/3.0/",
+      "ссылка": "https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg",
+      "атрибуция": "«Call to prayer from the Prophet's Mosque» — ejaz215 (Freesound #33937), CC BY 3.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg. Изменено: моно, фильтр низких частот (срез ниже 60 Гц), выравнивание громкости (−16 LUFS, ограничитель пиков), обрезка для уведомления (полный азан; начало 29,5 с для iPhone; «Аллаху акбар» дважды, 17,7 с), затухание.",
+      "секунд": 29.5,
+      "что": "«Полный азан» на iPhone — начало азана 29,5 с (предел звука уведомления iOS — 30 с), CAF PCM 16 бит моно 44,1 кГц",
+      "статус": "черновик"
+    },
+    {
+      "файл": "takbir.ogg",
+      "sha256": "f0805ca9ede018076aef4452d927892cc9433ab18d113986cc1b729e610f7c95",
+      "из": "33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg (Wikimedia Commons; исходник в репозиторий не кладём)",
+      "автор": "ejaz215 (Freesound #33937, via Wikimedia Commons)",
+      "лицензия": "CC BY 3.0",
+      "лицензияСсылка": "https://creativecommons.org/licenses/by/3.0/",
+      "ссылка": "https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg",
+      "атрибуция": "«Call to prayer from the Prophet's Mosque» — ejaz215 (Freesound #33937), CC BY 3.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg. Изменено: моно, фильтр низких частот (срез ниже 60 Гц), выравнивание громкости (−16 LUFS, ограничитель пиков), обрезка для уведомления (полный азан; начало 29,5 с для iPhone; «Аллаху акбар» дважды, 17,7 с), затухание.",
+      "секунд": 17.7,
+      "что": "«Часть азана» — Android: первая фраза, «Аллаху акбар» дважды",
+      "статус": "черновик"
+    },
+    {
+      "файл": "takbir.caf",
+      "sha256": "d44bcbbfdda2c818420c9bc67ee52e26c5aa52320f0792214b9a4d7d2ea151b9",
+      "из": "33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg (Wikimedia Commons; исходник в репозиторий не кладём)",
+      "автор": "ejaz215 (Freesound #33937, via Wikimedia Commons)",
+      "лицензия": "CC BY 3.0",
+      "лицензияСсылка": "https://creativecommons.org/licenses/by/3.0/",
+      "ссылка": "https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg",
+      "атрибуция": "«Call to prayer from the Prophet's Mosque» — ejaz215 (Freesound #33937), CC BY 3.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg. Изменено: моно, фильтр низких частот (срез ниже 60 Гц), выравнивание громкости (−16 LUFS, ограничитель пиков), обрезка для уведомления (полный азан; начало 29,5 с для iPhone; «Аллаху акбар» дважды, 17,7 с), затухание.",
+      "секунд": 17.7,
+      "что": "«Часть азана» — iPhone: первая фраза, «Аллаху акбар» дважды",
+      "статус": "черновик"
+    }
+  ],
+  "запись": {
+    "название": "Call to prayer from the Prophet's Mosque",
+    "автор": "ejaz215 (Freesound #33937, via Wikimedia Commons)",
+    "лицензия": "CC BY 3.0",
+    "лицензияСсылка": "https://creativecommons.org/licenses/by/3.0/",
+    "ссылка": "https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg",
+    "источник": "freesound.org/people/ejaz215/sounds/33937/ (по странице Commons; сам freesound из облачной сессии закрыт — не проверен)",
+    "из": "33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg (Wikimedia Commons; исходник в репозиторий не кладём)",
+    "атрибуция": "«Call to prayer from the Prophet's Mosque» — ejaz215 (Freesound #33937), CC BY 3.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg. Изменено: моно, фильтр низких частот (срез ниже 60 Гц), выравнивание громкости (−16 LUFS, ограничитель пиков), обрезка для уведомления (полный азан; начало 29,5 с для iPhone; «Аллаху акбар» дважды, 17,7 с), затухание.",
+    "живой_муэдзин": true,
+    "статус": "черновик",
+    "утверждено": {
+      "кем": null,
+      "дата": null
+    },
+    "решение": "владелец 02.12.2026: «Проба 6 мединский оставляй по умолчанию на азан время намаза»",
+    "риск": "Проверки лицензии на Commons нет (бот не подтверждал); студийная чистота без звуков толпы — возможно, запись трансляции. Если правообладатель попросит — убрать запись (удалить файлы и строки «файлы»: приложения вернутся к стандартному сигналу)."
+  }
 }

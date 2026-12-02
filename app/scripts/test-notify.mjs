@@ -368,6 +368,41 @@ for (const [имя, ф] of Object.entries({
   for (const п of пакеты.filter((п) => п.пакет !== 'http-ece')) assert.ok(тексты.some((т) => т.startsWith(п.пакет + '-')), 'нет текста лицензии ' + п.пакет);
 });
 
+// ── Запись азана (владелец 02.12.2026: «Проба 6 мединский оставляй по умолчанию на азан время намаза») ──
+тест('азан: мединская запись в content/sounds (Android — полный, iPhone ≤ 30 с), CC BY 3.0 с атрибуцией, статус = плашка', () => {
+  const папка = path.join(корень, '..', 'content', 'sounds');
+  const з = JSON.parse(fs.readFileSync(path.join(папка, 'sources.json'), 'utf8'));
+  const по = Object.fromEntries(з.файлы.map((ф) => [ф.файл, ф]));
+  assert.deepEqual(Object.keys(по).sort(), ['adhan.caf', 'adhan.ogg', 'takbir.caf', 'takbir.ogg']);
+  assert.ok(по['adhan.ogg'].секунд > 170, 'Android: «Полный азан» — полный (≈ 186 с)');
+  for (const ф of ['adhan.caf', 'takbir.caf', 'takbir.ogg']) assert.ok(по[ф].секунд <= 29.5, `${ф}: ≤ 29,5 с (iOS — не дольше 30 с; «Часть азана» — одинаковая везде)`);
+  assert.equal(по['takbir.caf'].секунд, по['takbir.ogg'].секунд, '«Часть азана» — одна нарезка для iPhone и Android');
+  for (const ф of з.файлы) {
+    assert.ok(fs.statSync(path.join(папка, ф.файл)).size > 1000, ф.файл);
+    assert.equal(ф.лицензия, 'CC BY 3.0');
+    assert.match(ф.атрибуция, /ejaz215/);
+    assert.match(ф.атрибуция, /commons\.wikimedia\.org\/wiki\/File:33937_ejaz215/);
+    assert.match(ф.атрибуция, /Изменено: моно, фильтр низких частот.*выравнивание громкости.*обрезка для уведомления/);
+  }
+  // Правило 11: пока устаз не прослушал — «черновик» в данных и плашка под выбором звука.
+  const выбор = fs.readFileSync(path.join(корень, 'src', 'notify', 'SoundPicker.tsx'), 'utf8');
+  assert.match(выбор, /export const ЗАПИСЬ_ПРОВЕРЕНА = (true|false);/);
+  const ЗАПИСЬ_ПРОВЕРЕНА = /export const ЗАПИСЬ_ПРОВЕРЕНА = true;/.test(выбор);
+  const проверена = з.запись.статус === 'проверено' && !!з.запись.утверждено?.кем && !!з.запись.утверждено?.дата;
+  assert.equal(ЗАПИСЬ_ПРОВЕРЕНА, проверена, 'SoundPicker ЗАПИСЬ_ПРОВЕРЕНА = content/sounds/sources.json «запись.статус»');
+  if (!проверена) assert.ok(з.файлы.every((ф) => ф.статус === 'черновик'), 'файлы — «черновик», пока устаз не прослушал');
+  // Экран «Лицензии» (content/sources.json, ссылки без схемы — сборка запрещает внешние URL) и licenses/.
+  const ист = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'sources.json'), 'utf8')).источники.find((и) => и.id === 'adhan-medina');
+  assert.ok(ист && ист.лицензия === 'CC BY 3.0' && ист.лицензияСсылка === 'creativecommons.org/licenses/by/3.0/' && /ejaz215/.test(ист.атрибуция));
+  assert.ok(!/:\/\//.test(JSON.stringify(ист)), 'запись экрана «Лицензии» — без схем в адресах');
+  assert.ok(fs.existsSync(path.join(корень, '..', 'licenses', 'data', 'Adhan-Medina-ejaz215-CC-BY-3.0.txt')));
+  // По умолчанию — «Полный азан» (и в листе-приглашении: звук из настроек, пишется только по нажатию).
+  assert.equal(р.ПО_УМОЛЧАНИЮ.звук, 'азан');
+  const лист = fs.readFileSync(path.join(корень, 'src', 'notify', 'PromptLayer.tsx'), 'utf8');
+  assert.match(лист, /useState<ЗвукУведомления>\(\(\) => \(настройки\.звук === 'тихо' \? 'обычный' : настройки\.звук\)\)/);
+  assert.match(лист, /const выбор = нажат \? \{ звук, звукВыбран: true \} : \{\};/);
+});
+
 // ── Мягкие приглашения (владелец 02.12.2026: «Мы должны предложить ему автоматически. А потом, если не разрешил, ещё раз
 // предложить»; notify/prompts.ts) ──
 const пр = await import('../src/notify/prompts.ts');
