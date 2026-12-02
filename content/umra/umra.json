@@ -1,11 +1,15 @@
 {
-  "версия": "2026.11-черновик-1",
+  "версия": "2026.12-черновик-2",
   "решение": "Владелец 29.11.2026 (Медина, перед умрой): «постоянно, когда мы совершаем умру, есть проблема: где что читать… Все обряды умры, чтобы всё визуально было показано, где и что делается. И эти дуа, которые нужно говорить, чтобы было удобно».",
   "статус": "ЧЕРНОВИК — НА ПРОВЕРКУ УСТАЗУ (правило 11): все тексты шагов (ru/kk/uz/en), произношение и переводы дуа. Линия — ханафитский мазхаб (правило 6). Без фетв: где нужен ответ по фикху — «спросите имама или гида группы» (правило 5). Арабский — только дословно: «Хисн аль-муслим» (номер записи), HadeethEnc (степень и такхридж) и Tanzil (сура:аят); сборка — tools/umra/build_umra.py.",
   "дуа": [
     {
       "id": "talbiya",
-      "источник": {"hadeethenc": 4535, "хисн": 233, "фрагменты": ["لبيك اللهم لبيك لبيك لا شريك لك لبيك ان الحمد والنعمه لك والملك لا شريك لك"]},
+      "источник": {
+        "hadeethenc": 4535,
+        "хисн": 233,
+        "фрагменты": ["لبيك اللهم لبيك لبيك لا شريك لك لبيك ان الحمد والنعمه لك والملك لا شريك لك"]
+      },
       "название": {"kk": "Талбия", "ru": "Тальбия", "uz": "Talbiya", "en": "Talbiyah"},
       "произношение": {
         "kk": "Ләббәйкә Аллаһуммә ләббәйк, ләббәйкә лә шәрикә ләкә ләббәйк, иннәл-хамдә уан-ни‘мәтә ләкә уал-мулк, лә шәрикә ләк.",
@@ -24,6 +28,40 @@
         "ru": "Мужчины — вслух, женщины — тихо.",
         "uz": "Erkaklar — ovoz chiqarib, ayollar — ohista.",
         "en": "Men say it aloud, women quietly."
+      },
+      "стр": 19
+    },
+    {
+      "id": "mosque-audhu",
+      "источник": {
+        "hadeethenc": 8294,
+        "хисн": 20,
+        "фрагменты": ["اعوذ بالله العظيم وبوجهه الكريم وسلطانه القديم من الشيطان الرجيم"]
+      },
+      "стр": 22,
+      "название": {
+        "kk": "Мешітке кірерде — пана сұрау",
+        "ru": "При входе в мечеть — прибегание к защите",
+        "uz": "Masjidga kirishda — panoh soʻrash",
+        "en": "Entering the mosque — seeking refuge"
+      },
+      "произношение": {
+        "kk": "Әъузу билләһил-ъазыйм, уә би уәжһиһил-кәрим, уә султаниһил-қадим, минәшшайтанир-ражим.",
+        "ru": "А‘узу би-Ллахи-ль-‘азым, ва би-ваджхихи-ль-карим, ва сультанихи-ль-кадим, мина-ш-шайтани-р-раджим.",
+        "uz": "A‘uzu billahil-‘aziym, va bi vajhihil-kariym, va sultonihil-qodiym, minash-shaytonir-rojiym.",
+        "en": "A‘udhu billahil-‘azim, wa bi wajhihil-karim, wa sultanihil-qadim, minash-shaytanir-rajim."
+      },
+      "перевод": {
+        "kk": "Ұлы Аллаһтан, Оның ардақты дидарынан және Оның ежелгі билігінен лағнетке ұшыраған шайтанның азғыруынан пана болуын сұраймын.",
+        "ru": "Прибегаю к Аллаху Великому, к Его благородному Лику и к Его извечной власти от проклятого шайтана.",
+        "uz": "Ulugʻ Allohdan, Uning karamli Yuzidan va azaliy saltanatidan quvilgan shaytondan panoh soʻrayman.",
+        "en": "I seek refuge in Allah the Mighty, in His noble Face and His eternal authority, from Satan the outcast."
+      },
+      "примечание": {
+        "kk": "Кітапта (22-бет) бұдан кейін: «Бисмилләһи, уәс-саләту уәс-сәләму ъалә расулилләһ» және «Аллаһуммафтәх ли әбуәбә рахмәтик». Оң аяқпен кіріңіз.",
+        "ru": "В книге (с. 22) дальше: «Бисмилляхи, ва-с-саляту ва-с-саляму ‘аля Расули-Ллях» и «Аллахумма-фтах ли абваба рахматик». Входите с правой ноги.",
+        "uz": "Kitobda (22-bet) davomi: «Bismillahi, vas-solatu vas-salamu ‘ala Rosulillah» va «Allohummaftah li abvaba rohmatik». Oʻng oyoq bilan kiring.",
+        "en": "In the book (p. 22) it continues: “Bismillahi, was-salatu was-salamu ‘ala Rasulillah” and “Allahummaftah li abwaba rahmatik”. Enter with the right foot."
       }
     },
     {
@@ -35,7 +73,8 @@
         "ru": "Входите с правой ноги.",
         "uz": "Masjidga oʻng oyoq bilan kiring.",
         "en": "Enter with your right foot."
-      }
+      },
+      "стр": 22
     },
     {
       "id": "black-stone",
@@ -46,7 +85,12 @@
         "фрагменты": ["طاف النبي صلي الله عليه وسلم بالبيت علي بعير كلما اتي الركن اشار اليه بشيء عنده وكبر"],
         "лафз": "«Хисн аль-муслим» № 234: «كُلَّمَا أَتَى الرُّكْنَ أَشَارَ إِلَيْهِ بِشَيْءٍ عِنْدَهُ»; в HadeethEnc № 65648 (аль-Бухари): «كلما أتى على الركن أشار إليه بشيء في يده» — разные передачи одного хадиса аль-Бухари. Показываем текст «Хисн» (полные огласовки; владелец 29–30.11.2026: «на всех наших дуа везде должен быть харакат»), степень и такхридж — HadeethEnc. Сверить устазу."
       },
-      "название": {"kk": "Қара тастың тұсында — тәкбір", "ru": "У Чёрного камня — такбир", "uz": "Qora tosh qarshisida — takbir", "en": "At the Black Stone — takbir"},
+      "название": {
+        "kk": "Қара тастың тұсында — тәкбір",
+        "ru": "У Чёрного камня — такбир",
+        "uz": "Qora tosh qarshisida — takbir",
+        "en": "At the Black Stone — takbir"
+      },
       "произношение": {
         "kk": "Таафан-нәбиййу салла-Ллаһу ‘аләйһи уә сәлләм бил-бәйти ‘алә бә‘ийр, куллямә әтәр-рукнә әшәрә иләйһи би-шәй’ин ‘индәһу уә каббара.",
         "ru": "Таафа-н-набиййу салля-Ллаху ‘алейхи ва салляма би-ль-бейти ‘аля ба‘ийр, куллямаа атаа-р-рукна ашаара иляйхи би-шей’ин ‘индаху ва каббара.",
@@ -64,7 +108,8 @@
         "ru": "Такбир: «Аллаху акбар».",
         "uz": "Takbir: «Allohu akbar».",
         "en": "Takbir: “Allahu akbar”."
-      }
+      },
+      "стр": 23
     },
     {
       "id": "rabbana-atina",
@@ -75,12 +120,18 @@
         "ru": "Между Йеменским углом и Чёрным камнем. Коран, 2:201 (часть аята).",
         "uz": "Yamaniy burchak bilan Qora tosh oraligʻida. Qurʼon, 2:201 (oyatning bir qismi).",
         "en": "Between the Yemeni Corner and the Black Stone. Quran 2:201 (part of the verse)."
-      }
+      },
+      "стр": 23
     },
     {
       "id": "maqam",
       "источник": {"коран": "2:125", "слова": [7, 11], "основание": {"hadeethenc": 10622}},
-      "название": {"kk": "Ибраһим мақамына келгенде", "ru": "У Макама Ибрахима", "uz": "Maqomi Ibrohim oldida", "en": "At the Station of Ibrahim"},
+      "название": {
+        "kk": "Ибраһим мақамына келгенде",
+        "ru": "У Макама Ибрахима",
+        "uz": "Maqomi Ibrohim oldida",
+        "en": "At the Station of Ibrahim"
+      },
       "произношение": {
         "kk": "Уаттахизу мим-мақами Ибраһимә мусалла.",
         "ru": "Ваттахизу мим-маками Ибрахима мусалля.",
@@ -98,30 +149,37 @@
         "ru": "Коран, 2:125 (часть аята).",
         "uz": "Qurʼon, 2:125 (oyatning bir qismi).",
         "en": "Quran 2:125 (part of the verse)."
-      }
+      },
+      "стр": 25
     },
     {
       "id": "safa-ayah",
-      "источник": {"коран": "2:158", "слова": [2, 7], "основание": {"hadeethenc": 10622, "хисн": 236}},
-      "название": {"kk": "Сафаға жақындағанда", "ru": "Подходя к Сафе", "uz": "Safoga yaqinlashganda", "en": "Approaching as-Safa"},
+      "источник": {"коран": "2:158", "основание": {"hadeethenc": 10622, "хисн": 236}},
+      "название": {
+        "kk": "Сафаға жақындағанда",
+        "ru": "Подходя к Сафе",
+        "uz": "Safoga yaqinlashganda",
+        "en": "Approaching as-Safa"
+      },
       "произношение": {
-        "kk": "Иннас-Сафа уал-Маруәтә мин шә‘аириллаһ.",
-        "ru": "Инна-с-Сафа ва-ль-Марвата мин ша‘аири-Ллях.",
-        "uz": "Innas-Safo val-Marvata min sha‘oirillah.",
-        "en": "Innas-Safa wal-Marwata min sha‘a'irillah."
+        "kk": "Иннәс-сафа уәл-мәруата мин шаъайирилләһ. Фәмән хажжәл-бәйтә әуиътәмәра фәлә жунәха ъаләйһи әййәттаууәфә биһимә. Уә мән тәтаууәъа хайран фә-инналлаһә шәкирун ъалим.",
+        "ru": "Инна-с-Сафа ва-ль-Марвата мин ша‘аири-Ллях. Фа-ман хаджжа-ль-байта ав-и‘тамара фа-ля джунаха ‘аляйхи ай-яттаввафа бихима. Ва ман таттавва‘а хайран фа-инна-Ллаха шакирун ‘алим.",
+        "uz": "Innas-Sofa val-Marvata min shaʼairillah. Faman hajjal-bayta avi‘tamara fala junaha ‘alayhi ay-yattavvafa bihima. Va man tatovva‘a xoyron fa-innallaha shakirun ‘alim.",
+        "en": "Innas-Safa wal-Marwata min sha‘a'irillah. Faman hajjal-bayta awi‘tamara fala junaha ‘alayhi ay-yattawwafa bihima. Wa man tatawwa‘a khayran fa-innallaha shakirun ‘alim."
       },
       "перевод": {
-        "kk": "Шын мәнінде, Сафа мен Марва — Алланың белгілерінен.",
-        "ru": "Воистину, ас-Сафа и аль-Марва — из обрядовых знаков Аллаха.",
-        "uz": "Albatta, Safo va Marva Allohning nishonalaridandir.",
-        "en": "Indeed, as-Safa and al-Marwah are among the symbols of Allah."
+        "kk": "Расында Сафа мен Мәруа – Аллаһтың белгілерінен. Сонда кім қажылық немесе умра орындаса, ол екеуінде тауап етудің оқасы жоқ. Кімде-кім артықша бір жақсылық істесе, Аллаһ шүкірлікті Қабылдаушы, толық Білуші.",
+        "ru": "Воистину, ас-Сафа и аль-Марва — из обрядовых знаков Аллаха. Кто совершает хадж к Дому или умру, на том нет греха, если он обойдёт их. А кто добровольно совершает благое, то ведь Аллах — Благодарный, Знающий.",
+        "uz": "Albatta, Safo va Marva Allohning nishonlaridandir. Kim Baytni haj yoki umra qilsa, ikkisi orasida saʼy qilishida gunoh yoʻq. Kim ixtiyoriy yaxshilik qilsa, albatta, Alloh shukrni qabul qiluvchi, biluvchidir.",
+        "en": "Indeed, as-Safa and al-Marwah are among the symbols of Allah. So whoever performs Hajj to the House or Umrah, there is no blame on him for walking between them. And whoever volunteers good — then indeed Allah is Appreciative and Knowing."
       },
       "примечание": {
-        "kk": "Құран, 2:158 (аяттың бөлігі). Сағидың басында, Сафаға алғаш жақындағанда.",
-        "ru": "Коран, 2:158 (часть аята). В начале са‘я, когда впервые подходите к Сафе.",
-        "uz": "Qurʼon, 2:158 (oyatning bir qismi). Saʼy boshida, Safoga birinchi marta yaqinlashganda.",
-        "en": "Quran 2:158 (part of the verse). At the start of sa‘y, when you first approach as-Safa."
-      }
+        "kk": "Құран, Бақара, 158 (кітапта — аят толық, 26-бет). Сафаға алғаш жақындағанда.",
+        "ru": "Коран, 2:158 (в книге — аят целиком, с. 26). Когда впервые подходите к Сафе.",
+        "uz": "Qurʼon, 2:158 (kitobda — oyat toʻliq, 26-bet). Safoga birinchi marta yaqinlashganda.",
+        "en": "Quran 2:158 (the book gives the whole verse, p. 26). When you first approach as-Safa."
+      },
+      "стр": 26
     },
     {
       "id": "safa-dua",
@@ -133,7 +191,12 @@
           "لا اله الا الله وحده لا شريك له له الملك وله الحمد وهو علي كل شيء قدير لا اله الا الله وحده انجز وعده ونصر عبده وهزم الاحزاب وحده"
         ]
       },
-      "название": {"kk": "Сафа мен Марвада", "ru": "На Сафе и Марве", "uz": "Safo va Marvada", "en": "On as-Safa and al-Marwah"},
+      "название": {
+        "kk": "Сафа мен Марвада",
+        "ru": "На Сафе и Марве",
+        "uz": "Safo va Marvada",
+        "en": "On as-Safa and al-Marwah"
+      },
       "произношение": {
         "kk": "Әбдә’у бимә бәдә’аллаһу бих. Лә иләһә илләллаһу уахдаһу лә шәрикә ләһ, ләһул-мулку уә ләһул-хамду уә һуә ‘алә кулли шәй’ин қадир. Лә иләһә илләллаһу уахдаһ, әнжәзә уа‘даһ, уә нәсара ‘абдаһ, уә һәзамәл-ахзабә уахдаһ.",
         "ru": "Абда’у бима бада’а-Ллаху бих. Ля иляха илля-Ллаху вахдаху ля шарика лях, ляху-ль-мульку ва ляху-ль-хамду ва хува ‘аля кулли шай’ин кадир. Ля иляха илля-Ллаху вахдах, анджаза ва‘дах, ва насара ‘абдах, ва хазама-ль-ахзаба вахдах.",
@@ -151,6 +214,48 @@
         "ru": "Первые слова — когда впервые подходите к Сафе. Затем лицом к Каабе: такбир, эти слова и дуа своими словами; так три раза. На Марве — так же.",
         "uz": "Dastlabki soʻzlar — Safoga birinchi marta kelganda. Soʻng Kaʼbaga yuzlanib: takbir, shu soʻzlar va oʻz tilingizda duo; shunday uch marta. Marvada ham shunday.",
         "en": "The first words are said when you first approach as-Safa. Then, facing the Kaaba: takbir, these words and a dua in your own words — three times. The same on al-Marwah."
+      },
+      "стр": 27
+    },
+    {
+      "id": "kafirun",
+      "источник": {"коран": "109:1-6"},
+      "стр": 25,
+      "название": {
+        "kk": "«Кәфирун» сүресі",
+        "ru": "Сура аль-Кафирун",
+        "uz": "«Kofirun» surasi",
+        "en": "Surah al-Kafirun"
+      },
+      "произношение": {
+        "kk": "Қул йә әйюһәл-кәфирун. Лә аъбуду мә тәъбудун. Уә лә әнтум ъабидунә мә аъбуд. Уә лә әнә ъабидум-мә ъабәттум. Уә лә әнтум ъабидунә мә аъбуд. Ләкум динукум уә лиә дин.",
+        "ru": "Куль йа аййуха-ль-кафирун. Ля а‘буду ма та‘будун. Ва ля антум ‘абидуна ма а‘буд. Ва ля ана ‘абидум-ма ‘абадтум. Ва ля антум ‘абидуна ма а‘буд. Лякум динукум ва лия дин.",
+        "uz": "Qul ya ayyuhal-kafirun. La a‘budu ma ta‘budun. Va la antum ‘obiduna ma a‘bud. Va la ana ‘obidum-ma ‘abadtum. Va la antum ‘obiduna ma a‘bud. Lakum dinukum va liya din.",
+        "en": "Qul ya ayyuhal-kafirun. La a‘budu ma ta‘budun. Wa la antum ‘abiduna ma a‘bud. Wa la ana ‘abidum-ma ‘abadtum. Wa la antum ‘abiduna ma a‘bud. Lakum dinukum wa liya din."
+      },
+      "перевод": {
+        "kk": "Айт: «Әй, кәпірлер! Мен сендердің құлшылық еткендеріңе құлшылық етпеймін. Сендер де менің құлшылық еткеніме құлшылық етушілер емессіңдер. Мен де сендердің құлшылық еткендеріңе құлшылық етуші емеспін. Сендер де менің құлшылық еткеніме құлшылық етушілер емессіңдер. Сендердің діндерің — өздеріңе, менің дінім — өзіме».",
+        "ru": "Скажи: «О неверующие! Я не поклоняюсь тому, чему поклоняетесь вы, и вы не поклоняетесь Тому, Кому поклоняюсь я. Я не поклоняюсь тому, чему поклонялись вы, и вы не поклоняетесь Тому, Кому поклоняюсь я. У вас — ваша религия, а у меня — моя».",
+        "uz": "Ayting: «Ey kofirlar! Men sizlar ibodat qilayotgan narsaga ibodat qilmayman. Sizlar ham men ibodat qilayotgan Zotga ibodat qiluvchi emassizlar. Men sizlar ibodat qilgan narsaga ibodat qiluvchi emasman. Sizlar ham men ibodat qilayotgan Zotga ibodat qiluvchi emassizlar. Sizlarga oʻz diningiz, menga oʻz dinim».",
+        "en": "Say: “O disbelievers, I do not worship what you worship, nor do you worship what I worship. Nor will I worship what you worship, nor will you worship what I worship. To you your religion, and to me mine.”"
+      },
+      "примечание": {
+        "kk": "Бірінші ракағатта «Фатихадан» кейін (сүннет).",
+        "ru": "В первом ракаате после «аль-Фатихи» (сунна).",
+        "uz": "Birinchi rakatda «Fotiha»dan keyin (sunnat).",
+        "en": "In the first rak‘ah after al-Fatihah (sunnah)."
+      }
+    },
+    {
+      "id": "ikhlas",
+      "источник": {"коран": "112:1-4"},
+      "стр": 25,
+      "тексты_из_зикра": "ikhlas",
+      "примечание": {
+        "kk": "Екінші ракағатта «Фатихадан» кейін (сүннет). Басқа сүре оқуға да болады.",
+        "ru": "Во втором ракаате после «аль-Фатихи» (сунна). Можно читать и другие суры.",
+        "uz": "Ikkinchi rakatda «Fotiha»dan keyin (sunnat). Boshqa sura oʻqish ham mumkin.",
+        "en": "In the second rak‘ah after al-Fatihah (sunnah). Other surahs may also be recited."
       }
     }
   ],
@@ -166,41 +271,267 @@
       },
       "части": [
         {
-          "заголовок": {"kk": "Миқатқа дейін", "ru": "До миката", "uz": "Miqotgacha", "en": "Before the miqat"},
+          "заголовок": {
+            "kk": "Умраның міндетті амалдары",
+            "ru": "Обязательное в умре",
+            "uz": "Umraning majburiy amallari",
+            "en": "What umrah requires"
+          },
           "пункты": [
-            {"kk": "Тырнақты алыңыз, қажет болса артық түкті кетіріңіз; ғұсыл (сүннет) немесе кем дегенде дәрет алыңыз.", "ru": "Подстригите ногти, при желании удалите лишние волосы; совершите гусль (сунна) или хотя бы омовение.", "uz": "Tirnoqlarni oling, xohlasangiz ortiqcha tuklarni ketkazing; gʻusl (sunnat) yoki hech boʻlmasa tahorat oling.", "en": "Trim your nails and remove unwanted hair if you wish; perform ghusl (sunnah) or at least wudu."},
-            {"kk": "Ерлер: тігілмеген екі мата — изар (белге) және рида (иыққа); бас ашық; аяқтың үстіңгі сүйегін жаппайтын аяқ киім.", "ru": "Мужчины: два несшитых покрывала — изар (на пояс) и рида (на плечи); голова открыта; обувь, не закрывающая косточку на подъёме стопы.", "uz": "Erkaklar: tikilmagan ikki mato — izor (belga) va rido (yelkaga); bosh ochiq; oyoq ustidagi suyakni yopmaydigan poyabzal.", "en": "Men: two unstitched sheets — izar (around the waist) and rida (over the shoulders); head uncovered; footwear that leaves the bone on top of the foot uncovered."},
-            {"kk": "Әйелдер: әдеттегі жабық киім; бет ашық — мата бетке тимеуі керек.", "ru": "Женщины: обычная закрытая одежда; лицо открыто — ткань не должна касаться лица.", "uz": "Ayollar: odatdagi yopiq kiyim; yuz ochiq — mato yuzga tegmasligi kerak.", "en": "Women: ordinary modest clothing; the face stays uncovered — fabric should not touch the face."},
-            {"kk": "Хош иіс — тек ихрамға дейін және тек денеге.", "ru": "Благовония — только до ихрама и только на тело.", "uz": "Xushboʻy — faqat ehromdan oldin va faqat badanga.", "en": "Perfume — only before ihram and only on the body."},
-            {"kk": "Намаз оқуға тыйым салынған уақыт болмаса, ихрам ниетімен 2 ракағат оқыңыз.", "ru": "Совершите 2 ракаата ихрама, если сейчас не запретное для намаза время.", "uz": "Namoz uchun man qilingan vaqt boʻlmasa, ehrom niyatida 2 rakat oʻqing.", "en": "Pray 2 rak‘ahs of ihram, if it is not a time when prayer is disallowed."}
+            {"kk": "Ихрам.", "ru": "Ихрам.", "uz": "Ehrom.", "en": "Ihram."},
+            {
+              "kk": "Тауап — Қағбаны 7 рет айналу.",
+              "ru": "Таваф — 7 кругов вокруг Каабы.",
+              "uz": "Tavof — Kaʼba atrofida 7 aylanish.",
+              "en": "Tawaf — 7 circuits around the Kaaba."
+            },
+            {
+              "kk": "Сафа мен Мәруаның арасында сағи.",
+              "ru": "Са‘й между Сафой и Марвой.",
+              "uz": "Safo va Marva orasida saʼy.",
+              "en": "Sa‘y between as-Safa and al-Marwah."
+            },
+            {
+              "kk": "Шаш алдыру немесе қысқарту.",
+              "ru": "Бритьё или укорачивание волос.",
+              "uz": "Soch oldirish yoki qisqartirish.",
+              "en": "Shaving or shortening the hair."
+            },
+            {
+              "kk": "Умраны жылдың кез келген уақытында жасауға болады; Минада түнеу, Арафатта тұру, Муздалифа, тас лақтыру умрада жоқ.",
+              "ru": "Умру можно совершать в любое время года; Мины, Арафата, Муздалифы и бросания камней в умре нет.",
+              "uz": "Umrani yilning istalgan vaqtida qilish mumkin; Mino, Arafot, Muzdalifa va tosh otish umrada yoʻq.",
+              "en": "Umrah can be done at any time of year; there is no Mina, Arafat, Muzdalifah or stoning in umrah."
+            }
           ]
         },
         {
-          "заголовок": {"kk": "Ниет және талбия", "ru": "Намерение и тальбия", "uz": "Niyat va talbiya", "en": "Intention and talbiyah"},
+          "заголовок": {"kk": "Миқатқа дейін", "ru": "До миката", "uz": "Miqotgacha", "en": "Before the miqat"},
           "пункты": [
-            {"kk": "Ниет — жүрекпен: «Алла үшін умра жасағым келеді, оны маған жеңіл ет және қабыл ал». Өз тіліңізде айтуға болады.", "ru": "Намерение — сердцем: «Хочу совершить умру ради Аллаха, облегчи её мне и прими её от меня». Можно сказать на своём языке.", "uz": "Niyat — qalb bilan: «Alloh uchun umra qilmoqchiman, uni menga oson qil va qabul qil». Oʻz tilingizda aytsangiz boʻladi.", "en": "The intention is in the heart: “I intend umrah for the sake of Allah; make it easy for me and accept it from me.” You may say it in your own language."},
-            {"kk": "Ниеттен кейін бірден талбия айтыңыз — осымен ихрамға кірдіңіз.", "ru": "Сразу после намерения произнесите тальбию — с ней вы вошли в ихрам.", "uz": "Niyatdan soʻng darhol talbiya ayting — shu bilan ehromga kirdingiz.", "en": "Right after the intention, say the talbiyah — with it you have entered ihram."},
-            {"kk": "Талбияны Меккеге дейін жолда қайталай беріңіз; умрада оны тауапты бастағанда (Қара таста) тоқтатады.", "ru": "Повторяйте тальбию по дороге до Мекки; в умре её прекращают, когда начинают таваф (у Чёрного камня).", "uz": "Talbiyani Makkagacha yoʻlda takrorlab boring; umrada uni tavofni boshlaganda (Qora tosh oldida) toʻxtatadilar.", "en": "Keep repeating the talbiyah on the way to Makkah; in umrah it stops when you begin tawaf (at the Black Stone)."}
+            {
+              "kk": "Тырнақты алыңыз, қажет болса артық түкті кетіріңіз; ғұсыл (сүннет) немесе кем дегенде дәрет алыңыз.",
+              "ru": "Подстригите ногти, при желании удалите лишние волосы; совершите гусль (сунна) или хотя бы омовение.",
+              "uz": "Tirnoqlarni oling, xohlasangiz ortiqcha tuklarni ketkazing; gʻusl (sunnat) yoki hech boʻlmasa tahorat oling.",
+              "en": "Trim your nails and remove unwanted hair if you wish; perform ghusl (sunnah) or at least wudu."
+            },
+            {
+              "kk": "Қолтық пен шаттағы түкті алыңыз, мұртты қысқартыңыз.",
+              "ru": "Удалите волосы под мышками и на лобке, подстригите усы.",
+              "uz": "Qoʻltiq va qov tuklarini oling, moʻylovni qisqartiring.",
+              "en": "Remove armpit and pubic hair and trim the moustache."
+            },
+            {
+              "kk": "Ерлер: тігілмеген екі мата — изар (белге) және рида (иыққа); бас ашық; аяқтың үстіңгі сүйегін жаппайтын аяқ киім.",
+              "ru": "Мужчины: два несшитых покрывала — изар (на пояс) и рида (на плечи); голова открыта; обувь, не закрывающая косточку на подъёме стопы.",
+              "uz": "Erkaklar: tikilmagan ikki mato — izor (belga) va rido (yelkaga); bosh ochiq; oyoq ustidagi suyakni yopmaydigan poyabzal.",
+              "en": "Men: two unstitched sheets — izar (around the waist) and rida (over the shoulders); head uncovered; footwear that leaves the bone on top of the foot uncovered."
+            },
+            {
+              "kk": "Әйелдер: әдеттегі жабық киім; бет ашық — мата бетке тимеуі керек.",
+              "ru": "Женщины: обычная закрытая одежда; лицо открыто — ткань не должна касаться лица.",
+              "uz": "Ayollar: odatdagi yopiq kiyim; yuz ochiq — mato yuzga tegmasligi kerak.",
+              "en": "Women: ordinary modest clothing; the face stays uncovered — fabric should not touch the face."
+            },
+            {
+              "kk": "Ер кісі әдеттегі киімінің бәрін, іш киімді де шешеді.",
+              "ru": "Мужчины снимают всю обычную одежду, включая нижнее бельё.",
+              "uz": "Erkaklar odatdagi barcha kiyimini, ichki kiyimni ham yechadi.",
+              "en": "Men take off all ordinary clothing, including underwear."
+            },
+            {
+              "kk": "Әйел: беті мен білезікке дейін қолы ашық; қолғап пен бет жапқыш кимейді. Бөтен ер кісілердің қасында бетін жеңімен көлегейлеуге болады. Киімнің түсі кез келген, бірақ аса сәнденбейді.",
+              "ru": "Женщины: лицо и кисти рук до запястья открыты; перчатки и никаб не надевают. Рядом с посторонними мужчинами можно заслонить лицо, например рукавом. Цвет одежды любой, без нарядности.",
+              "uz": "Ayollar: yuz va bilakkacha qoʻl ochiq; qoʻlqop va niqob kiyilmaydi. Begona erkaklar yonida yuzni, masalan, yeng bilan toʻsish mumkin. Kiyim rangi istalgan, lekin bezaksiz.",
+              "en": "Women: face and hands up to the wrists stay uncovered; no gloves or niqab. Near unrelated men the face may be shaded, e.g. with a sleeve. Any colour of clothing, without adornment."
+            },
+            {
+              "kk": "Хош иіс — тек ихрамға дейін және тек денеге.",
+              "ru": "Благовония — только до ихрама и только на тело.",
+              "uz": "Xushboʻy — faqat ehromdan oldin va faqat badanga.",
+              "en": "Perfume — only before ihram and only on the body."
+            },
+            {
+              "kk": "Намаз оқуға тыйым салынған уақыт болмаса, ихрам ниетімен 2 ракағат оқыңыз.",
+              "ru": "Совершите 2 ракаата ихрама, если сейчас не запретное для намаза время.",
+              "uz": "Namoz uchun man qilingan vaqt boʻlmasa, ehrom niyatida 2 rakat oʻqing.",
+              "en": "Pray 2 rak‘ahs of ihram, if it is not a time when prayer is disallowed."
+            }
+          ]
+        },
+        {
+          "заголовок": {
+            "kk": "Ниет және талбия",
+            "ru": "Намерение и тальбия",
+            "uz": "Niyat va talbiya",
+            "en": "Intention and talbiyah"
+          },
+          "пункты": [
+            {
+              "kk": "Ихрамға миқатта кіресіз; ұшақпен — миқаттың үстінен өтерде, ұшақ капитаны алдын ала хабарлайды. Ихрам киімін үйде немесе әуежайда киюге болады, ниет пен тәлбия — миқатта.",
+              "ru": "В ихрам входят на микате; в самолёте — когда пролетаете над микатом, экипаж заранее предупреждает. Одежду ихрама можно надеть дома или в аэропорту, а намерение и тальбию — на микате.",
+              "uz": "Ehromga miqotda kiriladi; samolyotda — miqot ustidan oʻtayotganda, ekipaj oldindan ogohlantiradi. Ehrom kiyimini uyda yoki aeroportda kiyish mumkin, niyat va talbiya — miqotda.",
+              "en": "You enter ihram at the miqat; on a plane, when flying over the miqat — the crew announces it in advance. The ihram garments may be put on at home or at the airport; the intention and talbiyah are made at the miqat."
+            },
+            {
+              "kk": "Жидда арқылы ұшқандарға миқат — Жухфа (ұшақта); әуелі Мәдинаға барғандарға — Зул-Хуләйфа («Әбиәр Әли»).",
+              "ru": "Летящим через Джидду микат — аль-Джухфа (в самолёте); тем, кто сначала едет в Медину, — Зуль-Хулейфа («Абьяр ‘Али»).",
+              "uz": "Jidda orqali uchganlarga miqot — Juhfa (samolyotda); avval Madinaga borganlarga — Zul-Hulayfa («Abyor Ali»).",
+              "en": "For those flying via Jeddah the miqat is al-Juhfah (on the plane); for those going to Madinah first it is Dhul-Hulayfah (“Abyar ‘Ali”)."
+            },
+            {
+              "kk": "Таматтуғ умрасының ниеті (кітапта): «Ләббәйкә аллаһумма умратан мутәмәтиъан биһә иләл-хажж» — «Уа, Аллаһ! Осы умрамен таматтуғ қажылығын өтеу ниетімен Сенің алдыңдамын».",
+              "ru": "Намерение умры таматту‘ (в книге): «Ляббайка-Ллахумма ‘умратан мутаматти‘ан биха иля-ль-хаджж» — «Вот я перед Тобой, о Аллах, с умрой, после которой совершу хадж таматту‘».",
+              "uz": "Tamattu umrasining niyati (kitobda): «Labbayka Allohumma ‘umratan mutamatti‘an biha ilal-hajj» — «Allohim, ushbu umra bilan tamattu hajini ado etish niyatida huzuringdaman».",
+              "en": "Intention for umrah of tamattu‘ (in the book): “Labbayka Allahumma ‘umratan mutamatti‘an biha ilal-hajj” — “Here I am, O Allah, with an umrah followed by hajj tamattu‘”."
+            },
+            {
+              "kk": "Ниет — жүрекпен: «Алла үшін умра жасағым келеді, оны маған жеңіл ет және қабыл ал». Өз тіліңізде айтуға болады.",
+              "ru": "Намерение — сердцем: «Хочу совершить умру ради Аллаха, облегчи её мне и прими её от меня». Можно сказать на своём языке.",
+              "uz": "Niyat — qalb bilan: «Alloh uchun umra qilmoqchiman, uni menga oson qil va qabul qil». Oʻz tilingizda aytsangiz boʻladi.",
+              "en": "The intention is in the heart: “I intend umrah for the sake of Allah; make it easy for me and accept it from me.” You may say it in your own language."
+            },
+            {
+              "kk": "Ниеттен кейін бірден талбия айтыңыз — осымен ихрамға кірдіңіз.",
+              "ru": "Сразу после намерения произнесите тальбию — с ней вы вошли в ихрам.",
+              "uz": "Niyatdan soʻng darhol talbiya ayting — shu bilan ehromga kirdingiz.",
+              "en": "Right after the intention, say the talbiyah — with it you have entered ihram."
+            },
+            {
+              "kk": "Талбияны Меккеге дейін жолда қайталай беріңіз; умрада оны тауапты бастағанда (Қара таста) тоқтатады.",
+              "ru": "Повторяйте тальбию по дороге до Мекки; в умре её прекращают, когда начинают таваф (у Чёрного камня).",
+              "uz": "Talbiyani Makkagacha yoʻlda takrorlab boring; umrada uni tavofni boshlaganda (Qora tosh oldida) toʻxtatadilar.",
+              "en": "Keep repeating the talbiyah on the way to Makkah; in umrah it stops when you begin tawaf (at the Black Stone)."
+            }
           ],
           "дуа": ["talbiya"]
         },
         {
-          "заголовок": {"kk": "Ихрамда болмайды", "ru": "В ихраме нельзя", "uz": "Ehromda mumkin emas", "en": "Not allowed in ihram"},
+          "заголовок": {
+            "kk": "Ихрамда болмайды",
+            "ru": "В ихраме нельзя",
+            "uz": "Ehromda mumkin emas",
+            "en": "Not allowed in ihram"
+          },
           "пункты": [
-            {"kk": "Хош иіс, иісті сабын мен крем.", "ru": "Благовония, душистое мыло и крем.", "uz": "Xushboʻy, hidli sovun va krem.", "en": "Perfume, scented soap and cream."},
-            {"kk": "Шаш алу, қырыну, тырнақ алу.", "ru": "Стричь или брить волосы, стричь ногти.", "uz": "Soch olish, qirish, tirnoq olish.", "en": "Cutting or shaving hair, trimming nails."},
-            {"kk": "Ерлерге — денеге тігілген киім, басты және бетті жабу.", "ru": "Мужчинам — шитая по телу одежда, покрывать голову и лицо.", "uz": "Erkaklarga — badanga tikilgan kiyim, bosh va yuzni yopish.", "en": "For men: clothing sewn to the body's shape, covering the head or face."},
-            {"kk": "Әйелдерге — бетке тиетін матамен бетті жабу.", "ru": "Женщинам — закрывать лицо тканью, касающейся лица.", "uz": "Ayollarga — yuzga tegadigan mato bilan yuzni yopish.", "en": "For women: covering the face with fabric that touches it."},
-            {"kk": "Құрлықта аң аулау.", "ru": "Охота на суше.", "uz": "Quruqlikda ov qilish.", "en": "Hunting land animals."},
-            {"kk": "Ерлі-зайыптылық жақындық және оған апаратын нәрсе; ұрыс-керіс, дөрекі сөз.", "ru": "Супружеская близость и всё, что к ней ведёт; ссоры и грубые слова.", "uz": "Er-xotinlik yaqinligi va unga olib boradigan narsa; janjal va qoʻpol soʻz.", "en": "Marital intimacy and what leads to it; quarrels and foul words."},
-            {"kk": "Бірдеңе бұзылса — уайымдамаңыз, имамнан немесе топ жетекшісінен сұраңыз.", "ru": "Если что-то нарушили — не волнуйтесь, спросите имама или гида группы, как быть.", "uz": "Biror narsa buzilsa — xavotir olmang, imom yoki guruh rahbaridan soʻrang.", "en": "If something was violated, do not worry — ask an imam or your group guide what to do."}
+            {
+              "kk": "Хош иіс, иісті сабын мен крем.",
+              "ru": "Благовония, душистое мыло и крем.",
+              "uz": "Xushboʻy, hidli sovun va krem.",
+              "en": "Perfume, scented soap and cream."
+            },
+            {
+              "kk": "Шаш алу, қырыну, тырнақ алу.",
+              "ru": "Стричь или брить волосы, стричь ногти.",
+              "uz": "Soch olish, qirish, tirnoq olish.",
+              "en": "Cutting or shaving hair, trimming nails."
+            },
+            {
+              "kk": "Ерлерге — денеге тігілген киім, басты және бетті жабу.",
+              "ru": "Мужчинам — шитая по телу одежда, покрывать голову и лицо.",
+              "uz": "Erkaklarga — badanga tikilgan kiyim, bosh va yuzni yopish.",
+              "en": "For men: clothing sewn to the body's shape, covering the head or face."
+            },
+            {
+              "kk": "Әйелдерге — бетке тиетін матамен бетті жабу.",
+              "ru": "Женщинам — закрывать лицо тканью, касающейся лица.",
+              "uz": "Ayollarga — yuzga tegadigan mato bilan yuzni yopish.",
+              "en": "For women: covering the face with fabric that touches it."
+            },
+            {
+              "kk": "Құрлықта аң аулау.",
+              "ru": "Охота на суше.",
+              "uz": "Quruqlikda ov qilish.",
+              "en": "Hunting land animals."
+            },
+            {
+              "kk": "Мекке (кітапта — Мәдина да) харамында: ағаш пен өздігінен өскен шөпті кесуге, сындыруға болмайды.",
+              "ru": "В хараме Мекки (по книге — и Медины): нельзя рубить и ломать деревья и дикорастущие растения.",
+              "uz": "Makka (kitobda — Madina ham) haramida: daraxt va oʻz-oʻzidan oʻsgan oʻsimliklarni kesish, sindirish mumkin emas.",
+              "en": "In the haram of Makkah (and, per the book, Madinah): do not cut or break trees and wild plants."
+            },
+            {
+              "kk": "Жерде жатқан біреудің ақшасын, затын алмаңыз — тек иесіне хабарлау немесе тапсыру үшін ғана.",
+              "ru": "Не поднимайте чужие деньги и вещи — только чтобы сообщить о находке или сдать её.",
+              "uz": "Yerda yotgan birovning pulini, narsasini olmang — faqat egasiga xabar berish yoki topshirish uchun.",
+              "en": "Do not pick up others' money or belongings — only to report or hand them in."
+            },
+            {
+              "kk": "Тобықты жабатын аяқ киім — тек тобықты жаппайтын аяқ киім табылмаса; шалбар — тек ихрам матасы табылмаса.",
+              "ru": "Обувь, закрывающая косточку стопы, — только если нет открытой; брюки — только если нет ткани ихрама.",
+              "uz": "Toʻpiqni yopadigan poyabzal — faqat ochiq poyabzal topilmasa; shim — faqat ehrom matosi topilmasa.",
+              "en": "Shoes covering the ankle bone only if there are no open ones; trousers only if there is no ihram cloth."
+            },
+            {
+              "kk": "Ерлі-зайыптылық жақындық және оған апаратын нәрсе; ұрыс-керіс, дөрекі сөз.",
+              "ru": "Супружеская близость и всё, что к ней ведёт; ссоры и грубые слова.",
+              "uz": "Er-xotinlik yaqinligi va unga olib boradigan narsa; janjal va qoʻpol soʻz.",
+              "en": "Marital intimacy and what leads to it; quarrels and foul words."
+            },
+            {
+              "kk": "Бірдеңе бұзылса — уайымдамаңыз, имамнан немесе топ жетекшісінен сұраңыз.",
+              "ru": "Если что-то нарушили — не волнуйтесь, спросите имама или гида группы, как быть.",
+              "uz": "Biror narsa buzilsa — xavotir olmang, imom yoki guruh rahbaridan soʻrang.",
+              "en": "If something was violated, do not worry — ask an imam or your group guide what to do."
+            }
+          ]
+        },
+        {
+          "заголовок": {
+            "kk": "Ихрамда болады",
+            "ru": "В ихраме можно",
+            "uz": "Ehromda mumkin",
+            "en": "Allowed in ihram"
+          },
+          "пункты": [
+            {
+              "kk": "Сағат, жүзік, көзілдірік; тобықты жаппайтын аяқ киім.",
+              "ru": "Часы, кольцо, очки; обувь, не закрывающая косточку стопы.",
+              "uz": "Soat, uzuk, koʻzoynak; toʻpiqni yopmaydigan poyabzal.",
+              "en": "A watch, ring and glasses; footwear that leaves the ankle bone uncovered."
+            },
+            {
+              "kk": "Белдік, төлқұжат пен ақшаға арналған дорба; жастық.",
+              "ru": "Пояс, сумка для паспорта и денег; подушка.",
+              "uz": "Kamar, pasport va pul uchun sumka; yostiq.",
+              "en": "A belt, a pouch for passport and money; a pillow."
+            },
+            {
+              "kk": "Көлікке міну, көлеңкеде тұру, қолшатыр ұстау.",
+              "ru": "Ехать в машине, стоять в тени, держать зонт.",
+              "uz": "Mashinada yurish, soyada turish, soyabon tutish.",
+              "en": "Riding in a vehicle, standing in shade, holding an umbrella."
+            },
+            {
+              "kk": "Жараны таңу; ихрам киімін ауыстыру немесе жуу.",
+              "ru": "Перевязать рану; сменить или постирать одежду ихрама.",
+              "uz": "Jarohatni bogʻlash; ehrom kiyimini almashtirish yoki yuvish.",
+              "en": "Bandaging a wound; changing or washing the ihram garments."
+            },
+            {
+              "kk": "Шомылу, басты жуу — шаш өздігінен түссе, оқасы жоқ.",
+              "ru": "Мыться и мыть голову — если волосы выпали сами, ничего.",
+              "uz": "Yuvinish, boshni yuvish — soch oʻzi tushsa, zarari yoʻq.",
+              "en": "Bathing and washing the head — hair that falls by itself is no problem."
+            },
+            {
+              "kk": "Білмей басын жапса — білген сәтте ашады.",
+              "ru": "Если по незнанию покрыли голову — снимите покрытие, как только узнали.",
+              "uz": "Bilmay boshni yopgan boʻlsa — bilgan zahoti oching.",
+              "en": "If you covered your head unknowingly, uncover it as soon as you realise."
+            }
           ]
         }
-      ]
+      ],
+      "стр": [14, 21]
     },
     {
       "id": "haram",
-      "название": {"kk": "Харам мешітіне кіру", "ru": "Вход в Масджид аль-Харам", "uz": "Masjidul Haromga kirish", "en": "Entering al-Masjid al-Haram"},
+      "название": {
+        "kk": "Харам мешітіне кіру",
+        "ru": "Вход в Масджид аль-Харам",
+        "uz": "Masjidul Haromga kirish",
+        "en": "Entering al-Masjid al-Haram"
+      },
       "кратко": {
         "kk": "Оң аяқпен, мешітке кіру дұғасымен; Қағбаны алғаш көргенде — дұға.",
         "ru": "С правой ноги, с дуа входа в мечеть; первый взгляд на Каабу — время для дуа.",
@@ -210,22 +541,54 @@
       "части": [
         {
           "пункты": [
-            {"kk": "Тауапқа дәретпен барыңыз. Аяқ киімді пакетке салыңыз — қолыңыз бос болсын.", "ru": "К тавафу идите с омовением. Обувь — в пакет, чтобы руки были свободны.", "uz": "Tavofga tahorat bilan boring. Poyabzalni paketga soling — qoʻlingiz boʻsh boʻlsin.", "en": "Go to tawaf with wudu. Put your shoes in a bag so your hands are free."},
-            {"kk": "Оң аяқпен кіріп, мешітке кіру дұғасын оқыңыз.", "ru": "Входите с правой ноги и прочитайте дуа входа в мечеть.", "uz": "Oʻng oyoq bilan kirib, masjidga kirish duosini oʻqing.", "en": "Enter with your right foot and say the dua for entering the mosque."}
+            {
+              "kk": "Мүмкіндік болса, мешітке ғұсыл алып барыңыз — иіс сабынсыз, сусабынсыз және (кітапта) тіс пастасынсыз: олар иіссуға жатады.",
+              "ru": "Если можно — совершите гусль перед мечетью, без душистого мыла, шампуня и (по книге) зубной пасты: они считаются благовонием.",
+              "uz": "Imkon boʻlsa, masjidga gʻusl qilib boring — xushboʻy sovun, shampun va (kitobda) tish pastasisiz: ular xushboʻylikka kiradi.",
+              "en": "If possible, do ghusl before going to the mosque — without scented soap, shampoo and (per the book) toothpaste: they count as perfume."
+            },
+            {
+              "kk": "Тауапқа дәретпен барыңыз. Аяқ киімді пакетке салыңыз — қолыңыз бос болсын.",
+              "ru": "К тавафу идите с омовением. Обувь — в пакет, чтобы руки были свободны.",
+              "uz": "Tavofga tahorat bilan boring. Poyabzalni paketga soling — qoʻlingiz boʻsh boʻlsin.",
+              "en": "Go to tawaf with wudu. Put your shoes in a bag so your hands are free."
+            },
+            {
+              "kk": "Оң аяқпен кіріп, мешітке кіру дұғасын оқыңыз.",
+              "ru": "Входите с правой ноги и прочитайте дуа входа в мечеть.",
+              "uz": "Oʻng oyoq bilan kirib, masjidga kirish duosini oʻqing.",
+              "en": "Enter with your right foot and say the dua for entering the mosque."
+            }
           ],
-          "дуа": ["mosque-enter"]
+          "дуа": ["mosque-audhu", "mosque-enter"]
         },
         {
           "пункты": [
-            {"kk": "Қағбаны көргенде — ешкімге кедергі болмайтын жерде тоқтап, өз сөзіңізбен дұға жасаңыз.", "ru": "Когда увидите Каабу — остановитесь там, где не мешаете людям, и сделайте дуа своими словами.", "uz": "Kaʼbani koʻrganda — hech kimga xalal bermaydigan joyda toʻxtab, oʻz soʻzingiz bilan duo qiling.", "en": "When you see the Kaaba, stop where you are not in anyone's way and make dua in your own words."},
-            {"kk": "Ерлер тауап алдында изтиба‘ жасайды: риданың ортасы — оң қолтықтың астына, екі ұшы — сол иыққа; оң иық ашық.", "ru": "Мужчины перед тавафом делают идтиба‘: середину рида — под правую подмышку, концы — на левое плечо; правое плечо открыто.", "uz": "Erkaklar tavof oldidan iztiboʻ qiladi: ridoning oʻrtasi — oʻng qoʻltiq ostiga, uchlari — chap yelkaga; oʻng yelka ochiq.", "en": "Before tawaf, men do idtiba‘: the middle of the rida under the right armpit, its ends over the left shoulder; the right shoulder uncovered."}
+            {
+              "kk": "Қағбаны көргенде — ешкімге кедергі болмайтын жерде тоқтап, өз сөзіңізбен дұға жасаңыз.",
+              "ru": "Когда увидите Каабу — остановитесь там, где не мешаете людям, и сделайте дуа своими словами.",
+              "uz": "Kaʼbani koʻrganda — hech kimga xalal bermaydigan joyda toʻxtab, oʻz soʻzingiz bilan duo qiling.",
+              "en": "When you see the Kaaba, stop where you are not in anyone's way and make dua in your own words."
+            },
+            {
+              "kk": "Ерлер тауап алдында изтиба‘ жасайды: риданың ортасы — оң қолтықтың астына, екі ұшы — сол иыққа; оң иық ашық.",
+              "ru": "Мужчины перед тавафом делают идтиба‘: середину рида — под правую подмышку, концы — на левое плечо; правое плечо открыто.",
+              "uz": "Erkaklar tavof oldidan iztiboʻ qiladi: ridoning oʻrtasi — oʻng qoʻltiq ostiga, uchlari — chap yelkaga; oʻng yelka ochiq.",
+              "en": "Before tawaf, men do idtiba‘: the middle of the rida under the right armpit, its ends over the left shoulder; the right shoulder uncovered."
+            }
           ]
         }
-      ]
+      ],
+      "стр": [22, 22]
     },
     {
       "id": "tawaf",
-      "название": {"kk": "Тауап — 7 айналым", "ru": "Таваф — 7 кругов", "uz": "Tavof — 7 aylanish", "en": "Tawaf — 7 circuits"},
+      "название": {
+        "kk": "Тауап — 7 айналым",
+        "ru": "Таваф — 7 кругов",
+        "uz": "Tavof — 7 aylanish",
+        "en": "Tawaf — 7 circuits"
+      },
       "кратко": {
         "kk": "Сағат тіліне қарсы, Қағба сол жақта; әр айналым Қара тастан басталып, Қара таста бітеді.",
         "ru": "Против часовой стрелки, Кааба слева; каждый круг — от Чёрного камня до Чёрного камня.",
@@ -238,42 +601,132 @@
         {
           "заголовок": {"kk": "Бастау", "ru": "Начало", "uz": "Boshlash", "en": "Start"},
           "пункты": [
-            {"kk": "Қара тастың тұсына Қағбаға қарап тұрыңыз (қабырғада — жасыл шам). Тауапқа ниет етіңіз.", "ru": "Встаньте напротив Чёрного камня лицом к Каабе (на стене напротив — зелёная лампа). Сделайте намерение тавафа.", "uz": "Qora tosh roʻparasida Kaʼbaga yuzlanib turing (devorda — yashil chiroq). Tavofga niyat qiling.", "en": "Stand in line with the Black Stone facing the Kaaba (there is a green light on the wall opposite). Make the intention for tawaf."},
-            {"kk": "Намаздың басындағыдай қолды көтеріп, «Аллаһу әкбар» деңіз. Тасты ешкімді итермей сүюге болса ғана сүйіңіз; болмаса — алақанды оған қарай көтеріп (истилам), алақаныңызды сүйіңіз.", "ru": "Поднимите руки, как в начале намаза, и скажите «Аллаху акбар». Целуйте камень, только если можно никого не толкая; если нет — поднимите к нему ладони (истилям знаком) и поцелуйте свои ладони.", "uz": "Namoz boshidagidek qoʻlni koʻtarib, «Allohu akbar» deng. Toshni hech kimni turtmay oʻpish mumkin boʻlsagina oʻping; boʻlmasa — kaftlarni unga qaratib (istilom ishorasi), kaftingizni oʻping.", "en": "Raise your hands as at the start of prayer and say “Allahu akbar”. Kiss the Stone only if you can without pushing anyone; otherwise raise your palms towards it (istilam by gesture) and kiss your palms."},
-            {"kk": "Қағба сол жағыңызда болатындай бұрылып, жүріңіз.", "ru": "Повернитесь так, чтобы Кааба была слева, и идите.", "uz": "Kaʼba chap tomoningizda boʻladigan qilib burilib, yuring.", "en": "Turn so that the Kaaba is on your left and walk."}
+            {
+              "kk": "Қара тастың тұсына Қағбаға қарап тұрыңыз (қабырғада — жасыл шам). Тауапқа ниет етіңіз.",
+              "ru": "Встаньте напротив Чёрного камня лицом к Каабе (на стене напротив — зелёная лампа). Сделайте намерение тавафа.",
+              "uz": "Qora tosh roʻparasida Kaʼbaga yuzlanib turing (devorda — yashil chiroq). Tavofga niyat qiling.",
+              "en": "Stand in line with the Black Stone facing the Kaaba (there is a green light on the wall opposite). Make the intention for tawaf."
+            },
+            {
+              "kk": "Намаздың басындағыдай қолды көтеріп, «Аллаһу әкбар» деңіз. Тасты ешкімді итермей сүюге болса ғана сүйіңіз; болмаса — алақанды оған қарай көтеріп (истилам), алақаныңызды сүйіңіз.",
+              "ru": "Поднимите руки, как в начале намаза, и скажите «Аллаху акбар». Целуйте камень, только если можно никого не толкая; если нет — поднимите к нему ладони (истилям знаком) и поцелуйте свои ладони.",
+              "uz": "Namoz boshidagidek qoʻlni koʻtarib, «Allohu akbar» deng. Toshni hech kimni turtmay oʻpish mumkin boʻlsagina oʻping; boʻlmasa — kaftlarni unga qaratib (istilom ishorasi), kaftingizni oʻping.",
+              "en": "Raise your hands as at the start of prayer and say “Allahu akbar”. Kiss the Stone only if you can without pushing anyone; otherwise raise your palms towards it (istilam by gesture) and kiss your palms."
+            },
+            {
+              "kk": "Кітапта тауапты «Бисмилләһ, Аллаһу әкбар» деп бастайды (23-бет).",
+              "ru": "В книге таваф начинают словами «Бисмилляхи, Аллаху акбар» (с. 23).",
+              "uz": "Kitobda tavof «Bismillah, Allohu akbar» deb boshlanadi (23-bet).",
+              "en": "In the book tawaf begins with “Bismillah, Allahu akbar” (p. 23)."
+            },
+            {
+              "kk": "Қағба сол жағыңызда болатындай бұрылып, жүріңіз.",
+              "ru": "Повернитесь так, чтобы Кааба была слева, и идите.",
+              "uz": "Kaʼba chap tomoningizda boʻladigan qilib burilib, yuring.",
+              "en": "Turn so that the Kaaba is on your left and walk."
+            }
           ],
           "дуа": ["black-stone"]
         },
         {
           "заголовок": {"kk": "Айналымдар", "ru": "Круги", "uz": "Aylanishlar", "en": "Circuits"},
           "пункты": [
-            {"kk": "Әр айналымның басында Қара тастың тұсында — қайта қолмен белгі және тәкбір.", "ru": "В начале каждого круга у Чёрного камня — снова знак рукой и такбир.", "uz": "Har aylanish boshida Qora tosh roʻparasida — yana qoʻl bilan ishora va takbir.", "en": "At the start of each circuit, at the Black Stone — the hand gesture and takbir again."},
-            {"kk": "Хижр Исмаилды (жарты дөңгелек қабырға) сыртынан айналыңыз — ол Қағбаның бөлігі.", "ru": "Хиджр Исмаил (полукруглая стена) обходите снаружи — он часть Каабы.", "uz": "Hijr Ismoilni (yarim doira devor) tashqarisidan aylaning — u Kaʼbaning bir qismi.", "en": "Go around the outside of Hijr Isma‘il (the semicircular wall) — it is part of the Kaaba."},
-            {"kk": "Йемен бұрышы: бос болса, қолмен тиюге болады; сүймейді, белгі жасамайды.", "ru": "Йеменский угол: можно коснуться рукой, если свободно; не целуют и знак рукой не делают.", "uz": "Yamaniy burchak: boʻsh boʻlsa, qoʻl tekkizish mumkin; oʻpilmaydi, ishora qilinmaydi.", "en": "The Yemeni Corner: you may touch it if there is room; it is not kissed and no gesture is made."},
-            {"kk": "Йемен бұрышы мен Қара тастың арасында: «Роббәнә әтинә…».", "ru": "Между Йеменским углом и Чёрным камнем: «Раббана атина…».", "uz": "Yamaniy burchak bilan Qora tosh oraligʻida: «Robbana atina…».", "en": "Between the Yemeni Corner and the Black Stone: “Rabbana atina…”."},
-            {"kk": "Қалған уақытта — кез келген зікір, өз тіліңізде дұға, Құран.", "ru": "В остальное время — любой зикр, дуа на своём языке, Коран.", "uz": "Qolgan vaqtda — istalgan zikr, oʻz tilingizda duo, Qurʼon.", "en": "The rest of the time — any dhikr, dua in your own language, Quran."}
+            {
+              "kk": "Әр айналымның басында Қара тастың тұсында — қайта қолмен белгі және тәкбір.",
+              "ru": "В начале каждого круга у Чёрного камня — снова знак рукой и такбир.",
+              "uz": "Har aylanish boshida Qora tosh roʻparasida — yana qoʻl bilan ishora va takbir.",
+              "en": "At the start of each circuit, at the Black Stone — the hand gesture and takbir again."
+            },
+            {
+              "kk": "Хижр Исмаилды (жарты дөңгелек қабырға) сыртынан айналыңыз — ол Қағбаның бөлігі.",
+              "ru": "Хиджр Исмаил (полукруглая стена) обходите снаружи — он часть Каабы.",
+              "uz": "Hijr Ismoilni (yarim doira devor) tashqarisidan aylaning — u Kaʼbaning bir qismi.",
+              "en": "Go around the outside of Hijr Isma‘il (the semicircular wall) — it is part of the Kaaba."
+            },
+            {
+              "kk": "Хижрдің ішінен айналған айналым есептелмейді — оны сыртынан қайта жасайсыз.",
+              "ru": "Круг, пройденный внутри Хиджра, не засчитывается — его проходят заново снаружи.",
+              "uz": "Hijr ichidan oʻtgan aylanish hisoblanmaydi — uni tashqaridan qayta qilasiz.",
+              "en": "A circuit made inside the Hijr does not count — redo it outside."
+            },
+            {
+              "kk": "Қағбаның қабырғаларын сүймейді.",
+              "ru": "Стены Каабы не целуют.",
+              "uz": "Kaʼba devorlari oʻpilmaydi.",
+              "en": "The walls of the Kaaba are not kissed."
+            },
+            {
+              "kk": "Басқаларға зиян тигізбеңіз, әсіресе қара тастың тұсында; ерлер мен әйелдер қоян-қолтық араласпайды.",
+              "ru": "Не причиняйте вреда другим, особенно у Чёрного камня; мужчины и женщины не теснятся вперемешку.",
+              "uz": "Boshqalarga ziyon yetkazmang, ayniqsa Qora tosh yonida; erkaklar va ayollar aralashib siqilishmaydi.",
+              "en": "Do not harm others, especially at the Black Stone; men and women should not crowd together."
+            },
+            {
+              "kk": "Йемен бұрышы: бос болса, қолмен тиюге болады; сүймейді, белгі жасамайды.",
+              "ru": "Йеменский угол: можно коснуться рукой, если свободно; не целуют и знак рукой не делают.",
+              "uz": "Yamaniy burchak: boʻsh boʻlsa, qoʻl tekkizish mumkin; oʻpilmaydi, ishora qilinmaydi.",
+              "en": "The Yemeni Corner: you may touch it if there is room; it is not kissed and no gesture is made."
+            },
+            {
+              "kk": "Йемен бұрышы мен Қара тастың арасында: «Роббәнә әтинә…».",
+              "ru": "Между Йеменским углом и Чёрным камнем: «Раббана атина…».",
+              "uz": "Yamaniy burchak bilan Qora tosh oraligʻida: «Robbana atina…».",
+              "en": "Between the Yemeni Corner and the Black Stone: “Rabbana atina…”."
+            },
+            {
+              "kk": "Қалған уақытта — кез келген зікір, өз тіліңізде дұға, Құран.",
+              "ru": "В остальное время — любой зикр, дуа на своём языке, Коран.",
+              "uz": "Qolgan vaqtda — istalgan zikr, oʻz tilingizda duo, Qurʼon.",
+              "en": "The rest of the time — any dhikr, dua in your own language, Quran."
+            }
           ],
           "дуа": ["rabbana-atina"]
         },
         {
           "заголовок": {"kk": "Тек ерлерге", "ru": "Только мужчинам", "uz": "Faqat erkaklarga", "en": "Men only"},
           "пункты": [
-            {"kk": "Изтиба‘ — оң иық 7 айналымның бәрінде ашық.", "ru": "Идтиба‘ — правое плечо открыто во всех 7 кругах.", "uz": "Iztiboʻ — oʻng yelka 7 aylanishning hammasida ochiq.", "en": "Idtiba‘ — the right shoulder is uncovered in all 7 circuits."},
-            {"kk": "Рамал — алғашқы 3 айналымда, адам көп болмаса, қысқа әрі жылдам қадаммен, иықты сәл қозғап жүру; қалған 4-еуінде — әдеттегі қадам.", "ru": "Рамаль — в первых 3 кругах быстрый короткий шаг с движением плеч, если позволяет толпа; в остальных 4 — обычный шаг.", "uz": "Ramal — dastlabki 3 aylanishda, odam koʻp boʻlmasa, qisqa va tez qadam, yelkalarni qimirlatib yurish; qolgan 4 tasida — oddiy qadam.", "en": "Raml — in the first 3 circuits, brisk short steps moving the shoulders, if the crowd allows; in the other 4 — a normal pace."}
+            {
+              "kk": "Изтиба‘ — оң иық 7 айналымның бәрінде ашық.",
+              "ru": "Идтиба‘ — правое плечо открыто во всех 7 кругах.",
+              "uz": "Iztiboʻ — oʻng yelka 7 aylanishning hammasida ochiq.",
+              "en": "Idtiba‘ — the right shoulder is uncovered in all 7 circuits."
+            },
+            {
+              "kk": "Рамал — алғашқы 3 айналымда, адам көп болмаса, қысқа әрі жылдам қадаммен, иықты сәл қозғап жүру; қалған 4-еуінде — әдеттегі қадам.",
+              "ru": "Рамаль — в первых 3 кругах быстрый короткий шаг с движением плеч, если позволяет толпа; в остальных 4 — обычный шаг.",
+              "uz": "Ramal — dastlabki 3 aylanishda, odam koʻp boʻlmasa, qisqa va tez qadam, yelkalarni qimirlatib yurish; qolgan 4 tasida — oddiy qadam.",
+              "en": "Raml — in the first 3 circuits, brisk short steps moving the shoulders, if the crowd allows; in the other 4 — a normal pace."
+            }
           ]
         },
         {
           "заголовок": {"kk": "Егер", "ru": "Если", "uz": "Agar", "en": "If"},
           "пункты": [
-            {"kk": "Санап шатасып кетсеңіз немесе күмәндансаңыз — имамнан немесе топ жетекшісінен сұраңыз.", "ru": "Если сбились со счёта или сомневаетесь — спросите имама или гида группы.", "uz": "Sanoqdan adashsangiz yoki shubhalansangiz — imom yoki guruh rahbaridan soʻrang.", "en": "If you lose count or are in doubt, ask an imam or your group guide."},
-            {"kk": "Дәрет бұзылса немесе етеккір басталса — қалай болатынын имамнан немесе топ жетекшісінен сұраңыз.", "ru": "Если нарушилось омовение или начались месячные — спросите имама или гида группы, как быть.", "uz": "Tahorat buzilsa yoki hayz boshlansa — qanday qilishni imom yoki guruh rahbaridan soʻrang.", "en": "If your wudu breaks or your period begins, ask an imam or your group guide what to do."}
+            {
+              "kk": "Санап шатасып кетсеңіз немесе күмәндансаңыз — имамнан немесе топ жетекшісінен сұраңыз.",
+              "ru": "Если сбились со счёта или сомневаетесь — спросите имама или гида группы.",
+              "uz": "Sanoqdan adashsangiz yoki shubhalansangiz — imom yoki guruh rahbaridan soʻrang.",
+              "en": "If you lose count or are in doubt, ask an imam or your group guide."
+            },
+            {
+              "kk": "Дәрет бұзылса немесе етеккір басталса — қалай болатынын имамнан немесе топ жетекшісінен сұраңыз.",
+              "ru": "Если нарушилось омовение или начались месячные — спросите имама или гида группы, как быть.",
+              "uz": "Tahorat buzilsa yoki hayz boshlansa — qanday qilishni imom yoki guruh rahbaridan soʻrang.",
+              "en": "If your wudu breaks or your period begins, ask an imam or your group guide what to do."
+            }
           ]
         }
-      ]
+      ],
+      "стр": [23, 24]
     },
     {
       "id": "maqam-zamzam",
-      "название": {"kk": "Ибраһим мақамының артында 2 ракағат және Зәмзәм", "ru": "2 ракаата за Макамом Ибрахима и Замзам", "uz": "Maqomi Ibrohim ortida 2 rakat va Zamzam", "en": "2 rak‘ahs behind the Station of Ibrahim and Zamzam"},
+      "название": {
+        "kk": "Ибраһим мақамының артында 2 ракағат және Зәмзәм",
+        "ru": "2 ракаата за Макамом Ибрахима и Замзам",
+        "uz": "Maqomi Ibrohim ortida 2 rakat va Zamzam",
+        "en": "2 rak‘ahs behind the Station of Ibrahim and Zamzam"
+      },
       "кратко": {
         "kk": "7 айналымнан кейін: иықты жабыңыз, 2 ракағат, Зәмзәм суы.",
         "ru": "После 7 кругов: закройте плечо, 2 ракаата, вода Замзам.",
@@ -283,24 +736,61 @@
       "части": [
         {
           "пункты": [
-            {"kk": "Ерлер оң иықты жабады (изтиба‘ — тек тауапта).", "ru": "Мужчины закрывают правое плечо (идтиба‘ — только в тавафе).", "uz": "Erkaklar oʻng yelkani yopadi (iztiboʻ — faqat tavofda).", "en": "Men cover the right shoulder (idtiba‘ is only during tawaf)."},
-            {"kk": "Ибраһим мақамына келе жатып аятты оқуға болады.", "ru": "Подходя к Макаму Ибрахима, можно прочитать аят.", "uz": "Maqomi Ibrohimga yaqinlashganda oyatni oʻqish mumkin.", "en": "As you approach the Station of Ibrahim, you may recite the verse."}
+            {
+              "kk": "Ерлер оң иықты жабады (изтиба‘ — тек тауапта).",
+              "ru": "Мужчины закрывают правое плечо (идтиба‘ — только в тавафе).",
+              "uz": "Erkaklar oʻng yelkani yopadi (iztiboʻ — faqat tavofda).",
+              "en": "Men cover the right shoulder (idtiba‘ is only during tawaf)."
+            },
+            {
+              "kk": "Ибраһим мақамына келе жатып аятты оқуға болады.",
+              "ru": "Подходя к Макаму Ибрахима, можно прочитать аят.",
+              "uz": "Maqomi Ibrohimga yaqinlashganda oyatni oʻqish mumkin.",
+              "en": "As you approach the Station of Ibrahim, you may recite the verse."
+            }
           ],
           "дуа": ["maqam"]
         },
         {
           "пункты": [
-            {"kk": "Орын болса, Ибраһим мақамының артында тауаптың 2 ракағатын оқыңыз; тар болса — мешіттің кез келген жерінде. Тыйым салынған уақытта емес.", "ru": "Совершите 2 ракаата тавафа за Макамом Ибрахима, если есть место; если тесно — в любом месте мечети. Не в запретное для намаза время.", "uz": "Joy boʻlsa, Maqomi Ibrohim ortida tavofning 2 rakatini oʻqing; tor boʻlsa — masjidning istalgan joyida. Man qilingan vaqtda emas.", "en": "Pray the 2 rak‘ahs of tawaf behind the Station of Ibrahim if there is room; if crowded — anywhere in the mosque. Not at a time when prayer is disallowed."},
-            {"kk": "Хадисте: екі ракағатта «әл-Кафирун» және «әл-Ихлас» сүрелері (Мүслим, HadeethEnc № 10622).", "ru": "В хадисе: в двух ракаатах — суры «аль-Кафирун» и «аль-Ихлас» (Муслим, HadeethEnc № 10622).", "uz": "Hadisda: ikki rakatda «al-Kofirun» va «al-Ixlos» suralari (Muslim, HadeethEnc № 10622).", "en": "In the hadith: surahs al-Kafirun and al-Ikhlas in the two rak‘ahs (Muslim, HadeethEnc No. 10622)."},
-            {"kk": "Сосын Зәмзәм суын ішіп, өз сөзіңізбен дұға жасаңыз.", "ru": "Затем пейте воду Замзам и сделайте дуа своими словами.", "uz": "Soʻng Zamzam suvini iching va oʻz soʻzingiz bilan duo qiling.", "en": "Then drink Zamzam water and make dua in your own words."},
-            {"kk": "Мүмкін болса — Қара тасқа қайтып, қолмен белгі беріп, тәкбір айтып, Сафаға барыңыз.", "ru": "Если можно — вернитесь к Чёрному камню, сделайте знак рукой с такбиром и идите к Сафе.", "uz": "Imkon boʻlsa — Qora toshga qaytib, qoʻl bilan ishora qilib, takbir aytib, Safoga boring.", "en": "If you can, return to the Black Stone, make the hand gesture with takbir and go to as-Safa."}
-          ]
+            {
+              "kk": "Орын болса, Ибраһим мақамының артында тауаптың 2 ракағатын оқыңыз; тар болса — мешіттің кез келген жерінде. Тыйым салынған уақытта емес.",
+              "ru": "Совершите 2 ракаата тавафа за Макамом Ибрахима, если есть место; если тесно — в любом месте мечети. Не в запретное для намаза время.",
+              "uz": "Joy boʻlsa, Maqomi Ibrohim ortida tavofning 2 rakatini oʻqing; tor boʻlsa — masjidning istalgan joyida. Man qilingan vaqtda emas.",
+              "en": "Pray the 2 rak‘ahs of tawaf behind the Station of Ibrahim if there is room; if crowded — anywhere in the mosque. Not at a time when prayer is disallowed."
+            },
+            {
+              "kk": "Бірінші ракағатта «Фатихадан» кейін — «Кәфирун», екіншісінде — «Ықылас» (сүннет; кітап, 25-бет; Муслим, HadeethEnc № 10622). Басқа сүре де болады.",
+              "ru": "В первом ракаате после «аль-Фатихи» — «аль-Кафирун», во втором — «аль-Ихлас» (сунна; книга, с. 25; Муслим, HadeethEnc № 10622). Можно и другие суры.",
+              "uz": "Birinchi rakatda «Fotiha»dan keyin — «Kofirun», ikkinchisida — «Ixlos» (sunnat; kitob, 25-bet; Muslim, HadeethEnc № 10622). Boshqa suralar ham mumkin.",
+              "en": "In the first rak‘ah after al-Fatihah — al-Kafirun, in the second — al-Ikhlas (sunnah; the book, p. 25; Muslim, HadeethEnc No. 10622). Other surahs are fine too."
+            },
+            {
+              "kk": "Сосын Зәмзәм суын ішіп, өз сөзіңізбен дұға жасаңыз.",
+              "ru": "Затем пейте воду Замзам и сделайте дуа своими словами.",
+              "uz": "Soʻng Zamzam suvini iching va oʻz soʻzingiz bilan duo qiling.",
+              "en": "Then drink Zamzam water and make dua in your own words."
+            },
+            {
+              "kk": "Мүмкін болса — Қара тасқа қайтып, қолмен белгі беріп, тәкбір айтып, Сафаға барыңыз.",
+              "ru": "Если можно — вернитесь к Чёрному камню, сделайте знак рукой с такбиром и идите к Сафе.",
+              "uz": "Imkon boʻlsa — Qora toshga qaytib, qoʻl bilan ishora qilib, takbir aytib, Safoga boring.",
+              "en": "If you can, return to the Black Stone, make the hand gesture with takbir and go to as-Safa."
+            }
+          ],
+          "дуа": ["kafirun", "ikhlas"]
         }
-      ]
+      ],
+      "стр": [25, 25]
     },
     {
       "id": "sai",
-      "название": {"kk": "Сафа мен Марва арасында сағи — 7 рет", "ru": "Са‘й между Сафой и Марвой — 7 проходов", "uz": "Safo va Marva orasida saʼy — 7 marta", "en": "Sa‘y between as-Safa and al-Marwah — 7 laps"},
+      "название": {
+        "kk": "Сафа мен Марва арасында сағи — 7 рет",
+        "ru": "Са‘й между Сафой и Марвой — 7 проходов",
+        "uz": "Safo va Marva orasida saʼy — 7 marta",
+        "en": "Sa‘y between as-Safa and al-Marwah — 7 laps"
+      },
       "кратко": {
         "kk": "Сафа → Марва — 1, Марва → Сафа — 2 … жетіншісі Марвада бітеді.",
         "ru": "Сафа → Марва — 1, Марва → Сафа — 2 … седьмой заканчивается на Марве.",
@@ -313,22 +803,82 @@
         {
           "заголовок": {"kk": "Сафада", "ru": "На Сафе", "uz": "Safoda", "en": "On as-Safa"},
           "пункты": [
-            {"kk": "Сафаға алғаш жақындағанда аятты оқыңыз.", "ru": "Подходя к Сафе в первый раз, прочитайте аят.", "uz": "Safoga birinchi marta yaqinlashganda oyatni oʻqing.", "en": "When you first approach as-Safa, recite the verse."},
-            {"kk": "Сафаға көтеріліп, Қағбаға қарап, дұғадағыдай қолды көтеріңіз (намаздағыдай емес): тәкбір, төмендегі сөздер, сосын өз сөзіңізбен дұға; осылай үш рет.", "ru": "Поднимитесь на Сафу, встаньте лицом к Каабе, поднимите руки, как для дуа (не как в намазе): такбир, слова ниже, затем дуа своими словами; так три раза.", "uz": "Safoga chiqib, Kaʼbaga yuzlanib, duodagidek qoʻlni koʻtaring (namozdagidek emas): takbir, quyidagi soʻzlar, soʻng oʻz soʻzingiz bilan duo; shunday uch marta.", "en": "Climb as-Safa, face the Kaaba and raise your hands as for dua (not as in prayer): takbir, the words below, then dua in your own words — three times."}
+            {
+              "kk": "Сафаға алғаш жақындағанда аятты оқыңыз.",
+              "ru": "Подходя к Сафе в первый раз, прочитайте аят.",
+              "uz": "Safoga birinchi marta yaqinlashganda oyatni oʻqing.",
+              "en": "When you first approach as-Safa, recite the verse."
+            },
+            {
+              "kk": "Сафаға көтеріліп, Қағбаға қарап, дұғадағыдай қолды көтеріңіз (намаздағыдай емес): тәкбір, төмендегі сөздер, сосын өз сөзіңізбен дұға; осылай үш рет.",
+              "ru": "Поднимитесь на Сафу, встаньте лицом к Каабе, поднимите руки, как для дуа (не как в намазе): такбир, слова ниже, затем дуа своими словами; так три раза.",
+              "uz": "Safoga chiqib, Kaʼbaga yuzlanib, duodagidek qoʻlni koʻtaring (namozdagidek emas): takbir, quyidagi soʻzlar, soʻng oʻz soʻzingiz bilan duo; shunday uch marta.",
+              "en": "Climb as-Safa, face the Kaaba and raise your hands as for dua (not as in prayer): takbir, the words below, then dua in your own words — three times."
+            },
+            {
+              "kk": "Осы дұғадан кейін өзіңізге, отбасыңызға, туған-туыстарыңызға, достарыңызға және барлық мұсылмандарға дұға тілеңіз.",
+              "ru": "После этих слов — дуа за себя, семью, родных, друзей и всех мусульман.",
+              "uz": "Bu soʻzlardan keyin oʻzingiz, oilangiz, qarindoshlaringiz, doʻstlaringiz va barcha musulmonlar uchun duo qiling.",
+              "en": "After these words, make dua for yourself, your family, relatives, friends and all Muslims."
+            }
           ],
           "дуа": ["safa-ayah", "safa-dua"]
         },
         {
           "заголовок": {"kk": "Жүрістер", "ru": "Проходы", "uz": "Yurishlar", "en": "Laps"},
           "пункты": [
-            {"kk": "Марваға қарай жүріңіз — бұл бірінші жүріс.", "ru": "Идите к Марве — это первый проход.", "uz": "Marvaga qarab yuring — bu birinchi yurish.", "en": "Walk to al-Marwah — this is the first lap."},
-            {"kk": "Ерлер жасыл шамдардың арасында жылдам жүреді; әйелдер — әдеттегі қадаммен.", "ru": "Мужчины между зелёными огнями идут быстрым шагом; женщины — обычным.", "uz": "Erkaklar yashil chiroqlar orasida tez yuradi; ayollar — oddiy qadam bilan.", "en": "Men walk briskly between the green lights; women at a normal pace."},
-            {"kk": "Марвада — Қағбаға қарап, Сафадағыдай: тәкбір, сөздер, дұға.", "ru": "На Марве — лицом к Каабе, как на Сафе: такбир, слова, дуа.", "uz": "Marvada — Kaʼbaga yuzlanib, Safodagidek: takbir, soʻzlar, duo.", "en": "On al-Marwah, face the Kaaba as on as-Safa: takbir, the words, dua."},
-            {"kk": "Марва → Сафа — екінші жүріс … жетіншісі Марвада бітеді.", "ru": "Марва → Сафа — второй проход … седьмой заканчивается на Марве.", "uz": "Marva → Safo — ikkinchi yurish … yettinchisi Marvada tugaydi.", "en": "al-Marwah → as-Safa is the second lap … the seventh ends on al-Marwah."},
-            {"kk": "Санап шатасып кетсеңіз немесе күмәндансаңыз — имамнан немесе топ жетекшісінен сұраңыз.", "ru": "Если сбились со счёта или сомневаетесь — спросите имама или гида группы.", "uz": "Sanoqdan adashsangiz yoki shubhalansangiz — imom yoki guruh rahbaridan soʻrang.", "en": "If you lose count or are in doubt, ask an imam or your group guide."}
+            {
+              "kk": "Марваға қарай жүріңіз — бұл бірінші жүріс.",
+              "ru": "Идите к Марве — это первый проход.",
+              "uz": "Marvaga qarab yuring — bu birinchi yurish.",
+              "en": "Walk to al-Marwah — this is the first lap."
+            },
+            {
+              "kk": "Сағи жолы шамамен 450 метр; екі жасыл белгінің арасында ерлер жылдам жүреді, әйелдер — жайлап.",
+              "ru": "Путь са‘я — около 450 м; между двумя зелёными отметками мужчины идут быстро, женщины — обычным шагом.",
+              "uz": "Saʼy yoʻli taxminan 450 m; ikki yashil belgi orasida erkaklar tez, ayollar odatdagidek yuradi.",
+              "en": "The sa‘y path is about 450 m; between the two green markers men walk briskly, women at a normal pace."
+            },
+            {
+              "kk": "Жүре алмайтын адам сағиды арбамен жасай алады.",
+              "ru": "Кто не может идти, может совершить са‘й на коляске.",
+              "uz": "Yura olmaydigan kishi saʼyni aravachada qilishi mumkin.",
+              "en": "Those who cannot walk may do sa‘y in a wheelchair."
+            },
+            {
+              "kk": "Кітапта: хайыз және нифас кезіндегі әйелдерге сағи жасауға болады — Сафа мен Мәруа тауап жасалатын жерден тыс (28-бет).",
+              "ru": "По книге: женщинам в хайде и нифасе са‘й совершать можно — Сафа и Марва вне места тавафа (с. 28).",
+              "uz": "Kitobda: hayz va nifosdagi ayollar saʼy qilishi mumkin — Safo va Marva tavof joyidan tashqarida (28-bet).",
+              "en": "Per the book: women in menstruation or postnatal bleeding may do sa‘y — as-Safa and al-Marwah are outside the place of tawaf (p. 28)."
+            },
+            {
+              "kk": "Ерлер жасыл шамдардың арасында жылдам жүреді; әйелдер — әдеттегі қадаммен.",
+              "ru": "Мужчины между зелёными огнями идут быстрым шагом; женщины — обычным.",
+              "uz": "Erkaklar yashil chiroqlar orasida tez yuradi; ayollar — oddiy qadam bilan.",
+              "en": "Men walk briskly between the green lights; women at a normal pace."
+            },
+            {
+              "kk": "Марвада — Қағбаға қарап, Сафадағыдай: тәкбір, сөздер, дұға.",
+              "ru": "На Марве — лицом к Каабе, как на Сафе: такбир, слова, дуа.",
+              "uz": "Marvada — Kaʼbaga yuzlanib, Safodagidek: takbir, soʻzlar, duo.",
+              "en": "On al-Marwah, face the Kaaba as on as-Safa: takbir, the words, dua."
+            },
+            {
+              "kk": "Марва → Сафа — екінші жүріс … жетіншісі Марвада бітеді.",
+              "ru": "Марва → Сафа — второй проход … седьмой заканчивается на Марве.",
+              "uz": "Marva → Safo — ikkinchi yurish … yettinchisi Marvada tugaydi.",
+              "en": "al-Marwah → as-Safa is the second lap … the seventh ends on al-Marwah."
+            },
+            {
+              "kk": "Санап шатасып кетсеңіз немесе күмәндансаңыз — имамнан немесе топ жетекшісінен сұраңыз.",
+              "ru": "Если сбились со счёта или сомневаетесь — спросите имама или гида группы.",
+              "uz": "Sanoqdan adashsangiz yoki shubhalansangiz — imom yoki guruh rahbaridan soʻrang.",
+              "en": "If you lose count or are in doubt, ask an imam or your group guide."
+            }
           ]
         }
-      ]
+      ],
+      "стр": [26, 28]
     },
     {
       "id": "halq",
@@ -342,13 +892,35 @@
       "части": [
         {
           "пункты": [
-            {"kk": "Ерлер: басты қырыну — жақсырақ; немесе бүкіл бастағы шашты қысқарту.", "ru": "Мужчины: побрить голову — лучше; или укоротить волосы по всей голове.", "uz": "Erkaklar: boshni qirdirish — afzal; yoki butun boshdagi sochni qisqartirish.", "en": "Men: shaving the head is better; or shorten the hair all over the head."},
-            {"kk": "Әйелдер: шашты жинап, ұшынан саусақтың бір буынындай (≈ 2 см) бір тал кесу — бөтен ерлердің көзінен тыс.", "ru": "Женщины: собрать волосы и отрезать с концов прядь длиной примерно с фалангу пальца (≈ 2 см) — не на глазах посторонних мужчин.", "uz": "Ayollar: sochni yigʻib, uchidan barmoqning bir boʻgʻimicha (≈ 2 sm) tutam kesish — begona erkaklar koʻzidan holi.", "en": "Women: gather the hair and cut a lock about one finger joint long (≈ 2 cm) from the ends — away from the sight of unrelated men."},
-            {"kk": "Қанша қысқарту керегін мәзһаб бойынша имамнан немесе топ жетекшісінен нақтылаңыз.", "ru": "Сколько именно укоротить по мазхабу — уточните у имама или гида группы.", "uz": "Mazhab boʻyicha qancha qisqartirishni imom yoki guruh rahbaridan aniqlang.", "en": "Check with an imam or your group guide exactly how much to shorten according to the madhhab."},
-            {"kk": "Осыдан кейін ихрам тыйымдары алынады. Умра аяқталды — Алла қабыл етсін.", "ru": "После этого запреты ихрама снимаются. Умра завершена — пусть Аллах примет её.", "uz": "Shundan soʻng ehrom taqiqlari olinadi. Umra tugadi — Alloh qabul qilsin.", "en": "After this, the restrictions of ihram are lifted. Your umrah is complete — may Allah accept it."}
+            {
+              "kk": "Ер кісі: шашын түгел алдырады (абзал) немесе бір тегіс қысқартады.",
+              "ru": "Мужчины: побрить голову — лучше; или ровно укоротить волосы по всей голове.",
+              "uz": "Erkaklar: sochni toʻliq oldirish — afzal; yoki butun boshdagi sochni bir tekis qisqartirish.",
+              "en": "Men: shaving the head is better; or shortening the hair evenly over the whole head."
+            },
+            {
+              "kk": "Әйел: шаштың ұшынан бір елідей (саусақтың ұшындай, ≈ 2 см) қысқартады — бөтен ер кісілердің көзінше емес.",
+              "ru": "Женщины: собрать волосы и отрезать с концов прядь длиной примерно с фалангу пальца (≈ 2 см) — не на глазах посторонних мужчин.",
+              "uz": "Ayollar: sochlarini yigʻib, uchidan barmoq boʻgʻimi uzunligida (≈ 2 sm) kesadi — begona erkaklar koʻz oldida emas.",
+              "en": "Women: gather the hair and cut about a fingertip's length (≈ 2 cm) from the ends — not in front of unrelated men."
+            },
+            {
+              "kk": "Қанша қысқарту керегін мәзһаб бойынша имамнан немесе топ жетекшісінен нақтылаңыз.",
+              "ru": "Сколько именно укоротить по мазхабу — уточните у имама или гида группы.",
+              "uz": "Mazhab boʻyicha qancha qisqartirishni imom yoki guruh rahbaridan aniqlang.",
+              "en": "Check with an imam or your group guide exactly how much to shorten according to the madhhab."
+            },
+            {
+              "kk": "Осыдан кейін ихрам тыйымдары алынады. Умра аяқталды — Алла қабыл етсін.",
+              "ru": "После этого запреты ихрама снимаются. Умра завершена — пусть Аллах примет её.",
+              "uz": "Shundan soʻng ehrom taqiqlari olinadi. Umra tugadi — Alloh qabul qilsin.",
+              "en": "After this, the restrictions of ihram are lifted. Your umrah is complete — may Allah accept it."
+            }
           ]
         }
-      ]
+      ],
+      "стр": [29, 29]
     }
-  ]
+  ],
+  "книга": "Шаги сверены с книгой «Қажылық анықтамалығы» (аударған Р. Мухитдинов, «Кәусар-саяхат», 2013; одобрена экспертной комиссией ДУМК), раздел «УМРА АНЫҚТАМАЛЫҒЫ», с. 17–29 — владелец 01.12.2026 прислал книгу, 02.12.2026: «что ты сделал с ними». Пересказ близко к тексту со ссылкой на страницу («стр»); где книга расходится с гидом — docs/хадж-вопросы-устазу.md."
 }

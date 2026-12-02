@@ -13,6 +13,7 @@
 import { Platform, Text, View } from 'react-native';
 import { useТема } from '../theme';
 import { Circle, Path, Rect, Svg } from './primitives/svg';
+import { сЗнакомСалавата } from './SalawatSign';
 
 const ВЕБ = Platform.OS === 'web';
 const ЛТР = (ВЕБ ? { dir: 'ltr' } : {}) as object;
@@ -20,9 +21,9 @@ const КААБА = '#1F1F1F';
 const ПОЛОСА = '#C9A44C';
 const ЗЕЛЁНЫЙ = '#2FA35A';
 
-type Подпись = { текст: string; x: number; y: number; w: number; выравнивание?: 'left' | 'center' | 'right'; цвет?: string; жирный?: boolean };
+export type Подпись = { текст: string; x: number; y: number; w: number; выравнивание?: 'left' | 'center' | 'right'; цвет?: string; жирный?: boolean };
 
-function Подписи({ подписи, ш, в }: { подписи: Подпись[]; ш: number; в: number }) {
+export function Подписи({ подписи, ш, в }: { подписи: Подпись[]; ш: number; в: number }) {
   const { цвет } = useТема();
   return (
     <>
@@ -42,7 +43,7 @@ function Подписи({ подписи, ш, в }: { подписи: Подпи
             color: п.цвет ?? цвет.текст,
           }}
         >
-          {п.текст}
+          {сЗнакомСалавата(п.текст)}
         </Text>
       ))}
     </>

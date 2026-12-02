@@ -1,0 +1,1921 @@
+{
+  "версия": "2026.12-черновик-1",
+  "решение": "Владелец 01.12.2026 прислал книгу «Қажылық анықтамалығы» (аударған Р. Мухитдинов, Алматы, «Кәусар-саяхат», 2013, 88 бет, ҚМДБ сараптау комиссиясы мақұлдаған); 02.12.2026: «я тебе вчера отправлял книгу по умре и хаджу что ты сделал с ними». Раздел «Умра и хадж»: умра (content/umra/umra.json), хадж по дням (8–13 зу-ль-хиджа, с. 30–47), посещение Медины (с. 48–52), избранные дуа (с. 61–84). «Маңызды пәтуалар» (с. 53–60) в приложение не выносим — правило 5 (docs/хадж-фетвы-книги.md).",
+  "статус": "ЧЕРНОВИК — НА ПРОВЕРКУ УСТАЗУ (правило 11). Тексты шагов — пересказ близко к книге со ссылкой на страницу («стр»); kk — по книге, ru/uz/en — черновик перевода. Виды хаджа (таматту‘/киран/ифрад) — кратко: книга описывает таматту‘ и отсылает к гиду группы (с. 14). Арабский: «Хисн аль-муслим» и HadeethEnc (как у умры), Коран — Tanzil по ссылке, дуа книги — content/hajj/kitab-ar.json (набрано по странице, сверяет устаз). Вопросы устазу — docs/хадж-вопросы-устазу.md.",
+  "виды": [
+    {
+      "id": "таматту",
+      "название": {"kk": "Таматтуғ", "ru": "Таматту‘", "uz": "Tamattu", "en": "Tamattu‘"},
+      "кратко": {
+        "kk": "Әуелі умра, ихрамнан шығу, 8-күні қажылыққа жаңа ихрам.",
+        "ru": "Сначала умра, выход из ихрама, 8-го — новый ихрам для хаджа.",
+        "uz": "Avval umra, ehromdan chiqish, 8-kuni hajga yangi ehrom.",
+        "en": "Umrah first, leave ihram, then a new ihram for hajj on the 8th."
+      },
+      "пункты": [
+        {
+          "kk": "Қазақстандықтардың көбісі осы түрін жасайды; кітап осы түрін сипаттайды (14-бет).",
+          "ru": "Так совершают хадж большинство паломников из Казахстана; книга описывает именно его (с. 14).",
+          "uz": "Qozogʻistonliklarning koʻpchiligi shu turini qiladi; kitob aynan shuni tasvirlaydi (14-bet).",
+          "en": "Most pilgrims from Kazakhstan do this type; the book describes it (p. 14)."
+        },
+        {
+          "kk": "Миқатта — умраға ихрам; умрадан кейін ихрамнан шығасыз.",
+          "ru": "На микате — ихрам для умры; после умры вы выходите из ихрама.",
+          "uz": "Miqotda — umra uchun ehrom; umradan keyin ehromdan chiqasiz.",
+          "en": "At the miqat — ihram for umrah; after umrah you leave ihram."
+        },
+        {
+          "kk": "8 зул-хижжа — Меккеде қажылыққа қайта ихрам.",
+          "ru": "8 зу-ль-хиджа — снова ихрам, уже для хаджа, в Мекке.",
+          "uz": "8 zulhijja — Makkada hajga yana ehrom.",
+          "en": "8 Dhul-Hijjah — ihram again, for hajj, in Makkah."
+        },
+        {
+          "kk": "Құрбандық шалу міндетті.",
+          "ru": "Жертвоприношение обязательно.",
+          "uz": "Qurbonlik soʻyish majburiy.",
+          "en": "The sacrifice is obligatory."
+        },
+        {
+          "kk": "Сағи екі рет: умрада және қажылықта.",
+          "ru": "Са‘й — дважды: в умре и в хадже.",
+          "uz": "Saʼy — ikki marta: umrada va hajda.",
+          "en": "Sa‘y twice: in umrah and in hajj."
+        }
+      ]
+    },
+    {
+      "id": "киран",
+      "название": {"kk": "Қиран", "ru": "Киран", "uz": "Qiron", "en": "Qiran"},
+      "кратко": {
+        "kk": "Умра мен қажылық — бір ихраммен.",
+        "ru": "Умра и хадж — в одном ихраме.",
+        "uz": "Umra va haj — bitta ehromda.",
+        "en": "Umrah and hajj in one ihram."
+      },
+      "пункты": [
+        {
+          "kk": "Миқатта умра мен қажылыққа бірге ниет етесіз.",
+          "ru": "На микате — намерение сразу на умру и хадж.",
+          "uz": "Miqotda umra va hajga birga niyat qilasiz.",
+          "en": "At the miqat you intend umrah and hajj together."
+        },
+        {
+          "kk": "Умрадан кейін ихрамнан шықпайсыз — 10-күні тас лақтырып, шаш алдырғанға дейін.",
+          "ru": "После умры из ихрама не выходите — до бросания камней и бритья 10-го.",
+          "uz": "Umradan keyin ehromdan chiqmaysiz — 10-kuni tosh otib, soch oldirguncha.",
+          "en": "You stay in ihram after umrah — until stoning and shaving on the 10th."
+        },
+        {
+          "kk": "Құрбандық шалу міндетті.",
+          "ru": "Жертвоприношение обязательно.",
+          "uz": "Qurbonlik soʻyish majburiy.",
+          "en": "The sacrifice is obligatory."
+        },
+        {
+          "kk": "Тауап пен сағидің реті — топ жетекшісінен сұраңыз (кітап, 14-бет).",
+          "ru": "Порядок тавафов и са‘я — уточните у гида группы (книга, с. 14).",
+          "uz": "Tavof va saʼy tartibi — guruh rahbaridan soʻrang (kitob, 14-bet).",
+          "en": "Ask your group guide about the order of tawafs and sa‘y (the book, p. 14)."
+        }
+      ]
+    },
+    {
+      "id": "ифрад",
+      "название": {"kk": "Ифрад", "ru": "Ифрад", "uz": "Ifrod", "en": "Ifrad"},
+      "кратко": {
+        "kk": "Тек қажылық, умрасыз.",
+        "ru": "Только хадж, без умры.",
+        "uz": "Faqat haj, umrasiz.",
+        "en": "Hajj only, without umrah."
+      },
+      "пункты": [
+        {
+          "kk": "Миқатта тек қажылыққа ниет етесіз.",
+          "ru": "На микате — намерение только на хадж.",
+          "uz": "Miqotda faqat hajga niyat qilasiz.",
+          "en": "At the miqat you intend hajj only."
+        },
+        {
+          "kk": "10-күнге дейін ихрамда боласыз.",
+          "ru": "В ихраме — до 10-го.",
+          "uz": "10-kungacha ehromda boʻlasiz.",
+          "en": "You stay in ihram until the 10th."
+        },
+        {
+          "kk": "Құрбандық міндетті емес.",
+          "ru": "Жертвоприношение не обязательно.",
+          "uz": "Qurbonlik majburiy emas.",
+          "en": "The sacrifice is not obligatory."
+        },
+        {
+          "kk": "Сағиды қашан жасау — топ жетекшісінен сұраңыз (кітап, 14-бет).",
+          "ru": "Когда совершать са‘й — уточните у гида группы (книга, с. 14).",
+          "uz": "Saʼyni qachon qilish — guruh rahbaridan soʻrang (kitob, 14-bet).",
+          "en": "Ask your group guide when to do sa‘y (the book, p. 14)."
+        }
+      ]
+    }
+  ],
+  "дуа": [
+    {
+      "id": "ayah-2-203",
+      "источник": {"коран": "2:203"},
+      "стр": 41,
+      "название": {
+        "kk": "«Санаулы күндер» — Бақара, 203",
+        "ru": "«Отсчитанные дни» — Коран, 2:203",
+        "uz": "«Sanoqli kunlar» — Qurʼon, 2:203",
+        "en": "“The numbered days” — Quran 2:203"
+      },
+      "произношение": {
+        "kk": "Уәзкуруллаһә фи әййәмим-мәъдудәт. Фәмән таъажжалә фи йәумәйни фәлә исмә ъаләйһ, уә мән тәәххара фәлә исмә ъаләйһ, лимәниттақа. Уәттақуллаһә уаъләму әннәкум иләйһи тухшарун.",
+        "ru": "Ваз-куру-Ллаха фи аййамим-ма‘дудат. Фа-ман та‘аджжаля фи йаумайни фа-ля исма ‘аляйх, ва ман та’аххара фа-ля исма ‘аляйх, ли-мани-ттака. Ва-ттаку-Ллаха ва‘ляму аннакум иляйхи тухшарун.",
+        "uz": "Vazkurullaha fi ayyamim-maʼdudat. Faman taʼajjala fi yavmayni fala isma ʼalayh, va man taʼaxxoro fala isma ʼalayh, limanittaqo. Vattaqullaha vaʼlamu annakum ilayhi tuhsharun.",
+        "en": "Wadhkurullaha fi ayyamim-ma‘dudat. Faman ta‘ajjala fi yawmayni fala ithma ‘alayh, wa man ta'akhkhara fala ithma ‘alayh, limanittaqa. Wattaqullaha wa‘lamu annakum ilayhi tuhsharun."
+      },
+      "перевод": {
+        "kk": "Санаулы күндері Аллаһты еске алыңдар. Сонда күнәдан сақтанған кісі (Минадағы ғибадатты) асығып екі күнде бітірсе оқасы жоқ. Бір күн кешіксе де күнә жоқ. Аллаһтан қорқыңдар және күмәнсіз Аллаһқа қайтарылатындарыңды біліңдер.",
+        "ru": "Поминайте Аллаха в отсчитанные дни. Кто поспешит и уйдёт через два дня, на том нет греха; и кто задержится, на том нет греха — для того, кто богобоязнен. Бойтесь Аллаха и знайте, что к Нему вы будете собраны.",
+        "uz": "Sanoqli kunlarda Allohni zikr qilinglar. Kim ikki kunda shoshilsa, unga gunoh yoʻq; kim kechiksa, unga ham gunoh yoʻq — taqvo qilgan kishi uchun. Allohdan qoʻrqinglar va bilinglarki, Uning huzuriga toʻplanasizlar.",
+        "en": "Remember Allah during the numbered days. Whoever hastens and leaves in two days, there is no sin upon him; and whoever stays on, there is no sin upon him — for the one who fears Allah. Fear Allah and know that to Him you will be gathered."
+      },
+      "примечание": {
+        "kk": "Құран, Бақара, 203 (кітап, 41-бет): Минада екі немесе үш күн.",
+        "ru": "Коран, 2:203 (книга, с. 41): в Мине — два или три дня.",
+        "uz": "Qurʼon, 2:203 (kitob, 41-bet): Minoda ikki yoki uch kun.",
+        "en": "Quran 2:203 (the book, p. 41): two or three days in Mina."
+      }
+    },
+    {
+      "id": "ayah-2-186",
+      "источник": {"коран": "2:186"},
+      "стр": 65,
+      "название": {
+        "kk": "«Мен оларға жақынмын» — Бақара, 186",
+        "ru": "«Я близок» — Коран, 2:186",
+        "uz": "«Men yaqinman» — Qurʼon, 2:186",
+        "en": "“I am near” — Quran 2:186"
+      },
+      "произношение": {
+        "kk": "Уә изә сәәләкә ъибәди ъанни фә-инни қариб. Ужибу дәъуәтәд-дәъи изә дәъан. Фәлйәстәжибу ли уәлйу-мину би ләъаллаһум йәршудун.",
+        "ru": "Ва иза са’аляка ‘ибади ‘анни фа-инни кариб. Уджибу да‘ватад-да‘и иза да‘ан. Фаль-ястаджибу ли валь-ю’мину би ла‘аллахум яршудун.",
+        "uz": "Va iza saʼalaka ʼibadi ʼanni fa-inni qorib. Ujibu daʼvatad-daʼi iza daʼan. Falyastajibu li valyuʼminu bi laʼallahum yarshudun.",
+        "en": "Wa idha sa'alaka ‘ibadi ‘anni fa-inni qarib. Ujibu da‘watad-da‘i idha da‘an. Falyastajibu li walyu'minu bi la‘allahum yarshudun."
+      },
+      "перевод": {
+        "kk": "Егер де сенен (Мұхаммед) құлдарым Мен туралы сұраса, Мен оларға жақынмын. Менен сұраушының сұрағанын беремін. Ендеше Менің әмірімді орындасын және Маған сенсін. Мүмкін олар дұрыс жолға түсер.",
+        "ru": "Если Мои рабы спросят тебя обо Мне, то ведь Я близок и отвечаю на мольбу молящегося, когда он взывает ко Мне. Пусть же они отвечают Мне и веруют в Меня — быть может, они пойдут прямым путём.",
+        "uz": "Qachon bandalarim sendan Men haqimda soʻrasalar, albatta, Men yaqinman. Duo qiluvchi duo qilganda, duosini ijobat qilaman. Bas, ular Menga itoat etsinlar va Menga iymon keltirsinlar — shoyad toʻgʻri yoʻl topsalar.",
+        "en": "When My servants ask you about Me — I am near. I answer the call of the caller when he calls upon Me. So let them respond to Me and believe in Me, that they may be rightly guided."
+      },
+      "примечание": {
+        "kk": "Құран, Бақара, 186 (кітап, 65-бет).",
+        "ru": "Коран, 2:186 (книга, с. 65).",
+        "uz": "Qurʼon, 2:186 (kitob, 65-bet).",
+        "en": "Quran 2:186 (the book, p. 65)."
+      }
+    },
+    {
+      "id": "arafa-tahlil",
+      "источник": {"книга": "arafa-tahlil"},
+      "стр": 61,
+      "название": {
+        "kk": "Арафа күнінің ең абзал дұғасы",
+        "ru": "Лучшее дуа дня Арафа",
+        "uz": "Arafa kunining eng afzal duosi",
+        "en": "The best dua of the Day of Arafah"
+      },
+      "произношение": {
+        "kk": "Лә иләһә иллал-лаһу уахдәһу лә шәрикә ләһ, ләһул-мулку уә ләһул-хамд, уә һууә ъалә кулли шәй-ин қадир.",
+        "ru": "Ля иляха илля-Ллаху вахдаху ля шарика лях, ляху-ль-мульку ва ляху-ль-хамд, ва хува ‘аля кулли шай’ин кадир.",
+        "uz": "La ilaha illallohu vahdahu la sharika lah, lahul-mulku va lahul-hamd, va huva ‘ala kulli shayʼin qodir.",
+        "en": "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa ‘ala kulli shay'in qadir."
+      },
+      "перевод": {
+        "kk": "Аллаһтан басқа ешбір құдай жоқ. Ол жалғыз, әрі Оның серігі жоқ. (Бүкіл) мүлік Оған тән, әрі мақтау-мадақ Оған лайық әрі, Оның күш-құдіреті барлық нәрсеге толық жетеді.",
+        "ru": "Нет бога, кроме одного Аллаха, у Него нет сотоварища. Ему принадлежит власть и Ему хвала, и Он над всякой вещью мощен.",
+        "uz": "Yolgʻiz Allohdan oʻzga iloh yoʻq, Uning sherigi yoʻq. Mulk ham, hamd ham Unikidir, U har narsaga qodir.",
+        "en": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things."
+      },
+      "примечание": {
+        "kk": "Пайғамбарымыз ﷺ: «Дұғаның ең жақсысы — Арафа күні айтылған дұға…» (әт-Тирмизи; кітап, 61-бет).",
+        "ru": "Пророк ﷺ сказал: «Лучшее дуа — дуа в день Арафа…» (ат-Тирмизи; книга, с. 61).",
+        "uz": "Paygʻambarimiz ﷺ: «Duoning eng yaxshisi — Arafa kuni qilingan duo…» (at-Termiziy; kitob, 61-bet).",
+        "en": "The Prophet ﷺ said: “The best dua is the dua of the Day of Arafah…” (at-Tirmidhi; the book, p. 61)."
+      }
+    },
+    {
+      "id": "arba-kalimat",
+      "источник": {"книга": "arba-kalimat"},
+      "стр": 61,
+      "название": {
+        "kk": "Аллаһ үшін ең сүйікті төрт сөз",
+        "ru": "Четыре самых любимых Аллахом слова",
+        "uz": "Allohga eng sevimli toʻrt soʻz",
+        "en": "The four words most beloved to Allah"
+      },
+      "произношение": {
+        "kk": "Субхәналлаһи, уәл-хамду лилләһи, уә лә иләһә иллал-лаһу, уаллаһу әкбар.",
+        "ru": "Субхана-Ллахи, валь-хамду ли-Лляхи, ва ля иляха илля-Ллаху, ва-Ллаху акбар.",
+        "uz": "Subhanallohi, val-hamdu lillahi, va la ilaha illallohu, vallohu akbar.",
+        "en": "Subhanallahi, wal-hamdu lillahi, wa la ilaha illallahu, wallahu akbar."
+      },
+      "перевод": {
+        "kk": "Аллаһ пәк, барлық мақтау-мадақ Аллаһқа тән, Аллаһтан басқа ешбір құдай жоқ, Аллаһ ұлы.",
+        "ru": "Пречист Аллах, хвала Аллаху, нет бога, кроме Аллаха, и Аллах велик.",
+        "uz": "Alloh pokdir, hamd Allohgadir, Allohdan oʻzga iloh yoʻq, Alloh buyukdir.",
+        "en": "Glory be to Allah, praise be to Allah, there is no god but Allah, and Allah is the Greatest."
+      },
+      "примечание": {
+        "kk": "Муслим (кітап, 61-бет).",
+        "ru": "Муслим (книга, с. 61).",
+        "uz": "Muslim (kitob, 61-bet).",
+        "en": "Muslim (the book, p. 61)."
+      }
+    },
+    {
+      "id": "afiya",
+      "источник": {"книга": "afiya"},
+      "стр": 65,
+      "название": {
+        "kk": "Кешірім мен амандық сұрау",
+        "ru": "Мольба о прощении и благополучии",
+        "uz": "Afv va ofiyat soʻrash",
+        "en": "Asking for pardon and well-being"
+      },
+      "произношение": {
+        "kk": "Аллаһумма инни әс-әлукәл-ъафуа уәл-ъафиәтә фид-дунйа уәл-әхираһ. Аллаһумма инни әс-әлукәл-ъафуа уәл-ъафиәтә: фи дини уә дунйа-йа уә әһли, уә мәли. Аллаһуммастур ъаурати уә әмин рауъати. Аллаһуммахфазни мин бәйни йәдәййа уә мин халфи, уә ъан йәмини уә ъан шимәли, уә мин фәуқи, уә әъузу биъазамәтикә ән уғтәлә мин тәхти.",
+        "ru": "Аллахумма инни ас’алюка-ль-‘афва ва-ль-‘афийата фи-д-дунья ва-ль-ахира. Аллахумма инни ас’алюка-ль-‘афва ва-ль-‘афийата фи дини ва дуньяя ва ахли ва мали. Аллахумма-стур ‘аврати ва амин рав‘ати. Аллахумма-хфазни мин байни ядаййа ва мин хальфи, ва ‘ан ямини ва ‘ан шимали, ва мин фауки, ва а‘узу би-‘азаматика ан угталя мин тахти.",
+        "uz": "Allohumma inni asʼalukal-ʼafva val-ʼafiyata fid-dunya val-oxirah. Allohumma inni asʼalukal-ʼafva val-ʼafiyata fi diniy va dunyaya va ahliy va moliy. Allohummastur ʼavratiy va amin ravʼatiy. Allohummahfazniy min bayni yadayya va min xolfiy, va ʼan yaminiy va ʼan shimoliy, va min favqiy, va aʼuzu biʼazomatika an ugʼtala min tahtiy.",
+        "en": "Allahumma inni as'alukal-‘afwa wal-‘afiyata fid-dunya wal-akhirah. Allahumma inni as'alukal-‘afwa wal-‘afiyata fi dini wa dunyaya wa ahli wa mali. Allahummastur ‘awrati wa amin raw‘ati. Allahummahfazni min bayni yadayya wa min khalfi, wa ‘an yamini wa ‘an shimali, wa min fawqi, wa a‘udhu bi‘azamatika an ughtala min tahti."
+      },
+      "перевод": {
+        "kk": "Уа, Аллаһ! Сенен мен (осы) дүние және ақыретте жарылқау мен есен-амандықты тілеймін. Уа, Аллаһ! Сенен мен дінімде, тұрмыс-тіршілігімде, отбасым мен мал-мүлкімде жарылқау мен есен-амандық тілеймін. Уа, Аллаһ! Менің әбүйірімді Өзің бүркеп қойғайсың, мені қорқыныштан аман еткейсің. Уа, Аллаһ! Мені алды-артымнан, оң жақ-сол жағымнан және төбемнен де Өзің сақтағайсың! Сондай-ақ кенеттен қиянатқа ұшырап, өліп кетуден Өз ұлылығыңнан пана сұраймын.",
+        "ru": "О Аллах, прошу Тебя о прощении и благополучии в этом мире и в вечном. О Аллах, прошу Тебя о прощении и благополучии в моей религии и мирских делах, в семье и имуществе. О Аллах, скрой мои изъяны и избавь меня от страхов. О Аллах, оберегай меня спереди и сзади, справа и слева, и сверху, и прибегаю к величию Твоему, чтобы не быть внезапно погубленным снизу.",
+        "uz": "Allohim, Sendan dunyo va oxiratda afv va ofiyat soʻrayman. Allohim, Sendan dinimda, dunyoimda, ahlimda va molimda afv va ofiyat soʻrayman. Allohim, aybimni yopgin va qoʻrquvlarimdan omon qil. Allohim, meni oldimdan, ortimdan, oʻngimdan, chapimdan va ustimdan saqla. Ostimdan toʻsatdan halok boʻlishdan ulugʻligingga panoh soʻrayman.",
+        "en": "O Allah, I ask You for pardon and well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion and my worldly affairs, my family and my wealth. O Allah, conceal my faults and calm my fears. O Allah, guard me from in front of me and behind me, from my right and my left, and from above me, and I seek refuge in Your greatness from being taken unawares from beneath me."
+      }
+    },
+    {
+      "id": "afini",
+      "источник": {"книга": "afini"},
+      "стр": 67,
+      "название": {
+        "kk": "Тәнге, естуге, көруге саулық",
+        "ru": "О здоровье тела, слуха и зрения",
+        "uz": "Badan, quloq va koʻzga salomatlik",
+        "en": "For health of body, hearing and sight"
+      },
+      "произношение": {
+        "kk": "Аллаһумма ъафини фи бәдәни, Аллаһумма ъафини фи сәмъи, Аллаһумма ъафини фи бәсари, лә иләһә иллә әнт. Аллаһумма инни әъузу бикә минәл-куфри уәл-фәқри, уә әъузу бикә мин ъазәбил-қабри, лә иләһә иллә әнт.",
+        "ru": "Аллахумма ‘афини фи бадани, Аллахумма ‘афини фи сам‘и, Аллахумма ‘афини фи басари, ля иляха илля Ант. Аллахумма инни а‘узу бика мина-ль-куфри ва-ль-факр, ва а‘узу бика мин ‘азаби-ль-кабр, ля иляха илля Ант.",
+        "uz": "Allohumma ʼafiniy fi badaniy, Allohumma ʼafiniy fi samʼiy, Allohumma ʼafiniy fi basoriy, la ilaha illa Ant. Allohumma inniy aʼuzu bika minal-kufri val-faqr, va aʼuzu bika min ʼazobil-qobr, la ilaha illa Ant.",
+        "en": "Allahumma ‘afini fi badani, Allahumma ‘afini fi sam‘i, Allahumma ‘afini fi basari, la ilaha illa Ant. Allahumma inni a‘udhu bika minal-kufri wal-faqr, wa a‘udhu bika min ‘adhabil-qabr, la ilaha illa Ant."
+      },
+      "перевод": {
+        "kk": "Уа, Аллаһ! Тәніме саулық бер! Уа, Аллаһ! Естуіме саулық бер! Уа, Аллаһ! Жанарыма саулық бер! Сенен басқа ешбір құдай жоқ. Уа, Аллаһ! Мен күпірлік пен жоқшылықтан Өзіңе сыйынып, пана сұраймын. Сондай-ақ қабір азабынан Өзіңе сыйынып, пана сұраймын. Сенен басқа ешбір құдай жоқ.",
+        "ru": "О Аллах, даруй здоровье моему телу. О Аллах, даруй здоровье моему слуху. О Аллах, даруй здоровье моему зрению; нет бога, кроме Тебя. О Аллах, прибегаю к Тебе от неверия и бедности и прибегаю к Тебе от мучения в могиле; нет бога, кроме Тебя.",
+        "uz": "Allohim, badanimga salomatlik ber. Allohim, qulogʻimga salomatlik ber. Allohim, koʻzimga salomatlik ber; Sendan oʻzga iloh yoʻq. Allohim, kufr va faqirlikdan Senga panoh soʻrayman, qabr azobidan Senga panoh soʻrayman; Sendan oʻzga iloh yoʻq.",
+        "en": "O Allah, grant health to my body. O Allah, grant health to my hearing. O Allah, grant health to my sight; there is no god but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave; there is no god but You."
+      }
+    },
+    {
+      "id": "sayyid-istighfar",
+      "источник": {"книга": "sayyid-istighfar"},
+      "стр": 67,
+      "название": {
+        "kk": "Сәййидул-истиғфар",
+        "ru": "Саййид аль-истигфар",
+        "uz": "Sayyidul-istigʻfor",
+        "en": "Sayyid al-istighfar"
+      },
+      "произношение": {
+        "kk": "Аллаһумма әнтә Рабби лә иләһә иллә әнтә, халәқтәни уә әнә ъабдукә уә әнә ъалә ъаһдикә уә уәъдикә мәстәтаъту, әъузу бикә мин шәрри мә санәъту әбу-у ләкә биниъмәтикә ъаләй-йә уә әбу-у бизәмби фәғфир ли фәиннәһу лә яғфируз-зунубә иллә әнт.",
+        "ru": "Аллахумма Анта Рабби, ля иляха илля Анта, халяктани ва ана ‘абдука, ва ана ‘аля ‘ахдика ва ва‘дика мастата‘ту, а‘узу бика мин шарри ма сана‘ту, абу’у ляка би-ни‘матика ‘аляййа, ва абу’у би-занби, фагфир ли, фа-иннаху ля ягфиру-з-зунуба илля Анта.",
+        "uz": "Allohumma Anta Robbi, la ilaha illa Anta, xolaqtani va ana ‘abduka, va ana ‘ala ‘ahdika va va‘dika mastata‘tu, a‘uzu bika min sharri ma sona‘tu, abu’u laka bini‘matika ‘alayya, va abu’u bizanbi, fagʻfir li, fainnahu la yagʻfiruz-zunuba illa Anta.",
+        "en": "Allahumma Anta Rabbi, la ilaha illa Anta, khalaqtani wa ana ‘abduka, wa ana ‘ala ‘ahdika wa wa‘dika mastata‘tu, a‘udhu bika min sharri ma sana‘tu, abu'u laka bi-ni‘matika ‘alayya, wa abu'u bi-dhanbi, faghfir li, fa-innahu la yaghfirudh-dhunuba illa Anta."
+      },
+      "перевод": {
+        "kk": "Уа, Аллаһ! Сен – менің Раббымсың, Сенен басқа ешбір құдай жоқ. Сен мені жараттың, мен – Сенің құлыңмын. Мен күш-құдіретім жеткенше Саған деген уәдемде әрі сертімде тұрамын. Және жасаған істерімнің жамандығынан Өзіңе сыйынып, пана сұраймын. Маған берген нығметтеріңді әрі күнәларымды да мойындаймын. Мені кешіре гөр! Шын мәнінде күнәларды кешіретін Сенен өзге ешкім жоқ.",
+        "ru": "О Аллах, Ты — мой Господь, нет бога, кроме Тебя. Ты сотворил меня, а я — Твой раб, и я храню верность договору с Тобой и обещанию Тебе, насколько могу. Прибегаю к Тебе от зла того, что я совершил. Признаю милость Твою ко мне и признаю свой грех. Прости же меня, ведь никто не прощает грехов, кроме Тебя.",
+        "uz": "Allohim, Sen mening Robbimsan, Sendan oʻzga iloh yoʻq. Sen meni yaratding, men Sening bandangman. Qodir boʻlganimcha Senga bergan ahdim va vaʼdamda turibman. Qilgan ishlarimning yomonligidan Sendan panoh soʻrayman. Menga bergan neʼmatingni tan olaman, gunohimni ham tan olaman. Meni kechir, chunki gunohlarni Sendan oʻzga hech kim kechirmaydi.",
+        "en": "O Allah, You are my Lord; there is no god but You. You created me and I am Your servant, and I keep to Your covenant and promise as much as I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favour upon me and I acknowledge my sin, so forgive me, for none forgives sins but You."
+      }
+    },
+    {
+      "id": "hamm",
+      "источник": {"книга": "hamm"},
+      "стр": 68,
+      "название": {
+        "kk": "Уайым мен қайғыдан пана сұрау",
+        "ru": "От тревоги и печали",
+        "uz": "Gʻam va qaygʻudan panoh soʻrash",
+        "en": "Refuge from worry and grief"
+      },
+      "произношение": {
+        "kk": "Аллаһумма инни әъузу бикә минәл-һәмми уәл-хәзәни, уәл-ъажзи уәл-кәсәли, уәл-бухли уәл-жубни, уә даләъид-дәйни уә ғаләбәтир-рижәл.",
+        "ru": "Аллахумма инни а‘узу бика мина-ль-хамми ва-ль-хазан, ва-ль-‘аджзи ва-ль-касаль, ва-ль-бухли ва-ль-джубн, ва дала‘и-д-дайни ва галябати-р-риджаль.",
+        "uz": "Allohumma inni aʼuzu bika minal-hammi val-hazan, val-ʼajzi val-kasal, val-buxli val-jubn, va dolaʼid-dayni va gʻolabatir-rijal.",
+        "en": "Allahumma inni a‘udhu bika minal-hammi wal-hazan, wal-‘ajzi wal-kasal, wal-bukhli wal-jubn, wa dala‘id-dayni wa ghalabatir-rijal."
+      },
+      "перевод": {
+        "kk": "Уа, Аллаһ! Расында мен уайым-қайғыдан, әлсіздіктен, жалқаулықтан, сараңдықтан, қорқақтықтан, қарызға батудан әрі адамдардың басымшылығынан Өзіңе сыйынып, пана сұраймын.",
+        "ru": "О Аллах, прибегаю к Тебе от тревоги и печали, от бессилия и лени, от скупости и трусости, от бремени долга и от притеснения людей.",
+        "uz": "Allohim, gʻam va qaygʻudan, ojizlik va dangasalikdan, baxillik va qoʻrqoqlikdan, qarz ogʻirligidan va odamlar zulmidan Senga panoh soʻrayman.",
+        "en": "O Allah, I seek refuge in You from worry and grief, from weakness and laziness, from miserliness and cowardice, from the burden of debt and from being overpowered by men."
+      }
+    },
+    {
+      "id": "munkarat",
+      "источник": {"книга": "munkarat"},
+      "стр": 71,
+      "название": {
+        "kk": "Жаман мінез бен амалдан пана сұрау",
+        "ru": "От дурного нрава и дурных дел",
+        "uz": "Yomon xulq va amaldan panoh soʻrash",
+        "en": "Refuge from bad character and deeds"
+      },
+      "произношение": {
+        "kk": "Аллаһумма инни әъузу бикә мин мункәратил-әхләқи уәл-аъмәли уәл-әһуә-и уәл-әдуә. Уә әъузу бикә мин ғаләбәтид-дәйни уә қаһрир-рижәли, уә шәмәтәтил-әъдә.",
+        "ru": "Аллахумма инни а‘узу бика мин мункарати-ль-ахляки ва-ль-а‘мали ва-ль-ахва’и ва-ль-адва’. Ва а‘узу бика мин галябати-д-дайни ва кахри-р-риджали, ва шаматати-ль-а‘да’.",
+        "uz": "Allohumma inni aʼuzu bika min munkarotil-axloqi val-aʼmali val-ahvaʼi val-advaʼ. Va aʼuzu bika min gʻolabatid-dayni va qohrir-rijali, va shamatatil-aʼdaʼ.",
+        "en": "Allahumma inni a‘udhu bika min munkaratil-akhlaqi wal-a‘mali wal-ahwa'i wal-adwa'. Wa a‘udhu bika min ghalabatid-dayni wa qahrir-rijali, wa shamatatil-a‘da'."
+      },
+      "перевод": {
+        "kk": "Уа, Аллаһ! Мен Сенен мінез-құлықтың, амалдардың, нәпсі-қалауларының және дерттердің жаманынан пана сұраймын. Уа, Аллаһ! Мен Сенен қарызға батудан, адамдардың өктемдігі және дұшпандардың табалауынан пана сұраймын.",
+        "ru": "О Аллах, прибегаю к Тебе от дурного нрава, дурных дел, страстей и недугов. И прибегаю к Тебе от бремени долга, от притеснения людей и от злорадства врагов.",
+        "uz": "Allohim, yomon xulqlar, amallar, havoyi nafslar va dardlardan Senga panoh soʻrayman. Qarz ogʻirligidan, odamlar zulmidan va dushmanlar shodligidan Senga panoh soʻrayman.",
+        "en": "O Allah, I seek refuge in You from bad character, bad deeds, base desires and illnesses. And I seek refuge in You from the burden of debt, from being overpowered by men and from the gloating of enemies."
+      }
+    },
+    {
+      "id": "aslih-ismah",
+      "источник": {"книга": "aslih-ismah"},
+      "стр": 72,
+      "название": {
+        "kk": "Дінді, дүниені, ақыретті түзеу",
+        "ru": "Исправь мою религию, мирскую жизнь и вечную",
+        "uz": "Dinim, dunyoim va oxiratimni isloh qil",
+        "en": "Set right my religion, my world and my Hereafter"
+      },
+      "произношение": {
+        "kk": "Аллаһумма әслих ли динил-ләзи һууә ъисмәту әмри, уә әслих ли дуния-ялләти фиһә мәъәши, уә әслих ли әхиратил-ләти иләйһә мәъади, уәжъалил-хәятә зиядатән ли фи кулли хайрин, уәжъалил-мәутә рахатән ли мин кулли шәрр. Уә Рабби әъинни уә лә туъин ъаләйя уәнсурни уә лә тәнсур ъаләйя, уәһдини уә йәссирил-һудә ли.",
+        "ru": "Аллахумма аслих ли диния-ллязи хува ‘исмату амри, ва аслих ли дуньяя-ллати фиха ма‘аши, ва аслих ли ахирати-ллати иляйха ма‘ади, ва-дж‘али-ль-хаята зийадатан ли фи кулли хайр, ва-дж‘али-ль-мавта рахатан ли мин кулли шарр. Ва Рабби а‘инни ва ля ту‘ин ‘аляййа, ва-нсурни ва ля тансур ‘аляййа, ва-хдини ва яссири-ль-худа ли.",
+        "uz": "Allohumma aslih li diniyallazi huva ʼismatu amri, va aslih li dunyayallati fiha maʼashi, va aslih li oxirotiyallati ilayha maʼadi, vajʼalil-hayata ziyadatan li fi kulli xoyr, vajʼalil-mavta rohatan li min kulli sharr. Va Robbi aʼinni va la tuʼin ʼalayya, vansurni va la tansur ʼalayya, vahdini va yassiril-huda li.",
+        "en": "Allahumma aslih li diniyalladhi huwa ‘ismatu amri, wa aslih li dunyayallati fiha ma‘ashi, wa aslih li akhiratiyallati ilayha ma‘adi, waj‘alil-hayata ziyadatan li fi kulli khayr, waj‘alil-mawta rahatan li min kulli sharr. Wa Rabbi a‘inni wa la tu‘in ‘alayya, wansurni wa la tansur ‘alayya, wahdini wa yassiril-huda li."
+      },
+      "перевод": {
+        "kk": "Уа, Аллаһ! Істерімнің қорғаушысы болған дінімді, өмір сүретін дүниемді, қайтып оралатын ақыретімді түзегейсің. Өмірімді ізгі амалдарды көбейту, ал өлімімді барлық жамандықтан демалу қылғайсың. Уа, Раббым! Маған көмектесе гөр және маған қарсы көмектеспегейсің. Мені жеңіске жеткіз және біреуге жығып берме. Мені тура жолға сал және тура жолды маған жеңіл қылғайсың.",
+        "ru": "О Аллах, исправь мою религию — защиту всех моих дел, исправь мою мирскую жизнь, в которой мой удел, и исправь мою вечную жизнь, куда мне возвращаться. Сделай жизнь умножением для меня всякого добра, а смерть — отдыхом от всякого зла. Господи, помоги мне и не помогай против меня, даруй мне победу и не давай победы надо мной, веди меня прямым путём и облегчи мне его.",
+        "uz": "Allohim, ishlarimning himoyasi boʻlgan dinimni, tirikchiligim boʻlgan dunyoimni va qaytar joyim boʻlgan oxiratimni isloh qil. Hayotni men uchun har yaxshilikda ziyoda, oʻlimni har yomonlikdan orom qil. Robbim, menga yordam ber, menga qarshi yordam berma, meni gʻolib qil, mendan gʻolib qilma, meni hidoyat qil va hidoyatni menga oson qil.",
+        "en": "O Allah, set right my religion, which is the safeguard of my affairs; set right my world, in which is my livelihood; and set right my Hereafter, to which is my return. Make life an increase for me in every good, and make death a rest for me from every evil. My Lord, help me and do not help others against me, give me victory and give none victory over me, guide me and make guidance easy for me."
+      }
+    },
+    {
+      "id": "sihha",
+      "источник": {"книга": "sihha"},
+      "стр": 73,
+      "название": {
+        "kk": "Иманның саулығы мен көркем мінез",
+        "ru": "О крепкой вере и благом нраве",
+        "uz": "Iymon salomatligi va goʻzal xulq",
+        "en": "For sound faith and good character"
+      },
+      "произношение": {
+        "kk": "Аллаһумма инни әс-әлукә сиххатән фи имәни, уә имәнән фи хусни хулуқин, уә нәжәхән йәтбәъуһу фәләхун, рахмәтән минкә уә ъафиәтән минкә, уә мәғфиратән уә ридуәнә.",
+        "ru": "Аллахумма инни ас’алюка сыххатан фи имани, ва иманан фи хусни хулук, ва наджахан ятба‘уху фалях, рахматан минка ва ‘афийатан минка, ва магфиратан ва ридвана.",
+        "uz": "Allohumma inni asʼaluka sihhatan fi imani, va imanan fi husni xuluq, va najahan yatbaʼuhu falah, rohmatan minka va ʼafiyatan minka, va magʻfiratan va rizvana.",
+        "en": "Allahumma inni as'aluka sihhatan fi imani, wa imanan fi husni khuluq, wa najahan yatba‘uhu falah, rahmatan minka wa ‘afiyatan minka, wa maghfiratan wa ridwana."
+      },
+      "перевод": {
+        "kk": "Уа, Аллаһ! Шынайы иман, иманды көркем мінез, артынан бақыт ілескен табыс, Сенен келетін мейірім және жарылқау, кешірім және разылығыңды сұраймын.",
+        "ru": "О Аллах, прошу Тебя о здравой вере, о вере вместе с благим нравом, об успехе, за которым следует спасение, о милости и благополучии от Тебя, о прощении и Твоём довольстве.",
+        "uz": "Allohim, Sendan sogʻlom iymon, goʻzal xulq bilan birga iymon, ortidan najot keladigan muvaffaqiyat, Sendan rahmat va ofiyat, magʻfirat va rizoingni soʻrayman.",
+        "en": "O Allah, I ask You for soundness in my faith, faith together with good character, success followed by salvation, mercy and well-being from You, and forgiveness and Your pleasure."
+      }
+    },
+    {
+      "id": "tubarik",
+      "источник": {"книга": "tubarik"},
+      "стр": 73,
+      "название": {
+        "kk": "Естуге, көруге, отбасыға береке",
+        "ru": "О благословении слуха, зрения и семьи",
+        "uz": "Quloq, koʻz va oilaga baraka",
+        "en": "For blessing in hearing, sight and family"
+      },
+      "произношение": {
+        "kk": "Аллаһумма инни әс-әлукә ән тубәрикә фи сәмъи, уә фи бәсари, уә фи халқи, уә фи хулуқи, уә фи әһли, уә фи махйа-я, уә фи ъамәли, уә тәқаббәл хәсәнәти, уә әс-әлукәд-даражәтил-ъулә минәл-жәннәһ.",
+        "ru": "Аллахумма инни ас’алюка ан тубарика фи сам‘и, ва фи басари, ва фи хальки, ва фи хулюки, ва фи ахли, ва фи махйая, ва фи ‘амали, ва такаббаль хасанати, ва ас’алюка-д-дараджати-ль-‘уля мина-ль-джанна.",
+        "uz": "Allohumma inni asʼaluka an tubarika fi samʼi, va fi basori, va fi xolqi, va fi xuluqi, va fi ahli, va fi mahyaya, va fi ʼamali, va taqabbal hasanati, va asʼalukad-darojatil-ʼula minal-jannah.",
+        "en": "Allahumma inni as'aluka an tubarika fi sam‘i, wa fi basari, wa fi khalqi, wa fi khuluqi, wa fi ahli, wa fi mahyaya, wa fi ‘amali, wa taqabbal hasanati, wa as'alukad-darajatil-‘ula minal-jannah."
+      },
+      "перевод": {
+        "kk": "Уа, Аллаһ! Менің естуімді, көруімді, мінезімді, сырт келбетімді, отбасымды, өмірімді және амалымды берекелі етуіңді сұраймын, ізгі амалдарымды қабыл еткейсің. Сенен жаннаттағы биік дәрежені сұраймын.",
+        "ru": "О Аллах, прошу Тебя благословить мой слух, моё зрение, мой облик, мой нрав, мою семью, мою жизнь и мои дела; прими мои добрые дела, и прошу Тебя о высоких ступенях Рая.",
+        "uz": "Allohim, Sendan qulogʻim, koʻzim, qiyofam, xulqim, oilam, hayotim va amalimga baraka berishingni soʻrayman; yaxshi amallarimni qabul qil. Sendan jannatning oliy darajalarini soʻrayman.",
+        "en": "O Allah, I ask You to bless my hearing, my sight, my form, my character, my family, my life and my deeds; accept my good deeds, and I ask You for the highest ranks of Paradise."
+      }
+    },
+    {
+      "id": "thabat",
+      "источник": {"книга": "thabat"},
+      "стр": 75,
+      "название": {
+        "kk": "Істегі орнықтылық және таза жүрек",
+        "ru": "О стойкости и чистом сердце",
+        "uz": "Ishda sobitlik va pok qalb",
+        "en": "For steadfastness and a sound heart"
+      },
+      "произношение": {
+        "kk": "Аллаһумма инни әс-әлукәс-сәбәтә фил-әмри, уәл-ъазимәтә ъаләр-рушди, уә әс-әлукә шукра ниъмәтикә уә хуснә ъибәдәтикә, уә әсәлукә қалбән сәлимән, уә лисәнән садиқан, уә әс-әлукә мин хайри мә тәъләму уә әъузу бикә мин шарри мә тәъләму, уә әстағфирукә миммә тәъләму, уә әнтә ъалләмул-ғуйуб.",
+        "ru": "Аллахумма инни ас’алюка-с-сабата филь-амр, ва-ль-‘азимата ‘аля-р-рушд, ва ас’алюка шукра ни‘матика ва хусна ‘ибадатик, ва ас’алюка кальбан салиман ва лисанан садикан, ва ас’алюка мин хайри ма та‘лям, ва а‘узу бика мин шарри ма та‘лям, ва астагфирука мимма та‘лям, ва Анта ‘алляму-ль-гуюб.",
+        "uz": "Allohumma inni asʼalukas-sabata fil-amr, val-ʼazimata ʼalar-rushd, va asʼaluka shukra niʼmatika va husna ʼibadatik, va asʼaluka qolban saliman va lisanan sodiqan, va asʼaluka min xoyri ma taʼlam, va aʼuzu bika min sharri ma taʼlam, va astagʻfiruka mimma taʼlam, va Anta ʼallamul-gʻuyub.",
+        "en": "Allahumma inni as'alukath-thabata fil-amr, wal-‘azimata ‘alar-rushd, wa as'aluka shukra ni‘matika wa husna ‘ibadatik, wa as'aluka qalban saliman wa lisanan sadiqan, wa as'aluka min khayri ma ta‘lam, wa a‘udhu bika min sharri ma ta‘lam, wa astaghfiruka mimma ta‘lam, wa Anta ‘allamul-ghuyub."
+      },
+      "перевод": {
+        "kk": "Уа, Аллаһ! Сенен істегі орнықтылықты, тура жолда төзімділікті, берген нығметіңе алғыс айтуды, көркем ғибадат етуді сұраймын. Маған таза жүрек және шыншыл тіл бере гөр. Өзің білетін жақсылықты нәсіп етуіңді және Өзің білетін жамандықтан сақтауды сұраймын. Және Өзің білетіннен кешірім сұраймын. Сен – нағыз ғайыпты Білушісің.",
+        "ru": "О Аллах, прошу Тебя о стойкости в деле и решимости идти прямым путём, прошу благодарности за Твою милость и прекрасного поклонения Тебе, прошу здравого сердца и правдивого языка. Прошу у Тебя лучшего из того, что Ты знаешь, прибегаю к Тебе от зла того, что Ты знаешь, и прошу прощения за то, что Ты знаешь, — ведь Ты Знающий сокровенное.",
+        "uz": "Allohim, Sendan ishda sobitlikni, toʻgʻri yoʻlda qatʼiyatni, neʼmatingga shukrni va goʻzal ibodatni soʻrayman; pok qalb va rostgoʻy til soʻrayman. Sen biladigan yaxshilikni soʻrayman, Sen biladigan yomonlikdan panoh soʻrayman va Sen biladigan gunohlardan magʻfirat soʻrayman — Sen gʻayblarni biluvchisan.",
+        "en": "O Allah, I ask You for steadfastness in the matter and resolve upon right guidance; I ask You for gratitude for Your favour and excellence in worshipping You; I ask You for a sound heart and a truthful tongue. I ask You for the good of what You know, I seek refuge in You from the evil of what You know, and I ask Your forgiveness for what You know — You are the Knower of the unseen."
+      }
+    },
+    {
+      "id": "fawatih",
+      "источник": {"книга": "fawatih"},
+      "стр": 76,
+      "название": {
+        "kk": "Жақсылықтың бастауы мен соңы",
+        "ru": "О начале и завершении добра",
+        "uz": "Yaxshilikning boshi va oxiri",
+        "en": "The beginnings and endings of good"
+      },
+      "произношение": {
+        "kk": "Аллаһумма инни әс-әлукә фәуәтихәл-хайри уә хауәтимәһу уә жауәмиъәһу, уә әууәләһу уә әхираһу уә заһираһу уә бәтыйнәһу, уәд-дәражәтил-ъулә минәл-жәннәһ. Аллаһумма инни әс-әлукә ән тарфәъә зикри, уә тәдаъа уизри, уә тутаһһира қалби, уә тухассинә фаржи, уә тәғфира ли зәнби.",
+        "ru": "Аллахумма инни ас’алюка фаватиха-ль-хайри ва хаватимаху ва джавами‘ах, ва авваляху ва ахирах, ва захираху ва батынах, ва-д-дараджати-ль-‘уля мина-ль-джанна. Аллахумма инни ас’алюка ан тарфа‘а зикри, ва тада‘а визри, ва тутаххира кальби, ва тухассына фарджи, ва тагфира ли занби.",
+        "uz": "Allohumma inni asʼaluka favatihal-xoyri va xovatimahu va javamiʼah, va avvalahu va oxirah, va zohirahu va botinah, vad-darojatil-ʼula minal-jannah. Allohumma inni asʼaluka an tarfaʼa zikri, va tazoʼa vizri, va tutahhiro qolbi, va tuhassina farji, va tagʻfiro li zanbi.",
+        "en": "Allahumma inni as'aluka fawatihal-khayri wa khawatimahu wa jawami‘ah, wa awwalahu wa akhirah, wa zahirahu wa batinah, wad-darajatil-‘ula minal-jannah. Allahumma inni as'aluka an tarfa‘a dhikri, wa tada‘a wizri, wa tutahhira qalbi, wa tuhassina farji, wa taghfira li dhanbi."
+      },
+      "перевод": {
+        "kk": "Уа, Аллаһ! Жақсылықтың бастауы мен соңын, әуелгісі мен ақырғысын, әшкересі мен жасырынын, жаннаттағы биік дәрежелерді сұраймын. Менің зікірімді жоғарылатып, ауыртпалығымды таста, жүрегімді тазалап, әурет жерімді сақта және күнәларымды кешір.",
+        "ru": "О Аллах, прошу Тебя о началах добра, его завершениях и всей его полноте, о его первом и последнем, явном и скрытом, и о высоких ступенях Рая. О Аллах, прошу Тебя возвысить моё поминание, снять с меня бремя, очистить моё сердце, уберечь моё целомудрие и простить мне мой грех.",
+        "uz": "Allohim, Sendan yaxshilikning boshi, oxiri va jamini, avvali va oxirini, zohiri va botinini hamda jannatning oliy darajalarini soʻrayman. Allohim, zikrimni yuksaltirishingni, yukimni tushirishingni, qalbimni poklashingni, iffatimni saqlashingni va gunohimni kechirishingni soʻrayman.",
+        "en": "O Allah, I ask You for the beginnings of good, its endings and its fullness, its first and its last, its outward and its inward, and the highest ranks of Paradise. O Allah, I ask You to raise my remembrance, remove my burden, purify my heart, guard my chastity and forgive my sin."
+      }
+    },
+    {
+      "id": "mujibat",
+      "источник": {"книга": "mujibat"},
+      "стр": 77,
+      "название": {
+        "kk": "Мейірім мен кешірімге жеткізетін істер",
+        "ru": "О том, что ведёт к милости и прощению",
+        "uz": "Rahmat va magʻfiratga eltuvchi narsalar",
+        "en": "What brings mercy and forgiveness"
+      },
+      "произношение": {
+        "kk": "Аллаһумма инни әс-әлукә мужибәти рахмәтикә, уә ъазә-имә мағфиратикә, уәл-ғанимәтә мин кулли биррин уәс-сәләмәтә мин кулли исмин, уәл-фаузә бил-жәннәти, уән-нәжәтә минән-нәр.",
+        "ru": "Аллахумма инни ас’алюка муджибати рахматик, ва ‘аза’има магфиратик, ва-ль-ганимата мин кулли бирр, ва-с-салямата мин кулли исм, ва-ль-фауза би-ль-джанна, ва-н-наджата мина-н-нар.",
+        "uz": "Allohumma inni asʼaluka mujibati rohmatik, va ʼazoʼima magʻfiratik, val-gʻonimata min kulli birr, vas-salamata min kulli ism, val-favza bil-jannah, van-najata minan-nar.",
+        "en": "Allahumma inni as'aluka mujibati rahmatik, wa ‘aza'ima maghfiratik, wal-ghanimata min kulli birr, was-salamata min kulli ithm, wal-fawza bil-jannah, wan-najata minan-nar."
+      },
+      "перевод": {
+        "kk": "Уа, Аллаһ! Сенің зор мейірімділігіңе және ұлы кешірімділігіңе жетуді нәсіп қылуды, барлық жақсы істерде олжалы болуды, барлық күнәдан пәк, аман болуды, жеңісіміздің жаннат болуын және тозақтан құтылуды сұраймын.",
+        "ru": "О Аллах, прошу Тебя о том, что влечёт Твою милость, и о том, что непременно ведёт к Твоему прощению, о доле во всяком благе и избавлении от всякого греха, об обретении Рая и спасении от Огня.",
+        "uz": "Allohim, Sendan rahmatingni vojib qiluvchi narsalarni, magʻfiratingga olib boruvchi ishlarni, har bir yaxshilikdan nasiba, har bir gunohdan salomatlik, jannat bilan zafar va doʻzaxdan najot soʻrayman.",
+        "en": "O Allah, I ask You for what brings about Your mercy and what assures Your forgiveness, a share of every good deed and safety from every sin, success in attaining Paradise and salvation from the Fire."
+      }
+    },
+    {
+      "id": "salawat-end",
+      "источник": {"книга": "salawat-end"},
+      "стр": 81,
+      "название": {
+        "kk": "Дұғаның соңында — салауат",
+        "ru": "В конце дуа — салават",
+        "uz": "Duo oxirida — salovot",
+        "en": "Ending the dua — blessings on the Prophet"
+      },
+      "произношение": {
+        "kk": "Уә саллаллаһу ъалә сәйидинә Мухаммәдин уә ъалә әлиһи уә сахбиһи уә сәлләм.",
+        "ru": "Ва салля-Ллаху ‘аля саййидина Мухаммадин ва ‘аля алихи ва сахбихи ва саллям.",
+        "uz": "Va sollallohu ʼala sayyidina Muhammadin va ʼala olihi va sohbihi va sallam.",
+        "en": "Wa sallallahu ‘ala sayyidina Muhammadin wa ‘ala alihi wa sahbihi wa sallam."
+      },
+      "перевод": {
+        "kk": "Біздің мырзамыз Мұхаммедке, оның отбасына және сахабаларына игілік пен сәлем нәсіп ете гөр!",
+        "ru": "Да благословит Аллах нашего господина Мухаммада, его семью и сподвижников и приветствует их.",
+        "uz": "Alloh sayyidimiz Muhammadga, u zotning ahli va sahobalariga salovot va salom yoʻllasin.",
+        "en": "May Allah send blessings and peace upon our master Muhammad, his family and his companions."
+      }
+    },
+    {
+      "id": "riding",
+      "источник": {"книга": "riding"},
+      "стр": 81,
+      "название": {
+        "kk": "Көлікке мінгенде",
+        "ru": "Садясь в транспорт",
+        "uz": "Ulovga minganda",
+        "en": "When boarding a vehicle"
+      },
+      "произношение": {
+        "kk": "Бисмилләһ, әлхамду лилләһ. Субхәнәл-ләзи сәххара ләнә һәзә уә мә куннә ләһу муқринин. Уә иннә илә раббинә ләмунқалибун. Әлхәмду лилләһи, әлхәмду лилләһи, әлхәмду лилләһи, Аллаһу әкбар, Аллаһу әкбар, Аллаһу әкбар, субхәнәкәл-лаһумма инни заләмту нәфси фәғфир ли, фә-иннәһу лә йәғфируз-зунубә иллә әнт.",
+        "ru": "Бисмилляхи, аль-хамду ли-Лляхи. Субхана-ллязи саххара ляна хаза ва ма кунна ляху мукринин, ва инна иля Раббина ля-мункалибун. Аль-хамду ли-Лляхи, аль-хамду ли-Лляхи, аль-хамду ли-Лляхи, Аллаху акбар, Аллаху акбар, Аллаху акбар, субханака-Ллахумма инни залямту нафси фагфир ли, фа-иннаху ля ягфиру-з-зунуба илля Анта.",
+        "uz": "Bismillahi, al-hamdu lillahi. Subhanallazi saxxoro lana haza va ma kunna lahu muqrinin, va inna ila Robbina lamunqolibun. Al-hamdu lillahi, al-hamdu lillahi, al-hamdu lillahi, Allohu akbar, Allohu akbar, Allohu akbar, subhanakallohumma inni zolamtu nafsi fagʻfir li, fainnahu la yagʻfiruz-zunuba illa Anta.",
+        "en": "Bismillahi, al-hamdu lillahi. Subhanalladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun. Al-hamdu lillahi, al-hamdu lillahi, al-hamdu lillahi, Allahu akbar, Allahu akbar, Allahu akbar, subhanakallahumma inni zalamtu nafsi faghfir li, fa-innahu la yaghfirudh-dhunuba illa Anta."
+      },
+      "перевод": {
+        "kk": "Аллаһтың атымен, барлық мақтаулар Аллаһқа тән. Бізге мұны бағынышты еткен Аллаһ пәк. Әйтпесе, біз оның маңына жақындай да алмас едік. Сөзсіз біз Жаратушы Иеміз жаққа қайтамыз (Зухруф, 13). Аллаһ барлық мақтауларға лайық! (үш рет) Аллаһ ұлы! (үш рет) Уа, Аллаһ! Сен пәксің. Әлбетте мен өзіме зұлымдық жасадым, мені Өзің жарылқа. Өйткені шын мәнінде Сенен басқа күнәларды жарылқаушы ешкім жоқ.",
+        "ru": "С именем Аллаха, хвала Аллаху. Пречист Тот, Кто подчинил нам это, а сами мы не смогли бы этого сделать, и, поистине, к Господу нашему мы вернёмся. Хвала Аллаху (трижды), Аллах велик (трижды). Пречист Ты, о Аллах! Я поступил несправедливо по отношению к себе, прости же меня, ведь никто не прощает грехов, кроме Тебя.",
+        "uz": "Alloh nomi bilan, hamd Allohgadir. Buni bizga boʻysundirgan Zot pokdir, biz bunga qodir emas edik, albatta, biz Robbimizga qaytuvchimiz. Hamd Allohga (uch marta), Alloh buyuk (uch marta). Allohim, Sen poksan, men oʻzimga zulm qildim, meni kechir, chunki gunohlarni Sendan oʻzga hech kim kechirmaydi.",
+        "en": "In the name of Allah, praise be to Allah. Glory be to the One who has subjected this to us, for we could not have done it ourselves, and to our Lord we will surely return. Praise be to Allah (three times), Allah is the Greatest (three times). Glory be to You, O Allah; I have wronged myself, so forgive me, for none forgives sins but You."
+      },
+      "примечание": {
+        "kk": "Ортасы — Құран, Зухруф, 13–14 (Tanzil мәтіні).",
+        "ru": "В середине — Коран, 43:13–14 (текст Tanzil).",
+        "uz": "Oʻrtasi — Qurʼon, 43:13–14 (Tanzil matni).",
+        "en": "The middle is Quran 43:13–14 (Tanzil text)."
+      }
+    },
+    {
+      "id": "travel",
+      "источник": {"книга": "travel"},
+      "стр": 83,
+      "название": {
+        "kk": "Сапарға шығарда",
+        "ru": "Отправляясь в путь",
+        "uz": "Safarga chiqishda",
+        "en": "Setting out on a journey"
+      },
+      "произношение": {
+        "kk": "Аллаһу әкбар, Аллаһу әкбар, Аллаһу әкбар. Субхәнәл-ләзи сәххара ләнә һәзә уә мә куннә ләһу муқринин. Уә иннә илә раббинә ләмунқалибун. Аллаһумма иннә нәс-әлукә фи сәфәринә һәзәл-бирра уәт-тәқуә, уә минәл-ъамәли мә тәрда. Аллаһуммә һәууин ъаләйнә сәфәранә һәзә уәтуи ъаннә буъдәһ. Аллаһумма әнтәс-сахибу фис-сәфәри, уәл-халифәту фил-әһли. Аллаһумма инни әъузу бикә мин уәъсә-ис-сәфәри, уә кә-әбәтил-мәнзари, уә су-ил-мунқалаби фил-мәли уәл-әһл.",
+        "ru": "Аллаху акбар, Аллаху акбар, Аллаху акбар. Субхана-ллязи саххара ляна хаза ва ма кунна ляху мукринин, ва инна иля Раббина ля-мункалибун. Аллахумма инна нас’алюка фи сафарина хаза-ль-бирра ва-т-таква, ва мина-ль-‘амали ма тарда. Аллахумма хаввин ‘аляйна сафарана хаза ва-тви ‘анна бу‘дах. Аллахумма Анта-с-сахибу фи-с-сафар, ва-ль-халифату филь-ахль. Аллахумма инни а‘узу бика мин ва‘са’и-с-сафар, ва ка’абати-ль-манзар, ва су’и-ль-мункаляби филь-мали ва-ль-ахль.",
+        "uz": "Allohu akbar, Allohu akbar, Allohu akbar. Subhanallazi saxxoro lana haza va ma kunna lahu muqrinin, va inna ila Robbina lamunqolibun. Allohumma inna nasʼaluka fi safarina hazal-birra vat-taqvo, va minal-ʼamali ma tarzo. Allohumma havvin ʼalayna safarana haza vatvi ʼanna buʼdah. Allohumma Antas-sohibu fis-safar, val-xolifatu fil-ahl. Allohumma inni aʼuzu bika min vaʼsaʼis-safar, va kaʼabatil-manzar, va suʼil-munqolabi fil-mali val-ahl.",
+        "en": "Allahu akbar, Allahu akbar, Allahu akbar. Subhanalladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun. Allahumma inna nas'aluka fi safarina hadhal-birra wat-taqwa, wa minal-‘amali ma tarda. Allahumma hawwin ‘alayna safarana hadha watwi ‘anna bu‘dah. Allahumma Antas-sahibu fis-safar, wal-khalifatu fil-ahl. Allahumma inni a‘udhu bika min wa‘tha'is-safar, wa ka'abatil-manzar, wa su'il-munqalabi fil-mali wal-ahl."
+      },
+      "перевод": {
+        "kk": "Аллаһ ұлы! Аллаһ ұлы! Аллаһ ұлы! Бізге мұны бағынышты еткен Аллаһ пәк. Әйтпесе біз оның маңына жақындай да алмас едік. Сөзсіз біз Жаратушы Иеміз жаққа қайтамыз. Уа, Аллаһ! Біз Сенен осы сапарымызда ізгілікті, тақуалықты және Өзің риза болатын іс-әрекеттерді жасауымызды нәсіп етуіңді сұраймыз. Уа, Аллаһ! Бұл сапарымызды бізге жеңіл ет, әрі оның қашықтығын бізге жақын ет. Уа, Аллаһ! Сапардағы жолдасым – Өзіңсің, сондай-ақ отбасыммен қалған да – Өзіңсің. Уа, Аллаһ! Мен сапардың ауыртпашылықтарынан және қайғылы көріністен, сондай-ақ мал-мүлкім мен үй ішіме қаралы қайтудан Өзіңе сыйынып, пана сұраймын.",
+        "ru": "Аллах велик (трижды). Пречист Тот, Кто подчинил нам это, а сами мы не смогли бы этого сделать, и, поистине, к Господу нашему мы вернёмся. О Аллах, просим Тебя в этой поездке о благочестии и богобоязненности и о делах, которыми Ты доволен. О Аллах, облегчи нам эту поездку и сократи её расстояние. О Аллах, Ты — Спутник в пути и Заместитель в семье. О Аллах, прибегаю к Тебе от тягот пути, от печального зрелища и от дурного возвращения к имуществу и семье.",
+        "uz": "Alloh buyuk (uch marta). Buni bizga boʻysundirgan Zot pokdir, biz bunga qodir emas edik, albatta, biz Robbimizga qaytuvchimiz. Allohim, ushbu safarimizda Sendan yaxshilik va taqvoni hamda Oʻzing rozi boʻladigan amalni soʻraymiz. Allohim, bu safarimizni yengil qil va uzoqligini qisqartir. Allohim, Sen safardagi hamroh va ahldagi oʻrinbosarsan. Allohim, safar mashaqqatidan, yoqimsiz manzaradan va mol-mulk va ahlga yomon holatda qaytishdan Senga panoh soʻrayman.",
+        "en": "Allah is the Greatest (three times). Glory be to the One who has subjected this to us, for we could not have done it ourselves, and to our Lord we will surely return. O Allah, we ask You on this journey of ours for righteousness and piety, and for deeds that please You. O Allah, make this journey easy for us and shorten its distance. O Allah, You are the Companion on the journey and the Guardian of the family. O Allah, I seek refuge in You from the hardships of travel, from a distressing sight, and from an evil return to wealth and family."
+      },
+      "примечание": {
+        "kk": "Ортасы — Құран, Зухруф, 13–14 (Tanzil мәтіні).",
+        "ru": "В середине — Коран, 43:13–14 (текст Tanzil).",
+        "uz": "Oʻrtasi — Qurʼon, 43:13–14 (Tanzil matni).",
+        "en": "The middle is Quran 43:13–14 (Tanzil text)."
+      }
+    },
+    {
+      "id": "travel-return",
+      "источник": {"книга": "travel-return"},
+      "стр": 84,
+      "название": {
+        "kk": "Сапардан қайтқанда",
+        "ru": "Возвращаясь из поездки",
+        "uz": "Safardan qaytishda",
+        "en": "Returning from a journey"
+      },
+      "произношение": {
+        "kk": "Ә-ибун, тә-ибун, ъабидун, лирраббинә хамидун.",
+        "ru": "Айибуна, та’ибуна, ‘абидуна, ли-Раббина хамидун.",
+        "uz": "Oyibuna, toʼibuna, ʼobiduna, li Robbina hamidun.",
+        "en": "Ayibuna, ta'ibuna, ‘abiduna, li Rabbina hamidun."
+      },
+      "перевод": {
+        "kk": "Біз Раббымызға тәубе етіп, құлшылық жасап әрі Оған мадақ айтып оралудамыз.",
+        "ru": "Возвращаемся, каемся, поклоняемся и восхваляем нашего Господа.",
+        "uz": "Qaytuvchimiz, tavba qiluvchimiz, ibodat qiluvchimiz, Robbimizga hamd aytuvchimiz.",
+        "en": "Returning, repenting, worshipping and praising our Lord."
+      },
+      "примечание": {
+        "kk": "Сапардан қайтқанда сапар дұғасына қосып айтылады (кітап, 84-бет).",
+        "ru": "Говорят при возвращении, добавив к дуа поездки (книга, с. 84).",
+        "uz": "Qaytishda safar duosiga qoʻshib aytiladi (kitob, 84-bet).",
+        "en": "Said on return, added to the travel dua (the book, p. 84)."
+      }
+    },
+    {
+      "id": "takbir-tashriq",
+      "источник": {"книга": "takbir-tashriq"},
+      "стр": 38,
+      "название": {
+        "kk": "Тәкбір (айт күндері)",
+        "ru": "Такбир (дни праздника)",
+        "uz": "Takbir (hayit kunlari)",
+        "en": "Takbir (days of Eid)"
+      },
+      "произношение": {
+        "kk": "Аллаһу әкбар, Аллаһу әкбар, Аллаһу әкбар, Лә иләһә иллаллаһу, Аллаһу әкбар, Аллаһу әкбар, уа лилләһил-хамд.",
+        "ru": "Аллаху акбар, Аллаху акбар, Аллаху акбар, ля иляха илля-Ллаху, Аллаху акбар, Аллаху акбар, ва ли-Лляхи-ль-хамд.",
+        "uz": "Allohu akbar, Allohu akbar, Allohu akbar, la ilaha illallohu, Allohu akbar, Allohu akbar, va lillahil-hamd.",
+        "en": "Allahu akbar, Allahu akbar, Allahu akbar, la ilaha illallahu, Allahu akbar, Allahu akbar, wa lillahil-hamd."
+      },
+      "перевод": {
+        "kk": "Аллаһ Ұлы! Аллаһ Ұлы! Аллаһ Ұлы! Аллаһтан басқа құдай жоқ! Аллаһ Ұлы! Аллаһ Ұлы және мақтау Аллаһқа тән.",
+        "ru": "Аллах велик, Аллах велик, Аллах велик, нет бога, кроме Аллаха, Аллах велик, Аллах велик, и Аллаху хвала.",
+        "uz": "Alloh buyuk, Alloh buyuk, Alloh buyuk, Allohdan oʻzga iloh yoʻq, Alloh buyuk, Alloh buyuk va hamd Allohgadir.",
+        "en": "Allah is the Greatest, Allah is the Greatest, Allah is the Greatest, there is no god but Allah, Allah is the Greatest, Allah is the Greatest, and to Allah belongs all praise."
+      },
+      "примечание": {
+        "kk": "Кітапта: тас лақтырып болғаннан кейін айт күнін осы зікірмен бастайды (37–38-бет).",
+        "ru": "По книге: после бросания камней праздничный день начинают этим зикром (с. 37–38).",
+        "uz": "Kitobda: tosh otib boʻlgach, hayit kuni shu zikr bilan boshlanadi (37–38-bet).",
+        "en": "Per the book: after the stoning, the day of Eid begins with this dhikr (pp. 37–38)."
+      }
+    },
+    {
+      "id": "cemetery",
+      "источник": {"книга": "cemetery"},
+      "стр": 51,
+      "название": {
+        "kk": "Қабірстанды зиярат еткенде",
+        "ru": "При посещении кладбища",
+        "uz": "Qabristonni ziyorat qilganda",
+        "en": "When visiting graves"
+      },
+      "произношение": {
+        "kk": "Әс-сәләму аләйкум әһләд-диәри минәл-мумининә уәл-муслиминә, уә иннә иншә Аллаһу бикум ләхиқун, уә йәрхамуллаһул-мустәқдиминә миннә уәл-мустәхирин. Әсәлуллаһә ләнә уә ләкумул-ъафиәһ.",
+        "ru": "Ас-саляму ‘аляйкум ахля-д-дийар, мина-ль-му’минина ва-ль-муслимин, ва инна ин ша’а-Ллаху бикум ляхикун, ва ярхаму-Ллаху-ль-мустакдимина минна ва-ль-муста’хирин. Ас’алю-Ллаха ляна ва лякуму-ль-‘афия.",
+        "uz": "As-salamu ʼalaykum ahlad-diyar, minal-muʼminina val-muslimin, va inna in shaʼallohu bikum lahiqun, va yarhamullohul-mustaqdimina minna val-mustaʼxirin. Asʼalullaha lana va lakumul-ʼafiyah.",
+        "en": "As-salamu ‘alaykum ahlad-diyar, minal-mu'minina wal-muslimin, wa inna in sha'allahu bikum lahiqun, wa yarhamullahul-mustaqdimina minna wal-musta'khirin. As'alullaha lana wa lakumul-‘afiyah."
+      },
+      "перевод": {
+        "kk": "Әс-сәләму аләйкум уа, бұл қорымда жатқан мүміндер мен мұсылмандар! Аллаһ қаласа біз де (бір күні) сіздерге қосыламыз. Бізден бұрын өткендерді де, бізден кейін өтетіндерді де Аллаһ рақым етсін. Аллаһтан өзімізге де, сіздерге де жарылқау сұраймыз.",
+        "ru": "Мир вам, обитатели этих жилищ из верующих и мусульман! Поистине, мы, если пожелает Аллах, присоединимся к вам. Да помилует Аллах ушедших прежде из нас и тех, кто уйдёт после. Прошу у Аллаха благополучия нам и вам.",
+        "uz": "Assalomu alaykum, ey bu maskanlarning moʻmin va musulmon ahli! Albatta, biz ham, inshaalloh, sizlarga qoʻshilamiz. Alloh bizdan oldin oʻtganlarni ham, keyin oʻtadiganlarni ham rahm qilsin. Alloh bizga ham, sizlarga ham ofiyat bersin.",
+        "en": "Peace be upon you, people of these dwellings, of the believers and Muslims. We will, if Allah wills, join you. May Allah have mercy on those of us who went before and those who come later. I ask Allah for well-being for us and for you."
+      },
+      "примечание": {
+        "kk": "Муслим (кітап, 51-бет).",
+        "ru": "Муслим (книга, с. 51).",
+        "uz": "Muslim (kitob, 51-bet).",
+        "en": "Muslim (the book, p. 51)."
+      }
+    }
+  ],
+  "хадж": [
+    {
+      "id": "osnovy",
+      "стр": [13, 30],
+      "название": {
+        "kk": "Қажылықтың парызы, уәжібі, сүннеті",
+        "ru": "Что обязательно в хадже",
+        "uz": "Hajning farzi, vojibi, sunnati",
+        "en": "What hajj requires"
+      },
+      "кратко": {
+        "kk": "3 парыз, 5 уәжіп және сүннеттер — кітаптағы кесте.",
+        "ru": "3 фарда, 5 ваджибов и сунны — таблица книги.",
+        "uz": "3 farz, 5 vojib va sunnatlar — kitobdagi jadval.",
+        "en": "3 obligations, 5 wajibs and the sunnahs — the book's table."
+      },
+      "части": [
+        {
+          "заголовок": {
+            "kk": "Парыздары — біреуі орындалмаса, қажылық дұрыс болмайды",
+            "ru": "Фарды — без любого из них хадж недействителен",
+            "uz": "Farzlari — biri bajarilmasa, haj durust boʻlmaydi",
+            "en": "Obligations (fard) — without any of them hajj is not valid"
+          },
+          "пункты": [
+            {"kk": "Ихрам.", "ru": "Ихрам.", "uz": "Ehrom.", "en": "Ihram."},
+            {
+              "kk": "Арафатта тұру.",
+              "ru": "Стояние на Арафате.",
+              "uz": "Arafotda turish.",
+              "en": "Standing at Arafat."
+            },
+            {
+              "kk": "Ифада (парыз) тауабы.",
+              "ru": "Таваф аль-ифада (обязательный таваф).",
+              "uz": "Ifoza (farz) tavofi.",
+              "en": "Tawaf al-ifadah (the obligatory tawaf)."
+            }
+          ]
+        },
+        {
+          "заголовок": {
+            "kk": "Уәжіптері — біреуі қалса, Меккеде мал сойылады",
+            "ru": "Ваджибы — если пропущен, в Мекке приносят жертву",
+            "uz": "Vojiblari — biri qolsa, Makkada qurbonlik soʻyiladi",
+            "en": "Wajibs — if one is missed, an animal is sacrificed in Makkah"
+          },
+          "пункты": [
+            {
+              "kk": "Муздалифада тұру.",
+              "ru": "Стояние в Муздалифе.",
+              "uz": "Muzdalifada turish.",
+              "en": "Standing at Muzdalifah."
+            },
+            {
+              "kk": "Минада тас лақтыру.",
+              "ru": "Бросание камней в Мине.",
+              "uz": "Minoda tosh otish.",
+              "en": "Stoning in Mina."
+            },
+            {
+              "kk": "Шаш алдыру немесе қысқарту.",
+              "ru": "Бритьё или укорачивание волос.",
+              "uz": "Soch oldirish yoki qisqartirish.",
+              "en": "Shaving or shortening the hair."
+            },
+            {
+              "kk": "Сафа мен Мәруа арасында сағи.",
+              "ru": "Са‘й между Сафой и Марвой.",
+              "uz": "Safo va Marva orasida saʼy.",
+              "en": "Sa‘y between as-Safa and al-Marwah."
+            },
+            {
+              "kk": "Қоштасу тауабы.",
+              "ru": "Прощальный таваф.",
+              "uz": "Vidolashuv tavofi.",
+              "en": "The farewell tawaf."
+            },
+            {
+              "kk": "Кітапта: уәжіпті орындамаған адам Меккеде мал сойып, кедейлерге таратады және одан өзі жемейді.",
+              "ru": "По книге: кто не выполнил ваджиб, режет в Мекке животное, раздаёт бедным и сам его мяса не ест.",
+              "uz": "Kitobda: vojibni bajarmagan kishi Makkada hayvon soʻyib, kambagʻallarga tarqatadi va goʻshtidan oʻzi yemaydi.",
+              "en": "Per the book: whoever misses a wajib slaughters an animal in Makkah, gives it to the poor and does not eat from it."
+            }
+          ]
+        },
+        {
+          "заголовок": {"kk": "Сүннеттері", "ru": "Сунны", "uz": "Sunnatlari", "en": "Sunnahs"},
+          "пункты": [
+            {
+              "kk": "Сәлем (келу) тауабы.",
+              "ru": "Таваф прибытия (кудум).",
+              "uz": "Qudum (kelish) tavofi.",
+              "en": "The tawaf of arrival (qudum)."
+            },
+            {
+              "kk": "Арафа түні Минада түнеу.",
+              "ru": "Ночь перед Арафатом — в Мине.",
+              "uz": "Arafa kechasi Minoda tunash.",
+              "en": "Spending the night before Arafat in Mina."
+            },
+            {
+              "kk": "Муздалифадағы түнеу және ташрық күндері Минада түнеу.",
+              "ru": "Ночёвка в Муздалифе и ночёвки в Мине в дни ташрика.",
+              "uz": "Muzdalifada va tashriq kunlari Minoda tunash.",
+              "en": "Staying the night at Muzdalifah and in Mina on the days of tashriq."
+            },
+            {"kk": "Имамның құтпа оқуы.", "ru": "Хутба имама.", "uz": "Imomning xutbasi.", "en": "The imam's sermon."}
+          ]
+        },
+        {
+          "пункты": [
+            {
+              "kk": "Умра — жылдың кез келген уақытында; қажылық — 8–13 зул-хижжа (14-бет).",
+              "ru": "Умра — в любое время года; хадж — 8–13 зу-ль-хиджа (с. 14).",
+              "uz": "Umra — yilning istalgan vaqtida; haj — 8–13 zulhijja (14-bet).",
+              "en": "Umrah — any time of year; hajj — 8–13 Dhul-Hijjah (p. 14)."
+            },
+            {
+              "kk": "Сұрағыңыз болса, топ жетекшісіне немесе имамға жүгініңіз.",
+              "ru": "Есть вопрос — уточните у гида группы или имама.",
+              "uz": "Savolingiz boʻlsa, guruh rahbari yoki imomga murojaat qiling.",
+              "en": "Any questions? Check with your group guide or an imam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day8",
+      "стр": [31, 31],
+      "название": {
+        "kk": "8 зул-хижжа — тәруия күні",
+        "ru": "8 зу-ль-хиджа — день Тарвия",
+        "uz": "8 zulhijja — tarviya kuni",
+        "en": "8 Dhul-Hijjah — the Day of Tarwiyah"
+      },
+      "кратко": {
+        "kk": "Қажылыққа ихрам, тәлбия, түске дейін Минаға.",
+        "ru": "Ихрам для хаджа, тальбия и в Мину до полудня.",
+        "uz": "Hajga ehrom, talbiya, peshingacha Minoga.",
+        "en": "Ihram for hajj, talbiyah, to Mina before noon."
+      },
+      "день": 8,
+      "схема": "маршрут",
+      "этап": 0,
+      "части": [
+        {
+          "заголовок": {"kk": "Ихрам", "ru": "Ихрам", "uz": "Ehrom", "en": "Ihram"},
+          "пункты": [
+            {
+              "kk": "Умра ихрамына кірердегідей: ғұсыл, тазалық, иіссу — денеге; сосын қонақ үйде ихрам киесіз.",
+              "ru": "Как перед ихрамом умры: гусль, чистота, благовоние — на тело; затем надеваете ихрам в гостинице.",
+              "uz": "Umra ehromidagidek: gʻusl, poklanish, xushboʻylik — badanga; soʻng mehmonxonada ehrom kiyasiz.",
+              "en": "As before the ihram of umrah: ghusl, cleanliness, perfume on the body; then put on ihram at your hotel."
+            },
+            {
+              "kk": "Ниет: «Аллаһумма ләббәйкә хажжан» — «Уа, Аллаһ! Міне, қажылық үшін алдыңдамын».",
+              "ru": "Намерение: «Аллахумма ляббайка хаджжан» — «О Аллах, вот я перед Тобой для хаджа».",
+              "uz": "Niyat: «Allohumma labbayka hajjan» — «Allohim, haj uchun huzuringdaman».",
+              "en": "Intention: “Allahumma labbayka hajjan” — “O Allah, here I am for hajj”."
+            },
+            {
+              "kk": "Сосын тәлбия айтуды бастайсыз.",
+              "ru": "Затем начинаете тальбию.",
+              "uz": "Soʻng talbiyani boshlaysiz.",
+              "en": "Then begin the talbiyah."
+            }
+          ],
+          "дуа": ["talbiya"],
+          "виды": ["таматту"]
+        },
+        {
+          "заголовок": {"kk": "Ихрам", "ru": "Ихрам", "uz": "Ehrom", "en": "Ihram"},
+          "пункты": [
+            {
+              "kk": "Сіз миқаттан бері ихрамдасыз — жаңа ихрам қажет емес; тәлбияны жалғастырыңыз.",
+              "ru": "Вы в ихраме с миката — новый ихрам не нужен; продолжайте тальбию.",
+              "uz": "Siz miqotdan beri ehromdasiz — yangi ehrom kerak emas; talbiyani davom ettiring.",
+              "en": "You have been in ihram since the miqat — no new ihram is needed; continue the talbiyah."
+            }
+          ],
+          "дуа": ["talbiya"],
+          "виды": ["киран", "ифрад"]
+        },
+        {
+          "заголовок": {"kk": "Мина", "ru": "Мина", "uz": "Mino", "en": "Mina"},
+          "пункты": [
+            {
+              "kk": "Түске дейін Минаға жол жүресіз.",
+              "ru": "До полудня отправляетесь в Мину.",
+              "uz": "Peshingacha Minoga yoʻl olasiz.",
+              "en": "Set out for Mina before noon."
+            },
+            {
+              "kk": "Минада төрт ракағатты намаздар екі ракағат болып қысқарады; әр намаз — өз уақытында.",
+              "ru": "В Мине четырёхракаатные намазы сокращают до двух; каждый — в своё время.",
+              "uz": "Minoda toʻrt rakatli namozlar ikki rakatga qisqaradi; har biri — oʻz vaqtida.",
+              "en": "In Mina the four-rak‘ah prayers are shortened to two; each at its own time."
+            },
+            {
+              "kk": "Осы түні Минада түнеу — сүннет.",
+              "ru": "Ночевать в эту ночь в Мине — сунна.",
+              "uz": "Shu kecha Minoda tunash — sunnat.",
+              "en": "Spending this night in Mina is sunnah."
+            },
+            {
+              "kk": "Сұрағыңыз болса, топ жетекшісіне немесе имамға жүгініңіз.",
+              "ru": "Есть вопрос — уточните у гида группы или имама.",
+              "uz": "Savolingiz boʻlsa, guruh rahbari yoki imomga murojaat qiling.",
+              "en": "Any questions? Check with your group guide or an imam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day9",
+      "стр": [32, 34],
+      "название": {
+        "kk": "9 зул-хижжа — Арафат",
+        "ru": "9 зу-ль-хиджа — Арафат",
+        "uz": "9 zulhijja — Arafot",
+        "en": "9 Dhul-Hijjah — Arafat"
+      },
+      "кратко": {
+        "kk": "Арафатта күн батқанға дейін тұру — қажылықтың негізгі парызы.",
+        "ru": "Стояние на Арафате до заката — главный фард хаджа.",
+        "uz": "Arafotda quyosh botguncha turish — hajning asosiy farzi.",
+        "en": "Standing at Arafat until sunset is the main pillar of hajj."
+      },
+      "день": 9,
+      "схема": "арафат",
+      "этап": 1,
+      "части": [
+        {
+          "заголовок": {"kk": "Таңертең", "ru": "Утром", "uz": "Ertalab", "en": "Morning"},
+          "пункты": [
+            {
+              "kk": "Таң намазынан кейін күннің шығуын күтесіз; сосын тәлбия, зікір, салауат айтып, Құран оқып, асықпай Арафатқа барасыз.",
+              "ru": "После утреннего намаза дождитесь восхода; затем спокойно идёте на Арафат с тальбией, зикром, салаватом и Кораном.",
+              "uz": "Bomdoddan keyin quyosh chiqishini kutasiz; soʻng talbiya, zikr, salovot aytib, Qurʼon oʻqib, shoshilmay Arafotga borasiz.",
+              "en": "After the dawn prayer wait for sunrise; then go calmly to Arafat with talbiyah, dhikr, salawat and Quran."
+            },
+            {
+              "kk": "Арафатқа бесін уақыты кіргенге дейін жетіңіз.",
+              "ru": "Будьте на Арафате до наступления времени полуденного намаза.",
+              "uz": "Arafotga peshin vaqti kirguncha yeting.",
+              "en": "Reach Arafat before the time of the noon prayer."
+            }
+          ]
+        },
+        {
+          "заголовок": {"kk": "Түстен кейін", "ru": "После полудня", "uz": "Peshindan keyin", "en": "Afternoon"},
+          "пункты": [
+            {
+              "kk": "Мүмкіндік болса — Намира мешітіне: имам құтпа оқиды.",
+              "ru": "Если можете — в мечеть Намира: имам читает хутбу.",
+              "uz": "Imkon boʻlsa — Namira masjidiga: imom xutba oʻqiydi.",
+              "en": "If you can, go to Namirah mosque: the imam gives the sermon."
+            },
+            {
+              "kk": "Құтпадан кейін бесін мен екінті бір азан, екі қаматпен қысқартылып, қосылып оқылады; олардың алдында да, артында да басқа намаз оқылмайды.",
+              "ru": "После хутбы полуденный и послеполуденный намазы совершают вместе, сокращённо, с одним азаном и двумя икаматами; ни до, ни после них других намазов нет.",
+              "uz": "Xutbadan keyin peshin va asr bir azon, ikki takbir bilan qisqartirilib, qoʻshib oʻqiladi; ulardan oldin ham, keyin ham boshqa namoz oʻqilmaydi.",
+              "en": "After the sermon, the noon and afternoon prayers are joined and shortened with one adhan and two iqamahs; no other prayer before or after them."
+            },
+            {
+              "kk": "Намира мешітінің бір бөлігі Арафаттан тыс — намаздан кейін Арафат аумағында екеніңізге көз жеткізіңіз.",
+              "ru": "Часть мечети Намира — вне Арафата: после намаза убедитесь, что вы в границах Арафата.",
+              "uz": "Namira masjidining bir qismi Arafotdan tashqarida — namozdan keyin Arafot hududida ekaningizga ishonch hosil qiling.",
+              "en": "Part of Namirah mosque is outside Arafat — after the prayer make sure you are within its boundaries."
+            }
+          ]
+        },
+        {
+          "заголовок": {"kk": "Күн батқанға дейін", "ru": "До заката", "uz": "Quyosh botguncha", "en": "Until sunset"},
+          "пункты": [
+            {
+              "kk": "Күн батқанша Аллаһтан кешірім, мейірім және қалағаныңызды сұраңыз; дұға кезінде жүзіңіз — құбылаға (тауға емес).",
+              "ru": "До заката просите у Аллаха прощения, милости и всего, чего желаете; во время дуа — лицом к кибле (не к горе).",
+              "uz": "Quyosh botguncha Allohdan magʻfirat, rahmat va xohlaganingizni soʻrang; duo paytida yuzingiz — qiblaga (togʻga emas).",
+              "en": "Until sunset ask Allah for forgiveness, mercy and whatever you wish; face the qiblah when making dua (not the hill)."
+            },
+            {
+              "kk": "Күн батпай Арафаттан кетпеңіз; Арафат аумағынан тыс қалмаңыз.",
+              "ru": "Не уходите с Арафата до заката и не оставайтесь за его границами.",
+              "uz": "Quyosh botmasdan Arafotdan ketmang va uning hududidan tashqarida qolmang.",
+              "en": "Do not leave Arafat before sunset and do not stay outside its boundaries."
+            },
+            {
+              "kk": "Рахма төбесіне таласып шықпаңыз, оның тастарынан береке іздемеңіз — кітапта бұл негізсіз іс деп айтылған.",
+              "ru": "Не лезьте с давкой на гору Рахма и не ищите благодати в её камнях — книга называет это не имеющим основы.",
+              "uz": "Rahma tepaligiga talashib chiqmang, toshlaridan baraka izlamang — kitobda bu asossiz ish deyilgan.",
+              "en": "Do not push to climb Jabal ar-Rahmah or seek blessing from its stones — the book calls this baseless."
+            },
+            {
+              "kk": "Күнә мен сауапты азайтатын қателіктерден сақтаныңыз.",
+              "ru": "Берегитесь грехов и ошибок, уменьшающих награду.",
+              "uz": "Savobni kamaytiradigan gunoh va xatolardan saqlaning.",
+              "en": "Avoid sins and mistakes that reduce the reward."
+            }
+          ],
+          "дуа": ["arafa-tahlil", "arba-kalimat"]
+        },
+        {
+          "пункты": [
+            {
+              "kk": "Сұрағыңыз болса, топ жетекшісіне немесе имамға жүгініңіз.",
+              "ru": "Есть вопрос — уточните у гида группы или имама.",
+              "uz": "Savolingiz boʻlsa, guruh rahbari yoki imomga murojaat qiling.",
+              "en": "Any questions? Check with your group guide or an imam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "muzdalifa",
+      "стр": [35, 36],
+      "название": {
+        "kk": "Арафат күнінің кеші — Муздалифа",
+        "ru": "Вечер 9-го — Муздалифа",
+        "uz": "9-kun kechqurun — Muzdalifa",
+        "en": "Evening of the 9th — Muzdalifah"
+      },
+      "кратко": {
+        "kk": "Күн батқан соң Муздалифаға; ақшам мен құптан бірге; түнеп, таңды осында оқу.",
+        "ru": "После заката — в Муздалифу; магриб и иша вместе; ночь и утренний намаз здесь.",
+        "uz": "Quyosh botgach — Muzdalifaga; shom va xufton birga; tunab, bomdodni shu yerda oʻqish.",
+        "en": "After sunset to Muzdalifah; Maghrib and Isha together; night and dawn prayer here."
+      },
+      "день": 9,
+      "схема": "маршрут",
+      "этап": 2,
+      "части": [
+        {
+          "заголовок": {"kk": "Намаз", "ru": "Намаз", "uz": "Namoz", "en": "Prayer"},
+          "пункты": [
+            {
+              "kk": "Муздалифаға келгенде ақшам мен құптанды бірге оқисыз: азан, қамат — ақшам толық 3 ракағат; сосын азансыз қамат — құптан 2 ракағат (қысқартылып).",
+              "ru": "В Муздалифе магриб и иша совершают вместе: азан, икамат — магриб полностью, 3 ракаата; затем без азана икамат — иша, сокращённо 2 ракаата.",
+              "uz": "Muzdalifaga kelgach shom va xuftonni birga oʻqiysiz: azon, takbir — shom toʻliq 3 rakat; soʻng azonsiz takbir — xufton qisqartirilib 2 rakat.",
+              "en": "At Muzdalifah pray Maghrib and Isha together: adhan, iqamah — Maghrib in full, 3 rak‘ahs; then iqamah without adhan — Isha shortened to 2 rak‘ahs."
+            },
+            {
+              "kk": "Бұл намаздарды түн ортасына дейін кешіктіруге болады.",
+              "ru": "Эти намазы можно отложить до полуночи.",
+              "uz": "Bu namozlarni yarim tungacha kechiktirish mumkin.",
+              "en": "These prayers may be delayed until midnight."
+            }
+          ]
+        },
+        {
+          "заголовок": {"kk": "Түн және таң", "ru": "Ночь и утро", "uz": "Tun va tong", "en": "Night and dawn"},
+          "пункты": [
+            {
+              "kk": "Түнде Муздалифада болу — сүннет (басқа мазһабтарда уәжіп). Қарттар мен үзірі барлар түнемей Минаға кете алады.",
+              "ru": "Ночевать в Муздалифе — сунна (в других мазхабах — ваджиб). Пожилые и имеющие уважительную причину могут уехать в Мину, не ночуя.",
+              "uz": "Muzdalifada tunash — sunnat (boshqa mazhablarda vojib). Keksalar va uzrlilar tunamay Minoga ketishi mumkin.",
+              "en": "Staying the night at Muzdalifah is sunnah (wajib in other madhhabs). The elderly and those with an excuse may leave for Mina without staying."
+            },
+            {
+              "kk": "10-күні таң намазын осында оқып, жарық болғанша құбылаға қарап дұға жасайсыз; күн шықпай Минаға аттанасыз.",
+              "ru": "10-го совершаете здесь утренний намаз и делаете дуа лицом к кибле, пока не рассветёт; до восхода отправляетесь в Мину.",
+              "uz": "10-kuni bomdodni shu yerda oʻqib, yorishguncha qiblaga qarab duo qilasiz; quyosh chiqmasdan Minoga yoʻl olasiz.",
+              "en": "On the 10th pray the dawn prayer here and make dua facing the qiblah until it is light; leave for Mina before sunrise."
+            }
+          ]
+        },
+        {
+          "заголовок": {"kk": "Тастар", "ru": "Камни", "uz": "Toshlar", "en": "Pebbles"},
+          "пункты": [
+            {
+              "kk": "Намаздан кейін 7 тас жинауға болады — бұршақтай кішкентай.",
+              "ru": "После намаза можно собрать 7 камешков — размером с горошину.",
+              "uz": "Namozdan keyin 7 ta tosh terish mumkin — noʻxatdek kichik.",
+              "en": "After the prayer you may collect 7 pebbles, the size of a chickpea."
+            },
+            {
+              "kk": "Қателіктер: намаздан бұрын тас жинау; тасты міндетті түрде Муздалифадан жинау керек деп ойлау; тастарды жуу.",
+              "ru": "Ошибки: собирать камни до намаза; считать, что брать их нужно только в Муздалифе; мыть камни.",
+              "uz": "Xatolar: namozdan oldin tosh terish; toshni albatta Muzdalifadan terish kerak deb oʻylash; toshlarni yuvish.",
+              "en": "Mistakes: collecting pebbles before the prayer; thinking they must come from Muzdalifah; washing them."
+            },
+            {
+              "kk": "Сұрағыңыз болса, топ жетекшісіне немесе имамға жүгініңіз.",
+              "ru": "Есть вопрос — уточните у гида группы или имама.",
+              "uz": "Savolingiz boʻlsa, guruh rahbari yoki imomga murojaat qiling.",
+              "en": "Any questions? Check with your group guide or an imam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day10",
+      "стр": [36, 39],
+      "название": {
+        "kk": "10 зул-хижжа — Ақаба жамараты",
+        "ru": "10 зу-ль-хиджа — джамрат аль-Акаба",
+        "uz": "10 zulhijja — Aqaba jamarasi",
+        "en": "10 Dhul-Hijjah — Jamrat al-‘Aqabah"
+      },
+      "кратко": {
+        "kk": "Тек үлкен діңгек — 7 тас; құрбандық; шаш алдыру.",
+        "ru": "Только большой столб — 7 камней; жертва; бритьё.",
+        "uz": "Faqat katta ustun — 7 tosh; qurbonlik; soch oldirish.",
+        "en": "Only the big pillar — 7 pebbles; sacrifice; shaving."
+      },
+      "день": 10,
+      "схема": "джамараты",
+      "этап": 3,
+      "счётчик": {"вид": "камни", "ключ": "камни-10", "столбов": 1},
+      "части": [
+        {
+          "заголовок": {"kk": "Тас лақтыру", "ru": "Бросание камней", "uz": "Tosh otish", "en": "Stoning"},
+          "пункты": [
+            {
+              "kk": "Минаға жеткенде алдымен тәлбияны тоқтатасыз (кітап).",
+              "ru": "Придя в Мину, прекращаете тальбию (по книге).",
+              "uz": "Minoga yetgach, avval talbiyani toʻxtatasiz (kitobda).",
+              "en": "On reaching Mina you stop the talbiyah (per the book)."
+            },
+            {
+              "kk": "Бүгін тек Ақаба жамаратына (Меккеге ең жақын, үлкен діңгек) 7 тасты бір-бірден лақтырасыз; алғашқы екі жамаратқа бүгін лақтырмайды.",
+              "ru": "Сегодня — только джамрат аль-Акаба (ближайший к Мекке, большой столб): 7 камней по одному; в первые два джамарата сегодня не бросают.",
+              "uz": "Bugun faqat Aqaba jamarasiga (Makkaga eng yaqin, katta ustun) 7 toshni birma-bir otasiz; birinchi ikki jamaraga bugun otilmaydi.",
+              "en": "Today only Jamrat al-‘Aqabah (the big pillar nearest Makkah): 7 pebbles one at a time; the first two jamarat are not stoned today."
+            },
+            {
+              "kk": "Әр тасты «Аллаһу әкбар» деп лақтырған абзал. Бірнеше тасты бірге лақтырса — бір тас болып есептеледі.",
+              "ru": "Каждый камень — со словами «Аллаху акбар». Несколько камней разом считаются одним.",
+              "uz": "Har bir toshni «Allohu akbar» deb otish afzal. Bir nechtasini birga otsa — bitta hisoblanadi.",
+              "en": "Throw each pebble saying “Allahu akbar”. Several thrown at once count as one."
+            },
+            {
+              "kk": "Тас діңгекке тимесе де, шеңбердің ішіне түссе болғаны.",
+              "ru": "Камню не обязательно попасть в столб — достаточно, чтобы он упал в чашу.",
+              "uz": "Tosh ustunga tegmasa ham, havza ichiga tushsa kifoya.",
+              "en": "The pebble need not hit the pillar — it is enough that it lands in the basin."
+            },
+            {
+              "kk": "Қателіктер: шайтанға ашумен, бар күшпен лақтыру; үлкен тас, аяқ киім, ағаш лақтыру; басқаларды итеру.",
+              "ru": "Ошибки: бросать со злостью и изо всех сил; бросать большие камни, обувь, палки; толкать людей.",
+              "uz": "Xatolar: shaytonga gʻazab bilan, butun kuch bilan otish; katta tosh, poyabzal, yogʻoch otish; boshqalarni turtish.",
+              "en": "Mistakes: throwing in anger with all your strength; throwing big stones, shoes or sticks; pushing people."
+            }
+          ]
+        },
+        {
+          "заголовок": {
+            "kk": "Минадағы амалдардың реті (ханафи мазһабында — уәжіп)",
+            "ru": "Порядок дел в Мине (в ханафитском мазхабе — ваджиб)",
+            "uz": "Minodagi amallar tartibi (hanafiy mazhabida — vojib)",
+            "en": "Order of acts in Mina (wajib in the Hanafi madhhab)"
+          },
+          "пункты": [
+            {"kk": "1. Тас лақтыру.", "ru": "1. Бросание камней.", "uz": "1. Tosh otish.", "en": "1. Stoning."},
+            {
+              "kk": "2. Құрбандық — міндетті кісіге (таматтуғ, қиран). Қазір көбіне банк арқылы чекпен; өзі де шалуға болады.",
+              "ru": "2. Жертва — кому она обязательна (таматту‘, киран). Сейчас чаще — чек через банк; можно и самому.",
+              "uz": "2. Qurbonlik — kimga majburiy boʻlsa (tamattu, qiron). Hozir koʻpincha bank orqali chek bilan; oʻzi ham soʻyishi mumkin.",
+              "en": "2. Sacrifice — for those obliged (tamattu‘, qiran). Today usually by a bank voucher; you may also slaughter yourself."
+            },
+            {
+              "kk": "3. Ер кісі шаш алдырады (абзал) немесе қысқартады; әйел — бір елідей қысқартады.",
+              "ru": "3. Мужчины бреют голову (лучше) или укорачивают; женщины — укорачивают на фалангу пальца.",
+              "uz": "3. Erkaklar soch oldiradi (afzal) yoki qisqartiradi; ayollar — barmoq boʻgʻimicha qisqartiradi.",
+              "en": "3. Men shave (better) or shorten; women shorten by a fingertip's length."
+            }
+          ]
+        },
+        {
+          "пункты": [
+            {
+              "kk": "Ифрадта құрбандық міндетті емес.",
+              "ru": "В ифраде жертва не обязательна.",
+              "uz": "Ifrodda qurbonlik majburiy emas.",
+              "en": "In ifrad the sacrifice is not obligatory."
+            }
+          ],
+          "виды": ["ифрад"]
+        },
+        {
+          "заголовок": {"kk": "Айт тәкбірі", "ru": "Праздничный такбир", "uz": "Hayit takbiri", "en": "The Eid takbir"},
+          "пункты": [
+            {
+              "kk": "Тас лақтырып болған соң Аллаһқа мадақ айтып, айт күнін тәкбірмен бастайсыз.",
+              "ru": "После камней восхвалите Аллаха и начните праздничный день такбиром.",
+              "uz": "Tosh otib boʻlgach Allohga hamd aytib, hayit kunini takbir bilan boshlaysiz.",
+              "en": "After the stoning praise Allah and begin the day of Eid with the takbir."
+            }
+          ],
+          "дуа": ["takbir-tashriq"]
+        },
+        {
+          "заголовок": {
+            "kk": "Ихрамнан шығу",
+            "ru": "Выход из ихрама",
+            "uz": "Ehromdan chiqish",
+            "en": "Leaving ihram"
+          },
+          "пункты": [
+            {
+              "kk": "Тас лақтырып, шаш алдырғаннан кейін — жартылай шығу: жұбайлық жақындықтан басқасының бәріне рұқсат.",
+              "ru": "После камней и бритья — частичный выход: разрешено всё, кроме супружеской близости.",
+              "uz": "Tosh otib, soch oldirgach — qisman chiqish: er-xotin yaqinligidan boshqa hammasi joiz.",
+              "en": "After stoning and shaving — partial release: everything is allowed except marital relations."
+            },
+            {
+              "kk": "Сұрағыңыз болса, топ жетекшісіне немесе имамға жүгініңіз.",
+              "ru": "Есть вопрос — уточните у гида группы или имама.",
+              "uz": "Savolingiz boʻlsa, guruh rahbari yoki imomga murojaat qiling.",
+              "en": "Any questions? Check with your group guide or an imam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ifada",
+      "стр": [40, 40],
+      "название": {
+        "kk": "Парыз (ифада) тауабы",
+        "ru": "Таваф аль-ифада (фард)",
+        "uz": "Ifoza (farz) tavofi",
+        "en": "Tawaf al-ifadah (obligatory)"
+      },
+      "кратко": {
+        "kk": "Меккеде — Қағбаны 7 рет айналу, 2 ракағат.",
+        "ru": "В Мекке — 7 кругов вокруг Каабы и 2 ракаата.",
+        "uz": "Makkada — Kaʼba atrofida 7 aylanish va 2 rakat.",
+        "en": "In Makkah — 7 circuits around the Kaaba and 2 rak‘ahs."
+      },
+      "день": 10,
+      "схема": "кааба",
+      "этап": 4,
+      "счётчик": {"вид": "таваф", "ключ": "ифада"},
+      "части": [
+        {
+          "пункты": [
+            {
+              "kk": "Парыз тауабы — қажылықтың парызы, онсыз қажылық дұрыс болмайды.",
+              "ru": "Таваф аль-ифада — фард хаджа: без него хадж недействителен.",
+              "uz": "Ifoza tavofi — hajning farzi: usiz haj durust boʻlmaydi.",
+              "en": "Tawaf al-ifadah is a pillar of hajj: without it hajj is not valid."
+            },
+            {
+              "kk": "Айт күні тас лақтырғаннан кейін Меккеге келіп жасайсыз; Минадағы 2–3 күннің ішінде жасауға да болады.",
+              "ru": "Совершают в день праздника после камней, придя в Мекку; можно в течение 2–3 дней в Мине.",
+              "uz": "Hayit kuni tosh otgandan keyin Makkaga kelib qilasiz; Minodagi 2–3 kun ichida ham boʻladi.",
+              "en": "Done on the day of Eid after the stoning, coming to Makkah; it may also be done during the 2–3 days in Mina."
+            },
+            {
+              "kk": "Умрадағы тауап сияқты: 7 айналым, сосын тауап намазы — 2 ракағат.",
+              "ru": "Как таваф умры: 7 кругов, затем 2 ракаата тавафа.",
+              "uz": "Umradagi tavof kabi: 7 aylanish, soʻng tavof namozi — 2 rakat.",
+              "en": "Like the tawaf of umrah: 7 circuits, then the 2 rak‘ahs of tawaf."
+            }
+          ],
+          "дуа": ["rabbana-atina"]
+        },
+        {
+          "пункты": [
+            {
+              "kk": "Сұрағыңыз болса, топ жетекшісіне немесе имамға жүгініңіз.",
+              "ru": "Есть вопрос — уточните у гида группы или имама.",
+              "uz": "Savolingiz boʻlsa, guruh rahbari yoki imomga murojaat qiling.",
+              "en": "Any questions? Check with your group guide or an imam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hajj-sai",
+      "стр": [40, 40],
+      "название": {"kk": "Қажылық сағиы", "ru": "Са‘й хаджа", "uz": "Haj saʼyi", "en": "The sa‘y of hajj"},
+      "кратко": {
+        "kk": "Тауаптан кейін Сафа мен Мәруаның арасы — 7 жүріс.",
+        "ru": "После тавафа — 7 проходов между Сафой и Марвой.",
+        "uz": "Tavofdan keyin Safo va Marva orasida 7 yurish.",
+        "en": "After the tawaf — 7 laps between as-Safa and al-Marwah."
+      },
+      "день": 10,
+      "схема": "сафа-марва",
+      "этап": 4,
+      "счётчик": {"вид": "саи", "ключ": "хадж-саи"},
+      "части": [
+        {
+          "пункты": [
+            {
+              "kk": "Ифада тауабы мен намаздан кейін Сафа мен Мәруаның арасында сағи жасайсыз — умрадағыдай.",
+              "ru": "После таваф аль-ифада и намаза — са‘й между Сафой и Марвой, как в умре.",
+              "uz": "Ifoza tavofi va namozdan keyin Safo va Marva orasida saʼy qilasiz — umradagidek.",
+              "en": "After tawaf al-ifadah and its prayer, do sa‘y between as-Safa and al-Marwah as in umrah."
+            },
+            {
+              "kk": "Тауап пен сағидан кейін ихрамның барлық тыйымы алынады.",
+              "ru": "После тавафа и са‘я снимаются все запреты ихрама.",
+              "uz": "Tavof va saʼydan keyin ehromning barcha taqiqlari olinadi.",
+              "en": "After the tawaf and sa‘y all restrictions of ihram are lifted."
+            }
+          ],
+          "дуа": ["safa-ayah", "safa-dua"]
+        },
+        {
+          "пункты": [
+            {
+              "kk": "Ифрад не қиран жасап, сағиды келу тауабынан кейін жасап қойсаңыз — қайталау керек пе, топ жетекшісінен сұраңыз.",
+              "ru": "Если у вас ифрад или киран и са‘й уже сделан после тавафа прибытия — нужен ли он снова, уточните у гида группы.",
+              "uz": "Ifrod yoki qiron qilib, saʼyni qudum tavofidan keyin qilgan boʻlsangiz — qayta kerakmi, guruh rahbaridan soʻrang.",
+              "en": "If you are doing ifrad or qiran and already did sa‘y after the tawaf of arrival, ask your group guide whether to repeat it."
+            }
+          ],
+          "виды": ["киран", "ифрад"]
+        }
+      ]
+    },
+    {
+      "id": "day11",
+      "стр": [41, 42],
+      "название": {
+        "kk": "11 зул-хижжа — үш жамарат",
+        "ru": "11 зу-ль-хиджа — три джамарата",
+        "uz": "11 zulhijja — uch jamara",
+        "en": "11 Dhul-Hijjah — three jamarat"
+      },
+      "кратко": {
+        "kk": "Түстен кейін кіші, ортаңғы, үлкен — әрқайсысына 7 тас.",
+        "ru": "После полудня малый, средний, большой — по 7 камней.",
+        "uz": "Peshindan keyin kichik, oʻrta, katta — har biriga 7 tosh.",
+        "en": "After noon: small, middle, big — 7 pebbles each."
+      },
+      "день": 11,
+      "схема": "джамараты",
+      "этап": 5,
+      "счётчик": {"вид": "камни", "ключ": "камни-11", "столбов": 3},
+      "части": [
+        {
+          "заголовок": {"kk": "Ташрық күндері", "ru": "Дни ташрика", "uz": "Tashriq kunlari", "en": "Days of tashriq"},
+          "пункты": [
+            {
+              "kk": "Ташрық күндері 11-дің түнінен басталады. Ифада тауабынан кейін Минаға ораласыз; түннің бірінші не екінші жартысын Минада өткізу — сүннет.",
+              "ru": "Дни ташрика начинаются с ночи на 11-е. После тавафа аль-ифада возвращаетесь в Мину; провести там первую или вторую половину ночи — сунна.",
+              "uz": "Tashriq kunlari 11-kechasidan boshlanadi. Ifoza tavofidan keyin Minoga qaytasiz; tunning birinchi yoki ikkinchi yarmini Minoda oʻtkazish — sunnat.",
+              "en": "The days of tashriq begin on the night of the 11th. After tawaf al-ifadah return to Mina; spending the first or second half of the night there is sunnah."
+            },
+            {
+              "kk": "Минада үш түн түнеу — абзал, екі түн де болады.",
+              "ru": "Лучше — три ночи в Мине, можно и две.",
+              "uz": "Minoda uch kecha tunash afzal, ikki kecha ham boʻladi.",
+              "en": "Three nights in Mina is best; two is also allowed."
+            }
+          ],
+          "дуа": ["ayah-2-203"]
+        },
+        {
+          "заголовок": {"kk": "Тас лақтыру", "ru": "Бросание камней", "uz": "Tosh otish", "en": "Stoning"},
+          "пункты": [
+            {
+              "kk": "Тастарды Минаның кез келген жерінен жинауға болады.",
+              "ru": "Камни можно собрать в любом месте Мины.",
+              "uz": "Toshlarni Minoning istalgan joyidan terish mumkin.",
+              "en": "Pebbles may be collected anywhere in Mina."
+            },
+            {
+              "kk": "Бесін уақыты кіргеннен күн батқанға дейін үш діңгекке: кіші → ортаңғы → үлкен (Ақаба), әрқайсысына 7 тас, әрбірімен тәкбір.",
+              "ru": "От наступления полуденного времени до заката — в три столба: малый → средний → большой (Акаба), по 7 камней, с такбиром на каждый.",
+              "uz": "Peshin vaqti kirgandan quyosh botguncha uch ustunga: kichik → oʻrta → katta (Aqaba), har biriga 7 tosh, har biri bilan takbir.",
+              "en": "From the noon time until sunset, at the three pillars: small → middle → big (‘Aqabah), 7 pebbles each, takbir with each."
+            },
+            {
+              "kk": "Кіші және ортаңғы діңгектен кейін оң жаққа шығып, құбылаға қарап дұға жасау — сүннет; Ақабадан кейін дұға жасалмайды.",
+              "ru": "После малого и среднего столба отойдите вправо и сделайте дуа лицом к кибле — сунна; после Акабы дуа не делают.",
+              "uz": "Kichik va oʻrta ustundan keyin oʻngga chiqib, qiblaga qarab duo qilish — sunnat; Aqabadan keyin duo qilinmaydi.",
+              "en": "After the small and middle pillars step to the right and make dua facing the qiblah — sunnah; no dua after ‘Aqabah."
+            },
+            {
+              "kk": "Тәкбір, дұға мен зікірді көп айтыңыз; сабыр сақтап, ұрыс-керістен аулақ болыңыз.",
+              "ru": "Больше такбира, дуа и зикра; терпение и спокойствие, без ссор.",
+              "uz": "Takbir, duo va zikrni koʻp ayting; sabr qiling, janjaldan uzoq turing.",
+              "en": "Say much takbir, dua and dhikr; be patient and calm, avoid quarrels."
+            },
+            {
+              "kk": "Сұрағыңыз болса, топ жетекшісіне немесе имамға жүгініңіз.",
+              "ru": "Есть вопрос — уточните у гида группы или имама.",
+              "uz": "Savolingiz boʻlsa, guruh rahbari yoki imomga murojaat qiling.",
+              "en": "Any questions? Check with your group guide or an imam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day12",
+      "стр": [42, 43],
+      "название": {
+        "kk": "12 зул-хижжа — үш жамарат",
+        "ru": "12 зу-ль-хиджа — три джамарата",
+        "uz": "12 zulhijja — uch jamara",
+        "en": "12 Dhul-Hijjah — three jamarat"
+      },
+      "кратко": {
+        "kk": "Тағы 3 × 7 тас; екі күнмен кетсеңіз — таң атқанға дейін Минадан шығу.",
+        "ru": "Снова 3 × 7 камней; уезжая через два дня — покиньте Мину до рассвета 13-го.",
+        "uz": "Yana 3 × 7 tosh; ikki kunda ketsangiz — 13-tong otguncha Minodan chiqing.",
+        "en": "Again 3 × 7 pebbles; if leaving after two days, leave Mina before dawn of the 13th."
+      },
+      "день": 12,
+      "схема": "джамараты",
+      "этап": 5,
+      "счётчик": {"вид": "камни", "ключ": "камни-12", "столбов": 3},
+      "части": [
+        {
+          "пункты": [
+            {
+              "kk": "Түстен кейін үш діңгекке 7 тастан: кіші → ортаңғы → үлкен (Ақаба), әрбірімен тәкбір.",
+              "ru": "После полудня — по 7 камней в три столба: малый → средний → большой (Акаба), с такбиром на каждый.",
+              "uz": "Peshindan keyin uch ustunga 7 toshdan: kichik → oʻrta → katta (Aqaba), har biri bilan takbir.",
+              "en": "After noon, 7 pebbles at each of the three pillars: small → middle → big (‘Aqabah), takbir with each."
+            },
+            {
+              "kk": "Кіші және ортаңғы діңгектен кейін оң жаққа шығып, құбылаға қарап дұға жасау — сүннет; Ақабадан кейін дұға жасалмайды.",
+              "ru": "После малого и среднего столба отойдите вправо и сделайте дуа лицом к кибле — сунна; после Акабы дуа не делают.",
+              "uz": "Kichik va oʻrta ustundan keyin oʻngga chiqib, qiblaga qarab duo qilish — sunnat; Aqabadan keyin duo qilinmaydi.",
+              "en": "After the small and middle pillars step to the right and make dua facing the qiblah — sunnah; no dua after ‘Aqabah."
+            },
+            {
+              "kk": "Екі күн түнеуге ниет етсеңіз — тас лақтырып, 13-күннің таңы атқанға дейін Минадан кетесіз. Таң атқанша қалсаңыз — 13-күні де тас лақтырасыз.",
+              "ru": "Если намерены остаться два дня — после камней покиньте Мину до рассвета 13-го. Если остались до рассвета — бросаете камни и 13-го.",
+              "uz": "Ikki kun tunashga niyat qilsangiz — tosh otib, 13-kun tongi otguncha Minodan ketasiz. Tong otguncha qolsangiz — 13-kuni ham tosh otasiz.",
+              "en": "If you intend two days, after the stoning leave Mina before dawn of the 13th. If you stay until dawn, you also stone on the 13th."
+            },
+            {
+              "kk": "Сұрағыңыз болса, топ жетекшісіне немесе имамға жүгініңіз.",
+              "ru": "Есть вопрос — уточните у гида группы или имама.",
+              "uz": "Savolingiz boʻlsa, guruh rahbari yoki imomga murojaat qiling.",
+              "en": "Any questions? Check with your group guide or an imam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day13",
+      "стр": [43, 43],
+      "название": {
+        "kk": "13 зул-хижжа — қалғандар үшін",
+        "ru": "13 зу-ль-хиджа — если остались",
+        "uz": "13 zulhijja — qolganlar uchun",
+        "en": "13 Dhul-Hijjah — if you stayed"
+      },
+      "кратко": {
+        "kk": "Үш діңгекке 7 тастан, сосын Меккеге.",
+        "ru": "По 7 камней в три столба, затем в Мекку.",
+        "uz": "Uch ustunga 7 toshdan, soʻng Makkaga.",
+        "en": "7 pebbles at each of the three pillars, then to Makkah."
+      },
+      "день": 13,
+      "схема": "джамараты",
+      "этап": 5,
+      "счётчик": {"вид": "камни", "ключ": "камни-13", "столбов": 3},
+      "части": [
+        {
+          "пункты": [
+            {
+              "kk": "Түстен кейін үш діңгекке 7 тастан: кіші → ортаңғы → үлкен (Ақаба), әрбірімен тәкбір.",
+              "ru": "После полудня — по 7 камней в три столба: малый → средний → большой (Акаба), с такбиром на каждый.",
+              "uz": "Peshindan keyin uch ustunga 7 toshdan: kichik → oʻrta → katta (Aqaba), har biri bilan takbir.",
+              "en": "After noon, 7 pebbles at each of the three pillars: small → middle → big (‘Aqabah), takbir with each."
+            },
+            {
+              "kk": "Кіші және ортаңғы діңгектен кейін оң жаққа шығып, құбылаға қарап дұға жасау — сүннет; Ақабадан кейін дұға жасалмайды.",
+              "ru": "После малого и среднего столба отойдите вправо и сделайте дуа лицом к кибле — сунна; после Акабы дуа не делают.",
+              "uz": "Kichik va oʻrta ustundan keyin oʻngga chiqib, qiblaga qarab duo qilish — sunnat; Aqabadan keyin duo qilinmaydi.",
+              "en": "After the small and middle pillars step to the right and make dua facing the qiblah — sunnah; no dua after ‘Aqabah."
+            },
+            {
+              "kk": "Минадағы амалдар бітті — Меккеге қайтасыз.",
+              "ru": "Дела в Мине завершены — возвращаетесь в Мекку.",
+              "uz": "Minodagi amallar tugadi — Makkaga qaytasiz.",
+              "en": "The acts in Mina are done — return to Makkah."
+            },
+            {
+              "kk": "Сұрағыңыз болса, топ жетекшісіне немесе имамға жүгініңіз.",
+              "ru": "Есть вопрос — уточните у гида группы или имама.",
+              "uz": "Savolingiz boʻlsa, guruh rahbari yoki imomga murojaat qiling.",
+              "en": "Any questions? Check with your group guide or an imam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wada",
+      "стр": [43, 43],
+      "название": {
+        "kk": "Қоштасу тауабы",
+        "ru": "Прощальный таваф",
+        "uz": "Vidolashuv tavofi",
+        "en": "The farewell tawaf"
+      },
+      "кратко": {
+        "kk": "Қажылықтың соңғы уәжібі — елге қайтар алдында.",
+        "ru": "Последний ваджиб хаджа — перед отъездом домой.",
+        "uz": "Hajning soʻnggi vojibi — uyga qaytish oldidan.",
+        "en": "The last wajib of hajj — before travelling home."
+      },
+      "схема": "кааба",
+      "этап": 6,
+      "счётчик": {"вид": "таваф", "ключ": "вада"},
+      "части": [
+        {
+          "пункты": [
+            {
+              "kk": "Қоштасу тауабы — қажылық уәжіптерінің ең соңғысы. Пайғамбар ﷺ: «Үймен қоштаспайынша ешкім Меккеден кетпесін» (әл-Бұхари, Муслим; кітап, 43-бет).",
+              "ru": "Прощальный таваф — последний из ваджибов хаджа. Пророк ﷺ: «Пусть никто не уезжает, пока не попрощается с Домом» (аль-Бухари, Муслим; книга, с. 43).",
+              "uz": "Vidolashuv tavofi — haj vojiblarining eng soʻnggisi. Paygʻambar ﷺ: «Hech kim Bayt bilan vidolashmay Makkadan ketmasin» (al-Buxoriy, Muslim; kitob, 43-bet).",
+              "en": "The farewell tawaf is the last wajib of hajj. The Prophet ﷺ said: “Let no one leave until his last act is at the House” (al-Bukhari, Muslim; the book, p. 43)."
+            },
+            {
+              "kk": "Елге қайтар уақытта жасаған абзал; ертерек жасаса да оқасы жоқ.",
+              "ru": "Лучше — перед самым отъездом; если раньше — ничего.",
+              "uz": "Uyga qaytish paytida qilgan afzal; ertaroq qilsa ham zarari yoʻq.",
+              "en": "Best just before departure; doing it earlier is fine."
+            },
+            {
+              "kk": "Хайыз бен нифастағы әйелдер қоштасу тауабын жасамайды.",
+              "ru": "Женщины в хайде и нифасе прощальный таваф не совершают.",
+              "uz": "Hayz va nifosdagi ayollar vidolashuv tavofini qilmaydi.",
+              "en": "Women in menstruation or postnatal bleeding do not do the farewell tawaf."
+            },
+            {
+              "kk": "Сұрағыңыз болса, топ жетекшісіне немесе имамға жүгініңіз.",
+              "ru": "Есть вопрос — уточните у гида группы или имама.",
+              "uz": "Savolingiz boʻlsa, guruh rahbari yoki imomga murojaat qiling.",
+              "en": "Any questions? Check with your group guide or an imam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "women",
+      "стр": [44, 47],
+      "название": {"kk": "Әйелдерге қатысты үкімдер", "ru": "Для женщин", "uz": "Ayollar uchun", "en": "For women"},
+      "кратко": {
+        "kk": "Махрам, ихрам киімі, тәлбия, хайыз кезіндегі амалдар.",
+        "ru": "Махрам, одежда ихрама, тальбия, что можно в дни хайда.",
+        "uz": "Mahram, ehrom kiyimi, talbiya, hayz kunlaridagi amallar.",
+        "en": "Mahram, ihram clothing, talbiyah, what to do during menstruation."
+      },
+      "части": [
+        {
+          "заголовок": {"kk": "Махрам", "ru": "Махрам", "uz": "Mahram", "en": "Mahram"},
+          "пункты": [
+            {
+              "kk": "Кітапта: әйелдің қажылыққа махраммен баруы шарт. Махрам — күйеуі немесе оған үйленуге болмайтын ер кісі: әкесі, ұлы, ағалары мен інілері және т.б.",
+              "ru": "По книге: женщина совершает хадж с махрамом. Махрам — муж или мужчина, за которого ей нельзя выйти замуж: отец, сын, братья и др.",
+              "uz": "Kitobda: ayol hajga mahram bilan boradi. Mahram — eri yoki unga uylanishi mumkin boʻlmagan erkak: otasi, oʻgʻli, aka-ukalari va boshq.",
+              "en": "Per the book: a woman performs hajj with a mahram — her husband or a man she cannot marry: father, son, brothers, etc."
+            },
+            {
+              "kk": "Махрам — мұсылман, ақыл-есі бүтін, балиғат жасындағы ер кісі.",
+              "ru": "Махрам — мусульманин, в здравом уме, совершеннолетний.",
+              "uz": "Mahram — musulmon, aqli raso, balogʻatga yetgan erkak.",
+              "en": "The mahram is a Muslim, sane, adult man."
+            },
+            {
+              "kk": "Нәпіл қажылыққа күйеуінен рұқсат сұрайды.",
+              "ru": "На добровольный хадж — с разрешения мужа.",
+              "uz": "Nafl hajga eridan ruxsat soʻraydi.",
+              "en": "For a voluntary hajj she asks her husband's permission."
+            }
+          ]
+        },
+        {
+          "заголовок": {
+            "kk": "Ихрам және тәлбия",
+            "ru": "Ихрам и тальбия",
+            "uz": "Ehrom va talbiya",
+            "en": "Ihram and talbiyah"
+          },
+          "пункты": [
+            {
+              "kk": "Ихрам алдында ер кісі сияқты: ғұсыл, тазалық, тырнақ; иісі аңқыған әтір — жоқ.",
+              "ru": "Перед ихрамом — как мужчины: гусль, чистота, ногти; без сильного запаха духов.",
+              "uz": "Ehrom oldidan — erkaklar kabi: gʻusl, poklanish, tirnoq; oʻtkir hidli atirsiz.",
+              "en": "Before ihram, as men do: ghusl, cleanliness, nails; no strongly scented perfume."
+            },
+            {
+              "kk": "Ихрамда қолғап пен бет жапқыш кимейді; бөтен ер кісілердің қасынан өткенде бетті көлегейлеуге болады.",
+              "ru": "В ихраме — без перчаток и никаба; проходя мимо посторонних мужчин, можно заслонить лицо.",
+              "uz": "Ehromda qoʻlqop va niqob kiyilmaydi; begona erkaklar yonidan oʻtganda yuzni toʻsish mumkin.",
+              "en": "In ihram no gloves or niqab; passing unrelated men she may shade her face."
+            },
+            {
+              "kk": "Киім — кез келген түсті, кең, қалың, ұзын; тар, жұқа, қысқа емес және ер киіміне ұқсамайды.",
+              "ru": "Одежда — любого цвета, свободная, плотная, длинная; не узкая, не прозрачная, не короткая и не похожая на мужскую.",
+              "uz": "Kiyim — istalgan rangda, keng, qalin, uzun; tor, yupqa, kalta emas va erkak kiyimiga oʻxshamaydi.",
+              "en": "Clothing of any colour, loose, thick and long; not tight, sheer or short, and not like men's clothing."
+            },
+            {
+              "kk": "Тәлбияны іштей, өзі еститіндей айтады.",
+              "ru": "Тальбию произносит тихо, так, чтобы слышать себя.",
+              "uz": "Talbiyani ichida, oʻzi eshitadigan qilib aytadi.",
+              "en": "She says the talbiyah quietly, so that she hears herself."
+            }
+          ]
+        },
+        {
+          "заголовок": {
+            "kk": "Тауап, сағи, тас",
+            "ru": "Таваф, са‘й, камни",
+            "uz": "Tavof, saʼy, tosh",
+            "en": "Tawaf, sa‘y, stoning"
+          },
+          "пункты": [
+            {
+              "kk": "Қара тастың тұсында ер кісілермен араласпайды — алыстан қол көтеріп ишарат етсе жеткілікті.",
+              "ru": "У Чёрного камня не теснится среди мужчин — достаточно знака рукой издалека.",
+              "uz": "Qora tosh yonida erkaklar bilan aralashmaydi — uzoqdan qoʻl bilan ishora kifoya.",
+              "en": "At the Black Stone she does not crowd among men — a gesture from afar is enough."
+            },
+            {
+              "kk": "Екі жасыл белгінің арасында жылдамдатпайды.",
+              "ru": "Между зелёными отметками не ускоряет шаг.",
+              "uz": "Ikki yashil belgi orasida tezlashmaydi.",
+              "en": "She does not hasten between the green markers."
+            },
+            {
+              "kk": "Муздалифадан түн ортасы ауған соң Минаға кетіп, тас лақтыра алады.",
+              "ru": "Может уйти из Муздалифы в Мину после полуночи и бросить камни.",
+              "uz": "Muzdalifadan yarim tundan keyin Minoga ketib, tosh otishi mumkin.",
+              "en": "She may leave Muzdalifah for Mina after midnight and do the stoning."
+            },
+            {
+              "kk": "Шашын саусақтың ұшындай ғана қысқартады; түгел алмайды.",
+              "ru": "Укорачивает волосы лишь на кончик пальца; голову не бреет.",
+              "uz": "Sochini faqat barmoq uchicha qisqartiradi; toʻliq oldirmaydi.",
+              "en": "She shortens her hair only by a fingertip's length; she does not shave."
+            }
+          ]
+        },
+        {
+          "заголовок": {
+            "kk": "Хайыз және нифас кезінде",
+            "ru": "Во время хайда и нифаса",
+            "uz": "Hayz va nifos paytida",
+            "en": "During menstruation and postnatal bleeding"
+          },
+          "пункты": [
+            {
+              "kk": "Тауап пен намаздан басқа амалдардың бәрін орындайды: ихрамға кіру, Арафатта тұру, сағи, тас лақтыру.",
+              "ru": "Совершает всё, кроме тавафа и намаза: входит в ихрам, стоит на Арафате, совершает са‘й, бросает камни.",
+              "uz": "Tavof va namozdan boshqa hamma amallarni bajaradi: ehromga kirish, Arafotda turish, saʼy, tosh otish.",
+              "en": "She does everything except tawaf and prayer: entering ihram, Arafat, sa‘y, stoning."
+            },
+            {
+              "kk": "Ақабаға тас лақтырғаннан кейін — ерімен жақындасудан басқасының бәріне рұқсат, ол — парыз тауабынан кейін.",
+              "ru": "После камней в Акабу разрешено всё, кроме близости с мужем, — она после тавафа аль-ифада.",
+              "uz": "Aqabaga tosh otgandan keyin — eri bilan yaqinlikdan boshqa hammasi joiz, u — farz tavofidan keyin.",
+              "en": "After stoning ‘Aqabah everything is allowed except relations with her husband, which wait until after tawaf al-ifadah."
+            },
+            {
+              "kk": "Хайыз парыз тауабынан кейін келсе — қоштасу тауабы түседі.",
+              "ru": "Если хайд начался после тавафа аль-ифада — прощальный таваф с неё снимается.",
+              "uz": "Hayz farz tavofidan keyin kelsa — vidolashuv tavofi soqit boʻladi.",
+              "en": "If menstruation begins after tawaf al-ifadah, the farewell tawaf is waived."
+            },
+            {
+              "kk": "Хайызды кешіктіретін дәрі және басқа жеке сұрақтар — дәрігерге, топ жетекшісіне немесе имамға.",
+              "ru": "Лекарства, откладывающие хайд, и другие личные вопросы — к врачу, гиду группы или имаму.",
+              "uz": "Hayzni kechiktiradigan dori va boshqa shaxsiy savollar — shifokor, guruh rahbari yoki imomga.",
+              "en": "Medication to delay menstruation and other personal questions — ask a doctor, your group guide or an imam."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "медина": [
+    {
+      "id": "masjid",
+      "стр": [48, 49],
+      "название": {
+        "kk": "Пайғамбар ﷺ мешітіне кіру",
+        "ru": "Мечеть Пророка ﷺ: как войти",
+        "uz": "Paygʻambar ﷺ masjidiga kirish",
+        "en": "Entering the Prophet's ﷺ Mosque"
+      },
+      "кратко": {
+        "kk": "Ихрамсыз, оң аяқпен, мешітке кіру дұғасымен; 2 ракағат.",
+        "ru": "Без ихрама, с правой ноги, с дуа входа; 2 ракаата.",
+        "uz": "Ehromsiz, oʻng oyoq bilan, kirish duosi bilan; 2 rakat.",
+        "en": "Without ihram, right foot first, with the entry dua; 2 rak‘ahs."
+      },
+      "схема": "медина",
+      "место": "мечеть",
+      "части": [
+        {
+          "пункты": [
+            {
+              "kk": "Пайғамбар ﷺ мешітін зиярат ету — қажылықтың шарты емес, жылдың кез келген уақытында сүннет. Ихрам киілмейді.",
+              "ru": "Посещение мечети Пророка ﷺ — не условие хаджа, это сунна в любое время года. Ихрам не надевают.",
+              "uz": "Paygʻambar ﷺ masjidini ziyorat qilish — haj sharti emas, yilning istalgan vaqtida sunnat. Ehrom kiyilmaydi.",
+              "en": "Visiting the Prophet's ﷺ Mosque is not part of hajj; it is sunnah at any time of year. No ihram is worn."
+            },
+            {
+              "kk": "Бұл мешітте оқылған намаздың сауабы — әл-Харамнан басқа мешіттердегі мың намаздай (кітап, 48-бет).",
+              "ru": "Намаз в этой мечети — как тысяча намазов в других мечетях, кроме аль-Харама (книга, с. 48).",
+              "uz": "Bu masjiddagi namoz — al-Haromdan boshqa masjidlardagi ming namozdek (kitob, 48-bet).",
+              "en": "A prayer here equals a thousand prayers elsewhere, except al-Haram (the book, p. 48)."
+            }
+          ]
+        },
+        {
+          "пункты": [
+            {
+              "kk": "Оң аяқпен, мешітке кіру дұғасын оқып кіресіз.",
+              "ru": "Входите с правой ноги, с дуа входа в мечеть.",
+              "uz": "Oʻng oyoq bilan, masjidga kirish duosini oʻqib kirasiz.",
+              "en": "Enter with the right foot, saying the dua for entering a mosque."
+            }
+          ],
+          "дуа": ["mosque-audhu", "mosque-enter"]
+        },
+        {
+          "пункты": [
+            {
+              "kk": "Кіргеннен кейін екі ракағат тахият әл-мәсжид; мүмкіндік болса — «Рауда шарифада».",
+              "ru": "Затем 2 ракаата приветствия мечети; если можно — в ар-Рауда аш-Шарифа.",
+              "uz": "Kirgach ikki rakat tahiyyatul-masjid; imkon boʻlsa — «Ravza sharif»da.",
+              "en": "Then 2 rak‘ahs greeting the mosque; if possible, in ar-Rawdah ash-Sharifah."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salam",
+      "стр": [49, 50],
+      "название": {
+        "kk": "Пайғамбарға ﷺ, Әбу Бәкір мен Омарға сәлем",
+        "ru": "Приветствие Пророку ﷺ, Абу Бакру и ‘Умару",
+        "uz": "Paygʻambar ﷺ, Abu Bakr va Umarga salom",
+        "en": "Greeting the Prophet ﷺ, Abu Bakr and ‘Umar"
+      },
+      "кратко": {
+        "kk": "Сәлем — қабірге қарап; дұға — құбылаға қарап.",
+        "ru": "Салям — у могилы; дуа — лицом к кибле.",
+        "uz": "Salom — qabr qarshisida; duo — qiblaga qarab.",
+        "en": "Greeting at the grave; dua facing the qiblah."
+      },
+      "схема": "медина",
+      "место": "мечеть",
+      "части": [
+        {
+          "пункты": [
+            {
+              "kk": "Пайғамбардың ﷺ қабіріне барып: «Әс-сәләму аләйкә я Расулаллаһ!» — деп сәлем бересіз.",
+              "ru": "Подойдя к могиле Пророка ﷺ, приветствуйте: «Ас-саляму ‘аляйка йа Расуля-Ллах!»",
+              "uz": "Paygʻambar ﷺ qabriga borib: «Assalomu alayka yo Rasululloh!» — deb salom berasiz.",
+              "en": "At the Prophet's ﷺ grave, greet him: “As-salamu ‘alayka ya Rasulallah!”"
+            },
+            {
+              "kk": "Кітаптағы дұғаның (49-бет) мәтіні ұстаз тексергеннен кейін қосылады.",
+              "ru": "Текст дуа из книги (с. 49) добавим после проверки устазом.",
+              "uz": "Kitobdagi duo matni (49-bet) ustoz tekshirgandan keyin qoʻshiladi.",
+              "en": "The text of the dua from the book (p. 49) will be added after an ustaz checks it."
+            },
+            {
+              "kk": "Сәл оңға жылжып: «Әс-сәләму аләйкә я Әбә Бәкр».",
+              "ru": "Чуть вправо: «Ас-саляму ‘аляйка йа Аба Бакр».",
+              "uz": "Biroz oʻngga surilib: «Assalomu alayka yo Abo Bakr».",
+              "en": "A little to the right: “As-salamu ‘alayka ya Aba Bakr”."
+            },
+            {
+              "kk": "Тағы оңға: «Әс-сәләму аләйкә я Омар».",
+              "ru": "Ещё правее: «Ас-саляму ‘аляйка йа ‘Умар».",
+              "uz": "Yana oʻngga: «Assalomu alayka yo Umar».",
+              "en": "Further right: “As-salamu ‘alayka ya ‘Umar”."
+            }
+          ]
+        },
+        {
+          "заголовок": {"kk": "Әдеп", "ru": "Этикет", "uz": "Odob", "en": "Etiquette"},
+          "пункты": [
+            {
+              "kk": "Мешіттің және қабірдің қабырғаларын сипамайсыз.",
+              "ru": "Не трогайте и не гладьте стены мечети и могилы.",
+              "uz": "Masjid va qabr devorlarini silamaysiz.",
+              "en": "Do not touch or stroke the walls of the mosque or the grave."
+            },
+            {
+              "kk": "Дұға кезінде қабірге емес, құбылаға қарайсыз.",
+              "ru": "Во время дуа стойте лицом к кибле, а не к могиле.",
+              "uz": "Duo paytida qabrga emas, qiblaga qaraysiz.",
+              "en": "When making dua face the qiblah, not the grave."
+            },
+            {
+              "kk": "Ақырын сөйлеңіз, итерікпеңіз, кезекті сақтаңыз.",
+              "ru": "Говорите тихо, не толкайтесь, соблюдайте очередь.",
+              "uz": "Ohista gapiring, turtmang, navbatga rioya qiling.",
+              "en": "Speak softly, do not push, keep to the queue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baqi-uhud",
+      "стр": [51, 51],
+      "название": {
+        "kk": "Бақиғ және Ухуд шәһидтері",
+        "ru": "Баки‘ и шахиды Ухуда",
+        "uz": "Baqiʼ va Uhud shahidlari",
+        "en": "Al-Baqi‘ and the martyrs of Uhud"
+      },
+      "кратко": {
+        "kk": "Қабірстанды зиярат ету — сүннет; қабір дұғасы.",
+        "ru": "Посещение кладбищ — сунна; дуа на кладбище.",
+        "uz": "Qabristonni ziyorat qilish — sunnat; qabriston duosi.",
+        "en": "Visiting the graves is sunnah; the dua for graves."
+      },
+      "схема": "медина",
+      "место": "баки",
+      "части": [
+        {
+          "пункты": [
+            {
+              "kk": "Бақиғ — Пайғамбар ﷺ мешітінің жанындағы қабірстан; онда көптеген сахабалар, соның ішінде үшінші халифа Осман жерленген.",
+              "ru": "Баки‘ — кладбище рядом с мечетью Пророка ﷺ; там похоронены многие сподвижники, в том числе третий халиф ‘Усман.",
+              "uz": "Baqiʼ — Paygʻambar ﷺ masjidi yonidagi qabriston; u yerda koʻp sahobalar, jumladan uchinchi xalifa Usmon dafn etilgan.",
+              "en": "Al-Baqi‘ is the cemetery beside the Prophet's ﷺ Mosque; many companions are buried there, including the third caliph ‘Uthman."
+            },
+            {
+              "kk": "Ухуд шәһидтері — Ухуд тауының жанындағы шайқаста шейіт болған сахабалардың қабірлері.",
+              "ru": "Шахиды Ухуда — могилы сподвижников, павших в битве у горы Ухуд.",
+              "uz": "Uhud shahidlari — Uhud togʻi yonidagi jangda shahid boʻlgan sahobalar qabrlari.",
+              "en": "The martyrs of Uhud — graves of the companions who fell in the battle by Mount Uhud."
+            },
+            {
+              "kk": "Екі жерде де Пайғамбар ﷺ үйреткен дұғаны оқисыз.",
+              "ru": "В обоих местах читайте дуа, которому учил Пророк ﷺ.",
+              "uz": "Ikki joyda ham Paygʻambar ﷺ oʻrgatgan duoni oʻqiysiz.",
+              "en": "At both places say the dua the Prophet ﷺ taught."
+            }
+          ],
+          "дуа": ["cemetery"]
+        }
+      ]
+    },
+    {
+      "id": "quba",
+      "стр": [52, 52],
+      "название": {"kk": "Құба мешіті", "ru": "Мечеть Куба", "uz": "Quba masjidi", "en": "Quba Mosque"},
+      "кратко": {
+        "kk": "Үйден дәрет алып, екі ракағат.",
+        "ru": "Омовение дома и 2 ракаата.",
+        "uz": "Uydan tahorat olib, ikki rakat.",
+        "en": "Wudu at home and 2 rak‘ahs."
+      },
+      "схема": "медина",
+      "место": "куба",
+      "части": [
+        {
+          "пункты": [
+            {
+              "kk": "Құба — Исламдағы ең алғашқы мешіт.",
+              "ru": "Куба — первая мечеть в исламе.",
+              "uz": "Quba — Islomdagi ilk masjid.",
+              "en": "Quba is the first mosque in Islam."
+            },
+            {
+              "kk": "Үйден дәрет алып барып, екі ракағат намаз оқу — сүннет. Хадисте: үйінде тазаланып, Құба мешітіне келіп намаз оқыған адамға умраның сауабындай сауап бар (Ибн Мәжә, HadeethEnc № 65409, хасан; кітап, 52-бет).",
+              "ru": "Прийти с омовением, сделанным дома, и совершить 2 ракаата — сунна. В хадисе: кто очистился дома, пришёл в мечеть Куба и помолился, тому награда как за умру (Ибн Маджа, HadeethEnc № 65409, хасан; книга, с. 52).",
+              "uz": "Uydan tahorat olib borib, ikki rakat namoz oʻqish — sunnat. Hadisda: uyida poklanib, Quba masjidiga kelib namoz oʻqigan kishiga umra savobidek savob bor (Ibn Moja, HadeethEnc № 65409, hasan; kitob, 52-bet).",
+              "en": "Coming with wudu made at home and praying 2 rak‘ahs is sunnah. In the hadith: whoever purifies himself at home, then comes to Quba Mosque and prays, has a reward like an umrah (Ibn Majah, HadeethEnc No. 65409, hasan; the book, p. 52)."
+            },
+            {
+              "kk": "Пайғамбар ﷺ Құбаға жаяу да, көлікпен де барып, екі ракағат оқитын (әл-Бұхари, Муслим; HadeethEnc № 3443).",
+              "ru": "Пророк ﷺ приходил в Куба пешком и верхом и совершал 2 ракаата (аль-Бухари, Муслим; HadeethEnc № 3443).",
+              "uz": "Paygʻambar ﷺ Qubaga piyoda ham, ulovda ham borib, ikki rakat oʻqirdilar (al-Buxoriy, Muslim; HadeethEnc № 3443).",
+              "en": "The Prophet ﷺ visited Quba on foot and riding and prayed 2 rak‘ahs (al-Bukhari, Muslim; HadeethEnc No. 3443)."
+            },
+            {
+              "kk": "Кітапта: бұлардан басқа Мәдинада сүннет бойынша зиярат жасалатын жер жоқ; тарихи орындарды өз қалауыңызбен көруге болады.",
+              "ru": "По книге: других мест, посещение которых — сунна, в Медине нет; исторические места можно посмотреть по желанию.",
+              "uz": "Kitobda: bulardan boshqa Madinada sunnat boʻyicha ziyorat qilinadigan joy yoʻq; tarixiy joylarni xohishingizcha koʻrishingiz mumkin.",
+              "en": "Per the book: there are no other places in Madinah whose visit is sunnah; historical sites may be seen if you wish."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "избранные": {
+    "стр": [61, 84],
+    "дуа": [
+      "ayah-2-186",
+      "arafa-tahlil",
+      "arba-kalimat",
+      "afiya",
+      "afini",
+      "sayyid-istighfar",
+      "hamm",
+      "munkarat",
+      "aslih-ismah",
+      "sihha",
+      "tubarik",
+      "thabat",
+      "fawatih",
+      "mujibat",
+      "salawat-end",
+      "riding",
+      "travel",
+      "travel-return"
+    ],
+    "когда": [
+      {"kk": "Арафа күні.", "ru": "В день Арафа.", "uz": "Arafa kuni.", "en": "On the Day of Arafah."},
+      {
+        "kk": "Минадағы кіші және ортаңғы жамараттан кейін.",
+        "ru": "После малого и среднего джамаратов в Мине.",
+        "uz": "Minodagi kichik va oʻrta jamaralardan keyin.",
+        "en": "After the small and middle jamarat in Mina."
+      },
+      {
+        "kk": "Сафа мен Мәруада.",
+        "ru": "На Сафе и Марве.",
+        "uz": "Safo va Marvada.",
+        "en": "On as-Safa and al-Marwah."
+      },
+      {
+        "kk": "Муздалифада (Мәшғар әл-харамда).",
+        "ru": "В Муздалифе (у аль-Маш‘ар аль-Харам).",
+        "uz": "Muzdalifada (Mashʼaril-Haromda).",
+        "en": "At Muzdalifah (al-Mash‘ar al-Haram)."
+      },
+      {
+        "kk": "Зәмзәм суын ішкенде.",
+        "ru": "Когда пьёте воду Замзам.",
+        "uz": "Zamzam suvini ichganda.",
+        "en": "When drinking Zamzam water."
+      },
+      {
+        "kk": "Хижрдің ішінде — ол Қағбаның бір бөлігі.",
+        "ru": "Внутри Хиджра — он часть Каабы.",
+        "uz": "Hijr ichida — u Kaʼbaning bir qismi.",
+        "en": "Inside the Hijr — it is part of the Kaaba."
+      },
+      {
+        "kk": "Сәждеде, намаздан кейін, азан мен қаматтың арасында, түннің соңғы үштен бірінде.",
+        "ru": "В земном поклоне, после намаза, между азаном и икаматом, в последнюю треть ночи.",
+        "uz": "Sajdada, namozdan keyin, azon va takbir orasida, tunning soʻnggi uchdan birida.",
+        "en": "In prostration, after prayer, between adhan and iqamah, in the last third of the night."
+      }
+    ]
+  }
+}
