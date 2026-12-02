@@ -17,7 +17,6 @@ export const СЛОВАРЬ_КАДА = создатьСловарь({
   ru: {
     заголовок: 'Пропущенные намазы',
     вступление: 'Примерный расчёт по датам',
-    черновик: 'Черновик — проверяет устаз',
     кИмаму: 'Расчёт примерный. Как восполнять и как считать в вашем случае — уточните у имама.',
     рождение: 'Дата рождения',
     пол: 'Пол',
@@ -92,7 +91,6 @@ export const СЛОВАРЬ_КАДА = создатьСловарь({
   kk: {
     заголовок: 'Қаза намаздар',
     вступление: 'Күндер бойынша шамамен есеп',
-    черновик: 'Жоба — ұстаз тексеріп жатыр',
     кИмаму: 'Есеп шамамен. Қалай өтеу және сіздің жағдайыңызда қалай есептеу керегін имамнан нақтылаңыз.',
     рождение: 'Туған күні',
     пол: 'Жынысы',
@@ -167,7 +165,6 @@ export const СЛОВАРЬ_КАДА = создатьСловарь({
   uz: {
     заголовок: 'Qazo namozlar',
     вступление: 'Sanalar boʻyicha taxminiy hisob',
-    черновик: 'Qoralama — ustoz tekshiryapti',
     кИмаму: 'Hisob taxminiy. Qanday qazo qilish va sizning holatingizda qanday hisoblashni imomdan aniqlang.',
     рождение: 'Tugʻilgan sana',
     пол: 'Jins',
@@ -242,7 +239,6 @@ export const СЛОВАРЬ_КАДА = создатьСловарь({
   en: {
     заголовок: 'Missed prayers',
     вступление: 'An approximate count by dates',
-    черновик: 'Draft — under review by an ustaz',
     кИмаму: 'The count is approximate. How to make up prayers and how to count in your case — please ask an imam.',
     рождение: 'Date of birth',
     пол: 'Gender',
@@ -317,7 +313,6 @@ export const СЛОВАРЬ_КАДА = создатьСловарь({
   ar: {
     заголовок: 'الصلوات الفائتة',
     вступление: 'حساب تقريبي بالتواريخ',
-    черновик: 'مسودة — يراجعها الأستاذ',
     кИмаму: 'الحساب تقريبي. كيفية القضاء وطريقة الحساب في حالتك — اسأل الإمام.',
     рождение: 'تاريخ الميلاد',
     пол: 'الجنس',
@@ -392,7 +387,6 @@ export const СЛОВАРЬ_КАДА = создатьСловарь({
   tr: {
     заголовок: 'Kaza namazları',
     вступление: 'Tarihlere göre yaklaşık hesap',
-    черновик: 'Taslak — bir hoca inceliyor',
     кИмаму: 'Hesap yaklaşıktır. Nasıl kaza edileceğini ve sizin durumunuzda nasıl hesaplanacağını bir imama danışın.',
     рождение: 'Doğum tarihi',
     пол: 'Cinsiyet',
@@ -467,7 +461,6 @@ export const СЛОВАРЬ_КАДА = создатьСловарь({
   id: {
     заголовок: 'Shalat yang terlewat',
     вступление: 'Perkiraan menurut tanggal',
-    черновик: 'Draf — sedang diperiksa ustaz',
     кИмаму: 'Perhitungan ini perkiraan. Cara mengqadha dan cara menghitung dalam keadaan Anda — tanyakan kepada imam.',
     рождение: 'Tanggal lahir',
     пол: 'Jenis kelamin',
@@ -542,7 +535,6 @@ export const СЛОВАРЬ_КАДА = создатьСловарь({
   ur: {
     заголовок: 'قضا نمازیں',
     вступление: 'تاریخوں سے اندازاً حساب',
-    черновик: 'مسودہ — استاذ جانچ رہے ہیں',
     кИмаму: 'حساب اندازاً ہے۔ قضا کیسے کریں اور آپ کی صورت میں کیسے گنیں — امام سے پوچھیں۔',
     рождение: 'تاریخ پیدائش',
     пол: 'جنس',
@@ -617,7 +609,6 @@ export const СЛОВАРЬ_КАДА = создатьСловарь({
   bn: {
     заголовок: 'কাজা নামাজ',
     вступление: 'তারিখ অনুযায়ী আনুমানিক হিসাব',
-    черновик: 'খসড়া — উস্তাজ যাচাই করছেন',
     кИмаму: 'হিসাবটি আনুমানিক। কীভাবে কাজা আদায় করবেন এবং আপনার ক্ষেত্রে কীভাবে গুনবেন — ইমামকে জিজ্ঞেস করুন।',
     рождение: 'জন্ম তারিখ',
     пол: 'লিঙ্গ',
