@@ -254,6 +254,12 @@ async function дваСуры(браузер, б, { папка, шаг, ждат
     await п.э('дуа-ikhlas-аудио-слушать').waitFor({ timeout: 10000 });
 
     // Шрифт: аяты — <ТекстАята>, как в чтении Корана; знак берётся шрифтом Корана, а не запасным системным.
+    // Мединский шрифт грузится лениво (theme/quranFontLoader): до загрузки стоит запасной AmiriQuran — под нагрузкой общего
+    // прогона ждём смены семейства, а не читаем первый кадр.
+    await стр.waitForFunction(() => {
+      const е = document.querySelector('[data-testid="дуа-kafirun-ar"] *');
+      return !!е && /KFGQPCHafs/.test(getComputedStyle(е).fontFamily);
+    }, null, { timeout: 15000 }).catch(() => {});
     const знаки = await стр.evaluate(async () => {
       await document.fonts.ready;
       const найти = (id, знак) => {
