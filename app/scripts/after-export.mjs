@@ -44,6 +44,8 @@
  *    Digital Asset Links для pro.aiustaz.app из поля fingerprints файла twa/twa-manifest.json (scripts/pwa.mjs
  *    построитьAssetLinks; неверный отпечаток — сборка падает). nginx aiustaz.pro отдаёт его как /.well-known/assetlinks.json.
  *
+ * 6а) Экран «Азан» (владелец 02.12.2026): content/sounds/adhan.mp3 → dist/media/adhan.<sha256[:20]>.mp3 (имя — ФАЙЛ_АЗАНА
+ *    в src/adhan/adhan.ts; другое — сборка падает).
  * 11) короткие ссылки для описаний на YouTube (владелец 02.12.2026): a/<серия>/<язык>.html → задания урока на языке
  *    ролика (scripts/short-links.mjs; check-dist п. 13г).
  * 10) sitemap.xml (владелец 29.11.2026: Search Console) — <lastmod> = день сборки по Алматы; robots.txt — как в app/public.
@@ -205,6 +207,24 @@ export const ФАЙЛ_SW = 'push-sw.js';
   if (новый.includes('__ЗНАЧОК')) throw new Error(`не удалось подставить значки в ${ФАЙЛ_SW}`);
   fs.writeFileSync(путь, новый);
   console.log(`Service worker уведомлений: ${ФАЙЛ_SW} — значки ${значки['icon-192']}, ${значки['icon-mono-512']}`);
+}
+
+// 6а. Экран «Азан» (владелец 02.12.2026: «…сразу на экране показывает, что говорит муэззин»): веб-копия записи
+// content/sounds/adhan.mp3 → media/adhan.<sha256[:20]>.mp3 (в JS её нет). Имя — то же, что ФАЙЛ_АЗАНА в src/adhan/adhan.ts
+// (чанк экрана уже собран с ним): заменили запись, а имя не поправили — сборка падает с подсказкой.
+const ИСТОЧНИК_АЗАНА = path.join(корень, '..', 'content', 'sounds', 'adhan.mp3');
+function имяАзана(байты) {
+  return `media/adhan.${crypto.createHash('sha256').update(байты).digest('hex').slice(0, 20)}.mp3`;
+}
+{
+  const байты = fs.readFileSync(ИСТОЧНИК_АЗАНА);
+  const имя = имяАзана(байты);
+  const вКоде = fs.readFileSync(path.join(корень, 'src', 'adhan', 'adhan.ts'), 'utf8').match(/ФАЙЛ_АЗАНА = '\/([^']+)'/)?.[1];
+  if (вКоде !== имя) throw new Error(`src/adhan/adhan.ts ФАЙЛ_АЗАНА = '/${вКоде}', а у content/sounds/adhan.mp3 — '/${имя}': поправьте имя и соберите заново`);
+  fs.mkdirSync(path.join(папка, 'media'), { recursive: true });
+  for (const ф of fs.readdirSync(path.join(папка, 'media'))) if (/^adhan\.[0-9a-f]{20}\.mp3$/.test(ф) && 'media/' + ф !== имя) fs.rmSync(path.join(папка, 'media', ф));
+  fs.writeFileSync(path.join(папка, имя), байты);
+  console.log(`Азан: ${имя} — ${(байты.length / 1048576).toFixed(2)} МБ (экран #/adhan)`);
 }
 
 // 7. Список файлов для работы без сети (владелец 27.11.2026).

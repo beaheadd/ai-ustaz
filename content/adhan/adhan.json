@@ -1,0 +1,160 @@
+{
+ "_о": "Слова азана для экрана «Азан» (#/adhan; владелец 02.12.2026, образец Sajda). Стандартный азан, 15 фраз; ключи строк — «текст» в content/sounds/adhan-phrases.json. Правило 11: черновик, пока не проверит устаз. ar — без транскрипции и перевода; ur — урдуским письмом. фаджр — пометка для p=fajr (в записи этой фразы нет). Подробно — app/ARCHITECTURE.md, раздел «Азан».",
+ "версия": "2026.12.02-черновик",
+ "статус": "черновик",
+ "утверждено": {
+  "кем": null,
+  "дата": null
+ },
+ "строки": {
+  "такбир": {
+   "ar": "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ",
+   "транскрипция": {
+    "kk": "Аллаһу әкбар, Аллаһу әкбар",
+    "ru": "Аллаху акбар, Аллаху акбар",
+    "uz": "Allohu akbar, Allohu akbar",
+    "en": "Allahu akbar, Allahu akbar",
+    "tr": "Allâhu ekber, Allâhu ekber",
+    "id": "Allahu akbar, Allahu akbar",
+    "ur": "اللہ اکبر، اللہ اکبر",
+    "bn": "আল্লাহু আকবার, আল্লাহু আকবার"
+   },
+   "перевод": {
+    "kk": "Алла аса ұлы, Алла аса ұлы",
+    "ru": "Аллах велик, Аллах велик",
+    "uz": "Alloh ulugʻdir, Alloh ulugʻdir",
+    "en": "Allah is the Greatest, Allah is the Greatest",
+    "tr": "Allah en büyüktür, Allah en büyüktür",
+    "id": "Allah Mahabesar, Allah Mahabesar",
+    "ur": "اللہ سب سے بڑا ہے، اللہ سب سے بڑا ہے",
+    "bn": "আল্লাহ সর্বশ্রেষ্ঠ, আল্লাহ সর্বশ্রেষ্ঠ"
+   }
+  },
+  "шахада": {
+   "ar": "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
+   "транскрипция": {
+    "kk": "Әшһәду әл-ләә иләһә илләллаһ",
+    "ru": "Ашхаду ан ля иляха илляллах",
+    "uz": "Ashhadu allaa ilaaha illalloh",
+    "en": "Ashhadu an la ilaha illallah",
+    "tr": "Eşhedü en lâ ilâhe illallah",
+    "id": "Asyhadu an la ilaha illallah",
+    "ur": "اشہد ان لا الٰہ الا اللہ",
+    "bn": "আশহাদু আল্লা ইলাহা ইল্লাল্লাহ"
+   },
+   "перевод": {
+    "kk": "Алладан басқа құдай жоқ екеніне куәлік етемін",
+    "ru": "Свидетельствую, что нет божества, кроме Аллаха",
+    "uz": "Allohdan oʻzga iloh yoʻq ekaniga guvohlik beraman",
+    "en": "I bear witness that there is no god but Allah",
+    "tr": "Şahitlik ederim ki Allah'tan başka ilah yoktur",
+    "id": "Aku bersaksi bahwa tiada tuhan selain Allah",
+    "ur": "میں گواہی دیتا ہوں کہ اللہ کے سوا کوئی معبود نہیں",
+    "bn": "আমি সাক্ষ্য দিচ্ছি যে আল্লাহ ছাড়া কোনো ইলাহ নেই"
+   }
+  },
+  "расуль": {
+   "ar": "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ",
+   "транскрипция": {
+    "kk": "Әшһәду әннә Мухаммәдар-расулуллаһ",
+    "ru": "Ашхаду анна Мухаммадар-расулюллах",
+    "uz": "Ashhadu anna Muhammadar Rasululloh",
+    "en": "Ashhadu anna Muhammadar-Rasulullah",
+    "tr": "Eşhedü enne Muhammeden Resûlullah",
+    "id": "Asyhadu anna Muhammadar Rasulullah",
+    "ur": "اشہد ان محمداً رسول اللہ",
+    "bn": "আশহাদু আন্না মুহাম্মাদার রাসূলুল্লাহ"
+   },
+   "перевод": {
+    "kk": "Мұхаммед — Алланың елшісі екеніне куәлік етемін",
+    "ru": "Свидетельствую, что Мухаммад — посланник Аллаха",
+    "uz": "Muhammad Allohning Rasuli ekaniga guvohlik beraman",
+    "en": "I bear witness that Muhammad is the Messenger of Allah",
+    "tr": "Şahitlik ederim ki Muhammed Allah'ın Resûlüdür",
+    "id": "Aku bersaksi bahwa Muhammad adalah utusan Allah",
+    "ur": "میں گواہی دیتا ہوں کہ محمد اللہ کے رسول ہیں",
+    "bn": "আমি সাক্ষ্য দিচ্ছি যে মুহাম্মাদ আল্লাহর রাসূল"
+   }
+  },
+  "салят": {
+   "ar": "حَيَّ عَلَى الصَّلَاةِ",
+   "транскрипция": {
+    "kk": "Хаййә ‘аләс-саләһ",
+    "ru": "Хаййа ‘аля-с-саля",
+    "uz": "Hayya ‘alas-solah",
+    "en": "Hayya ‘alas-salah",
+    "tr": "Hayye ale's-salâh",
+    "id": "Hayya ‘alash-shalah",
+    "ur": "حی علی الصلوٰۃ",
+    "bn": "হাইয়া আলাস সালাহ"
+   },
+   "перевод": {
+    "kk": "Намазға келіңдер",
+    "ru": "Спешите на молитву",
+    "uz": "Namozga keling",
+    "en": "Come to prayer",
+    "tr": "Haydin namaza",
+    "id": "Marilah salat",
+    "ur": "نماز کی طرف آؤ",
+    "bn": "নামাজের দিকে এসো"
+   }
+  },
+  "фалях": {
+   "ar": "حَيَّ عَلَى الْفَلَاحِ",
+   "транскрипция": {
+    "kk": "Хаййә ‘аләл-фәләх",
+    "ru": "Хаййа ‘аля-ль-фаля",
+    "uz": "Hayya ‘alal-falah",
+    "en": "Hayya ‘alal-falah",
+    "tr": "Hayye ale'l-felâh",
+    "id": "Hayya ‘alal-falah",
+    "ur": "حی علی الفلاح",
+    "bn": "হাইয়া আলাল ফালাহ"
+   },
+   "перевод": {
+    "kk": "Құтылуға келіңдер",
+    "ru": "Спешите к спасению",
+    "uz": "Najotga keling",
+    "en": "Come to success",
+    "tr": "Haydin kurtuluşa",
+    "id": "Marilah menuju kemenangan",
+    "ur": "کامیابی کی طرف آؤ",
+    "bn": "কল্যাণের দিকে এসো"
+   }
+  },
+  "тахлиль": {
+   "ar": "لَا إِلَٰهَ إِلَّا اللَّهُ",
+   "транскрипция": {
+    "kk": "Ләә иләһә илләллаһ",
+    "ru": "Ля иляха илляллах",
+    "uz": "Laa ilaaha illalloh",
+    "en": "La ilaha illallah",
+    "tr": "Lâ ilâhe illallah",
+    "id": "La ilaha illallah",
+    "ur": "لا الٰہ الا اللہ",
+    "bn": "লা ইলাহা ইল্লাল্লাহ"
+   },
+   "перевод": {
+    "kk": "Алладан басқа құдай жоқ",
+    "ru": "Нет божества, кроме Аллаха",
+    "uz": "Allohdan oʻzga iloh yoʻq",
+    "en": "There is no god but Allah",
+    "tr": "Allah'tan başka ilah yoktur",
+    "id": "Tiada tuhan selain Allah",
+    "ur": "اللہ کے سوا کوئی معبود نہیں",
+    "bn": "আল্লাহ ছাড়া কোনো ইলাহ নেই"
+   }
+  }
+ },
+ "фаджр": {
+  "kk": "Таң намазының азанындағы «Әс-саләту хайрум-минән-нәум» (Намаз ұйқыдан қайырлы) сөзі бұл жазбада жоқ.",
+  "ru": "Для фаджра в записи нет «ас-саляту хайрун мина-н-наум» («молитва лучше сна»).",
+  "uz": "Bomdod azonidagi «As-solatu xoyrum minan-navm» (Namoz uyqudan yaxshiroq) jumlasi bu yozuvda yoʻq.",
+  "en": "For Fajr: this recording does not have “As-salatu khayrun minan-nawm” (“Prayer is better than sleep”).",
+  "tr": "Sabah ezanındaki “Es-salâtü hayrun mine'n-nevm” (Namaz uykudan hayırlıdır) bu kayıtta yok.",
+  "id": "Untuk Subuh: rekaman ini tidak memuat “Ash-shalatu khairum minan-naum” (Salat lebih baik daripada tidur).",
+  "ur": "فجر کے لیے: اس ریکارڈنگ میں «الصلوٰۃ خیر من النوم» (نماز نیند سے بہتر ہے) نہیں ہے۔",
+  "bn": "ফজরের জন্য: এই রেকর্ডিংয়ে “আস-সালাতু খাইরুম মিনান নাউম” (ঘুম থেকে নামাজ উত্তম) নেই।",
+  "ar": "للفجر: لا توجد في هذا التسجيل عبارة «الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ»."
+ }
+}

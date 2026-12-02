@@ -1059,6 +1059,7 @@
    "нет": "Böyle bir bölüm yok."
   },
   "screens/NotificationsScreen": {
+   "слушатьАзан": "Ezanı dinle",
    "заголовок": "Namaz bildirimleri",
    "переключатель": "Bildirim gönder",
    "включены": "Açık",

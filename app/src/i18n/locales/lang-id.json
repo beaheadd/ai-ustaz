@@ -1059,6 +1059,7 @@
    "нет": "Bagian ini tidak ada."
   },
   "screens/NotificationsScreen": {
+   "слушатьАзан": "Dengarkan azan",
    "заголовок": "Notifikasi salat",
    "переключатель": "Kirim notifikasi",
    "включены": "Nyala",

@@ -35,6 +35,7 @@ const ТИПЫ = {
   '.js': 'application/javascript',
   '.css': 'text/css',
   '.json': 'application/json',
+  '.mp3': 'audio/mpeg',
   '.ttf': 'font/ttf',
   '.otf': 'font/otf',
   '.woff': 'font/woff',
@@ -85,7 +86,17 @@ export function запуститьСервер({ порт = Number(process.env.P
       ответ.end(тело);
       return true;
     }
-    ответ.writeHead(200, заголовки);
+    // Запись азана media/…mp3 (экран «Азан», 02.12.2026) — как nginx: куски по Range (перемотка и продолжение с места).
+    const р = /^bytes=(\d+)-(\d*)$/.exec(String(запрос?.headers.range ?? ''));
+    const размер = fs.statSync(файл).size;
+    if (р && Number(р[1]) < размер) {
+      const н = Number(р[1]);
+      const к = р[2] === '' ? размер - 1 : Math.min(Number(р[2]), размер - 1);
+      ответ.writeHead(206, { ...заголовки, 'Content-Range': `bytes ${н}-${к}/${размер}`, 'Content-Length': к - н + 1, 'Accept-Ranges': 'bytes' });
+      fs.createReadStream(файл, { start: н, end: к }).pipe(ответ);
+      return true;
+    }
+    ответ.writeHead(200, { ...заголовки, 'Accept-Ranges': 'bytes' });
     fs.createReadStream(файл).pipe(ответ);
     return true;
   };

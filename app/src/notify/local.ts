@@ -17,7 +17,8 @@
  *   проверитьЛокально(данные) → 'отправлено' | 'нет-подписки' | 'ошибка' — «Уведомления включены» и следующий намаз
  *     (из данные.пункты, если есть) через 5 с;
  *   слушатьНажатияЛокально() → отписка — нажатие на уведомление / кнопку «Время намаза» / «Кибла» → location.hash;
- *   адресДействия(actionId, extra) → '#/prayer' | '#/qibla' | '#/notifications' | null — куда вести по нажатию;
+ *   адресДействия(actionId, extra) → '#/prayer' | '#/qibla' | '#/notifications' | адрес экрана «Азан» (#/adhan?a=1&p=maghrib,
+ *     владелец 02.12.2026; образец — notify/schedule.ts АДРЕС_АЗАНА) | null — куда вести по нажатию;
  *   концаПланаЛокально(пункты) → мс последнего уведомления о намазе, которое телефон держит (≤ ПРЕДЕЛ_IOS − 1), или null.
  * План и тексты (notify/localPlan.ts) грузятся import() только здесь — внутри приложения; сайту они не нужны.
  * данные = { язык, город, пункты, звук? } (notify/push.ts ДанныеРасписания) — координат нет.
@@ -27,11 +28,12 @@
 import { естьМодуль, вызвать, слушать } from '../native/iosShell.ts';
 import type { УведомлениеIOS } from './localPlan';
 import type { ДанныеРасписания, ИтогВключения } from './push';
-import type { ПунктРасписания } from './schedule';
+import { АДРЕС_АЗАНА, type ПунктРасписания } from './schedule.ts';
 
 /** Телефон держит не больше 64 запланированных уведомлений приложения (iOS). */
 export const ПРЕДЕЛ_IOS = 64;
-export type АдресУведомления = '#/prayer' | '#/qibla' | '#/notifications';
+/** '#/prayer' | '#/qibla' | '#/notifications' или адрес экрана «Азан» (АДРЕС_АЗАНА). */
+export type АдресУведомления = string;
 const АДРЕСА = new Set<string>(['#/prayer', '#/qibla', '#/notifications']);
 
 const план = () => import('./localPlan.ts');
@@ -41,7 +43,7 @@ export function адресДействия(actionId: unknown, extra: unknown): �
   if (actionId === 'prayer') return '#/prayer';
   if (actionId === 'qibla') return '#/qibla';
   const адрес = (extra as { url?: unknown } | null)?.url;
-  return typeof адрес === 'string' && АДРЕСА.has(адрес) ? (адрес as АдресУведомления) : '#/prayer';
+  return typeof адрес === 'string' && (АДРЕСА.has(адрес) || АДРЕС_АЗАНА.test(адрес)) ? адрес : '#/prayer';
 }
 
 export function концаПланаЛокально(пункты: readonly ПунктРасписания[]): number | null {

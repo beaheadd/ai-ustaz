@@ -135,6 +135,24 @@ def test_полное_расписание_30_дней():
     assert len(з.пункты) == 360
 
 
+
+def test_адрес_экрана_азан():
+    """Владелец 02.12.2026: «…сразу на экране показывает, что говорит муэззин. Когда без звука — просто уведомление»."""
+    п = push.Пункт(момент('2026-11-20', '16:28'), 'maghrib', '16:28', 0, 'isha', '17:59')
+    assert push.уведомление(п, 'kk', 'Мекке', 'adhan')['url'] == '#/adhan?a=1&p=maghrib'
+    for звук in ('phone', 'silent', 'takbir'):
+        assert push.уведомление(п, 'kk', 'Мекке', звук)['url'] == '#/adhan?p=maghrib'
+    # Напоминание заранее и восход — «Время намаза», как раньше.
+    заранее = push.Пункт(момент('2026-11-20', '16:18'), 'maghrib', '16:28', 10)
+    assert push.уведомление(заранее, 'ru', 'Алматы', 'adhan')['url'] == '#/prayer'
+    восход = push.Пункт(момент('2026-11-20', '08:01'), 'sunrise', '08:01', 0)
+    assert push.уведомление(восход, 'ru', 'Алматы', 'adhan')['url'] == '#/prayer'
+    # Адрес — ровно тот, что пропускают worker и iPhone-приложение (app/src/notify/schedule.ts АДРЕС_АЗАНА).
+    образец = re.compile(r'^#/adhan\?(?:a=1&)?p=(?:fajr|dhuhr|asr|maghrib|isha)$')
+    for ключ in push.НАМАЗЫ:
+        assert образец.match(push.адрес_экрана(push.Пункт(момент('2026-11-20', '12:00'), ключ, '12:00', 0), 'adhan'))
+
+
 # ───────────── тексты ─────────────
 
 def test_текст_намаза_ru():
@@ -143,7 +161,8 @@ def test_текст_намаза_ru():
     assert у['title'] == 'Аср · 14:39'
     # Владелец 30.11.2026: одно живое уведомление — текст — следующий намаз и место.
     assert у['body'] == 'Далее: Магриб 16:28 · Алматы'
-    assert у['tag'] == 'aiustaz-asr-2026-11-20' and у['url'] == '#/prayer' and у['silent'] is False
+    # Владелец 02.12.2026: нажатие в момент намаза — экран «Азан» (без «Полного азана» — без автозапуска).
+    assert у['tag'] == 'aiustaz-asr-2026-11-20' and у['url'] == '#/adhan?p=asr' and у['silent'] is False
     assert у['live'] == 'aiustaz-namaz' and у['renotify'] is True and у['sound'] == 'phone' and у['v'] == 2
     assert [к['action'] for к in у['actions']] == ['prayer', 'qibla'] and у['actions'][0]['title'] == 'Время намаза'
 

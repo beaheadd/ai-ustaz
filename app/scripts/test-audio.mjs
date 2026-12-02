@@ -146,7 +146,12 @@ await тест('CDN-запись: только хост из списка, из�
 await тест('аудиофайлов Корана в app/public, app/src и content нет', () => {
   const аудио = /\.(mp3|m4a|ogg|oga|opus|wav|flac|aac|weba|webm)$/i;
   const обойти = (п) => (fs.existsSync(п) ? fs.readdirSync(п, { withFileTypes: true }).flatMap((з) => (з.isDirectory() ? обойти(path.join(п, з.name)) : [path.join(п, з.name)])) : []);
-  const найдено = ['app/public', 'app/src', 'content'].flatMap((п) => обойти(path.join(репо, п))).filter((ф) => аудио.test(ф));
+  // Исключение — азан уведомлений и экрана «Азан» (живой муэдзин, не Коран; владелец 02.12.2026): content/sounds/adhan.*,
+  // takbir.* — только записанные в content/sounds/sources.json (как tools/audio/check_audio.py звук_уведомления).
+  const звуки = new Set((JSON.parse(fs.readFileSync(path.join(репо, 'content', 'sounds', 'sources.json'), 'utf8')).файлы ?? []).map((з) => path.join(репо, 'content', 'sounds', з.файл)));
+  const найдено = ['app/public', 'app/src', 'content']
+    .flatMap((п) => обойти(path.join(репо, п)))
+    .filter((ф) => аудио.test(ф) && !(звуки.has(ф) && /\/content\/sounds\/(adhan|takbir)\.(ogg|mp3|wav|m4a)$/.test(ф)));
   assert.deepEqual(найдено, []);
 });
 

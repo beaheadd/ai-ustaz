@@ -14,7 +14,8 @@
     "мединский азан (02.12.2026): scratchpad adhan-scripts/process3.py — срез ниже 60 Гц, линейное усиление до −16 LUFS (замер loudnorm), ограничитель −3 dBFS, затухание в начале 0,05 с",
     "adhan.ogg: исходник 0,8–186,55 с, затухание 0,6 с, libvorbis -q:a 4, 44,1 кГц моно (Android — полный азан)",
     "adhan.caf: исходник 0,8–30,3 с (29,5 с), затухание 1,5 с, pcm_s16le 44,1 кГц моно (iOS — начало азана)",
-    "takbir.ogg / takbir.caf: исходник 0,8–18,5 с (17,7 с: «Аллаху акбар» дважды), затухание 0,8 с"
+    "takbir.ogg / takbir.caf: исходник 0,8–18,5 с (17,7 с: «Аллаху акбар» дважды), затухание 0,8 с",
+    "adhan.mp3 (02.12.2026, экран «Азан» сайта): ffmpeg -i adhan.ogg -map_metadata -1 -ac 1 -ar 44100 -c:a libmp3lame -b:a 64k adhan.mp3 — те же 185,75 с (MP3 — 185,78 с с кадром кодера), паузы между фразами совпадают до 0,06 с (silencedetect)"
   ],
   "где_искать": "Wikimedia Commons, категория Adhan (commons.wikimedia.org/wiki/Category:Adhan) — у каждого файла проверить «Licensing» и автора. 02.12.2026 скачаны и сравнены 8 записей (казахская, «простая», египетские, балканская, мединская, стамбульская, мекканская); владелец выбрал мединскую (№6).",
   "файлы": [
@@ -29,6 +30,19 @@
       "атрибуция": "«Call to prayer from the Prophet's Mosque» — ejaz215 (Freesound #33937), CC BY 3.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg. Изменено: моно, фильтр низких частот (срез ниже 60 Гц), выравнивание громкости (−16 LUFS, ограничитель пиков), обрезка для уведомления (полный азан; начало 29,5 с для iPhone; «Аллаху акбар» дважды, 17,7 с), затухание.",
       "секунд": 185.75,
       "что": "«Полный азан» — Android (res/raw, канал «Полный азан»), Ogg Vorbis 44,1 кГц моно",
+      "статус": "черновик"
+    },
+    {
+      "файл": "adhan.mp3",
+      "sha256": "92db814f6d1cd232df544b75387bdb8dfd767b1dbc0ec513368f8cf2f8916378",
+      "из": "adhan.ogg (та же запись, перекодирована для браузера)",
+      "автор": "ejaz215 (Freesound #33937, via Wikimedia Commons)",
+      "лицензия": "CC BY 3.0",
+      "лицензияСсылка": "https://creativecommons.org/licenses/by/3.0/",
+      "ссылка": "https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg",
+      "атрибуция": "«Call to prayer from the Prophet's Mosque» — ejaz215 (Freesound #33937), CC BY 3.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg. Изменено: моно, фильтр низких частот (срез ниже 60 Гц), выравнивание громкости (−16 LUFS, ограничитель пиков), обрезка для уведомления (полный азан; начало 29,5 с для iPhone; «Аллаху акбар» дважды, 17,7 с), затухание.",
+      "секунд": 185.78,
+      "что": "Экран «Азан» сайта (#/adhan, владелец 02.12.2026): веб-копия полного азана — MP3 64 кбит/с моно 44,1 кГц (Safari не играет Ogg Vorbis); в сборке — media/adhan.<sha256[:20]>.mp3 (scripts/after-export.mjs), в JS-чанк не входит. Шкала времени = adhan.ogg: фразы — content/sounds/adhan-phrases.json",
       "статус": "черновик"
     },
     {

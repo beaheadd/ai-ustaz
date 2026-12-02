@@ -103,7 +103,10 @@ await тест('план iOS: 5 намазов × 30 сут → 63 ближай�
   assert.equal(обновить[0].body, 'Откройте AI Ustaz, чтобы обновить время намаза');
   assert.equal(обновить[0].sound, undefined, 'тихое');
   assert.equal(обновить[0].url, '#/notifications');
-  assert.ok(намазы.every((х) => х.sound === план.ЗВУК && х.actionTypeId === план.КАТЕГОРИЯ && х.url === '#/prayer'));
+  // Владелец 02.12.2026: нажатие — экран «Азан» (без звука «Полный азан» — без автозапуска).
+  assert.ok(намазы.every((х) => х.sound === план.ЗВУК && х.actionTypeId === план.КАТЕГОРИЯ && /^#\/adhan\?p=(fajr|dhuhr|asr|maghrib|isha)$/.test(х.url)));
+  const сАзаном = план.планIOS({ пункты: п, язык: 'ru', город: 'Алматы', звук: 'азан' }).filter((х) => х.kind === 'prayer');
+  assert.ok(сАзаном.every((х, i) => х.url === `#/adhan?a=1&p=${п[i].key}`), '«Полный азан» — экран сразу играет (a=1)');
   assert.ok((конец - сейчас) / СУТКИ > 11, `5 намазов — ≈ 12 суток вперёд: ${((конец - сейчас) / СУТКИ).toFixed(1)}`);
   const json = JSON.stringify(у.map(план.параметрыМоста));
   assert.ok(!/43\.2|76\.9|широт|долгот|lat|lon/i.test(json), 'в плане нет координат');
@@ -203,6 +206,8 @@ await тест('кнопки под уведомлением и адрес по 
   assert.equal(местное.адресДействия('tap', { url: '#/notifications' }), '#/notifications');
   assert.equal(местное.адресДействия('tap', { url: 'https://example.com' }), '#/prayer', 'чужой адрес — не ведём');
   assert.equal(местное.адресДействия('dismiss', { url: '#/prayer' }), null);
+  assert.equal(местное.адресДействия('tap', { url: '#/adhan?a=1&p=maghrib' }), '#/adhan?a=1&p=maghrib', 'экран «Азан»');
+  assert.equal(местное.адресДействия('tap', { url: '#/adhan?p=evil' }), '#/prayer');
 });
 
 const данные = (сейчас = Date.now()) => ({ язык: 'ru', город: 'Алматы', пункты: пункты(сейчас) });

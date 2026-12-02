@@ -3,7 +3,7 @@
  * /aiustaz/ снимает страница — notify/push.ts снятьСтарыйWorker). Перехватывает ТОЛЬКО свою страницу (/, /index.html),
  * свои файлы с хэшем (С_ХЭШЕМ) и скачанные аяты /aiustaz-audio/…; /api/, /admin/ и прочее — мимо. На batr.kz не ставится.
  * 1) Уведомления (20.11.2026; docs/дизайн/07-уведомления.md): текст собирает сервер (server/push.py), по нажатию —
- *    #/prayer, #/qibla или #/notifications. Без звука от себя, без текста Корана (правило 9). «Одно живое уведомление»
+ *    #/prayer, #/qibla, #/notifications или экран «Азан» #/adhan?a=1&p=… (02.12.2026). Без звука от себя, без текста Корана (правило 9). «Одно живое уведомление»
  *    (владелец 30.11.2026: «постоянно на экране блокировки… как саджда»): намаз, напоминание и «Уведомления включены»
  *    (kind prayer|soon|test) — под одним тегом ЖИВОЙ: новое заменяет прежнее, со звуком (renotify), «Тихо» (silent) —
  *    тихо. Азан и такбир (владелец 01.12.2026; sound adhan|takbir) — метка «:adhan»/«:takbir» в конце тега: по ней
@@ -23,6 +23,8 @@ const ЗНАЧОК_МОНО = '__ЗНАЧОК_МОНО__';
 const ОБЛАСТЬ = '/';
 const АДРЕСА = { prayer: '#/prayer', qibla: '#/qibla', notifications: '#/notifications' };
 const КНОПКИ = new Set(['prayer', 'qibla']);
+const АЗАН = /^#\/adhan\?(?:a=1&)?p=(?:fajr|dhuhr|asr|maghrib|isha)$/;
+const свой = (а) => Object.values(АДРЕСА).includes(а) || АЗАН.test(а);
 const ЖИВОЙ = 'aiustaz-namaz';
 const ЖИВЫЕ = new Set(['prayer', 'soon', 'test']);
 const СВОИ_ЗВУКИ = new Set(['adhan', 'takbir']);
@@ -274,7 +276,7 @@ function разобрать(данные) {
   if (!д || typeof д !== 'object') return null;
   const заголовок = строка(д.title, 120);
   if (!заголовок) return null;
-  const адрес = Object.values(АДРЕСА).includes(д.url) ? д.url : АДРЕСА.prayer;
+  const адрес = свой(д.url) ? д.url : АДРЕСА.prayer;
   const кнопки = Array.isArray(д.actions)
     ? д.actions
         .filter((к) => к && КНОПКИ.has(к.action) && typeof к.title === 'string')
@@ -335,7 +337,7 @@ self.addEventListener('push', (событие) => {
 self.addEventListener('notificationclick', (событие) => {
   событие.notification.close();
   const данные = событие.notification.data || {};
-  const хэш = КНОПКИ.has(событие.action) ? АДРЕСА[событие.action] : Object.values(АДРЕСА).includes(данные.адрес) ? данные.адрес : АДРЕСА.prayer;
+  const хэш = КНОПКИ.has(событие.action) ? АДРЕСА[событие.action] : свой(данные.адрес) ? данные.адрес : АДРЕСА.prayer;
   const цель = new URL(ОБЛАСТЬ + 'index.html' + хэш, self.location.origin).href;
   событие.waitUntil(
     (async () => {

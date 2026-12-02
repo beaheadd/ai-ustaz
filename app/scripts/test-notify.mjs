@@ -14,6 +14,7 @@
  *   Тексты примера на экране = формат сервера (server/push.py ТЕКСТЫ).
  */
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -336,6 +337,29 @@ for (const [имя, ф] of Object.entries({
     assert.equal(п.открыто.length, 2, 'новое окно не открывали');
     assert.equal(закрыто, 3);
   },
+  'SW: экран «Азан» (владелец 02.12.2026) — адрес #/adhan?a=1&p=… из push сохраняется, нажатие открывает его; чужой — #/prayer': async () => {
+    const п = песочница();
+    const адреса = ['#/adhan?a=1&p=maghrib', '#/adhan?p=fajr', '#/adhan?p=sunrise', '#/adhan?a=2&p=asr', '#/adhan?p=maghrib&x=1', '#/adhan'];
+    for (const url of адреса) {
+      const { событие, готово } = await п.ждать({ data: данные({ ...НАГРУЗКА, url }) });
+      п.обработчики.push(событие);
+      await готово();
+    }
+    assert.deepEqual(п.показано.map((у) => у.параметры.data.адрес), ['#/adhan?a=1&p=maghrib', '#/adhan?p=fajr', '#/prayer', '#/prayer', '#/prayer', '#/prayer']);
+    const уведомление = { data: { адрес: '#/adhan?a=1&p=maghrib' }, close: () => {} };
+    let { событие, готово } = await п.ждать({ notification: уведомление, action: '' });
+    п.обработчики.notificationclick(событие);
+    await готово();
+    assert.deepEqual(п.открыто, ['https://aiustaz.pro/index.html#/adhan?a=1&p=maghrib']);
+    // Кнопка «Время намаза» под уведомлением — по-прежнему #/prayer; подменённые данные — #/prayer.
+    ({ событие, готово } = await п.ждать({ notification: уведомление, action: 'prayer' }));
+    п.обработчики.notificationclick(событие);
+    await готово();
+    ({ событие, готово } = await п.ждать({ notification: { data: { адрес: '#/adhan?p=evil' }, close: () => {} }, action: '' }));
+    п.обработчики.notificationclick(событие);
+    await готово();
+    assert.deepEqual(п.открыто.slice(1), ['https://aiustaz.pro/index.html#/prayer', 'https://aiustaz.pro/index.html#/prayer']);
+  },
   'SW: один телефон — одно уведомление (владелец 02.12.2026, Мекка: «Проверить уведомление» — два одинаковых)': async () => {
     // Шторка Android: тот же тег — замена; метку звука в теге приложение из Google Play не снимает (сборка PWABuilder).
     const п = песочница();
@@ -419,8 +443,10 @@ for (const [имя, ф] of Object.entries({
   const папка = path.join(корень, '..', 'content', 'sounds');
   const з = JSON.parse(fs.readFileSync(path.join(папка, 'sources.json'), 'utf8'));
   const по = Object.fromEntries(з.файлы.map((ф) => [ф.файл, ф]));
-  assert.deepEqual(Object.keys(по).sort(), ['adhan.caf', 'adhan.ogg', 'takbir.caf', 'takbir.ogg']);
+  // adhan.mp3 (02.12.2026) — веб-копия той же записи для экрана «Азан» (Safari не играет Ogg).
+  assert.deepEqual(Object.keys(по).sort(), ['adhan.caf', 'adhan.mp3', 'adhan.ogg', 'takbir.caf', 'takbir.ogg']);
   assert.ok(по['adhan.ogg'].секунд > 170, 'Android: «Полный азан» — полный (≈ 186 с)');
+  assert.ok(Math.abs(по['adhan.mp3'].секунд - по['adhan.ogg'].секунд) < 0.1, 'экран «Азан»: веб-копия — та же длина');
   for (const ф of ['adhan.caf', 'takbir.caf', 'takbir.ogg']) assert.ok(по[ф].секунд <= 29.5, `${ф}: ≤ 29,5 с (iOS — не дольше 30 с; «Часть азана» — одинаковая везде)`);
   assert.equal(по['takbir.caf'].секунд, по['takbir.ogg'].секунд, '«Часть азана» — одна нарезка для iPhone и Android');
   for (const ф of з.файлы) {
@@ -523,6 +549,82 @@ const пр = await import('../src/notify/prompts.ts');
     assert.equal(с.уведомления.показов, 9);
     assert.equal(с.уведомления.последний, null);
     assert.ok(пр.ЗАДЕРЖКА_МС >= 2000 && пр.ЗАДЕРЖКА_МС <= 3000, 'через 2–3 секунды');
+  });
+}
+
+
+// ───────────── экран «Азан» (владелец 02.12.2026: «…сразу на экране показывает, что говорит муэззин») ─────────────
+{
+  const аз = await import('../src/adhan/adhan.ts');
+  const { АДРЕС_АЗАНА, адресУведомления, ближайшийАзан } = р;
+  const разметка = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'sounds', 'adhan-phrases.json'), 'utf8'));
+  const слова = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'adhan', 'adhan.json'), 'utf8'));
+  тест('азан: адрес уведомления — #/adhan?a=1&p=… только у «Полного азана» в момент намаза; напоминание и восход — #/prayer', () => {
+    assert.equal(адресУведомления('maghrib', 0, 'азан'), '#/adhan?a=1&p=maghrib');
+    for (const з of ['такбир', 'обычный', 'тихо', undefined]) assert.equal(адресУведомления('maghrib', 0, з), '#/adhan?p=maghrib');
+    assert.equal(адресУведомления('maghrib', 10, 'азан'), '#/prayer');
+    assert.equal(адресУведомления('sunrise', 0, 'азан'), '#/prayer');
+    for (const к of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) for (const з of ['азан', 'тихо']) assert.ok(АДРЕС_АЗАНА.test(адресУведомления(к, 0, з)));
+    assert.ok(!АДРЕС_АЗАНА.test('#/adhan?p=sunrise') && !АДРЕС_АЗАНА.test('#/adhan?a=1&p=maghrib&n=1'));
+    // Тот же образец — в push-sw.js (worker без импортов) и в server/push.py.
+    const sw = fs.readFileSync(path.join(корень, 'public', 'push-sw.js'), 'utf8');
+    assert.ok(sw.includes('const АЗАН = ' + String(АДРЕС_АЗАНА) + ';'), 'push-sw.js: тот же образец адреса');
+  });
+  тест('азан: ближайший намаз с азаном — выбранные, без восхода; после иши — фаджр завтра', () => {
+    const сейчас = мс('2026-11-20T14:00:00+05:00');
+    const с = ближайшийАзан(сейчас, времена, { ...р.НАМАЗЫ_ПО_УМОЛЧАНИЮ, asr: false });
+    assert.equal(с.ключ, 'maghrib');
+    assert.equal(с.момент, времена('2026-11-20').maghrib);
+    const ночь = ближайшийАзан(мс('2026-11-20T23:30:00+05:00'), времена, р.НАМАЗЫ_ПО_УМОЛЧАНИЮ);
+    assert.equal(ночь.ключ, 'fajr');
+    assert.equal(ночь.момент, времена('2026-11-21').fajr);
+    assert.equal(ближайшийАзан(сейчас, времена, { fajr: false, sunrise: true, dhuhr: false, asr: false, maghrib: false, isha: false })?.ключ ?? null, null, 'один восход — азана нет');
+  });
+  тест('азан: разметка — 15 фраз стандартного азана, по порядку, без наложений; 12 строк; конец ≤ длины записи', () => {
+    const ф = разметка.фразы;
+    assert.equal(ф.length, 15);
+    assert.deepEqual(ф.map((х) => х.текст), ['такбир', 'такбир', 'такбир', 'такбир', 'шахада', 'шахада', 'расуль', 'расуль', 'салят', 'салят', 'фалях', 'фалях', 'такбир', 'такбир', 'тахлиль']);
+    assert.deepEqual(ф.map((х) => х.строка), [1, 1, 2, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 12]);
+    for (let i = 0; i < ф.length; i++) {
+      assert.ok(ф[i].начало < ф[i].конец && ф[i].конец - ф[i].начало >= 4, `фраза ${i + 1}: длина ≥ 4 с`);
+      if (i) assert.ok(ф[i].начало >= ф[i - 1].конец, `фраза ${i + 1} не раньше конца ${i}`);
+    }
+    assert.ok(ф[14].конец <= аз.ДЛИНА_АЗАНА && разметка.секунд === аз.ДЛИНА_АЗАНА);
+    const ogg = fs.readFileSync(path.join(корень, '..', 'content', 'sounds', 'adhan.ogg'));
+    assert.equal(разметка.sha256, crypto.createHash('sha256').update(ogg).digest('hex'), 'разметка — к этой записи adhan.ogg');
+    const mp3 = fs.readFileSync(path.join(корень, '..', 'content', 'sounds', 'adhan.mp3'));
+    assert.equal(аз.ФАЙЛ_АЗАНА, '/media/adhan.' + crypto.createHash('sha256').update(mp3).digest('hex').slice(0, 20) + '.mp3');
+    assert.equal(разметка.статус, 'черновик');
+    assert.equal(слова.статус, 'черновик');
+  });
+  тест('азан: слова — у каждой строки арабский с огласовками, транскрипция и перевод на 8 языках (ar — только арабский)', () => {
+    for (const к of new Set(разметка.фразы.map((х) => х.текст))) {
+      const с = слова.строки[к];
+      assert.ok(с && /[\u064B-\u0652]/.test(с.ar), `${к}: арабский с огласовками`);
+      for (const я of ['ru', 'kk', 'uz', 'en', 'tr', 'id', 'ur', 'bn']) assert.ok(с.транскрипция[я]?.trim() && с.перевод[я]?.trim(), `${к}: ${я}`);
+      assert.equal(с.транскрипция.ar ?? с.перевод.ar, undefined, `${к}: ar — без транскрипции и перевода`);
+    }
+    for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']) assert.ok(слова.фаджр[я]?.trim(), `пометка фаджра: ${я}`);
+  });
+  тест('азан: фраза по времени — до первой и в паузах держится прежняя; можноСразу и начальнаяПозиция', () => {
+    const ф = разметка.фразы;
+    assert.equal(аз.фразаВМомент(ф, 0), 0);
+    assert.equal(аз.фразаВМомент(ф, 12), 1);
+    assert.equal(аз.фразаВМомент(ф, 18.5), 1, 'пауза после фразы 2 — фраза 2');
+    assert.equal(аз.фразаВМомент(ф, 40), 4);
+    assert.equal(ф[аз.фразаВМомент(ф, 40)].строка, 3);
+    assert.equal(аз.фразаВМомент(ф, 185), 14);
+    const М = мс('2026-11-20T16:28:00+05:00');
+    assert.equal(аз.можноСразу(М + 30_000, М), true);
+    assert.equal(аз.можноСразу(М + 14 * 60_000, М), true);
+    assert.equal(аз.можноСразу(М + 16 * 60_000, М), false, 'нажали через 16 мин — без автозапуска');
+    assert.equal(аз.можноСразу(М - 5 * 60_000, М), false);
+    assert.equal(аз.можноСразу(М, null), true);
+    assert.equal(аз.начальнаяПозиция(42_300, аз.ДЛИНА_АЗАНА), 42.3, 'Android-приложение играло азан 42 с — продолжить');
+    assert.equal(аз.начальнаяПозиция(42_300, аз.ДЛИНА_АЗАНА_IOS), 0, 'iPhone играл только 29,5 с — с начала');
+    assert.equal(аз.начальнаяПозиция(12_000, 0), 0, 'сайт: звук уведомления — сигнал, азан с начала');
+    assert.equal(аз.начальнаяПозиция(-5000, аз.ДЛИНА_АЗАНА), 0);
+    assert.equal(аз.начальнаяПозиция(null, аз.ДЛИНА_АЗАНА), 0);
   });
 }
 
