@@ -28,7 +28,8 @@
  *      ролика → «Перейти к заданиям» (#/alifba/train?n=1) и aiustaz:alifba.video.v1 = [alif]; ролика на языке нет — у ru
  *      вертикальная заглушка ≈ 40 % окна; kk — свой ролик, нет kk — русский и «Бейне орыс тілінде»; en на 3g — 480p
  *      и «Video in Russian»; 1280×800 — 9:16, ≤ 70vh, по центру колонки; 360×640 — без горизонтальной прокрутки;
- *  7б. настоящие ролики content/alifba/videos.json (владелец 02.12.2026, финальный урок 1: ru, kk, uz, en, tr, id, ur, bn) через облегчённую
+ *  7б. настоящие ролики content/alifba/videos.json (владелец 02.12.2026, финальные уроки 1 — алиф и 2 — ра и сукун: ru, kk,
+ *      uz, en, tr, id, ur, bn) через облегчённую
  *      копию alifba/videos.generated.json: на каждом из 8 языков — свой постер и play() со своим 720p, без подписи
  *      «Видео на …»; ar (своего ролика нет) — русский ролик с подписью; конец ролика → «Перейти к заданиям» сразу под плеером; YouTube
  *      нигде (владелец 02.12.2026: «Нам не нужно людей отправлять наоборот на YouTube… Там не должно быть такой
@@ -582,22 +583,24 @@ async function видеоСквозной(браузер, база, адрес, 
   }
 
   // ── 7б. Настоящие ролики; YouTube — нигде ──
-  console.log('\n══ Әліппе: настоящие ролики (content/alifba/videos.json) на 8 языках; YouTube на шаге нет ══');
-  {
-    const данные = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'alifba', 'videos.json'), 'utf8')).alif;
+  // Уроки 1 (alif) и 2 (ra, «Ра и сукун» — владелец 02.12.2026 одобрил, 8 языков).
+  const всеРолики = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'alifba', 'videos.json'), 'utf8'));
+  for (const [буква, номерБуквы] of [['alif', 1], ['ra', номер('ra')]]) {
+    console.log(`\n══ Әліппе: настоящие ролики ${буква} (n=${номерБуквы}, content/alifba/videos.json) на 8 языках; YouTube на шаге нет ══`);
+    const данные = всеРолики[буква];
     const языки = ['ru', 'kk', 'uz', 'en', 'tr', 'id', 'ur', 'bn'];
-    if (языки.some((я) => !данные?.[я]?.src)) throw new Error('content/alifba/videos.json: у alif нет ролика на одном из 8 языков');
+    if (языки.some((я) => !данные?.[я]?.src)) throw new Error(`content/alifba/videos.json: у ${буква} нет ролика на одном из 8 языков`);
     for (const язык of [...языки, 'ar']) {
       const свой = !!данные[язык];
       const з = данные[язык] ?? данные.ru;
       const { контекст, стр, проблемы, api } = await новаяСтраница(браузер, база, { язык, своиВидео: true });
-      const п = помощники(стр, проблемы, 'ролик ' + язык);
-      await стр.goto(адрес('#/alifba/letter?n=1'));
-      await ждать(п, 1);
+      const п = помощники(стр, проблемы, `ролик ${буква} ${язык}`);
+      await стр.goto(адрес('#/alifba/letter?n=' + номерБуквы));
+      await ждать(п, номерБуквы);
       await п.э('алифба-видео-файл').waitFor({ timeout: 10000 });
       await п.э('алифба-карточка').waitFor({ timeout: 10000 });
       const постер = await стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-файл"]').getAttribute('poster'));
-      п.проверить(постер === з.poster && (await п.есть('алифба-видео-язык')) === !свой, `${язык}: ${свой ? 'свой постер, без подписи «Видео на …»' : 'русский постер и подпись (своего ролика нет)'}`);
+      п.проверить(постер === з.poster && (await п.есть('алифба-видео-язык')) === !свой, `${буква} ${язык}: ${свой ? 'свой постер, без подписи «Видео на …»' : 'русский постер и подпись (своего ролика нет)'}`);
       const ютуб = () =>
         стр.evaluate(() => {
           const найдено = [...document.querySelectorAll('*')]
@@ -606,14 +609,14 @@ async function видеоСквозной(браузер, база, адрес, 
           if (/youtube|ютуб|یوٹیوب|يوتيوب/i.test(document.body.innerText)) найдено.push('текст: ' + document.body.innerText.match(/.{0,40}(youtube|ютуб|یوٹیوب|يوتيوب).{0,40}/i)[0]);
           return найдено;
         });
-      п.проверить((await ютуб()).length === 0, `${язык}: на шаге алифа нет YouTube — ни ссылок, ни iframe, ни слова «YouTube»`);
+      п.проверить((await ютуб()).length === 0, `${буква} ${язык}: на шаге буквы нет YouTube — ни ссылок, ни iframe, ни слова «YouTube»`);
       if ((язык === 'kk' || язык === 'ru') && СНИМКИ) {
         await стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-рамка"]').scrollIntoView({ block: 'start' }));
-        await п.снимок('alif-' + язык);
+        await п.снимок(буква + '-' + язык);
       }
       await п.э('алифба-видео-смотреть').click();
       await стр.waitForFunction(() => window.__play.length > 0, null, { timeout: 5000 });
-      п.проверить((await стр.evaluate(() => window.__play)).join() === з.src, `${язык}: play() — свой файл ${з.src}`);
+      п.проверить((await стр.evaluate(() => window.__play)).join() === з.src, `${буква} ${язык}: play() — свой файл ${з.src}`);
       await стр.evaluate(() => document.querySelector('[data-testid="алифба-видео-файл"]').dispatchEvent(new Event('ended')));
       await п.э('алифба-видео-к-тренажёру').waitFor({ timeout: 5000 });
       const зазор = await стр.evaluate(() => {
@@ -623,7 +626,7 @@ async function видеоСквозной(браузер, база, адрес, 
       });
       п.проверить(зазор >= 0 && зазор <= 120, `${язык}: после ролика «${(await п.сырой('алифба-видео-к-тренажёру'))?.trim()}» — сразу под плеером (${Math.round(зазор)} px)`);
       п.проверить((await ютуб()).length === 0, `${язык}: и после ролика YouTube нигде нет`);
-      await п.безПроблем(`ролик ${язык}: нет запросов к youtube и другим адресам, ошибок, CSP`, api);
+      await п.безПроблем(`ролик ${буква} ${язык}: нет запросов к youtube и другим адресам, ошибок, CSP`, api);
       await контекст.close();
     }
   }
