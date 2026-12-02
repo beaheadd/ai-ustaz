@@ -172,7 +172,8 @@ def проверить_произношение(контент, корень, и
                     аудио_хисн.add(з['ID'])
     нужные = set()
     for раздел, ключ in (('dhikr', 'зикры'), ('umra', 'дуа')):
-        файлы = sorted((корень / 'app' / 'public' / раздел).glob('*.json'))
+        # dhikr/ — ещё и хадисы листа ⓘ (hadith-<язык>.*.json, 02.12.2026): набор — только dhikr.<хэш>.json.
+        файлы = sorted(ф for ф in (корень / 'app' / 'public' / раздел).glob('*.json') if not ф.name.startswith('hadith-'))
         if len(файлы) != 1:
             ошибки.append(f'произношение: в app/public/{раздел} {len(файлы)} файлов, нужен один')
             continue

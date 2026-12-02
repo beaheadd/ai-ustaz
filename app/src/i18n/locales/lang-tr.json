@@ -722,8 +722,8 @@
    "всёПройдено": "Tüm prototip dersleri tamamlandı — aşağıda herhangi birini tekrarlayabilirsiniz."
   },
   "screens/DhikrCounterScreen": {
-   "источник": "Kaynak",
-   "меню": "Sayaç",
+   "источник": "Ne zaman okunur ve kaynak",
+   "меню": "İşlemler",
    "пред": "Önceki zikir",
    "след": "Sonraki zikir",
    "позиция": "{n} / {N}",
@@ -732,14 +732,8 @@
    "всего": "Toplam: {всего}",
    "сегодня": "Bugün",
    "готово": "Tamam: {цель} kez",
-   "закрыть": "Kapat",
-   "сбросить": "Bugünkü sayımı sıfırla",
-   "сброситьВсё": "Bu zikir için her şeyi sıfırla",
-   "цели": "Kaç kez",
-   "поУмолчанию": "Varsayılan ({раз})",
    "нет": "Böyle bir zikir yok.",
-   "кСписку": "Zikir listesine",
-   "примечаниеИсточника": "Arapça metin kaynaktan harfiyen alınmıştır. Okunuş ve anlam taslaktır, hoca inceliyor."
+   "кСписку": "Zikir listesine"
   },
   "screens/DhikrScreen": {
    "вступление": "Arapça metin, okunuş ve anlam. Saymak için bir zikre dokunun: her dokunuş bir kez.",
@@ -766,9 +760,7 @@
    "т.погода": "Yağmur ve rüzgâr",
    "т.покаяние": "Tövbe",
    "т.разное": "Diğer",
-   "пусто": "Burada henüz bir şey yok. Eklemek için zikrin yanındaki yıldıza dokunun.",
-   "вИзбранное": "Favorilere ekle: {название}",
-   "изИзбранного": "Favorilerden çıkar: {название}",
+   "пусто": "Burada görünmesi için zikrin yanındaki ☆ işaretine dokunun.",
    "имена": "Allah'ın 99 İsmi",
    "именаПодпись": "Esmâü'l-Hüsnâ: Arapça, okunuş ve anlam",
    "естьАудио": "Okuyucu kaydı var",

@@ -722,8 +722,8 @@
    "всёПройдено": "Semua pelajaran prototipe selesai — Anda bisa mengulang yang mana saja di bawah."
   },
   "screens/DhikrCounterScreen": {
-   "источник": "Sumber",
-   "меню": "Hitungan",
+   "источник": "Kapan dibaca dan sumber",
+   "меню": "Tindakan",
    "пред": "Zikir sebelumnya",
    "след": "Zikir berikutnya",
    "позиция": "{n} / {N}",
@@ -732,14 +732,8 @@
    "всего": "Total: {всего}",
    "сегодня": "Hari ini",
    "готово": "Selesai: {цель} kali",
-   "закрыть": "Tutup",
-   "сбросить": "Atur ulang hitungan hari ini",
-   "сброситьВсё": "Atur ulang semua untuk zikir ini",
-   "цели": "Berapa kali",
-   "поУмолчанию": "Bawaan ({раз})",
    "нет": "Zikir ini tidak ada.",
-   "кСписку": "Ke daftar zikir",
-   "примечаниеИсточника": "Teks Arab kata demi kata dari sumbernya. Lafal dan terjemahan masih draf yang diperiksa ustaz."
+   "кСписку": "Ke daftar zikir"
   },
   "screens/DhikrScreen": {
    "вступление": "Teks Arab, lafal, dan terjemahan. Ketuk zikir untuk menghitung: setiap ketukan satu kali.",
@@ -766,9 +760,7 @@
    "т.погода": "Hujan dan angin",
    "т.покаяние": "Tobat",
    "т.разное": "Lain-lain",
-   "пусто": "Belum ada apa-apa. Ketuk bintang di samping zikir untuk menambahkannya.",
-   "вИзбранное": "Tambahkan ke favorit: {название}",
-   "изИзбранного": "Hapus dari favorit: {название}",
+   "пусто": "Ketuk ☆ di samping zikir agar muncul di sini.",
    "имена": "99 Nama Allah",
    "именаПодпись": "Asmaul Husna: Arab, lafal, dan makna",
    "естьАудио": "Ada audio qari",
