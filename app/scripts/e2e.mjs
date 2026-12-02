@@ -516,7 +516,7 @@ async function онбордингЯзыкаБраузера(браузер, ба
   п.проверить((await п.э('намаз-блок-fajr').innerText()).includes(фаджр), `главная на языке телефона: ${фаджр}`);
   const пр = await п.прогресс();
   п.проверить(пр?.язык == null && пр?.онбордингПройден === true, 'язык не закреплён (следует за телефоном), онбординг пройден');
-  await стр.goto(база + '/index.html#/more');
+  await стр.goto(база + '/index.html#/more?p=ustaz'); // ИИ-предупреждение — вкладка «AI Ustaz» (владелец 02.12.2026)
   await п.э('экран-ещё').waitFor();
   await стр.getByTestId('ещё-предупреждение').first().click().catch(() => {});
   await стр.waitForTimeout(300);
@@ -776,6 +776,7 @@ async function сценарийПрофиля(браузер, база, проф
   await э('меню-ещё').click();
   await э('экран-ещё').waitFor();
   проверить((await п.хэш()) === '#/more', 'нижнее меню → «Ещё» (#/more)');
+  await э('ещё-вкладка-ustaz').click(); // вкладка «AI Ustaz» (владелец 02.12.2026)
   await э('ещё-как').click();
   await э('экран-как').waitFor();
   await э('как-аят-1').waitFor({ timeout: 8000 });
@@ -839,11 +840,12 @@ async function сценарийПрофиля(браузер, база, проф
   await стр.goBack();
   await э('экран-ещё').waitFor();
 
-  // ── 6. Казахский и обратно (язык — в «Ещё» → «Настройки») ──
+  // ── 6. Казахский и обратно (язык — в «Ещё» → «Основное») ──
   console.log('6. Казахский интерфейс и обратно');
+  await э('ещё-вкладка-main').click(); // язык — во вкладке «Основное» (владелец 02.12.2026); последней была «AI Ustaz»
   await э('язык-kk').click();
   await стр.waitForFunction(() => document.documentElement.lang === 'kk');
-  проверить((await п.текст()).includes('Баптаулар') && (await э('меню-ещё').innerText()).includes('Тағы'), 'казахский интерфейс («Ещё» и нижнее меню)');
+  проверить((await п.текст()).includes('Негізгі') && (await э('меню-ещё').innerText()).includes('Тағы'), 'казахский интерфейс («Ещё» и нижнее меню)');
   await п.безГоризонтальнойПрокрутки('«Ещё» kk');
   await э('меню-главная').click();
   await э('экран-главная').waitFor();
@@ -865,7 +867,7 @@ async function сценарийПрофиля(браузер, база, проф
   console.log('6б. Узбекский интерфейс (латиница)');
   await э('язык-uz').click();
   await стр.waitForFunction(() => document.documentElement.lang === 'uz-Latn');
-  проверить((await п.текст()).includes('Sozlamalar') && (await э('меню-ещё').innerText()).includes('Yana'), 'узбекский интерфейс («Yana», «Sozlamalar», lang="uz-Latn")');
+  проверить((await п.текст()).includes('Asosiy') && (await э('меню-ещё').innerText()).includes('Yana'), 'узбекский интерфейс («Yana», «Asosiy», lang="uz-Latn")');
   await п.безГоризонтальнойПрокрутки('«Ещё» uz');
   // «Ещё» открыт адресом (goto) поверх урока — вкладка «Главная» вернула бы назад по истории; идём адресом.
   await стр.goto(база + '/index.html#/');
@@ -891,7 +893,7 @@ async function сценарийПрофиля(браузер, база, проф
   console.log('6в. Английский интерфейс');
   await э('язык-en').click();
   await стр.waitForFunction(() => document.documentElement.lang === 'en');
-  проверить((await п.текст()).includes('Settings') && (await э('меню-ещё').innerText()).includes('More'), 'английский интерфейс («More», «Settings», lang="en")');
+  проверить((await п.текст()).includes('General') && (await э('меню-ещё').innerText()).includes('More'), 'английский интерфейс («More», «General», lang="en")');
   await п.безГоризонтальнойПрокрутки('«Ещё» en');
   await снимок('ещё-en');
   await стр.goto(база + '/index.html#/');
@@ -915,7 +917,7 @@ async function сценарийПрофиля(браузер, база, проф
   await э('экран-ещё').waitFor();
   await э('язык-ru').click();
   await стр.waitForFunction(() => document.documentElement.lang === 'ru');
-  проверить((await п.текст()).includes('Настройки'), 'обратно на русский');
+  проверить((await п.текст()).includes('Основное'), 'обратно на русский');
 
   await п.безПроблем('нет ошибок в консоли, запросов на другие адреса и нарушений CSP');
   await контекст.close();

@@ -174,7 +174,7 @@ export async function статистикаСквозной(браузер, { п�
     }
 
     // 3. Выключить статистику в «Ещё».
-    await стр.evaluate(() => { location.hash = '#/more'; });
+    await стр.evaluate(() => { location.hash = '#/more?p=ustaz'; }); // вкладка «AI Ustaz» (владелец 02.12.2026)
     await стр.getByTestId('ещё-статистика-вкл').first().waitFor({ state: 'visible', timeout: 20000 });
     await стр.getByTestId('ещё-статистика-вкл').first().click();
     проверить(await стр.getByTestId('ещё-статистика-выкл').first().isVisible(), '«Ещё» → «Анонимная статистика» выключена');

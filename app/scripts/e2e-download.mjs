@@ -279,7 +279,7 @@ export async function загрузкаСквозной(браузер, { пап�
     await р.сеть(true);
 
     console.log('5. «Ещё» → «Скачанное чтение» → «Удалить»');
-    await р.стр.goto(адрес('#/more'));
+    await р.стр.goto(адрес('#/more?p=quran')); // вкладка «Коран» (владелец 02.12.2026)
     await р.э('скачанное-ar.husary').waitFor({ timeout: 15000 });
     await р.э('скачанное').scrollIntoViewIfNeeded();
     const строка = await р.э('скачанное-ar.husary').innerText();

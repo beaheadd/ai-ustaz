@@ -198,9 +198,9 @@ export async function шрифтКоранаСквозной(браузер, б�
     await стр.getByTestId('коран-аят-2-2-текст').first().waitFor({ timeout: 20000 });
     await стр.waitForTimeout(500);
     проверить((await семействоАята(стр, 'коран-аят-2-2-текст')) === 'AmiriQuran', 'после перезагрузки — «Классический»');
-    await стр.goto(адрес('#/more'));
+    await стр.goto(адрес('#/more?p=quran')); // вкладка «Коран» (владелец 02.12.2026)
     await стр.getByTestId('ещё-шрифт-корана').first().scrollIntoViewIfNeeded();
-    проверить((await стр.getByTestId('ещё-шрифт-корана').locator('[aria-checked="true"]').innerText()).trim() === 'Классический', '«Ещё» → «Настройки»: тот же выбор «Классический»');
+    проверить((await стр.getByTestId('ещё-шрифт-корана').locator('[aria-checked="true"]').innerText()).trim() === 'Классический', '«Ещё» → «Коран»: тот же выбор «Классический»');
     await стр.getByTestId('ещё-шрифт-корана').getByText('Мединский мусхаф').click();
     проверить(JSON.parse(await стр.evaluate(() => localStorage.getItem('aiustaz:quran-script.v1'))).шрифт === 'мединский', '«Ещё» → «Мединский мусхаф» — сохранён');
     проверить(проблемы.length === 0, 'без ошибок и чужих запросов' + (проблемы.length ? ': ' + проблемы.join('; ') : ''));

@@ -903,14 +903,14 @@ export async function коранСквозной(браузер, база, { п�
     await п.снимок('audio-mini-player');
     await п.э('плеер-стоп').click();
     await п.э('мини-плеер').waitFor({ state: 'detached', timeout: 3000 });
-    // Перезагрузка: выбор помнится; «Ещё» → «Настройки» — тот же список.
+    // Перезагрузка: выбор помнится; «Ещё» → «Коран» (вкладка, владелец 02.12.2026) — тот же список.
     await стр.evaluate(() => {
-      location.hash = '#/more';
+      location.hash = '#/more?p=quran';
     });
     await стр.reload();
-    await п.экран('экран-ещё', '#/more');
+    await п.экран('экран-ещё', '#/more?p=quran');
     await п.э('ещё-чтец').waitFor({ timeout: 5000 });
-    п.проверить((await нажат('чтец-ayyub')) === 'true' && (await нажат('чтец-husary')) === 'false', '«Ещё» → «Настройки»: «Чтец Корана», после перезагрузки отмечен Мухаммад Айюб');
+    п.проверить((await нажат('чтец-ayyub')) === 'true' && (await нажат('чтец-husary')) === 'false', '«Ещё» → «Коран»: «Чтец Корана», после перезагрузки отмечен Мухаммад Айюб');
     await п.э('ещё-чтец').scrollIntoViewIfNeeded();
     await п.снимок('audio-more-reciters');
     await п.э('чтец-suwayd').click();
@@ -1246,9 +1246,9 @@ export async function коранСквозной(браузер, база, { п�
 
     // «Ещё» → тот же выбор, без образца (шрифт Корана грузится только на экранах Корана).
     await стр.evaluate(() => {
-      location.hash = '#/more';
+      location.hash = '#/more?p=quran';
     });
-    await п.экран('экран-ещё', '#/more');
+    await п.экран('экран-ещё', '#/more?p=quran');
     const вЕщё = await стр.evaluate(() => {
       const б = document.querySelector('[data-testid="ещё-размер-арабского"]');
       return { ползунок: б?.querySelector('[data-testid="размер-ползунок"]')?.value ?? null, образец: !!б?.querySelector('[data-testid="размер-образец"]') };
@@ -1672,12 +1672,12 @@ export async function видыЧтения(браузер, база, данны�
     п.проверить(true, '«Авто» в светлой теме — «День» (#FBF6E9)');
     void фонСуры;
 
-    // «Ещё» → Настройки → вид чтения.
+    // «Ещё» → «Коран» → вид чтения.
     await стр.evaluate(() => {
-      location.hash = '#/more';
+      location.hash = '#/more?p=quran';
     });
-    await п.экран('экран-ещё', '#/more');
-    п.проверить(await п.есть('ещё-вид-чтения'), '«Ещё» → «Настройки»: строка «Вид чтения Корана»');
+    await п.экран('экран-ещё', '#/more?p=quran');
+    п.проверить(await п.есть('ещё-вид-чтения'), '«Ещё» → «Коран»: строка «Вид чтения Корана»');
     await п.э('вид-обычный').click();
     await стр.evaluate(() => {
       location.hash = '#/quran/sura?n=1';

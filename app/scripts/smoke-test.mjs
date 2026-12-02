@@ -91,6 +91,7 @@ try {
   await экран('меню-ещё').click();
   await экран('экран-ещё').waitFor();
   проверить((await хэш()) === '#/more', 'нижнее меню → «Ещё» (#/more)');
+  await экран('ещё-вкладка-ustaz').click(); // вкладка «AI Ustaz» (владелец 02.12.2026)
   await экран('ещё-о-проекте').click();
   await экран('экран-о-проекте').waitFor();
   проверить((await хэш()) === '#/about', 'адрес #/about');
@@ -203,16 +204,17 @@ try {
     'в localStorage только ключи aiustaz:*, без записей голоса',
   );
 
-  console.log('6. Язык интерфейса («Ещё» → «Настройки»)');
+  console.log('6. Язык интерфейса («Ещё» → «Основное»)');
   await экран('меню-ещё').click();
   await экран('экран-ещё').waitFor();
+  await экран('ещё-вкладка-main').click();
   await экран('язык-kk').click();
   await стр.waitForTimeout(200);
-  проверить((await стр.textContent('body')).includes('Баптаулар'), 'казахский интерфейс');
+  проверить((await стр.textContent('body')).includes('Негізгі'), 'казахский интерфейс');
   проверить((await стр.evaluate(() => document.documentElement.lang)) === 'kk', 'язык страницы — kk');
   await стр.reload();
   await экран('экран-ещё').waitFor();
-  проверить((await стр.textContent('body')).includes('Баптаулар'), 'язык сохранён после перезагрузки');
+  проверить((await стр.textContent('body')).includes('Негізгі'), 'язык сохранён после перезагрузки');
   await экран('язык-ru').click();
   await экран('меню-главная').click();
   await экран('экран-главная').waitFor();
