@@ -80,6 +80,9 @@ ul.l a{text-decoration:none}ul.l small{color:var(--т2)}
 details summary{cursor:pointer;color:var(--а);font-weight:600}
 @media print{.h,.bar,.f,.bc,.np{display:none!important}body{padding:0;background:#fff;color:#000}.k{border:0;padding:0}}`;
 
+/** og:locale — язык_ТЕРРИТОРИЯ, как ждёт Open Graph (ревью 02.12.2026: не «ru», а «ru_RU»). */
+export const OG_ЛОКАЛЬ = { ru: 'ru_RU', kk: 'kk_KZ', uz: 'uz_UZ', en: 'en_US', ar: 'ar_SA', tr: 'tr_TR', id: 'id_ID', ur: 'ur_PK', bn: 'bn_BD' };
+
 /**
  * Оболочка страницы. альтернативы — [{ язык, путь }] той же страницы на других языках (вместе с этой); крошки —
  * [{ имя, путь }] от хаба языка до этой страницы (последняя — сама страница).
@@ -116,7 +119,7 @@ export function оболочка({ язык, путь, вид, титул, оп�
     `<link rel="canonical" href="${канон}">${hreflang}` +
     `<meta property="og:type" content="website"><meta property="og:site_name" content="AI Ustaz"><meta property="og:title" content="${экр(титул)}">` +
     `<meta property="og:description" content="${экр(описание)}"><meta property="og:url" content="${канон}"><meta property="og:image" content="${КАРТИНКА_OG}">` +
-    `<meta property="og:locale" content="${язык}"><meta name="twitter:card" content="summary_large_image">` +
+    `<meta property="og:locale" content="${OG_ЛОКАЛЬ[язык]}"><meta name="twitter:card" content="summary_large_image">` +
     `<meta name="theme-color" content="#F5EFE2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#121715" media="(prefers-color-scheme: dark)">` +
     `<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">` +
     предзагрузка +

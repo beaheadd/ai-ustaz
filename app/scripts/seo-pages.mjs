@@ -149,7 +149,7 @@ export async function записатьSEO(папкаСборки, { вид = в�
     const было = fs.readFileSync(файлИндекса, 'utf8');
     let без = было
       .replace(new RegExp(`<noscript data-${МЕТКА_ССЫЛОК}>[\\s\\S]*?</noscript>\\s*`, 'g'), '')
-      .replace(new RegExp(`<!--${МЕТКА_ССЫЛОК}-->[\\s\\S]*?<!--/${МЕТКА_ССЫЛОК}-->\\s*`, 'g'), '');
+      .replace(new RegExp(`[ \\t]*<!--${МЕТКА_ССЫЛОК}-->[\\s\\S]*?<!--/${МЕТКА_ССЫЛОК}-->\\n?`, 'g'), '');
     if (!/<body>/.test(без) || !/<\/head>/.test(без)) throw new Error('seo: в index.html нет <body> или </head>');
     const титул = без.match(/<title>([^<]*)<\/title>/)?.[1];
     const описание = без.match(/<meta name="description" content="([^"]*)"/)?.[1];
@@ -161,7 +161,9 @@ export async function записатьSEO(папкаСборки, { вид = в�
       `<meta name="twitter:card" content="summary_large_image">` +
       ldСайта('ru', разэкр(описание)).map((о) => `<script type="application/ld+json">${jsonВHtml(о)}</script>`).join('') +
       `<!--/${МЕТКА_ССЫЛОК}-->`;
-    без = без.replace('</head>', `  ${голова}\n  </head>`).replace('<body>', `<body>\n    ${блокСсылок(вид)}`);
+    // Идемпотентно (ревью 02.12.2026): блок — отдельной строкой с отступом строки </head>; снимается вместе со своим
+    // отступом и переводом строки — повторный запуск даёт тот же файл байт в байт (test-seo).
+    без = без.replace(/([ \t]*)<\/head>/, (_, отступ) => `${отступ}${голова}\n${отступ}</head>`).replace('<body>', `<body>\n    ${блокСсылок(вид)}`);
     fs.writeFileSync(файлИндекса, без);
   }
   return { страниц: страницы.length, байт, поРазделам, поЯзыкам, адресов: Object.values(записи).reduce((с, з) => с + з.length, 0), предупреждения };

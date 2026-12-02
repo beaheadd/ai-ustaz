@@ -7,7 +7,10 @@
  *   2. Независимая сверка Корана: суры 1, 2, 9, 112 на ru, ar, en — каждый аят и басмала = Tanzil (свой разбор XML, не
  *      тот, что в check-seo); у суры 9 басмалы нет.
  *   3. Время намаза: строка «сегодня» = карточке; времён нет в title, description и FAQ; Алматы = таблице ДУМК (из кэша).
- *   4. nginx (если установлен): tools/seo-nginx.conf на этой сборке — 200, 301 (.html, index.html, без слеша), 404.
+ *   4. nginx (если установлен): tools/seo-nginx.conf на этой сборке — 200, 301 (.html, index.html, index, без слеша), 404.
+ *   6. Ревью 02.12.2026: index.html после повторной сборки — байт в байт; нет официальной таблицы КЗ/УЗ (кэш старше 12 ч и
+ *      сервер не отвечает, нет кэша в режиме cache) — сборка падает, расчёт — только MUGALIM_SEO_OFFICIAL=off; подписи
+ *      без «вашей страны»; вступление и «Как считаем» — по статусу метода; Индонезия — не MUIS; Умм аль-Кура — Рамадан.
  *   5. Отрицательные: каждая порча копии (буква аята, титул-дубль, длинный титул, ссылка в никуда, чужой домен, hreflang
  *      без пары, сломанный JSON-LD, без плашки «черновик», «AI Устаз», заглушка, «коранный» арабский вне аятов,
  *      onclick, правка скрипта без CSP, два H1, страница без карты, сирота, Disallow, латиница в русском тексте) —
@@ -21,7 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { записатьSEO, построитьSEO, ПАПКИ_SEO, КАРТЫ } from './seo-pages.mjs';
 import { проверитьSEO } from './check-seo.mjs';
-import { ФАЙЛ_КЭША, разжатьСтроки } from './seo-prayer.mjs';
+import { ФАЙЛ_КЭША, разжатьСтроки, загрузитьОфициальное } from './seo-prayer.mjs';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(корень, 'dist');
@@ -68,9 +71,12 @@ try {
     console.log('    ' + итог);
   });
 
-  await тест('index.html: блок SEO один (повторная сборка не дублирует)', async () => {
+  await тест('index.html: блок SEO один, повторная сборка — тот же файл байт в байт (отступ не растёт)', async () => {
+    const первый = прочитать('index.html');
     await записатьSEO(папка, { вид: 'чистые', сейчас: СЕЙЧАС });
     const html = прочитать('index.html');
+    assert.ok(html === первый, 'index.html изменился при повторной сборке');
+    assert.match(html, /\n {2}<!--aiustaz-seo-->[^\n]*<!--\/aiustaz-seo-->\n {2}<\/head>/);
     assert.equal(html.split('<!--aiustaz-seo-->').length, 2);
     assert.equal(html.split('data-aiustaz-seo').length, 2);
     assert.deepEqual(проверитьSEO(папка).ошибки, []);
@@ -155,13 +161,100 @@ try {
       const день = т.days[Math.round((Date.UTC(2026, 11, 2) - Date.UTC(2026, 0, 1)) / 864e5)];
       const ид = ['fajr', 'sunrise', 'dhuhr', 'asrH', 'maghrib', 'isha'];
       ид.forEach((к, i) => assert.equal(html.match(new RegExp(`id="t-${к}">(\\d\\d:\\d\\d)<`))[1], день[i], к));
-      assert.match(html, /По официальным данным вашей страны · обновлено \d\d\.\d\d\.\d{4}/);
-      assert.match(html, /из официальной таблицы ДУМК на 2026–2027 год/);
+      assert.match(html, /<span class="ah">По официальным данным страны · обновлено \d\d\.\d\d\.\d{4}<\/span><span class="as">Расчёт по методу, принятому в стране \(±1 мин\)<\/span>/);
+      assert.match(html, /из официальной таблицы ДУМК на 2026–2027 годы /);
+      // Расчёт ДУМК описан только под «Шафиитским» (при ханафитском всё время — из таблицы).
+      assert.match(html, /<p class="as">Расчёт по методу ДУМК\. Фаджр — когда солнце на 15° под горизонтом/);
+      assert.match(html, /Время — по официальным данным страны; подробности — в разделе «Как считаем» на этой странице\./);
       const D = JSON.parse(html.match(/<script type="application\/json" id="d">([^<]*)<\/script>/)[1]);
       assert.equal(D.o.src, 'dumk');
       assert.equal(разжатьСтроки(D.c).length, разжатьСтроки(D.t).length);
     });
   } else console.log('  – кэша официальных таблиц нет (сеть?) — сверка Алматы с ДУМК пропущена');
+
+  await тест('подписи и тексты по статусу: без «вашей страны», ведомство — только в «Как считаем», Индонезия — не MUIS', () => {
+    const все = fs.readdirSync(папка, { recursive: true }).filter((ф) => /^(?:ru|kk|uz|en|ar|tr|id|ur|bn)\/namaz\/.+\.html$/.test(ф));
+    assert.ok(все.length > 200);
+    const ВАШ = /вашей страны|еліңіздің|mamlakatingiz|your country|في بلدك|ülkenizin|negara Anda|آپ کے ملک|আপনার দেশের/i;
+    for (const ф of все) assert.doesNotMatch(прочитать(ф), ВАШ, ф);
+    // Карточка нейтральна: в ней нет имени ведомства.
+    const карточка = (ф) => ((h) => h.slice(h.indexOf('id="c"'), h.indexOf('</section>', h.indexOf('id="c"'))))(прочитать(ф));
+    assert.doesNotMatch(карточка('ru/namaz/almaty.html'), /ДУМК/);
+    assert.doesNotMatch(карточка('tr/namaz/istanbul.html'), /Diyanet/);
+    // Ведомство с шафиитским асром: «±1 мин, кроме асра» в карточке и в «Как считаем».
+    const стамбул = прочитать('ru/namaz/istanbul.html');
+    assert.match(карточка('ru/namaz/istanbul.html'), /<span class="ah">Расчёт по методу, принятому в стране \(±1 мин, кроме асра\)<\/span><span class="as">Расчёт по методу, принятому в стране \(±1 мин\)<\/span>/);
+    assert.match(стамбул, /Сверено с таблицами ведомства \(±1 мин\), кроме асра: по умолчанию показан ханафитский; время ведомства — переключателем «Шафиитский»\./);
+    assert.match(стамбул, /<p>Расчёт по методу Диянет \(Турция\)\. Фаджр — /);
+    // Стандарт: не «принятый в стране».
+    const лондон = прочитать('en/namaz/london.html');
+    assert.match(лондон, /We have not found a single method of the country’s authority, so we calculate by the common standard; details/);
+    assert.match(лондон, /<p class="m">Calculated by the common standard<\/p>/);
+    assert.doesNotMatch(лондон, /accepted in the country/);
+    // Индонезия: нейтральный стандарт 20°/18°, без MUIS и Сингапура.
+    const джакарта = прочитать('id/namaz/jakarta.html');
+    assert.doesNotMatch(джакарта, /MUIS|Singapura/);
+    assert.match(джакарта, /Dihitung menurut standar 20°\/18°\. Subuh — saat matahari 20° di bawah ufuk/);
+    // Мекка: иша 90 мин, в Рамадан — 120 (то же в данных: ночи Рамадана 1448).
+    const мекка = прочитать('ru/namaz/mecca.html');
+    assert.match(мекка, /иша — через 90 мин после магриба \(в Рамадан — через 120 мин\)/);
+    const D = JSON.parse(мекка.match(/<script type="application\/json" id="d">([^<]*)<\/script>/)[1]);
+    const t = разжатьСтроки(D.t);
+    const и = (д) => Math.round((Date.parse(д) - Date.parse(D.s)) / 864e5);
+    for (const [д, мин] of [['2027-02-06', 90], ['2027-02-07', 120], ['2027-03-07', 120], ['2027-03-08', 90]]) assert.equal(t[и(д)][6] - t[и(д)][5], мин, д);
+    // Хаб: без «проверки чтения».
+    for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn'])
+      assert.doesNotMatch(прочитать(`${я}/index.html`), /проверкой чтения|оқуды тексеретін|oʻqishni tekshiradigan|reading check|فحص التلاوة|okuma kontrollü|pemeriksaan bacaan|تلاوت کی جانچ|তিলাওয়াত যাচাই/, я);
+    // Координаты и углы — один десятичный разделитель на странице.
+    assert.match(прочитать('ru/namaz/almaty.html'), /Место: [^<]*— 43,\d\d° с\. ш\., 76,\d\d° в\. д\./);
+    assert.match(прочитать('en/namaz/london.html'), /— 51\.\d\d° N, 0\.\d\d° W/);
+    // og:locale — язык_ТЕРРИТОРИЯ.
+    assert.match(прочитать('kk/namaz/almaty.html'), /<meta property="og:locale" content="kk_KZ">/);
+    assert.match(прочитать('bn/index.html'), /<meta property="og:locale" content="bn_BD">/);
+  });
+
+  await тест('официальные таблицы КЗ/УЗ: без таблицы сборка падает; расчёт — только MUGALIM_SEO_OFFICIAL=off', async () => {
+    const было = { режим: process.env.MUGALIM_SEO_OFFICIAL, адрес: process.env.MUGALIM_SEO_OFFICIAL_URL };
+    const мёртвый = 'http://127.0.0.1:9';
+    try {
+      // cache: файла нет — ошибка (год, которого нет в кэше).
+      process.env.MUGALIM_SEO_OFFICIAL = 'cache';
+      await assert.rejects(загрузитьОфициальное('dumk', 'almaty', 2031), /нет в кэше[\s\S]*MUGALIM_SEO_OFFICIAL=off/);
+      // on: нет кэша и сервер не отвечает — ошибка, а не расчёт.
+      process.env.MUGALIM_SEO_OFFICIAL = 'on';
+      process.env.MUGALIM_SEO_OFFICIAL_URL = мёртвый;
+      await assert.rejects(загрузитьОфициальное('dumk', 'almaty', 2031), /сервер не ответил[\s\S]*не собираются/);
+      // on: кэш старше 12 ч, сервер не отвечает — ошибка (устаревшую таблицу молча не берём); сборка тоже падает.
+      if (fs.existsSync(кэшАлматы)) {
+        const ст = fs.statSync(кэшАлматы);
+        const старый = (Date.now() - 13 * 3_600_000) / 1000;
+        fs.utimesSync(кэшАлматы, ст.atime, старый);
+        try {
+          await assert.rejects(загрузитьОфициальное('dumk', 'almaty', 2026), /кэш старше 12 ч — не берём/);
+          await assert.rejects(построитьSEO({ папкаСборки: папка, вид: 'чистые', сейчас: СЕЙЧАС }), /официальная таблица/);
+          // cache: та же таблица любой давности — берётся (тесты без сети).
+          process.env.MUGALIM_SEO_OFFICIAL = 'cache';
+          assert.ok(await загрузитьОфициальное('dumk', 'almaty', 2026));
+        } finally {
+          fs.utimesSync(кэшАлматы, ст.atime, ст.mtime);
+        }
+      }
+      // off: явно — расчёт, с предупреждением; страница без «официальных данных».
+      process.env.MUGALIM_SEO_OFFICIAL = 'off';
+      assert.equal(await загрузитьОфициальное('dumk', 'almaty', 2026), null);
+      const р = await построитьSEO({ папкаСборки: папка, вид: 'чистые', сейчас: СЕЙЧАС });
+      const алматы = р.страницы.find((с) => с.путь === 'ru/namaz/almaty').html;
+      assert.match(алматы, /"o":0/);
+      assert.doesNotMatch(алматы, /официальным данным/);
+      assert.match(алматы, /Расчёт по методу, принятому в стране \(±1 мин\)/);
+      assert.ok(р.предупреждения.some((п) => /MUGALIM_SEO_OFFICIAL=off/.test(п)));
+    } finally {
+      for (const [к, в] of [['MUGALIM_SEO_OFFICIAL', было.режим], ['MUGALIM_SEO_OFFICIAL_URL', было.адрес]]) {
+        if (в === undefined) delete process.env[к];
+        else process.env[к] = в;
+      }
+    }
+  });
 
   // Отрицательные: порча → ожидаемая ошибка → откат.
   function порча(имя, файл, замена, ожидание) {
@@ -254,6 +347,10 @@ try {
           '/ru/namaz/almaty.html': [301, '/ru/namaz/almaty'],
           '/ru/namaz/index.html': [301, '/ru/namaz/'],
           '/ru/index.html': [301, '/ru/'],
+          '/ru/index': [301, '/ru/'],
+          '/ru/namaz/index': [301, '/ru/namaz/'],
+          '/ar/quran/index?x=1': [301, '/ar/quran/?x=1'],
+          '/ru/namaz/index/': [404],
           '/ru/namaz/atlantida': [404],
           '/ru/namaz/almaty/': [404],
           '/rux': [404],

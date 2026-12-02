@@ -8,10 +8,18 @@
  * Ведущий 02.12.2026 (перед выкладкой):
  *  - КЗ/УЗ — официальные таблицы ДУМК/УМУз, как в приложении (src/prayer/official.ts, тот же GET /api/prayer/official
  *    по id пункта — пунктОфициальный): ответы кэшируются в app/.seo-cache/prayer-official/ (не в git), проверяются
- *    разобратьТаблицу; подпись — как в приложении (карточка: подписьОфициального кратко; «Как считаем» — тексты экрана
- *    PrayerTimesScreen официальноТаблица/официальноПравило). Нет таблицы за любой из двух лет — свой расчёт и его
- *    подпись (подписьМетода). Шафиитский аср — как в приложении: весь день — свой расчёт (данные «c»).
- *    MUGALIM_SEO_OFFICIAL=cache — только кэш, off — без таблиц; MUGALIM_SEO_OFFICIAL_URL — другой сервер.
+ *    разобратьТаблицу; «Как считаем» — тексты экрана PrayerTimesScreen официальноТаблица/официальноПравило.
+ *    Шафиитский аср — как в приложении: весь день — свой расчёт (данные «c»).
+ *    Ревью 02.12.2026: таблица КЗ/УЗ не подменяется расчётом молча — нет таблицы, не разобралась или кэш старше 12 ч и
+ *    сервер не ответил — ОШИБКА СБОРКИ. MUGALIM_SEO_OFFICIAL=on (по умолчанию) — кэш свежее 12 ч или сервер; cache —
+ *    только кэш любой давности (тесты без сети), нет — ошибка; off — явно без таблиц, КЗ/УЗ по расчёту.
+ *    MUGALIM_SEO_OFFICIAL_URL — другой сервер.
+ *  - Подписи на странице (ревью 02.12.2026) — свои, без «вашей страны»: карточка нейтральна (картаОф/Св/Ов/Ст —
+ *    «По официальным данным страны», «Расчёт по методу, принятому в стране (±1 мин)», «…по общепринятому стандарту»);
+ *    вступление и FAQ — по статусу метода (методОф/Страна/Стандарт); ведомство — только в «Как считаем». Ведомство
+ *    считает аср по-шафиитски (Диянет, Умм аль-Кура, Египет, JAKIM) — «±1 мин, кроме асра»: по умолчанию ханафитский.
+ *  - Отсчёт — по абсолютным моментам (UTC): ночь перевода часов не сдвигает его на час (ревью 02.12.2026).
+ *  - За пределами 13 месяцев данных — ни времени, ни таблицы: только плашка «устарело» и кнопка приложения.
  *  - Не зависеть от ежедневной пересборки: в title, description и FAQ — ни одного сегодняшнего времени; на странице —
  *    13 месяцев времени с месяца сборки, встроенный скрипт сам берёт «сегодня» и строит таблицу текущего месяца; плашка
  *    «устарело» — только за пределами этих 13 месяцев.
@@ -27,7 +35,8 @@
  * Без запросов в сеть и без хранения.
  *
  * Контракт: страницыНамаза({ вид, сейчас }) → { страницы, блокХаба(язык), предупреждения };
- *   загрузитьОфициальное(src, id, год) → сырой ответ сервера (проверенный) или null; ФАЙЛ_КЭША(src, id, год);
+ *   загрузитьОфициальное(src, id, год) → сырой ответ сервера (проверенный); null — только при MUGALIM_SEO_OFFICIAL=off;
+ *     нет таблицы — бросает ошибку; ФАЙЛ_КЭША(src, id, год);
  *   МЕСЯЦЕВ = 13; КОЛОНКИ.
  */
 import fs from 'node:fs';
@@ -63,9 +72,11 @@ let последнийЗапрос = 0;
 
 /**
  * Годовая таблица ведомства — как телефон (prayer/officialStore.ts): GET /api/prayer/official?src&place&year, проверка
- * разобратьТаблицу. Кэш свежее 12 ч — без запроса; сеть не ответила — кэш любой давности; нет ничего — null.
+ * разобратьТаблицу. Кэш свежее 12 ч — без запроса; старше — запрос, сервер не ответил или ответ не прошёл проверку —
+ * ошибка (ревью 02.12.2026: устаревшую таблицу молча не берём). MUGALIM_SEO_OFFICIAL=cache — кэш любой давности, без
+ * сети; off — null (страница по расчёту).
  */
-export async function загрузитьОфициальное(src, id, год, предупреждения = []) {
+export async function загрузитьОфициальное(src, id, год) {
   const { разобратьТаблицу } = await import('../src/prayer/official.ts');
   const режим = (process.env.MUGALIM_SEO_OFFICIAL ?? 'on').trim();
   if (!['on', 'cache', 'off'].includes(режим)) throw new Error(`MUGALIM_SEO_OFFICIAL: on, cache или off, а не «${режим}»`);
@@ -79,8 +90,18 @@ export async function загрузитьОфициальное(src, id, год, 
     сырые = null;
   }
   const свежий = сырые && Date.now() - fs.statSync(файл).mtimeMs < СВЕЖЕСТЬ_ЧАСОВ * 3_600_000;
-  if (свежий || режим === 'cache') return сырые;
+  const отказ = (почему) =>
+    new Error(
+      `официальная таблица ${src}/${id}/${год}: ${почему}. Страницы КЗ/УЗ без таблицы ведомства не собираются; ` +
+        'расчёт вместо таблицы — только явно: MUGALIM_SEO_OFFICIAL=off',
+    );
+  if (свежий) return сырые;
+  if (режим === 'cache') {
+    if (сырые) return сырые;
+    throw отказ('нет в кэше app/.seo-cache (MUGALIM_SEO_OFFICIAL=cache)');
+  }
   const база = (process.env.MUGALIM_SEO_OFFICIAL_URL ?? 'https://aiustaz.pro').replace(/\/$/, '');
+  let причина;
   try {
     // Сервер пускает 60 запросов в минуту с адреса (server/prayer.py): не чаще раза в 1,1 с; 429 — ждём и повторяем.
     let о;
@@ -93,17 +114,17 @@ export async function загрузитьОфициальное(src, id, год, 
       const сек = Math.min(Number(о.headers.get('retry-after')) || 30, 65);
       await new Promise((r) => setTimeout(r, сек * 1000));
     }
-    const д = о.ok ? await о.json() : null;
+    const д = о.ok ? await о.json().catch(() => null) : null;
     if (д && разобратьТаблицу(д, src, id, год)) {
       fs.mkdirSync(КЭШ_ОФИЦИАЛЬНЫХ, { recursive: true });
       fs.writeFileSync(файл, JSON.stringify(д));
       return д;
     }
-    предупреждения.push(`официальная таблица ${src}/${id}/${год}: ${о.ok ? 'ответ не прошёл разобратьТаблицу' : `HTTP ${о.status}`}${сырые ? ' — взята из кэша' : ''}`);
+    причина = о.ok ? 'ответ сервера не прошёл разобратьТаблицу' : `HTTP ${о.status}`;
   } catch (е) {
-    предупреждения.push(`официальная таблица ${src}/${id}/${год}: ${е.cause?.code ?? е.message}${сырые ? ' — взята из кэша' : ''}`);
+    причина = `сервер не ответил (${е.cause?.code ?? е.message})`;
   }
-  return сырые;
+  throw отказ(`${причина}${сырые ? '; кэш старше 12 ч — не берём' : ''}`);
 }
 
 /** Тексты «Как считаем» для официальной таблицы — дословно из приложения (ru, kk, uz, en — PrayerTimesScreen.tsx; ar, tr,
@@ -133,12 +154,15 @@ function текстыОфициального() {
  * день расчётом, как в приложении) или 0, q/w/W/g шаблоны дат (шаблоныДат — без Intl с локалью в браузере), n имена 6 времён, x шаблоны отсчёта [строка, ч+м, м],
  * m заголовки таблицы по месяцам (МЕСЯЦЕВ), o — официальная таблица { src, id, годы, sha } или 0, k страна.
  * Каждые 30 с: «сегодня» в поясе города → карточка, дата, отсчёт; таблица текущего месяца (перестраивается при смене
- * месяца и асра), подсветка строки; нет строки на сегодня — плашка «устарело».
+ * месяца и асра), подсветка строки; нет строки на сегодня — класс old на body: карточка и таблица (.dz) скрыты, видна
+ * плашка «устарело» и кнопка приложения. Отсчёт — по моментам UTC: I(полночь UTC дня, минуты) = момент времени, со
+ * смещением пояса на 12:00 UTC этого дня (так же считаны минуты в данных), поэтому ночь перевода часов его не сдвигает.
  */
 export const СКРИПТ = `(function(){var e=document.getElementById('d');if(!e)return;var D=JSON.parse(e.textContent),B=document.body,C=['fajr','sunrise','dhuhr','asrH','asrS','maghrib','isha'],K='';
 function X(a){if(!a)return 0;var r=[],p=[0,0,0,0,0,0,0];for(var i=0;i+7<=a.length;i+=7){p=p.map(function(v,j){return v+a[i+j]});r.push(p)}return r}D.t=X(D.t);D.c=X(D.c);
-function P(){var o={};new Intl.DateTimeFormat('en-US',{timeZone:D.z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});return o}
+function P(x){var o={};new Intl.DateTimeFormat('en-US',{timeZone:D.z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(x)).forEach(function(p){o[p.type]=p.value});return o}
 function U(d){var a=d.split('-');return Date.UTC(+a[0],a[1]-1,+a[2])}
+function I(x,v){var n=x+432e5,o=P(n);return x+v*6e4-(Date.UTC(+o.year,o.month-1,+o.day,+o.hour%24,+o.minute)-Math.floor(n/6e4)*6e4)}
 function Y(x){return new Date(x).toISOString().slice(0,10)}
 function M(m){m=((m%1440)+1440)%1440;var h=Math.floor(m/60),n=m%60;return(h<10?'0':'')+h+':'+(n<10?'0':'')+n}
 function F(t,v){return t.replace(/\\{([^{}]+)\\}/g,function(_,k){return v[k]})}
@@ -150,18 +174,28 @@ S('mh',D.m[(+ym.slice(0,4)-+D.s.slice(0,4))*12+(+ym.slice(5,7))-(+D.s.slice(5,7)
 while(tb.firstChild)tb.removeChild(tb.firstChild);
 for(var x=U(ym+'-01');Y(x).slice(0,7)===ym;x+=864e5){var r=A[Math.round((x-U(D.s))/864e5)];if(!r)continue;var tr=E('tr');tr.id='r-'+Y(x);tr.appendChild(E('td','',Q(0,x)));
 [0,1,2,3,5,6].forEach(function(j){var td=E('td');if(j===3){td.appendChild(E('span','ah',M(r[3])));td.appendChild(E('span','as',M(r[4])))}else td.textContent=M(r[j]);tr.appendChild(td)});tb.appendChild(tr)}}
-function T(){var o=P(),day=o.year+'-'+o.month+'-'+o.day,now=(+o.hour%24)*60+ +o.minute,i=Math.round((U(day)-U(D.s))/864e5),sh=B.classList.contains('sh'),A=sh&&D.c?D.c:D.t,r=A[i],st=document.getElementById('st'),nx=document.getElementById('nx');
-if(!r){if(st)st.hidden=false;if(nx)nx.hidden=true;return}
-if(st)st.hidden=true;C.forEach(function(k,j){S('t-'+k,M(r[j]))});S('oS',M(r[4]));S('oH',M(r[3]));
+function T(){var t=Date.now(),o=P(t),day=o.year+'-'+o.month+'-'+o.day,x=U(day),i=Math.round((x-U(D.s))/864e5),sh=B.classList.contains('sh'),A=sh&&D.c?D.c:D.t,r=A[i],st=document.getElementById('st'),nx=document.getElementById('nx');
+B.classList.toggle('old',!r);if(st)st.hidden=!!r;if(!r){if(nx)nx.hidden=true;return}
+C.forEach(function(k,j){S('t-'+k,M(r[j]))});S('oS',M(r[4]));S('oH',M(r[3]));
 S('dg',Q(1,U(day)));
 R(sh,i);var q=document.querySelectorAll('tr.td');for(var j=0;j<q.length;j++)q[j].className='';var w=document.getElementById('r-'+day);if(w)w.className='td';
 var L=[[0,0],[2,2],[3,sh?4:3],[4,5],[5,6]],k=-1,m=0;
-for(j=0;j<L.length;j++)if(r[L[j][1]]>now){k=L[j][0];m=r[L[j][1]]-now;break}
-if(k<0){var r2=A[i+1];if(!r2){if(nx)nx.hidden=true;return}k=0;m=r2[0]+1440-now}
+for(j=0;j<L.length;j++){var y=I(x,r[L[j][1]]);if(y>t){k=L[j][0];m=Math.ceil((y-t)/6e4);break}}
+if(k<0){var r2=A[i+1];if(!r2){if(nx)nx.hidden=true;return}k=0;m=Math.ceil((I(x+864e5,r2[0])-t)/6e4)}
 var h=Math.floor(m/60),mm=m%60;S('nx',F(D.x[0],{'намаз':D.n[k],'через':h?F(D.x[1],{'ч':h,'м':mm}):F(D.x[2],{'м':mm})}));if(nx)nx.hidden=false}
 function A(s){B.classList.toggle('sh',s);var a=document.getElementById('ah'),b=document.getElementById('as');if(a)a.setAttribute('aria-pressed',String(!s));if(b)b.setAttribute('aria-pressed',String(s));T()}
 var a=document.getElementById('ah'),b=document.getElementById('as'),p=document.getElementById('pr');if(a)a.onclick=function(){A(false)};if(b)b.onclick=function(){A(true)};if(p)p.onclick=function(){window.print()};
 T();setInterval(T,30000)})()`;
+
+/** Десятичный разделитель языка — один на странице (углы, координаты): запятая — ru, kk, uz, tr, id; точка — остальные. */
+export const дробь = (ч, я) => (['ru', 'kk', 'uz', 'tr', 'id'].includes(я) ? String(ч).replace('.', ',') : String(ч));
+
+/** Официальный текст на два года (диапазон 13 месяцев): ru «на 2026–2027 годы», uz «2026–2027-yillar», tr «yılları». */
+export function годыВТексте(шаблон, я, лет) {
+  if (лет < 2) return шаблон;
+  const замена = { ru: ['{год} год', '{год} годы'], uz: ['{год}-yil', '{год}-yillar'], tr: ['{год} yılı', '{год} yılları'] }[я];
+  return замена ? шаблон.replace(замена[0], замена[1]) : шаблон;
+}
 
 /** Строки по 7 минут → плоский список разностей с предыдущей строкой (первая — от нуля): ≈ вдвое короче JSON. */
 export const сжатьСтроки = (строки) => строки.flatMap((r, i) => r.map((в, j) => в - (i ? строки[i - 1][j] : 0)));
@@ -180,8 +214,9 @@ export async function страницыНамаза({ вид, сейчас }) {
   await установитьТаблицыЯзыков();
   const { временаДня } = await import('../src/prayer/times.ts');
   const { методСтраны, поправкиМетода, подписьМетода } = await import('../src/prayer/methods.ts');
+  const режимТаблиц = (process.env.MUGALIM_SEO_OFFICIAL ?? 'on').trim();
   const { деньРК, чч_мм, смещениеПояса, подписьСмещения, сдвигДня, НАЗВАНИЯ } = await import('../src/prayer/day.ts');
-  const { пунктОфициальный, разобратьТаблицу, подписьОфициального } = await import('../src/prayer/official.ts');
+  const { пунктОфициальный, разобратьТаблицу } = await import('../src/prayer/official.ts');
   const ОФИЦИАЛЬНО = текстыОфициального();
   const предупреждения = [];
   const { разобратьМеста, названиеМеста } = await import('../src/prayer/places.ts');
@@ -240,11 +275,13 @@ export async function страницыНамаза({ вид, сейчас }) {
       const годы = [...new Set([первый.slice(0, 4), конец.slice(0, 4)])].map(Number);
       const таблицы = [];
       for (const год of годы) {
-        const сырые = await загрузитьОфициальное(пункт.src, пункт.id, год, предупреждения);
+        const сырые = await загрузитьОфициальное(пункт.src, пункт.id, год);
         const т = сырые && разобратьТаблицу(сырые, пункт.src, пункт.id, год);
         if (!т) {
+          // Без таблицы — только явное MUGALIM_SEO_OFFICIAL=off (загрузитьОфициальное иначе уже бросило ошибку).
+          if (режимТаблиц !== 'off') throw new Error(`seo-prayer: ${slug} — нет официальной таблицы ${пункт.src}/${пункт.id}/${год}`);
           таблицы.length = 0;
-          предупреждения.push(`${slug}: нет официальной таблицы ${пункт.src}/${пункт.id}/${год} — страница по расчёту`);
+          предупреждения.push(`${slug}: MUGALIM_SEO_OFFICIAL=off — страница КЗ/УЗ по расчёту, без таблицы ведомства`);
           break;
         }
         таблицы.push(т);
@@ -344,7 +381,9 @@ export async function страницыНамаза({ вид, сейчас }) {
     return { q, w, W, g };
   };
 
-  function описаниеМетода(метод, страна, я, широта) {
+  /** «Как считаем»: «{подпись}. Фаджр — …» — подпись как в приложении (подписьМетода без хвоста точности: имя ведомства
+   * в нужном падеже), аср — переданный (ханафитский; на официальных — шафиитский, под переключателем). */
+  function описаниеМетода(метод, я, широта, аср) {
     const т = ТЕКСТЫ[я];
     const п = поправкиМетода(метод, широта);
     const имена = ИМЕНА_ПОПРАВОК[я] ?? Object.fromEntries(Object.keys(НАЗВАНИЯ).map((к) => [к, имяВремени(к, я)]));
@@ -352,14 +391,14 @@ export async function страницыНамаза({ вид, сейчас }) {
       .filter(([, м]) => м !== 0)
       .map(([к, м]) => `${имена[к]} ${м > 0 ? '+' : '−'}${Math.abs(м)} ${т.мин}`)
       .join(', ');
-    const дробь = (ч) => (['ru', 'kk', 'uz', 'tr', 'id'].includes(я) ? String(ч).replace('.', ',') : String(ч));
-    const иша = typeof метод.иша === 'number' ? подставить(т.ишаУгол, { угол: дробь(метод.иша) }) : подставить(т.ишаМинуты, { минут: метод.иша.минут });
+    const иша =
+      (typeof метод.иша === 'number' ? подставить(т.ишаУгол, { угол: дробь(метод.иша, я) }) : подставить(т.ишаМинуты, { минут: метод.иша.минут })) +
+      (метод.ишаРамадан ? подставить(т.ишаРамадан, { минут: метод.ишаРамадан.минут }) : '');
     return подставить(т.метод, {
-      страна: названиеСтраны(страна, я),
-      ведомство: метод.ведомство[я],
-      фаджр: дробь(метод.фаджр),
+      подпись: подписьМетода({ ...метод, статус: 'стандарт' }, я),
+      фаджр: дробь(метод.фаджр, я),
       иша,
-      аср: т.асрПоХ,
+      аср,
       поправки: список ? однаТочка(подставить(т.поправки, { список })) : '',
     });
   }
@@ -383,16 +422,28 @@ export async function страницыНамаза({ вид, сейчас }) {
       const смещение = смещения.join(' / ');
       const км = Math.round(расстояниеДоКаабыКм(м.широта, м.долгота));
       const кибла = км >= 50 ? { г: Math.round(направлениеКиблы(м.широта, м.долгота)), румб: румб(направлениеКиблы(м.широта, м.долгота), я), км: км.toLocaleString(ЛОКАЛЬ[я]) } : null;
-      const методТекст = описаниеМетода(метод, м.страна, я, м.широта);
+      const методТекст = описаниеМетода(метод, я, м.широта, т.асрПоХ);
+      const точность = метод.точность ?? 1;
+      // Ведомство считает аср по-шафиитски, а по умолчанию показан ханафитский: «±1 мин» — кроме асра (ревью 02.12.2026).
+      const асрВедомстваИной = метод.мазхаб === 'shafi';
       const статус =
-        метод.статус === 'сверено' ? подставить(т.сверено, { мин: метод.точность ?? 1 }) : метод.статус === 'оценка' ? т.оценка : т.стандарт;
+        метод.статус === 'сверено'
+          ? подставить(асрВедомстваИной ? т.свереноКромеАсра : т.сверено, { мин: точность, шафии: т.асрШ })
+          : метод.статус === 'оценка' ? т.оценка : т.стандарт;
       const оф = р.официальная;
       const обновлено = оф ? оф.таблицы.map((x) => x.обновлено).sort().at(-1) : null;
-      // Подписи — как карточка приложения (PrayerCard: подписьОфициального / подписьМетода, кратко).
-      const подписьРасчёта = подписьМетода(метод, я, { кратко: true });
-      const подпись = оф
-        ? `<span class="ah">${экр(подписьОфициального(оф.src, обновлено, я, { кратко: true }))}</span><span class="as">${экр(подписьРасчёта)}</span>`
-        : экр(подписьРасчёта);
+      const датаОбновления = обновлено ? обновлено.split('-').reverse().join('.') : null;
+      // Карточка — нейтрально, без ведомства и без «вашей страны» (ревью 02.12.2026; владелец 28.11.2026).
+      const подписьРасчёта =
+        метод.статус === 'сверено'
+          ? асрВедомстваИной
+            ? `<span class="ah">${экр(подставить(т.картаСвКромеАсра, { мин: точность }))}</span><span class="as">${экр(подставить(т.картаСв, { мин: точность }))}</span>`
+            : экр(подставить(т.картаСв, { мин: точность }))
+          : экр(метод.статус === 'оценка' ? т.картаОц : т.картаСт);
+      if (оф && асрВедомстваИной) throw new Error(`seo-prayer: ${slug} — официальная таблица у ведомства с шафиитским асром: подписи не рассчитаны на это`);
+      const подпись = оф ? `<span class="ah">${экр(подставить(т.картаОф, { дата: датаОбновления }))}</span><span class="as">${подписьРасчёта}</span>` : подписьРасчёта;
+      // Вступление и FAQ — по статусу: официальные данные / метод, принятый в стране / стандарт (ревью 02.12.2026).
+      const методФраза = оф ? т.методОф : метод.статус === 'стандарт' ? т.методСтандарт : т.методСтрана;
       const приложение = ссылкаПриложения(я, 'prayer', `namaz-${slug}`);
       const ячейка = (к) => (к === 'asr'
         ? `<span class="ah" id="t-asrH">${чм(р0[3])}</span><span class="as" id="t-asrS">${чм(р0[4])}</span>`
@@ -403,9 +454,10 @@ export async function страницыНамаза({ вид, сейчас }) {
         return `${экр(до)}<span id="${id}">${чм(в)}</span>${экр(после)}`;
       };
       const карточка =
-        `<section class="k ka" id="c"><p class="m"><b>${экр(т.сегодня)}</b> · <span id="dg">${экр(датаГ(р.сегодня, я))}</span></p><ul class="t6">` +
+        `<p class="k" id="st" hidden>${экр(т.устарело)}</p>` +
+        `<section class="k ka dz" id="c"><p class="m"><b>${экр(т.сегодня)}</b> · <span id="dg">${экр(датаГ(р.сегодня, я))}</span></p><ul class="t6">` +
         ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map((к) => `<li${к === 'sunrise' ? ' class="sr"' : ''}><span>${экр(имяВремени(к, я))}</span><b>${ячейка(к)}</b></li>`).join('') +
-        `</ul><p class="nx" id="nx" hidden></p><p class="m" id="st" hidden>${экр(т.устарело)}</p>` +
+        `</ul><p class="nx" id="nx" hidden></p>` +
         `<p class="m">${подпись}</p>` +
         (кибла ? `<p class="m">${экр(подставить(т.кибла, кибла))}</p>` : '') +
         `<div class="np ab" role="group" aria-label="${экр(т.асрВыбор)}"><span class="m">${экр(т.асрВыбор)}:</span>` +
@@ -420,7 +472,7 @@ export async function страницыНамаза({ вид, сейчас }) {
       }
       const месяцСборки = р.дни.filter((д) => д.день.slice(0, 7) === р.сегодня.slice(0, 7));
       const таблица =
-        `<h2 id="mh">${экр(заголовки[0])}</h2>` +
+        `<div class="dz"><h2 id="mh">${экр(заголовки[0])}</h2>` +
         `<p class="np"><button type="button" class="btn btn2" id="pr">${экр(т.печать)}</button></p>` +
         `<div class="tw"><table><thead><tr><th>${экр(т.дата)}</th>` +
         ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map((к) => `<th>${экр(имяВремени(к, я))}</th>`).join('') +
@@ -431,27 +483,30 @@ export async function страницыНамаза({ вид, сейчас }) {
             `<td><span class="ah">${чм(с[3])}</span><span class="as">${чм(с[4])}</span></td><td>${чм(с[5])}</td><td>${чм(с[6])}</td></tr>`,
           )
           .join('') +
-        `</tbody></table></div><p class="m">${экр(подставить(т.пояс, { смещение }))}</p>`;
+        `</tbody></table></div><p class="m">${экр(подставить(т.пояс, { смещение }))}</p></div>`;
       const сш = м.широта >= 0 ? т.с : т.ю;
       const вд = м.долгота >= 0 ? т.в : т.з;
+      const годыТаблиц = оф ? [...new Set(оф.таблицы.map((x) => x.год))] : [];
       const как =
         `<section class="k"><h2>${экр(т.какH2)}</h2><span class="pl">${экр(т.черновик)}</span>` +
         (оф
-          ? `<p>${экр(подставить(ОФИЦИАЛЬНО[я][оф.таблицы[0].метод === 'rule' ? 'официальноПравило' : 'официальноТаблица'], {
-              год: [...new Set(оф.таблицы.map((x) => x.год))].join('–'),
+          ? `<p>${экр(подставить(годыВТексте(ОФИЦИАЛЬНО[я][оф.таблицы[0].метод === 'rule' ? 'официальноПравило' : 'официальноТаблица'], я, годыТаблиц.length), {
+              год: годыТаблиц.join('–'),
               пункт: '\u0000',
-              дата: обновлено.split('-').reverse().join('.'),
-            })).replace('\u0000', `<span lang="${оф.src === 'umuz' ? 'uz-Cyrl' : 'kk'}">${экр(оф.таблицы[0].точка.name)}</span>`)}</p><p>${экр(подставить(т.асрШРасчёт, { шафии: т.асрШ }))}</p><p>${экр(методТекст)}</p>`
+              дата: датаОбновления,
+            })).replace('\u0000', `<span lang="${оф.src === 'umuz' ? 'uz-Cyrl' : 'kk'}">${экр(оф.таблицы[0].точка.name)}</span>`)}</p>` +
+            // Расчёт — только при «Шафиитском» (ревью 02.12.2026): при ханафитском всё время — из таблицы ведомства.
+            `<p>${экр(подставить(т.асрШРасчёт, { шафии: т.асрШ }))}</p><p class="as">${экр(описаниеМетода(метод, я, м.широта, т.асрПоШ))}</p>`
           : `<p>${экр(методТекст)}</p><p>${экр(статус)}</p><p>${экр(т.неТаблица)}</p>` + (['KZ', 'UZ'].includes(м.страна) ? `<p>${экр(т.официально)}</p>` : '')) +
         (Math.abs(м.широта) >= 45 ? `<p>${экр(т.высокие)}</p>` : '') +
-        `<p class="m">${экр(однаТочка(подставить(т.место, { место: город, широта: Math.abs(м.широта).toFixed(2), сш, долгота: Math.abs(м.долгота).toFixed(2), вд })))} ${экр(т.источники)}</p></section>`;
+        `<p class="m">${экр(однаТочка(подставить(т.место, { место: город, широта: дробь(Math.abs(м.широта).toFixed(2), я), сш, долгота: дробь(Math.abs(м.долгота).toFixed(2), я), вд })))} ${экр(т.источники)}</p></section>`;
       const вопросы = [
         // Без сегодняшних времён (ведущий 02.12.2026): ответ верен в любой день.
         [подставить(т.faq1В, { город }), т.faq1О],
         [подставить(т.faq2В, { город }), т.faq2О],
         ...(кибла ? [[подставить(т.faq3В, { город }), подставить(т.faq3О, кибла)]] : []),
         // Ответ нейтральный (владелец 28.11.2026: ведомство — только в «Как считаем»).
-        [т.faq4В, подставить(т.faq4О, { метод: т.faq4М })],
+        [т.faq4В, подставить(т.faq4О, { метод: методФраза })],
       ];
       const faq =
         `<section><h2>${экр(т.faqH2)}</h2>` +
@@ -463,7 +518,7 @@ export async function страницыНамаза({ вид, сейчас }) {
         `</ul></section>`;
       const тело =
         `<h1>${экр(подставить(т.нH1, { город }))}</h1>` +
-        `<p>${экр(подставить(т.нВступление, { город, страна }))}</p>` +
+        `<p>${экр(подставить(т.нВступление, { город, страна, метод: методФраза }))}</p>` +
         карточка +
         `<p class="np"><a class="btn" href="${экр(приложение)}">${экр(т.открыть)}</a></p>` +
         таблица + как + faq + другие;
@@ -540,11 +595,12 @@ export async function страницыНамаза({ вид, сейчас }) {
   return { страницы, блокХаба: (я) => блоки[я] ?? null, предупреждения: [...new Set(предупреждения)] };
 }
 
-const СТИЛЬ_НАМАЗА = `.t6{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+const СТИЛЬ_НАМАЗА = `.old .dz{display:none}#st{font-weight:700}
+.t6{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .t6 li{background:var(--п);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}.t6 li>span{font-size:.85rem;color:var(--т2)}.t6 li b{font-size:1.35rem;font-variant-numeric:tabular-nums}
 .t6 .sr b{font-weight:500}.nx{background:var(--с);color:var(--ст);border-radius:10px;padding:8px 12px;font-weight:700;margin:8px 0}
 .ab{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px}.ab .btn{padding:6px 12px;font-size:.9rem}.ab .btn[aria-pressed=true]{background:var(--а);color:var(--ат)}
-.as{display:none}.sh .ah{display:none}.sh .as{display:inline}
+.as{display:none}.sh .ah{display:none}.sh .as{display:inline}.sh p.as{display:block}
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums;overflow-wrap:normal}td{white-space:nowrap}th,td{padding:5px 3px;text-align:center;border-bottom:1px solid var(--г)}th{font-weight:600;font-size:.75rem;color:var(--т2)}
 td:first-child{text-align:start;white-space:nowrap}tr.td{background:var(--с);color:var(--ст);font-weight:700}
 @media print{.tw{overflow:visible}tr.td{background:none}table{font-size:10pt}}`;
