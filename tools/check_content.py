@@ -50,7 +50,9 @@ content/quran/quran-uthmani-marks.xml (с 19.11.2026). Всё, что показ
       обратной ссылки из описаний на YouTube; в приложении кнопки YouTube нет, владелец 02.12.2026) — ровно 11 символов
       [A-Za-z0-9_-], у разных языков буквы разные ролики; адреса файлов и sha256 сверяет app/scripts/check-dist.mjs
       (п. 8а); облегчённая копия для приложения app/src/alifba/videos.generated.json = свежей сборке
-      tools/alifba/build_videos.py (без sha256, «байт» и youtube).
+      tools/alifba/build_videos.py (без sha256, «байт» и youtube). alifba/episodes.json — серии видеокурса для коротких
+      ссылок aiustaz.pro/a/<серия>/<язык>.html (app/scripts/short-links.mjs): номера 1…N подряд, буквы — из
+      letters.json, без повторов.
   (и) audio-sources.json — источники чтения Корана для плеера: tools/audio/check_audio.py («разрешено» — только с датой,
       условиями и базой на своём домене; без разрешения база пустая; шаблон с {sura3}{aya3}; аудиофайлов Корана
       в app/public, app/src и content нет).
@@ -314,6 +316,25 @@ def проверить_задания(имя, данные, отчёт):
 ЭТО_ID_YOUTUBE = re.compile(r'[A-Za-z0-9_-]{11}')
 
 
+def проверить_серии_алифбы(имя, данные, буквы, отчёт):
+    """alifba/episodes.json: { серии: [{ номер 1…N подряд, буква из letters.json (без повторов), тема }] }."""
+    серии = данные.get('серии') if isinstance(данные, dict) else None
+    if not isinstance(серии, list) or not серии:
+        отчёт.ошибка(имя, 'серии', 'нужен непустой список серий')
+        return
+    видели = set()
+    for i, с in enumerate(серии, 1):
+        if not isinstance(с, dict) or с.get('номер') != i:
+            отчёт.ошибка(имя, f'серии[{i - 1}]', f'номер {с.get("номер") if isinstance(с, dict) else с!r}, нужен {i} (подряд с 1)')
+            continue
+        if с.get('буква') not in буквы:
+            отчёт.ошибка(имя, f'серия {i}', f'буквы {с.get("буква")!r} нет в letters.json')
+        elif с['буква'] in видели:
+            отчёт.ошибка(имя, f'серия {i}', f'буква {с["буква"]} уже была')
+        видели.add(с.get('буква'))
+        отчёт.счёт('серий видеокурса алфавита')
+
+
 def проверить_видео_алифбы(имя, данные, отчёт):
     """alifba/videos.json: youtube — id ролика (11 символов [A-Za-z0-9_-]), у каждого языка буквы свой."""
     if not isinstance(данные, dict):
@@ -397,6 +418,8 @@ def main():
             проверить_тексты(имя, данные, отчёт)
         else:
             проверить_видео_алифбы(имя, данные, отчёт)
+        if имя == 'alifba/episodes.json':
+            проверить_серии_алифбы(имя, данные, set(глоссарий), отчёт)
         if урок_ли:
             проверить_учебные(имя, данные, имя.startswith('lessons/level1/') or имя == 'lesson0.json',
                               тексты_аятов, отчёт)

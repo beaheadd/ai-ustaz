@@ -47,6 +47,11 @@
  *   9. «завтра» (подмена времени +1 день): путь — «На повтор сегодня: ب ба…» → «Повторить буквы» → #/alifba/train —
  *      только повтор (метка у каждого задания), всё верно → «ба — через 3 дн.», ступень 1; kk/en/ar — заголовок «Тапсырмалар» / «Tasks» /
  *      «المهام»; kk — шаг буквы: блок «Тапсырмалар» и кнопка «Тапсырмаларға өту»;
+ *  10. короткие ссылки для описаний на YouTube (владелец 02.12.2026; scripts/short-links.mjs) — НОВЫЙ человек (пустой
+ *      localStorage): /a/1/en.html → английский интерфейс, сразу «Tasks» буквы 1 (#/alifba/train?n=1), без онбординга,
+ *      адрес без lang и utm, язык сохранён (прогресс en, отметка aiustaz:lang-link.v1); потом главная — онбординг (он был
+ *      отложен); /a/2/kk.html → «Тапсырмалар» буквы 2; /a/1/bn.html → «কাজ»; /?lang=xx — язык не меняется (ru телефона),
+ *      lang из адреса убран;
  * и всё время: нет запросов к /api/ и на другие адреса, нет ошибок в консоли, исключений, нарушений CSP, чужих ключей
  * localStorage; микрофон — только в «Скажи вслух» тренажёра (вне его getUserMedia не вызывается).
  * Снимки (E2E_SHOTS=<папка>): alifba-home.png, alifba-path.png, alifba-letter.png, alifba-game.png, video-390.png,
@@ -440,6 +445,7 @@ export async function алифбаСквозной(браузер, база) {
   }
 
   await видеоСквозной(браузер, база, адрес, буквы);
+  await короткиеСсылкиСквозной(браузер, база);
   проверок += await тренажёрСквозной(браузер, база, адрес, буквы);
   return проверок;
 }
@@ -649,6 +655,79 @@ async function видеоСквозной(браузер, база, адрес, 
     await п.э('алифба-видео-к-тренажёру').waitFor({ timeout: 5000 });
     await п.безГоризонтальнойПрокрутки('видео 360×640 (после ролика)');
     await п.безПроблем('видео 360: нет ошибок', api);
+    await контекст.close();
+  }
+}
+
+// ───────────────────────── 10. Короткие ссылки для описаний на YouTube ─────────────────────────
+
+/** Новый человек: без прогресса и настроек в localStorage, телефон 390×844, язык телефона — ru. */
+async function чистаяСтраница(браузер, база) {
+  const контекст = await браузер.newContext({ ...ТЕЛЕФОН(390, 844), locale: 'ru-RU', timezoneId: 'Asia/Almaty', colorScheme: 'light' });
+  await контекст.addInitScript(() => {
+    window.__csp = [];
+    document.addEventListener('securitypolicyviolation', (е) => window.__csp.push(е.blockedURI + ' ' + е.violatedDirective));
+  });
+  const стр = await контекст.newPage();
+  await стр.clock.setFixedTime(new Date(ВРЕМЯ));
+  const проблемы = [];
+  стр.on('request', (з) => {
+    const u = з.url();
+    if (!u.startsWith(база + '/') && !u.startsWith('data:') && !u.startsWith('blob:')) проблемы.push('запрос на другой адрес: ' + u);
+  });
+  стр.on('console', (с) => {
+    if (с.type() === 'error') проблемы.push('ошибка в консоли: ' + с.text());
+  });
+  стр.on('pageerror', (о) => проблемы.push('исключение на странице: ' + о.message));
+  return { контекст, стр, проблемы };
+}
+
+async function короткиеСсылкиСквозной(браузер, база) {
+  console.log('\n══ Әліппе: короткие ссылки с YouTube (a/<серия>/<язык>.html) — новый человек сразу в заданиях ══');
+  const { короткиеСсылки } = await import('./short-links.mjs');
+  const ссылки = короткиеСсылки();
+  const случаи = [
+    { путь: 'a/1/en.html', язык: 'en', n: 1, заголовок: 'Tasks', снимок: 'link-a1-en', главная: true },
+    { путь: 'a/2/kk.html', язык: 'kk', n: 2, заголовок: 'Тапсырмалар' },
+    { путь: 'a/1/bn.html', язык: 'bn', n: 1, заголовок: 'কাজ', снимок: 'link-a1-bn' },
+  ];
+  for (const с of случаи) {
+    const л = ссылки.find((л) => л.путь === с.путь);
+    if (!л) throw new Error('short-links.mjs: нет ссылки ' + с.путь);
+    const { контекст, стр, проблемы } = await чистаяСтраница(браузер, база);
+    const п = помощники(стр, проблемы, 'ссылка ' + с.путь);
+    п.проверить(л.адрес === 'https://aiustaz.pro/' + с.путь && л.цель.includes('utm_source=youtube') && л.цель.endsWith('#/alifba/train?n=' + с.n), `${с.путь}: ${л.адрес} → ${л.цель}`);
+    await стр.goto(база + '/' + с.путь);
+    await п.экран('экран-тренажёр', '#/alifba/train?n=' + с.n);
+    await п.э('тренажёр-вопрос').waitFor({ timeout: 15000 });
+    const где = await стр.evaluate(() => ({ путь: location.pathname, поиск: location.search, хэш: location.hash, lang: document.documentElement.lang }));
+    п.проверить(где.путь === '/' && где.поиск === '' && где.хэш === '#/alifba/train?n=' + с.n, `${с.путь}: открылись задания буквы ${с.n}, адрес без lang и utm (${где.путь}${где.поиск}${где.хэш})`);
+    п.проверить(где.lang === с.язык && (await п.h1()) === с.заголовок, `${с.путь}: интерфейс ${с.язык} (<html lang="${где.lang}">), заголовок «${await п.h1()}»`);
+    п.проверить(!(await п.есть('экран-онбординг')), `${с.путь}: без онбординга — сразу задания`);
+    const хранилище = await стр.evaluate(() => ({ прогресс: JSON.parse(localStorage.getItem('aiustaz:progress.v1') ?? 'null'), ссылка: localStorage.getItem('aiustaz:lang-link.v1') }));
+    п.проверить(хранилище.прогресс?.язык === с.язык && хранилище.ссылка === '1', `${с.путь}: язык ${с.язык} сохранён как выбор, отметка «язык по ссылке»`);
+    if (с.снимок) {
+      await стр.waitForTimeout(500);
+      await п.снимок(с.снимок);
+    }
+    if (с.главная) {
+      await стр.goto(база + '/index.html#/');
+      await п.э('экран-онбординг').waitFor({ timeout: 15000 });
+      п.проверить(true, `${с.путь}: на главной — онбординг (был отложен до главной)`);
+      п.проверить((await стр.evaluate(() => document.documentElement.lang)) === с.язык, `${с.путь}: онбординг — на ${с.язык}`);
+    }
+    await п.безПроблем(`${с.путь}: нет /api, ошибок, CSP, чужих адресов`, []);
+    await контекст.close();
+  }
+  {
+    const { контекст, стр, проблемы } = await чистаяСтраница(браузер, база);
+    const п = помощники(стр, проблемы, '?lang=xx');
+    await стр.goto(база + '/?lang=xx#/alifba/train?n=1');
+    await п.экран('экран-тренажёр', '#/alifba/train?n=1');
+    await п.э('тренажёр-вопрос').waitFor({ timeout: 15000 });
+    const где = await стр.evaluate(() => ({ поиск: location.search, lang: document.documentElement.lang, прогресс: JSON.parse(localStorage.getItem('aiustaz:progress.v1') ?? 'null'), ссылка: localStorage.getItem('aiustaz:lang-link.v1') }));
+    п.проверить(где.lang === 'ru' && (await п.h1()) === 'Задания' && (где.прогресс?.язык ?? null) === null && где.ссылка === null && где.поиск === '', '?lang=xx: язык не меняется (ru телефона, не сохранён), lang из адреса убран');
+    await п.безПроблем('?lang=xx: нет ошибок', []);
     await контекст.close();
   }
 }

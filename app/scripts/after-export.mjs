@@ -44,6 +44,8 @@
  *    Digital Asset Links для pro.aiustaz.app из поля fingerprints файла twa/twa-manifest.json (scripts/pwa.mjs
  *    построитьAssetLinks; неверный отпечаток — сборка падает). nginx aiustaz.pro отдаёт его как /.well-known/assetlinks.json.
  *
+ * 11) короткие ссылки для описаний на YouTube (владелец 02.12.2026): a/<серия>/<язык>.html → задания урока на языке
+ *    ролика (scripts/short-links.mjs; check-dist п. 13г).
  * 10) sitemap.xml (владелец 29.11.2026: Search Console) — <lastmod> = день сборки по Алматы; robots.txt — как в app/public.
  *
  * Контракт: node scripts/after-export.mjs [папка-сборки=dist]; повторный запуск ничего не меняет.
@@ -53,6 +55,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { записатьКороткиеСсылки } from './short-links.mjs';
 import { ИМЯ_МАНИФЕСТА, ПАПКА_PWA, ПАПКА_TWA, ФАЙЛ_ASSETLINKS, ЦВЕТ_ТЕМЫ_СВЕТЛАЯ, ЦВЕТ_ТЕМЫ_ТЁМНАЯ, найтиЗначки, построитьAssetLinks, построитьМанифест } from './pwa.mjs';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -302,6 +305,13 @@ export const ОБОЛОЧКА_ОФЛАЙН = ['_expo/', 'assets/', 'pwa/'];
     if (стало !== было) fs.writeFileSync(файлКарты, стало);
     console.log(`sitemap.xml: ${(стало.match(/<loc>/g) ?? []).length} адресов, lastmod ${день}`);
   }
+}
+
+// 11. Короткие ссылки для описаний на YouTube (владелец 02.12.2026: «ссылка на этот же урок… На том языке, на котором
+// ты выкладываешь видео»): a/<серия>/<язык>.html → /?lang=…&utm_…#/alifba/train?n=… (scripts/short-links.mjs).
+{
+  const число = записатьКороткиеСсылки(папка);
+  console.log(`Короткие ссылки (a/<серия>/<язык>.html): ${число} страниц — node scripts/short-links.mjs --list`);
 }
 
 // 8. Коммит сборки — для полосы «Вышло обновление» (владелец 28.11.2026).
