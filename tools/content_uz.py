@@ -98,7 +98,7 @@
     '‘Айн — не пауза в горле, а звонкий звук.': 'Ayn — tomoqdagi pauza emas, jarangli tovush.',
     'Послушайте кари и сравните со своей записью. Голос кари появится после записи эталона.':
         'Qorini tinglang va oʻz yozuvingiz bilan solishtiring. Qori ovozi namuna yozib olingandan keyin qoʻshiladi.',
-    'Без буквы һа (ه) слово меняется.': 'Ha (ه) harfisiz soʻz oʻzgaradi.',
+    'Без буквы ха (ه) слово меняется.': 'Ha (ه) harfisiz soʻz oʻzgaradi.',
     'Лёгкий выдох из глубины горла; после него сразу «ди».': 'Tomoq tubidan yengil nafas; undan keyin darhol «di».',
     'От огласовки здесь зависит смысл: меняется лицо — «Ты» превращается в «я».':
         'Bu yerda maʼno harakatga bogʻliq: shaxs oʻzgaradi — «Sen» «men»ga aylanadi.',
@@ -128,21 +128,21 @@
     'нун': 'nun',
     'йа': 'yo',
     'ба': 'bo',
-    'каф': 'kof',
+    'кяф': 'kof',
     'лям': 'lom',
     'вав': 'vov',
-    'һа': 'ha',
+    'ха': 'ha',
     'фа': 'fo',
-    'қаф': 'qof',
+    'каф': 'qof',
     'шин': 'shin',
     'син': 'sin',
     'с̱а': 's̱o',
     'с̣ад': 'ṣod',
     'т̣а': 'ṭo',
     'джим': 'jim',
-    'ха': 'xo',
+    'хо': 'xo',
     'х̣а': 'ḥo',
-    'ғайн': 'gʻayn',
+    'гайн': 'gʻayn',
     '‘айн': 'ayn',
     'даль': 'dol',
     'д̣ад': 'ḍod',
@@ -440,7 +440,7 @@
               'звонкий звук: горло сжимается, и звук идёт с усилием.',
               'Oʻzingizni tekshiring: qori {W} soʻzini qanday oʻqishini tinglang va oʻz yozuvingiz bilan solishtiring. Ayn — '
               'tomoqdagi pauza emas, jarangli tovush: tomoq qisiladi va tovush kuch bilan chiqadi.'),
-    'fat-5': ('В слове ٱهْدِنَا не прозвучала буква һа (ه) — получилось «иддина». Лёгкий выдох из глубины горла; после него '
+    'fat-5': ('В слове ٱهْدِنَا не прозвучала буква ха (ه) — получилось «иддина». Лёгкий выдох из глубины горла; после него '
               'сразу «ди». Повторите: إِهْ — ٱهْدِ — ٱهْدِنَا.',
               'Ushbu {W} soʻzida ha (ه) harfi eshitilmadi — «iddina» boʻlib qoldi. Tomoq tubidan yengil nafas; undan keyin darhol '
               '«di». Takrorlang: {L}.'),
