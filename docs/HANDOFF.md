@@ -2,6 +2,47 @@
 
 Читать перед работой, обновлять после крупного куска.
 
+## 03.12.2026: «Состязание» — только со входом; вход через Apple, Google и почту — ветка ccr-2a2e1f47-0y7nhw, НЕ выкачено
+- **Владелец 03.12.2026** (снимок #/quiz с «Не получилось. Попробуйте ещё раз.»): «У пользователя раздел не работает
+  состязание. Почему? Обязательно нужен вход. Если нужен вход, ты здесь поставь, что нужен вход. Кнопку поставь „Зайти“.
+  Через Apple, через Google, через почту.» Причина ошибки на проде — 500 от /api/account/quiz/… (диск заполнен; сервером
+  занимается ведущий), а не код приложения.
+- **Состязание** (`server/quiz.py`, `app/src/screens/QuizScreen.tsx`): `quiz/start` без аккаунта — 401 `login` (раунд не
+  создаётся, лимит не тратится); «Список лидеров» — без входа. Без входа — карточка «Чтобы участвовать в состязании, нужен
+  вход», «зачем» (ник, 16+), главная кнопка «Зайти» → #/account; после входа экран сам возвращается в #/quiz (метка
+  `aiustaz:after-login` в sessionStorage, 30 минут). 401 на start/answer/next — тот же экран (отметка входа на устройстве
+  снимается). Любой 5xx — «сервер сейчас недоступен», обрыв сети — «Нет связи» (раньше обоих не различали). Тексты на 9
+  языках (кроме ru — черновик для редактора). Миграций для викторины нет.
+- **Вход** (`server/account.py`, `app/src/account/apple.ts`, `signInButtons.tsx`, `AccountScreen.tsx`): три кнопки по порядку
+  — «Войти через Apple», «Войти через Google», «Войти по почте»; вид по правилам Apple и Google, логотипы — встроенные SVG.
+  Apple — Sign in with Apple JS (usePopup), скрипт — только по нажатию; сервер: nonce одноразовый (миграция **037**
+  `account_nonces`, только sha256, 10 минут), JWKS Apple с кэшем, iss, aud ∈ `MUGALIM_APPLE_CLIENT_IDS`, exp, email_verified;
+  адрес-пересылка Apple — пометка «скрытая почта»; без почты — только по привязанному `apple_sub`. Нет ID — кнопки нет.
+  CSP: `appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/` (script-src), `appleid.apple.com` (frame-src, connect-src);
+  check-dist п. 8 пропускает Apple только так. Бюджет JS 3185 → 3200 КБ, сборки 39080 → 39095 КБ (+16 КБ, разбор — в
+  check-dist). Секрет `.p8` не нужен: веб-вход проверяет только id_token по открытым ключам Apple.
+- **Что настроить владельцу для Apple** (пока не настроено — кнопки Apple на сайте нет, остальное работает):
+  1. Apple Developer → Certificates, Identifiers & Profiles → Identifiers: у App ID приложения (`pro.aiustaz.app`)
+     включить capability «Sign in with Apple» (Primary App ID).
+  2. Там же «+» → **Services IDs** → описание «AI Ustaz (сайт)», идентификатор, например `pro.aiustaz.web` → Continue →
+     Register. Открыть его, отметить «Sign in with Apple» → Configure: Primary App ID — из п. 1; **Domains and Subdomains**
+     — `aiustaz.pro`; **Return URLs** — `https://aiustaz.pro/` (ровно так, со слешем) → Save → Continue → Save.
+  3. Для адресов-пересылок (пользователь выбрал «Скрыть e-mail»): Services → «Sign in with Apple for Email Communication» →
+     добавить домен отправки и адрес, с которого уходят письма с кодом (иначе Apple не перешлёт их на скрытую почту).
+  4. На сервере в `/etc/mugalim.env`: `MUGALIM_APPLE_CLIENT_IDS=pro.aiustaz.web,pro.aiustaz.app` (первым — Services ID
+     сайта из п. 2, дальше — bundle ID приложения для будущего нативного входа), перезапустить mugalim.service.
+     `MUGALIM_APPLE_REDIRECT` не нужен (по умолчанию `https://aiustaz.pro/`). Проверка: `/api/account/config` →
+     `apple_client_id` = Services ID — кнопка появится сама.
+- **iPhone-приложение:** окна Apple и Google в WKWebView не открываются (allowNavigation — только aiustaz.pro, Google —
+  `disallowed_useragent`), поэтому в приложении только почта и код (e2e-ios проверяет). Следующий шаг — нативный вход Apple:
+  capability «Sign in with Apple» в Xcode (entitlement `com.apple.developer.applesignin` + новый профиль подписи, иначе
+  сборка не подпишется), плагин Capacitor с `ASAuthorizationAppleIDProvider` (nonce: сервер выдаёт, в запрос Apple —
+  `sha256(nonce)`, на сервер — сырой nonce; сервер это уже принимает, aud — bundle ID), затем показать кнопку в приложении.
+  Без Xcode и нового профиля не делали, чтобы не сломать сборку. Google в iOS — только вместе с Apple (правило App Store 4.8)
+  и только нативно.
+- **Проверки:** typecheck; pytest test_account 14, test_quiz 19 (временная база); e2e-quiz 200, e2e-account 76 (с Apple, на
+  временной базе), e2e-invite 48, e2e-ios 56; test-i18n, test-game, test-account; сборка и check-dist — OK.
+
 ## 03.12.2026: урок 7 на 8 языках, 2010 страниц городов, уроки 8–10 (kk), анализ ключевых слов — ВЫКАЧЕНО (batr-world #705, mugalim ac3a067)
 - **Урок 7 «Йә»** (владелец: «йә осылай дұрыс»; фатха у тонких букв в kk — «ә»: йә, әй, мәй, йәмәмә; رَيْ — «рай»): ролики
   8 языков в `content/alifba/videos.json`, даты — `video-dates.json`, страница буквы с видео; YouTube — очередь batr-world

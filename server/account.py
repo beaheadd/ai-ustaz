@@ -1,4 +1,4 @@
-"""Аккаунты приложения AI Ustaz: вход по желанию (код из письма или Google), прогресс на всех устройствах.
+"""Аккаунты приложения AI Ustaz: вход по желанию (Apple, Google или код из письма), прогресс на всех устройствах.
 
 Владелец 28.11.2026: «Ты лучше создай вход, чтобы кто хочет, мог заходить входом, и у него прогресс сохраняется. И с
 другого устройства он также может зайти с сохраненным прогрессом. И тогда ты смело можешь сделать мне вход на мой
@@ -12,9 +12,18 @@ v1 — 16+): создать его можно лишь с отметкой «М�
     за постоянное время; не больше 5 кодов в час на почту и 20 в час с IP по хэшу; SMTP 127.0.0.1:25);
   • Google (Google Identity Services): приложение присылает ID token; проверяем подпись RS256 по открытым ключам Google
     (кэш в account_jwks), aud = MUGALIM_GOOGLE_CLIENT_ID, iss, exp, email_verified. Берём только email и sub;
-  • Apple (Sign in with Apple JS) — только при MUGALIM_APPLE_SERVICES_ID (у владельца пока нет Apple Developer —
-    владелец 28.11.2026: «пока без него»): та же проверка по ключам Apple, aud = Services ID.
-  Аккаунт с той же почтой — один: код по почте и Google ведут в один аккаунт (sub привязывается к почте).
+  • Apple (владелец 03.12.2026: «Через Apple, через Google, через почту»; Sign in with Apple JS, usePopup) — только при
+    MUGALIM_APPLE_CLIENT_IDS (через запятую: ПЕРВЫМ — Services ID сайта, дальше — bundle ID iPhone-приложения
+    pro.aiustaz.app для будущего нативного входа; envnum.строка_из_окружения; старое имя MUGALIM_APPLE_SERVICES_ID —
+    запасное). Нет значения — кнопки Apple нет (config отдаёт apple_client_id: null). Секрет (.p8) не нужен: id_token
+    проверяется открытыми ключами Apple (JWKS appleid.apple.com/auth/keys, кэш account_jwks), iss
+    https://appleid.apple.com, aud ∈ MUGALIM_APPLE_CLIENT_IDS, exp/iat, email_verified, и nonce: приложение берёт его у
+    сервера (POST /api/account/apple/nonce, в базе — только sha256, миграция 037), Apple кладёт его в токен (веб — как
+    есть; нативный вход — sha256 hex от него), сервер гасит его одним UPDATE — повтор и чужой nonce не проходят.
+    Почта — из токена; «Скрыть e-mail» Apple (…@privaterelay.appleid.com) — обычная почта аккаунта (письма туда идут,
+    только если отправитель зарегистрирован в Apple Developer → Sign in with Apple for Email Communication). Нет почты в
+    токене — входим по sub Apple, если аккаунт уже есть; иначе 400 email.
+  Аккаунт с той же почтой — один: код по почте, Google и Apple ведут в один аккаунт (sub привязывается к почте).
 Сеанс: случайный токен в cookie aiustaz_account (HttpOnly; Secure; SameSite=Lax; Path=/api/account), в базе — sha256
   токена; 180 дней, без активности 60 дней — заканчивается. Изменения — только с заголовком X-Aiustaz-Account: 1 и своим
   Origin. «Выйти на всех устройствах» — отзывает все сеансы.
@@ -29,12 +38,14 @@ v1 — 16+): создать его можно лишь с отметкой «М�
   голос, фото, id статистики. «Удалить аккаунт» удаляет пользователя, сеансы и документы сразу; «Скачать мои данные» — JSON.
 
 Контракт API (JSON; ошибки — {ошибка: '<код>'}; все ответы no-store):
-  GET  /api/account/config                         -> {google_client_id | null, apple_services_id | null, apple_redirect | null, код: 4}
+  GET  /api/account/config                         -> {google_client_id | null, apple_client_id | null, apple_redirect | null, код: 4}
   POST /api/account/start   {email}                -> {ок}             (400 email, 429 rate, 503 mail/no_secret)
   POST /api/account/verify  {email, code, age16}   -> {ок, я} + cookie (400 code; 400 age — новый аккаунт без 16+)
   POST /api/account/google  {credential, age16}    -> {ок, я} + cookie (400 token, 400 age, 503 google — не настроен)
-  POST /api/account/apple   {id_token, age16}      -> {ок, я} + cookie (только при MUGALIM_APPLE_SERVICES_ID)
-  GET  /api/account/me                             -> я: {email, создан, способы, роль, закят}   (401 login)
+  POST /api/account/apple/nonce                    -> {nonce}  (одноразовый, 10 минут; 429 rate, 503 apple — не настроен)
+  POST /api/account/apple   {id_token, nonce, age16} -> {ок, я} + cookie (400 token | nonce | email | age, 503 apple)
+  GET  /api/account/me                             -> я: {email, создан, способы, роль, закят, скрытая}   (401 login;
+                                                        скрытая — почта-пересылка Apple «Скрыть e-mail»)
   POST /api/account/logout                         -> {ок}
   POST /api/account/logout-all                     -> {ок, закрыто}
   GET  /api/account/sessions                       -> {сеансы: [{id, создан, был, устройство, способ, этот}]}
@@ -47,10 +58,12 @@ v1 — 16+): создать его можно лишь с отметкой «М�
   POST /api/account/admin                          -> {ок, адрес: '/admin/'} + cookie aiustaz_admin (403 role)
 
 Контракт модуля:
-  проверить_id_token(токен, ключи, *, издатели, аудитория, сейчас_с) -> {sub, email}  (ОшибкаТокена(код))
+  проверить_id_token(токен, ключи, *, издатели, аудитория (строка или кортеж), сейчас_с, nonce?, почта_необязательна?)
+    -> {sub, email | None}  (ОшибкаТокена(код));  разобрать_client_ids(строка) -> кортеж client ID;
+  хэш_nonce(nonce) -> sha256 hex;  скрытая_почта(почта) -> bool (пересылка Apple)
   скачать_ключи(адрес) -> list[dict]  — JWKS провайдера (прод; тесты подставляют свои ключи)
   ХранилищеАккаунтов(хранилище) — пользователи, коды, сеансы, документы, кэш ключей (поверх db.Хранилище.соединение)
-  register(app, *, аккаунты, хранилище, отправить_письмо, секрет, ключ_лимита, google_client_id, apple_services_id,
+  register(app, *, аккаунты, хранилище, отправить_письмо, секрет, ключ_лимита, google_client_id, apple_client_ids,
            apple_redirect, ключи_провайдера, мост_админки, роль_по_почте, часы, источники, безопасная_кука,
            дополнения) -> None  — дополнения: (ид) -> dict в «Скачать мои данные» (ник, викторина, приглашения)
   определитель_аккаунта(аккаунты, часы) -> (запрос) -> я | None — кто вошёл, для quiz.py и referral.py (29.11.2026)
@@ -102,6 +115,9 @@ import admin
 }
 СРОК_КЛЮЧЕЙ_С = 6 * 3600
 ПОВТОР_КЛЮЧЕЙ_С = 300           # неизвестный kid — перекачать ключи не чаще раза в 5 минут
+СРОК_NONCE_С = 600              # nonce Apple — 10 минут, один раз
+ДОМЕН_ПЕРЕСЫЛКИ_APPLE = 'privaterelay.appleid.com'   # «Скрыть e-mail» Apple
+CLIENT_ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$')
 
 
 def _вр(мс: int) -> datetime:
@@ -129,10 +145,30 @@ def _число(з: str) -> int:
     return int.from_bytes(_b64(з), 'big')
 
 
-def проверить_id_token(токен: object, ключи: list[dict], *, издатели: frozenset[str], аудитория: str,
-                       сейчас_с: float, допуск_с: int = 60) -> dict:
-    """Проверка ID token (JWT RS256) без сторонних JWT-библиотек: подпись по открытому ключу (kid), iss, aud, exp, iat,
-    email_verified. Возвращает {sub, email} (почта — в нижнем регистре). Ошибка — ОшибкаТокена(код)."""
+def разобрать_client_ids(строка: str) -> tuple[str, ...]:
+    """MUGALIM_APPLE_CLIENT_IDS: client ID через запятую или пробел, порядок сохраняется (первый — Services ID сайта),
+    повторы и мусор отбрасываются."""
+    итог: list[str] = []
+    for ч in re.split(r'[\s,]+', строка or ''):
+        if ч and CLIENT_ID.fullmatch(ч) and ч not in итог:
+            итог.append(ч)
+    return tuple(итог)
+
+
+def хэш_nonce(nonce: str) -> str:
+    return hashlib.sha256(nonce.encode('utf-8')).hexdigest()
+
+
+def скрытая_почта(почта: str | None) -> bool:
+    return bool(почта) and почта.rsplit('@', 1)[-1] == ДОМЕН_ПЕРЕСЫЛКИ_APPLE
+
+
+def проверить_id_token(токен: object, ключи: list[dict], *, издатели: frozenset[str], аудитория: str | tuple[str, ...],
+                       сейчас_с: float, допуск_с: int = 60, nonce: tuple[str, ...] | None = None,
+                       почта_необязательна: bool = False) -> dict:
+    """Проверка ID token (JWT RS256) без сторонних JWT-библиотек: подпись по открытому ключу (kid), iss, aud (одна из
+    разрешённых), exp, iat, nonce (если задан — значение claim nonce из этого набора), email_verified. Возвращает
+    {sub, email} (почта — в нижнем регистре; почта_необязательна — без claim email будет None). Ошибка — ОшибкаТокена."""
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.asymmetric import padding, rsa
@@ -162,18 +198,26 @@ def проверить_id_token(токен: object, ключи: list[dict], *, �
     if тело.get('iss') not in издатели:
         raise ОшибкаТокена('iss')
     aud = тело.get('aud')
-    if not аудитория or not (aud == аудитория or (isinstance(aud, list) and аудитория in aud)):
+    разрешённые = tuple(а for а in ((аудитория,) if isinstance(аудитория, str) else аудитория) if а)
+    if not разрешённые or not (aud in разрешённые if isinstance(aud, str) else
+                                isinstance(aud, list) and any(а in разрешённые for а in aud if isinstance(а, str))):
         raise ОшибкаТокена('aud')
     exp, iat = тело.get('exp'), тело.get('iat')
     if not isinstance(exp, (int, float)) or isinstance(exp, bool) or exp < сейчас_с - допуск_с:
         raise ОшибкаТокена('exp')
     if isinstance(iat, (int, float)) and not isinstance(iat, bool) and iat > сейчас_с + 300:
         raise ОшибкаТокена('iat')
+    if nonce is not None and (not isinstance(тело.get('nonce'), str) or тело['nonce'] not in nonce):
+        raise ОшибкаТокена('nonce')
+    sub = тело.get('sub')
+    if почта_необязательна and тело.get('email') is None:
+        if not isinstance(sub, str) or not 1 <= len(sub) <= 255:
+            raise ОшибкаТокена('sub')
+        return {'sub': sub, 'email': None}
     # Google — bool; Apple — строка 'true' (или bool).
     if тело.get('email_verified') not in (True, 'true'):
         raise ОшибкаТокена('email_verified')
     почта = admin.норм_почта(тело.get('email'))
-    sub = тело.get('sub')
     if not почта:
         raise ОшибкаТокена('email')
     if not isinstance(sub, str) or not 1 <= len(sub) <= 255:
@@ -221,6 +265,27 @@ class ХранилищеАккаунтов:
         with self._с() as с:
             р = с.execute(f'SELECT {self._ПОЛЯ} FROM account_users WHERE id = %s', (ид,)).fetchone()
         return self._пользователь(р) if р else None
+
+    def по_sub(self, способ: str, sub: str) -> dict | None:
+        столбец = {'google': 'google_sub', 'apple': 'apple_sub'}[способ]
+        with self._с() as с:
+            р = с.execute(f'SELECT {self._ПОЛЯ} FROM account_users WHERE {столбец} = %s', (sub,)).fetchone()
+            if р:
+                с.execute('UPDATE account_users SET last_at = now() WHERE id = %s', (р[0],))
+        return self._пользователь(р) if р else None
+
+    # ───────────── nonce Apple (миграция 037) ─────────────
+    def выдать_nonce(self, хэш: str, сейчас: int, провайдер: str = 'apple') -> None:
+        with self._с() as с:
+            с.execute('DELETE FROM account_nonces WHERE created_at < %s', (_вр(сейчас - 86_400_000),))
+            с.execute('INSERT INTO account_nonces (hash, provider, created_at, expires_at) VALUES (%s, %s, %s, %s)',
+                      (хэш, провайдер, _вр(сейчас), _вр(сейчас + СРОК_NONCE_С * 1000)))
+
+    def погасить_nonce(self, хэш: str, сейчас: int, провайдер: str = 'apple') -> bool:
+        """Один раз: выданный сервером, не просрочен, не использован — гасим одним UPDATE (без гонки)."""
+        with self._с() as с:
+            return с.execute('UPDATE account_nonces SET used = TRUE WHERE hash = %s AND provider = %s AND NOT used AND expires_at > %s',
+                             (хэш, провайдер, _вр(сейчас))).rowcount == 1
 
     def войти_или_создать(self, почта: str, *, способ: str, sub: str | None, возраст16: bool) -> dict | None:
         """Найти аккаунт (по sub провайдера, затем по почте; sub привязывается к почте) или создать — только с 16+.
@@ -382,6 +447,7 @@ class ХранилищеАккаунтов:
     def убрать_старое(self, сейчас: int) -> dict:
         with self._с() as с:
             коды = с.execute('DELETE FROM account_codes WHERE created_at < %s', (_вр(сейчас - 86_400_000),)).rowcount
+            коды += с.execute('DELETE FROM account_nonces WHERE created_at < %s', (_вр(сейчас - 86_400_000),)).rowcount
             сеансы = с.execute('DELETE FROM account_sessions WHERE expires_at < %s OR last_at < %s OR (revoked AND last_at < %s)',
                                (_вр(сейчас), _вр(сейчас - ПРОСТОЙ_СЕАНСА_С * 1000), _вр(сейчас - 30 * 86_400_000))).rowcount
         return {'коды': коды, 'сеансы': сеансы}
@@ -411,13 +477,17 @@ def определитель_аккаунта(аккаунты: 'Хранили�
 
 # ───────────────────────── маршруты ─────────────────────────
 def register(app, *, аккаунты: ХранилищеАккаунтов, хранилище, отправить_письмо: Callable[[str, str, str], bool],
-             секрет: str, ключ_лимита: Callable[[Request], str], google_client_id: str = '', apple_services_id: str = '',
-             apple_redirect: str = '', ключи_провайдера: Callable[[str], list[dict]] | None = None,
+             секрет: str, ключ_лимита: Callable[[Request], str], google_client_id: str = '',
+             apple_client_ids: tuple[str, ...] = (), apple_redirect: str = '', ключи_провайдера: Callable[[str], list[dict]] | None = None,
              мост_админки: Callable[[str, str, int], tuple[str, dict] | None] | None = None,
              роль_по_почте: Callable[[str], str | None] | None = None, часы: Callable[[], float] = time.time,
              источники: str = 'https://aiustaz.pro,https://www.aiustaz.pro', безопасная_кука: bool = True,
              дополнения: tuple[Callable[[int], dict], ...] = ()) -> None:
     разрешённые = {и.strip().rstrip('/') for и in источники.split(',') if и.strip()}
+    apple_client_ids = tuple(apple_client_ids)
+    # Return URL Apple для веба (usePopup: ответ приходит в окно сайта сообщением, но адрес обязателен и должен совпадать
+    # с Return URL у Services ID в Apple Developer): по умолчанию — главная первого своего адреса.
+    apple_redirect = apple_redirect or (next((и.strip().rstrip('/') for и in источники.split(',') if и.strip()), '') + '/')
     скачать = ключи_провайдера or (lambda провайдер: скачать_ключи(АДРЕСА_КЛЮЧЕЙ[провайдер]))
     последняя_перекачка: dict[str, int] = {}  # только защита от частых запросов к Google/Apple, не состояние
 
@@ -471,7 +541,8 @@ def register(app, *, аккаунты: ХранилищеАккаунтов, х�
 
     async def наружу(я: dict) -> dict:
         роль = await run_in_threadpool(роль_по_почте, я['email']) if роль_по_почте else None
-        return {'email': я['email'], 'создан': я['создан'], 'способы': я['способы'], 'роль': роль, 'закят': я['закят']}
+        return {'email': я['email'], 'создан': я['создан'], 'способы': я['способы'], 'роль': роль, 'закят': я['закят'],
+                'скрытая': скрытая_почта(я['email'])}
 
     async def открыть_сеанс(запрос: Request, я: dict, способ: str) -> JSONResponse:
         токен = secrets.token_urlsafe(32)
@@ -493,8 +564,9 @@ def register(app, *, аккаунты: ХранилищеАккаунтов, х�
     # ───────────── настройка ─────────────
     @app.get('/api/account/config')
     async def настройка():
-        return ок({'google_client_id': google_client_id or None, 'apple_services_id': apple_services_id or None,
-                   'apple_redirect': (apple_redirect or None) if apple_services_id else None, 'код': admin.ЦИФР_КОДА})
+        return ок({'google_client_id': google_client_id or None,
+                   'apple_client_id': apple_client_ids[0] if apple_client_ids else None,
+                   'apple_redirect': apple_redirect if apple_client_ids else None, 'код': admin.ЦИФР_КОДА})
 
     # ───────────── вход по коду ─────────────
     @app.post('/api/account/start')
@@ -564,7 +636,7 @@ def register(app, *, аккаунты: ХранилищеАккаунтов, х�
         except Exception:  # noqa: BLE001
             return None
 
-    async def вход_провайдера(запрос: Request, провайдер: str, аудитория: str, поле: str):
+    async def вход_провайдера(запрос: Request, провайдер: str, аудитория: str | tuple[str, ...], поле: str):
         if not аудитория:
             return ошибка(503, провайдер)
         if not await лимит(f'acc{провайдер[0]}:' + ключ_лимита(запрос), 900, 20):
@@ -573,12 +645,29 @@ def register(app, *, аккаунты: ХранилищеАккаунтов, х�
         if isinstance(д, JSONResponse):
             return д
         токен = д.get(поле)
+        apple = провайдер == 'apple'
+        nonce = д.get('nonce')
+        if apple and (not isinstance(nonce, str) or not re.fullmatch(r'[A-Za-z0-9_-]{32,64}', nonce)):
+            return ошибка(400, 'nonce')
         try:
             набор = await run_in_threadpool(ключи, провайдер, kid_токена(токен))
-            данные = проверить_id_token(токен, набор, издатели=ИЗДАТЕЛИ[провайдер], аудитория=аудитория, сейчас_с=сейчас() / 1000)
+            # Apple: nonce в токене — как выдали (веб) или sha256 hex от него (нативный ASAuthorizationAppleIDProvider).
+            данные = проверить_id_token(токен, набор, издатели=ИЗДАТЕЛИ[провайдер], аудитория=аудитория, сейчас_с=сейчас() / 1000,
+                                        nonce=(nonce, хэш_nonce(nonce)) if apple else None, почта_необязательна=apple)
         except ОшибкаТокена as е:
             журнал.info('вход %s отклонён: %s', провайдер, е.код)
-            return ошибка(503 if е.код == 'keys' else 400, 'keys' if е.код == 'keys' else 'token')
+            if е.код == 'keys':
+                return ошибка(503, 'keys')
+            return ошибка(400, 'nonce' if е.код == 'nonce' else 'token')
+        # Подпись и поля верны — гасим nonce (выдан этим сервером, 10 минут, один раз).
+        if apple and not await run_in_threadpool(аккаунты.погасить_nonce, хэш_nonce(nonce), сейчас()):
+            журнал.info('вход apple отклонён: nonce не выдан, просрочен или использован')
+            return ошибка(400, 'nonce')
+        if данные['email'] is None:
+            я = await run_in_threadpool(аккаунты.по_sub, провайдер, данные['sub'])
+            if я is None:
+                return ошибка(400, 'email')
+            return await открыть_сеанс(запрос, я, провайдер)
         я = await run_in_threadpool(lambda: аккаунты.войти_или_создать(данные['email'], способ=провайдер, sub=данные['sub'],
                                                                          возраст16=д.get('age16') is True))
         if я is None:
@@ -589,9 +678,22 @@ def register(app, *, аккаунты: ХранилищеАккаунтов, х�
     async def вход_google(запрос: Request):
         return await вход_провайдера(запрос, 'google', google_client_id, 'credential')
 
+    @app.post('/api/account/apple/nonce')
+    async def nonce_apple(запрос: Request):
+        if not apple_client_ids:
+            return ошибка(503, 'apple')
+        д = await тело(запрос)
+        if isinstance(д, JSONResponse):
+            return д
+        if not await лимит('accn:' + ключ_лимита(запрос), 900, 30):
+            return ошибка(429, 'rate')
+        nonce = secrets.token_urlsafe(32)
+        await run_in_threadpool(аккаунты.выдать_nonce, хэш_nonce(nonce), сейчас())
+        return ок({'nonce': nonce})
+
     @app.post('/api/account/apple')
     async def вход_apple(запрос: Request):
-        return await вход_провайдера(запрос, 'apple', apple_services_id, 'id_token')
+        return await вход_провайдера(запрос, 'apple', apple_client_ids, 'id_token')
 
     # ───────────── я, выход, сеансы ─────────────
     @app.get('/api/account/me')

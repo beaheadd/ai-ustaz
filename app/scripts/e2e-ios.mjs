@@ -14,7 +14,7 @@
  *   4. нажатие на уведомление (событие localNotificationActionPerformed, кнопка «Кибла») → экран «Кибла»;
  *   5. выключение → cancelAll, итог «Уведомления выключены.»; отказ iOS — одна строка «Настройки» → «Уведомления» → AI Ustaz;
  *   6. счётчик зикров: нажатие → Haptics.impact LIGHT (вместо navigator.vibrate);
- *   7. «Аккаунт»: вход почтой есть, «Войти через Google» нет (даже если сервер дал client ID — правило App Store 4.8);
+ *   7. «Аккаунт»: вход почтой есть, «Войти через Google» и «Войти через Apple» нет (даже если сервер дал client ID — правило App Store 4.8, окна в WKWebView не открываются);
  *   8. новая версия сайта (version.json) — полосы «Вышло обновление» нет (тихое обновление);
  *   9. сборка 1.0.2 (модуль AiUstaz, владелец 30.11.2026): при запуске — расписание виджета «Время намаза» на 30 дней
  *      (AiUstaz.writeWidget, и при выключенных уведомлениях), строка о виджете; выбор звука «Полный азан / Часть азана /
@@ -119,7 +119,7 @@ export async function айфонСквозной(браузер, { снимки 
       const п = decodeURIComponent(new URL(маршрут.request().url()).pathname);
       if (п.startsWith('/api/')) {
         api.push(п);
-        if (п === '/api/account/config') return маршрут.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ google_client_id: 'e2e.apps.googleusercontent.com', apple_services_id: null, apple_redirect: null, код: 4 }) });
+        if (п === '/api/account/config') return маршрут.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ google_client_id: 'e2e.apps.googleusercontent.com', apple_client_id: 'pro.aiustaz.web', apple_redirect: 'https://aiustaz.pro/', код: 4 }) });
         return маршрут.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
       }
       // Новая версия сайта на сервере — у приложения полосы быть не должно (тихое обновление).
@@ -281,8 +281,10 @@ export async function айфонСквозной(браузер, { снимки 
     await ждать(стр, 'экран-аккаунт');
     await ждать(стр, 'аккаунт-почта');
     await стр.waitForTimeout(800); // /api/account/config уже ответил client ID
-    проверить(api.includes('/api/account/config'), 'настройки входа получены (сервер дал client ID Google)');
-    проверить(!(await есть(стр, 'аккаунт-google')), '«Войти через Google» в приложении нет (правило App Store 4.8), почта + код — есть');
+    проверить(api.includes('/api/account/config'), 'настройки входа получены (сервер дал client ID Google и Services ID Apple)');
+    // Окна appleid.apple.com и accounts.google.com в WKWebView не открываются (allowNavigation — только aiustaz.pro;
+    // Google — disallowed_useragent): в приложении только почта и код; нативный вход Apple — следующий шаг (docs/HANDOFF.md).
+    проверить(!(await есть(стр, 'аккаунт-google')) && !(await есть(стр, 'аккаунт-apple')) && !(await есть(стр, 'аккаунт-способы')), 'в приложении ни «Войти через Apple», ни «Войти через Google»; почта + код — есть');
     if (коммит) {
       await стр.waitForTimeout(4000); // проверка версии — через 3 с после запуска
       проверить(api.includes('/version.json') && !(await есть(стр, 'обновление')), 'новая версия на сервере (version.json спрошен) — полосы «Вышло обновление» нет (тихое обновление)');

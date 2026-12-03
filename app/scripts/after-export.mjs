@@ -72,9 +72,15 @@ const файл = path.join(папка, 'index.html');
 // ТОЛЬКО по нажатию «Войти через Google» (src/account/google.ts) и только на aiustaz.pro (на batr.kz входа нет; сборка
 // одна, поэтому адреса в политике есть и там, но код их не трогает). check-dist (п. 8) пропускает google только так.
 export const GIS = 'https://accounts.google.com/gsi/';
+// «Войти через Apple» (владелец 03.12.2026: «Через Apple, через Google, через почту»): Sign in with Apple JS — скрипт
+// …/appleauth/static/jsapi/appleid/1/ с appleid.cdn-apple.com (грузится ТОЛЬКО по нажатию, src/account/apple.ts), окно и
+// его сообщения — https://appleid.apple.com/ (frame-src и connect-src — на случай скрытого фрейма и запросов скрипта).
+// Больше Apple нигде. check-dist (п. 8) пропускает apple только так.
+export const APPLE_JS = 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/';
+export const APPLE_ID = 'https://appleid.apple.com/';
 export const ПОЛИТИКА = [
   "default-src 'self'",
-  `script-src 'self' ${GIS}client`,
+  `script-src 'self' ${GIS}client ${APPLE_JS}`,
   `style-src 'self' 'unsafe-inline' ${GIS}style`, // react-native-web вставляет стили через <style>
   "img-src 'self' data: blob:", // значок — встроенный SVG (data:)
   "font-src 'self' data:",
@@ -82,11 +88,11 @@ export const ПОЛИТИКА = [
   // /aiustaz-media/ (01.12.2026, вертикальные 9:16; чужих видеохостов нет); чтение Корана — ТОЛЬКО CDN AlQuran
   // Cloud (владелец 27.11.2026; их условия: стриминг для учебного использования; src/audio/sources.ts РАЗРЕШЁННЫЕ_CDN).
   "media-src 'self' blob: https://cdn.islamic.network",
-  `connect-src 'self' ${GIS}`,
+  `connect-src 'self' ${GIS} ${APPLE_ID}`,
   "worker-src 'self'", // только /push-sw.js (уведомления о времени намаза, 20.11.2026; регистрируется лишь на aiustaz.pro)
   // 'self' — только админка /admin/ во фрейме экрана #/admin (владелец 30.11.2026: «админку сделай в этом же сайте…»);
-  // окно кнопки Google; YouTube и прочее не встраиваются.
-  `frame-src 'self' ${GIS}`,
+  // окно кнопки Google и Apple; YouTube и прочее не встраиваются.
+  `frame-src 'self' ${GIS} ${APPLE_ID}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'",
