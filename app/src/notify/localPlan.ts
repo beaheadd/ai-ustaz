@@ -237,15 +237,33 @@ export type ФайлыЗвуков = { azan?: string; takbir?: string };
 
 let файлы: Promise<ФайлыЗвуков> | null = null;
 
-/** Файлы звуков этой сборки (модуль AiUstaz sounds()) — один раз за запуск страницы; старая сборка — {}. */
+/** Служебная сводка последнего запроса звуков (владелец 03.12.2026: в 1.0.3 азан не прозвучал, хотя записи в сборке) —
+ *  строка под выбором звука в iPhone-приложении: где рвётся цепочка «модуль → sounds() → файлы». */
+let сводка = 'не спрашивали';
+export function сводкаЗвуковIOS(): string {
+  return сводка;
+}
+
+/** Файлы звуков этой сборки (модуль AiUstaz sounds()) — один раз за запуск страницы; старая сборка — {}.
+ *  Неудачный вызов не запоминается: следующий запрос спросит оболочку снова. */
 export function файлыЗвуковIOS(): Promise<ФайлыЗвуков> {
-  if (!естьМодуль('AiUstaz')) return Promise.resolve({});
+  if (!естьМодуль('AiUstaz')) {
+    сводка = 'модуля AiUstaz нет';
+    return Promise.resolve({});
+  }
   файлы ??= вызвать<{ azan?: unknown; takbir?: unknown }>('AiUstaz', 'sounds')
-    .then((о) => ({
-      ...(typeof о?.azan === 'string' && о.azan ? { azan: о.azan } : {}),
-      ...(typeof о?.takbir === 'string' && о.takbir ? { takbir: о.takbir } : {}),
-    }))
-    .catch(() => ({}));
+    .then((о) => {
+      сводка = `sounds: azan=${JSON.stringify(о?.azan ?? null)} takbir=${JSON.stringify(о?.takbir ?? null)}`;
+      return {
+        ...(typeof о?.azan === 'string' && о.azan ? { azan: о.azan } : {}),
+        ...(typeof о?.takbir === 'string' && о.takbir ? { takbir: о.takbir } : {}),
+      };
+    })
+    .catch((о: unknown) => {
+      сводка = 'sounds: ошибка ' + String((о as { message?: unknown } | null)?.message ?? о).slice(0, 80);
+      файлы = null;
+      return {};
+    });
   return файлы;
 }
 

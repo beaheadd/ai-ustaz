@@ -45,14 +45,14 @@ const СЛОВАРЬ = создатьСловарь({
   },
 }, 'notify/IosRows');
 
-export function useЗаписиЗвуковIOS(): ФайлыЗвуков {
-  const [файлы, установитьФайлы] = useState<ФайлыЗвуков>({});
+export function useЗаписиЗвуковIOS(): ФайлыЗвуков & { сводка?: string } {
+  const [файлы, установитьФайлы] = useState<ФайлыЗвуков & { сводка?: string }>({});
   const можно = можноЛокально();
   useEffect(() => {
     if (!можно) return;
     let живо = true;
     void import('./localPlan.ts')
-      .then((м) => м.файлыЗвуковIOS())
+      .then((м) => м.файлыЗвуковIOS().then((ф) => ({ ...ф, сводка: м.сводкаЗвуковIOS() })))
       .then((ф) => {
         if (живо) установитьФайлы(ф);
       })

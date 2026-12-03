@@ -312,6 +312,17 @@ jobs:
             apple_ok="нет"
             echo "::warning::$(basename "$app"): в подписи нет права com.apple.developer.applesignin — «Войти через Apple» в приложении не сработает. Проверьте шаг «App ID виджета, App Groups и Sign in with Apple» и запустите снова (или signing=automatic; ios-app/README.md, «Вход через Apple»)."
           fi
+          # Звуки уведомлений (владелец 03.12.2026: в 1.0.3 азан не прозвучал): записи из content/sounds/ должны лежать в
+          # корне пакета под именами, которые ищет AiUstazPlugin.sounds() — namaz-azan.caf|wav и namaz-takbir.caf|wav.
+          sounds=""
+          for n in namaz-azan namaz-takbir; do
+            f="$(find "$app" -maxdepth 1 \( -name "$n.caf" -o -name "$n.wav" \) | head -1)"
+            if [ -z "$f" ] && ls content/sounds/ 2>/dev/null | grep -qE '^(adhan|takbir)\.(caf|wav)$'; then
+              echo "::error::в пакете нет $n.caf|wav, хотя запись есть в content/sounds/ — фаза «Copy notification sounds» не сработала"; exit 1
+            fi
+            sounds="$sounds $n=$( [ -n "$f" ] && echo "$(basename "$f") $(du -k "$f" | cut -f1) КБ" || echo нет )"
+            echo "звук $n: ${f:-нет}"
+          done
           # Весь пакет приложения, включая встроенные фреймворки (-a: и двоичные файлы).
           found="$(grep -rla -E 'GADApplicationIdentifier|AppTrackingTransparency|ASIdentifierManager|requestTrackingAuthorization|FirebaseAnalytics|AppsFlyer|FBSDKCore' "$app" 2>/dev/null | head -5 || true)"
           if [ -n "$found" ]; then
@@ -322,6 +333,7 @@ jobs:
             echo "- Bundle ID: \`$id\`, iPhone и iPad, подпись: $SIGNING (архив: $ARCHIVE_MODE)"
             echo "- Виджет «Время намаза»: \`$wid\`, App Groups в подписи: $groups_ok"
             echo "- Sign in with Apple в подписи приложения: $apple_ok"
+            echo "- Звуки уведомлений в пакете:$sounds"
             echo "- .ipa: $(du -h "$IPA" | cut -f1)"
           } >> "$GITHUB_STEP_SUMMARY"
 
