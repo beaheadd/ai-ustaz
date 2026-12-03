@@ -14,10 +14,15 @@
  *      без второго кода (30.11.2026; раньше — переход на /admin/).
  *   4. Google (GIS подменён): до нажатия ни одного запроса на accounts.google.com; нажали — скрипт загрузился, кнопка
  *      Google → вход; та же почта по коду — тот же аккаунт.
+ *   4б. Apple (Sign in with Apple JS подменён; владелец 03.12.2026: «Через Apple, через Google, через почту»): на экране
+ *      входа три кнопки по порядку — Apple, Google, «Войти по почте»; до нажатия ни скрипта, ни запросов к Apple; нажали —
+ *      nonce с сервера, скрипт …/appleid/1/ (CSP пропустила), init с usePopup и этим nonce → вход; адрес-пересылка Apple
+ *      (@privaterelay.appleid.com) — строка «скрытая почта»; та же почта кодом — тот же аккаунт.
  *   5. «Скачать мои данные» — файл с почтой и документами; «Выйти на всех устройствах»; «Удалить аккаунт» на А → на Б
  *      вход закончился, на сервере аккаунта нет, на устройстве данные остались.
  *   6. batr.kz: строки входа нет, запросов /api/account/ нет.
- * И всё время: ни исключений, ни чужих адресов (кроме подменённого accounts.google.com в п. 4), ни горизонтальной прокрутки.
+ * И всё время: ни исключений, ни чужих адресов (кроме подменённых accounts.google.com в п. 4 и appleid.cdn-apple.com в
+ * п. 4б), ни горизонтальной прокрутки.
  * SHOTS_ACCOUNT=папка — снимки 360×780: account-login.png, account-code.png, account-signed-in.png, account-more-admin.png.
  * Нужен PostgreSQL (MUGALIM_TEST_PG) и python3 с пакетами сервера; без MUGALIM_TEST_PG — пропуск с пометкой.
  * Запуск (из app/, после сборки): node scripts/e2e-account.mjs; из e2e.mjs — аккаунтСквозной(браузер) (E2E_ACCOUNT=0 — пропустить).
@@ -77,8 +82,8 @@ export async function аккаунтСквозной(браузер, { папк�
     const кодИз = async (почта) => (await (await fetch(адрес + '/__test/code?email=' + encodeURIComponent(почта))).text()).trim();
     const состояние = async (почта) => (await fetch(адрес + '/__test/state?email=' + encodeURIComponent(почта))).json();
 
-    async function открыть({ сайт = 'https://aiustaz.pro', путь = '#/more', прогресс = ПРОГРЕСС(), локальное = {}, gis = false } = {}) {
-      const контекст = await браузер.newContext({ ...ТЕЛЕФОН, locale: 'ru-RU', timezoneId: 'Asia/Almaty', acceptDownloads: true });
+    async function открыть({ сайт = 'https://aiustaz.pro', путь = '#/more', прогресс = ПРОГРЕСС(), локальное = {}, gis = false, appleПочта = null, тема = 'light' } = {}) {
+      const контекст = await браузер.newContext({ ...ТЕЛЕФОН, locale: 'ru-RU', timezoneId: 'Asia/Almaty', acceptDownloads: true, colorScheme: тема });
       await контекст.addInitScript(({ прогресс, локальное }) => {
         try {
           if (!localStorage.getItem('aiustaz:progress.v1')) {
@@ -89,7 +94,23 @@ export async function аккаунтСквозной(браузер, { папк�
           localStorage.setItem('aiustaz:stats-off.v1', '1');
         } catch {}
       }, { прогресс, локальное });
-      const журнал = { аккаунт: [], google: [], чанки: [] };
+      const журнал = { аккаунт: [], google: [], apple: [], чанки: [] };
+      if (appleПочта) {
+        // Подмена Sign in with Apple JS: signIn() берёт ID token у тестового сервера с nonce, который init получил от экрана.
+        await контекст.route('https://appleid.cdn-apple.com/**', (м) => {
+          журнал.apple.push(м.request().url());
+          if (!м.request().url().startsWith('https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/')) return м.fulfill({ status: 404, body: '' });
+          return м.fulfill({
+            status: 200,
+            contentType: 'application/javascript',
+            body: `window.AppleID={auth:{init:function(o){window.__apple=o},signIn:function(){return fetch('/__test/apple-token?email=${encodeURIComponent(appleПочта)}&sub=${encodeURIComponent('e2e.' + appleПочта.split('@')[0])}&nonce='+encodeURIComponent(window.__apple.nonce)).then(function(r){return r.text()}).then(function(t){return {authorization:{id_token:t,code:'c',state:window.__apple.state}}})}}};`,
+          });
+        });
+        await контекст.route('https://appleid.apple.com/**', (м) => {
+          журнал.apple.push(м.request().url());
+          return м.fulfill({ status: 404, body: '' });
+        });
+      }
       if (gis) {
         // Подмена Google Identity Services: кнопка «Google (тест)» берёт ID token, подписанный тестовыми ключами сервера.
         await контекст.route('https://accounts.google.com/**', (м) => {
@@ -127,6 +148,7 @@ export async function аккаунтСквозной(браузер, { папк�
         const адресЗапроса = з.url();
         if (/\/account-[0-9a-f]+\.js$/.test(адресЗапроса)) журнал.чанки.push(адресЗапроса);
         if (gis && адресЗапроса.startsWith('https://accounts.google.com/')) return;
+        if (appleПочта && /^https:\/\/appleid\.(cdn-apple|apple)\.com\//.test(адресЗапроса)) return;
         if (!адресЗапроса.startsWith(сайт + '/') && !адресЗапроса.startsWith('data:') && !адресЗапроса.startsWith('blob:')) проблемы.push('запрос на другой адрес: ' + адресЗапроса);
       });
       стр.on('pageerror', (о) => проблемы.push('исключение: ' + о.message));
@@ -158,7 +180,10 @@ export async function аккаунтСквозной(браузер, { папк�
     };
     async function войти(стр, почта) {
       await э(стр, 'ещё-вход').click();
-      await э(стр, 'аккаунт-почта').waitFor({ timeout: 15000 });
+      // Три способа (Apple, Google, почта) — «Войти по почте»; без провайдеров экран сразу показывает поле почты.
+      await стр.locator('[data-testid="аккаунт-по-почте"], [data-testid="аккаунт-почта"]').first().waitFor({ timeout: 15000 });
+      if (await стр.getByTestId('аккаунт-по-почте').count()) await э(стр, 'аккаунт-по-почте').click();
+      await э(стр, 'аккаунт-почта').waitFor({ timeout: 8000 });
       await э(стр, 'аккаунт-16').click();
       await э(стр, 'аккаунт-почта').fill(почта);
       await э(стр, 'аккаунт-получить-код').click();
@@ -192,14 +217,26 @@ export async function аккаунтСквозной(браузер, { папк�
       проверить((await э(стр, 'ещё-вход').innerText()).includes('Войти и сохранить прогресс'), 'надпись строки входа');
       проверить(журнал.аккаунт.length === 0 && журнал.чанки.length === 0, 'до открытия экрана — ни запросов /api/account/, ни чанка account');
       await э(стр, 'ещё-вход').click();
-      await э(стр, 'аккаунт-почта').waitFor({ timeout: 15000 });
+      await э(стр, 'аккаунт-способы').waitFor({ timeout: 15000 });
       проверить(журнал.чанки.length === 1, 'экран входа — отдельный чанк account');
       const текст = await э(стр, 'экран-аккаунт').innerText();
       проверить(текст.includes('Что хранится') && текст.includes('Казахстан') && текст.includes('Удалить аккаунт') && текст.includes('История чата'), 'экран входа: что хранится, где (сервер в Казахстане), как удалить');
       // Кнопка появляется после ответа /api/account/config — под нагрузкой полного e2e не сразу (30.11.2026: гонка).
       await стр.getByTestId('аккаунт-google').waitFor({ timeout: 10000 }).catch(() => undefined);
       проверить((await стр.getByTestId('аккаунт-google').count()) === 1, 'кнопка «Войти через Google» есть (client ID задан на сервере)');
+      // Владелец 03.12.2026: «Через Apple, через Google, через почту» — три кнопки, по порядку, одна под другой.
+      const порядок = await стр.evaluate(() => ['аккаунт-apple', 'аккаунт-google', 'аккаунт-по-почте'].map((id) => {
+        const р = document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
+        return р ? { id, верх: р.top, низ: р.bottom, выс: р.height, текст: document.querySelector(`[data-testid="${id}"]`).textContent } : null;
+      }));
+      проверить(порядок.every(Boolean) && порядок[0].низ <= порядок[1].верх && порядок[1].низ <= порядок[2].верх, 'три способа по порядку: Apple, Google, почта');
+      проверить(порядок[0].текст === 'Войти через Apple' && порядок[1].текст === 'Войти через Google' && порядок[2].текст === 'Войти по почте', `надписи: ${порядок.map((к) => '«' + к.текст + '»').join(', ')}`);
+      проверить(порядок.every((к) => к.выс >= 44), `кнопки не ниже 44 px (${порядок.map((к) => Math.round(к.выс)).join(', ')})`);
+      проверить((await стр.locator('[data-testid="аккаунт-apple"] svg, [data-testid="аккаунт-google"] svg').count()) === 2, 'у Apple и Google — свои логотипы (встроенные SVG)');
       await снимок(стр, 'account-login.png');
+      await э(стр, 'аккаунт-по-почте').click();
+      await э(стр, 'аккаунт-почта').waitFor({ timeout: 8000 });
+      проверить(await э(стр, 'аккаунт-другие-способы').isVisible(), 'на этапе почты — «Другие способы входа»');
       await э(стр, 'аккаунт-почта').fill(ПОЧТА);
       await э(стр, 'аккаунт-получить-код').click();
       await э(стр, 'аккаунт-ошибка').waitFor({ timeout: 3000 });
@@ -331,6 +368,41 @@ export async function аккаунтСквозной(браузер, { папк�
       await В.контекст.close();
     }
 
+    // ── 4б. Apple ──
+    console.log('\n══ Аккаунт: «Войти через Apple» (Sign in with Apple JS подменён) ══');
+    for (const [почта, тема] of [['a.user@example.org', 'light'], ['x7k2p9q4mz@privaterelay.appleid.com', 'dark']]) {
+      const { контекст, стр, журнал, проблемы } = await открыть({ appleПочта: почта, путь: '#/account', тема });
+      await э(стр, 'аккаунт-apple').waitFor({ timeout: 15000 });
+      await стр.waitForTimeout(500);
+      проверить(журнал.apple.length === 0 && await стр.evaluate(() => ![...document.scripts].some((с) => с.src.includes('apple'))), 'до нажатия — ни скрипта, ни запросов к Apple');
+      if (тема === 'dark') await снимок(стр, 'account-login-dark.png');
+      await э(стр, 'аккаунт-apple').click();
+      await стр.waitForTimeout(300);
+      проверить(журнал.apple.length === 0 && !журнал.аккаунт.includes('POST /api/account/apple/nonce'), 'без «16+» — ни nonce, ни скрипта Apple');
+      await э(стр, 'аккаунт-16').click();
+      await э(стр, 'аккаунт-apple').click();
+      await э(стр, 'аккаунт-почта-вошли').waitFor({ timeout: 10000 });
+      const init = await стр.evaluate(() => window.__apple);
+      проверить(журнал.apple.length === 1 && журнал.apple[0].endsWith('/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js'), 'по нажатию — один скрипт Sign in with Apple JS (CSP пропустила)');
+      проверить(init.usePopup === true && init.clientId === 'pro.aiustaz.web' && init.redirectURI === 'https://aiustaz.pro/' && init.scope === 'email' && /^[A-Za-z0-9_-]{32,64}$/.test(init.nonce), 'init: Services ID из config, usePopup, redirectURI сайта, только email, nonce сервера');
+      проверить(журнал.аккаунт.indexOf('POST /api/account/apple/nonce') >= 0 && журнал.аккаунт.indexOf('POST /api/account/apple/nonce') < журнал.аккаунт.indexOf('POST /api/account/apple'), 'сначала nonce, потом вход');
+      проверить((await э(стр, 'аккаунт-почта-вошли').innerText()).includes(почта), 'вошли через Apple: почта из ID token');
+      if (почта.endsWith('@privaterelay.appleid.com')) {
+        проверить(await э(стр, 'аккаунт-скрытая').isVisible(), 'адрес-пересылка Apple — строка «скрытая почта»');
+        await снимок(стр, 'account-apple-relay-dark.png');
+      } else проверить((await стр.getByTestId('аккаунт-скрытая').count()) === 0, 'обычная почта — без строки «скрытая»');
+      await безПроблем(стр, проблемы, 'Apple (' + тема + ')');
+      await контекст.close();
+    }
+    {
+      // Та же почта кодом — тот же аккаунт.
+      const В = await открыть();
+      await э(В.стр, 'экран-ещё').waitFor({ timeout: 20000 });
+      await войти(В.стр, 'a.user@example.org');
+      проверить((await состояние('a.user@example.org')).есть, 'Apple и код на ту же почту — один аккаунт');
+      await В.контекст.close();
+    }
+
     // ── 5. Мои данные, выход везде, удаление ──
     console.log('\n══ Аккаунт: «Скачать мои данные», выход, удаление ══');
     {
@@ -342,7 +414,7 @@ export async function аккаунтСквозной(браузер, { папк�
       проверить(загрузка.suggestedFilename() === 'aiustaz-my-data.json' && данные.аккаунт.email === ПОЧТА && данные.документы.progress, '«Скачать мои данные»: файл с почтой и документами');
       await э(стр, 'аккаунт-удалить').click();
       await э(стр, 'аккаунт-удалить-да').click();
-      await э(стр, 'аккаунт-почта').waitFor({ timeout: 8000 });
+      await э(стр, 'аккаунт-способы').waitFor({ timeout: 8000 });
       проверить(!(await состояние(ПОЧТА)).есть, 'аккаунт удалён на сервере сразу');
       проверить(!!(await ls(стр, 'progress.v1'))?.уроки?.['1'], 'на устройстве прогресс остался');
       проверить((await ls(стр, 'account.v1')) === null && (await ls(стр, 'account-sync.v1')) === null, 'отметки входа и синхронизации на устройстве убраны');
@@ -350,7 +422,7 @@ export async function аккаунтСквозной(браузер, { папк�
       // На Б вход закончился сам при следующей синхронизации.
       await Б.стр.goto('https://aiustaz.pro/index.html#/account');
       await э(Б.стр, 'аккаунт-синхронизировать').click();
-      await э(Б.стр, 'аккаунт-почта').waitFor({ timeout: 8000 });
+      await э(Б.стр, 'аккаунт-способы').waitFor({ timeout: 8000 });
       await Б.стр.goto('https://aiustaz.pro/index.html#/more');
       await э(Б.стр, 'ещё-вход').waitFor({ timeout: 8000 });
       проверить(true, 'на Б после удаления — снова «Войти и сохранить прогресс»');
@@ -360,9 +432,9 @@ export async function аккаунтСквозной(браузер, { папк�
       await э(Г.стр, 'экран-ещё').waitFor({ timeout: 20000 });
       await войти(Г.стр, 'two@example.org');
       await э(Г.стр, 'аккаунт-выйти-везде').click();
-      await э(Г.стр, 'аккаунт-почта').waitFor({ timeout: 8000 });
+      await э(Г.стр, 'аккаунт-способы').waitFor({ timeout: 8000 });
       await э(Б.стр, 'аккаунт-синхронизировать').click();
-      await э(Б.стр, 'аккаунт-почта').waitFor({ timeout: 8000 });
+      await э(Б.стр, 'аккаунт-способы').waitFor({ timeout: 8000 });
       проверить(true, '«Выйти на всех устройствах» — вышли и на втором телефоне');
       await Г.контекст.close();
       await А.контекст.close();

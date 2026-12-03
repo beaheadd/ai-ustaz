@@ -10,7 +10,7 @@
   },
   "цель": {
     "ru": "ИИ-предупреждение, как устроен урок, первая запись «а — и — у»",
-    "kk": "ЖИ туралы ескерту, сабақтың құрылымы, «а — и — у» алғашқы жазбасы",
+    "kk": "ЖИ туралы ескерту, сабақтың құрылымы, «ә — и — у» алғашқы жазбасы",
     "uz": "SI haqida ogohlantirish, dars qanday tuzilgan, ilk yozuv «a — i — u»",
     "en": "AI notice, how a lesson works, first recording “a — i — u”"
   },
@@ -212,7 +212,7 @@
       "тип": "запись",
       "подсказка": {
         "ru": "Первая запись: прочитайте «а — и — у» три раза подряд и послушайте себя. Оценки нет.",
-        "kk": "Алғашқы жазба: «а — и — у» деп үш рет қатарынан оқып, өзіңізді тыңдаңыз. Баға қойылмайды.",
+        "kk": "Алғашқы жазба: «ә — и — у» деп үш рет қатарынан оқып, өзіңізді тыңдаңыз. Баға қойылмайды.",
         "uz": "Ilk yozuv: «a — i — u»ni ketma-ket uch marta oʻqing va oʻzingizni tinglang. Baho qoʻyilmaydi.",
         "en": "First recording: read “a — i — u” three times in a row and listen to yourself. There is no grade."
       },

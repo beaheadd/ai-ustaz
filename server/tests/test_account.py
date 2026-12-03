@@ -1,10 +1,12 @@
-"""Аккаунты приложения (server/account.py, миграция 027) — на своей временной базе, письма и ключи Google — подставные.
+"""Аккаунты приложения (server/account.py, миграции 027, 037) — на своей временной базе, письма и ключи Google/Apple — подставные.
 
 Владелец 28.11.2026: «создай вход, чтобы кто хочет, мог заходить входом, и у него прогресс сохраняется. И с другого
 устройства он также может зайти»; «Google авторизация»; «Код четырёхзначный сделай». Проверяем: вход по коду (4 цифры,
 HMAC, 5 попыток, срок, лимиты), 16+, cookie, сеансы и «выйти везде», синхронизацию с версиями (конфликт → текущая
 версия), закят только с выключателем, выгрузку, удаление, Google ID token (подпись, aud, iss, exp, email_verified) на своих
-тестовых ключах, один аккаунт на почту, мост в админку и журнал.
+тестовых ключах, один аккаунт на почту, мост в админку и журнал. Apple (владелец 03.12.2026: «Через Apple, через Google,
+через почту»): aud из MUGALIM_APPLE_CLIENT_IDS (Services ID и bundle ID), iss Apple, nonce — выданный сервером, один раз,
+10 минут (веб — как есть, нативный — sha256 hex), почта-пересылка «Скрыть e-mail», вход по sub без почты в токене.
 """
 from __future__ import annotations
 
@@ -95,6 +97,30 @@ def test_id_token(ключи):
         account.проверить_id_token(ключи.токен(), ключи.jwks, издатели=account.ИЗДАТЕЛИ['google'], аудитория='', сейчас_с=СЕЙЧАС / 1000)
 
 
+def test_id_token_apple_nonce_aud(ключи):
+    п = dict(издатели=account.ИЗДАТЕЛИ['apple'], аудитория=('pro.aiustaz.web', 'pro.aiustaz.app'), сейчас_с=СЕЙЧАС / 1000)
+    apple = dict(iss='https://appleid.apple.com', aud='pro.aiustaz.web', email='X@privaterelay.appleid.com',
+                 email_verified='true', nonce='N' * 43)
+    assert account.проверить_id_token(ключи.токен(**apple), ключи.jwks, nonce=('N' * 43,), **п)['email'] == 'x@privaterelay.appleid.com'
+    assert account.проверить_id_token(ключи.токен(**{**apple, 'aud': 'pro.aiustaz.app'}), ключи.jwks, nonce=('N' * 43,), **п)['sub']
+    for над, код in (({'nonce': 'другой'}, 'nonce'), ({'nonce': None}, 'nonce'), ({'aud': 'pro.aiustaz.evil'}, 'aud'),
+                     ({'aud': КЛИЕНТ_GOOGLE}, 'aud'), ({'iss': 'https://accounts.google.com'}, 'iss')):
+        with pytest.raises(account.ОшибкаТокена) as е:
+            account.проверить_id_token(ключи.токен(**{**apple, **над}), ключи.jwks, nonce=('N' * 43,), **п)
+        assert е.value.код == код, (над, е.value.код)
+    # Нет почты в токене: только если почта необязательна (Apple) — тогда {sub, email: None}.
+    без = ключи.токен(**{**apple, 'email': None})
+    assert account.проверить_id_token(без, ключи.jwks, nonce=('N' * 43,), почта_необязательна=True, **п) == {'sub': '1100220033', 'email': None}
+    with pytest.raises(account.ОшибкаТокена):
+        account.проверить_id_token(без, ключи.jwks, nonce=('N' * 43,), **п)
+    # Пустой набор client ID — ничего не принимаем.
+    with pytest.raises(account.ОшибкаТокена):
+        account.проверить_id_token(ключи.токен(**apple), ключи.jwks, издатели=account.ИЗДАТЕЛИ['apple'], аудитория=(), сейчас_с=СЕЙЧАС / 1000)
+    assert account.разобрать_client_ids(' pro.aiustaz.web, pro.aiustaz.app pro.aiustaz.web,, x/y ') == ('pro.aiustaz.web', 'pro.aiustaz.app')
+    assert account.разобрать_client_ids('') == ()
+    assert account.скрытая_почта('a@privaterelay.appleid.com') and not account.скрытая_почта('a@icloud.com')
+
+
 def test_адрес_ключей_только_из_списка():
     with pytest.raises(ValueError):
         account.скачать_ключи('https://evil.example/keys')
@@ -158,7 +184,7 @@ def войти(к, с, почта='brat@example.org', возраст=True):
 def test_вход_по_коду(среда):
     к = клиент(среда)
     assert к.get('/api/account/me').status_code == 401
-    assert к.get('/api/account/config').json() == {'google_client_id': КЛИЕНТ_GOOGLE, 'apple_services_id': None,
+    assert к.get('/api/account/config').json() == {'google_client_id': КЛИЕНТ_GOOGLE, 'apple_client_id': None,
                                                      'apple_redirect': None, 'код': 4}
     # Плохая почта, чужой сайт, без заголовка.
     assert к.post('/api/account/start', json={'email': 'нет'}, headers=СВОЙ).json() == {'ошибка': 'email'}
@@ -182,7 +208,8 @@ def test_вход_по_коду(среда):
     assert р.status_code == 200, р.text
     кука = р.headers['set-cookie']
     assert 'aiustaz_account=' in кука and 'HttpOnly' in кука and 'Path=/api/account' in кука and 'samesite=lax' in кука.lower()
-    assert р.json()['я'] == {'email': 'brat@example.org', 'создан': р.json()['я']['создан'], 'способы': ['email'], 'роль': None, 'закят': False}
+    assert р.json()['я'] == {'email': 'brat@example.org', 'создан': р.json()['я']['создан'], 'способы': ['email'], 'роль': None, 'закят': False,
+                             'скрытая': False}
     assert к.get('/api/account/me').json()['email'] == 'brat@example.org'
     # Повторный вход того же человека — без 16+ можно (аккаунт уже есть).
     к2 = клиент(среда)
@@ -343,6 +370,97 @@ def test_google(среда, ключи):
     assert к.post('/api/account/apple', json={'id_token': 'x', 'age16': True}, headers=СВОЙ).json() == {'ошибка': 'apple'}
 
 
+APPLE_ВЕБ, APPLE_IOS = 'pro.aiustaz.web', 'pro.aiustaz.app'
+
+
+@pytest.fixture
+def среда_apple(pg_адрес, ключи):
+    from db import Хранилище
+
+    х = Хранилище(pg_адрес)
+    х.применить_миграции()
+    часы = Часы(СЕЙЧАС)
+    письма: list[tuple[str, str, str]] = []
+    app = FastAPI()
+    account.register(app, аккаунты=account.ХранилищеАккаунтов(х), хранилище=х,
+                     отправить_письмо=lambda п, т, текст: письма.append((п, т, текст)) or True, секрет='с',
+                     ключ_лимита=lambda з: 'ip', apple_client_ids=(APPLE_ВЕБ, APPLE_IOS),
+                     ключи_провайдера=lambda провайдер: ключи.jwks, часы=часы, безопасная_кука=False)
+    return {'app': app, 'х': х, 'часы': часы, 'письма': письма}
+
+
+def test_apple(среда_apple, ключи):
+    с = среда_apple
+    к = клиент(с)
+    assert к.get('/api/account/config').json() == {'google_client_id': None, 'apple_client_id': APPLE_ВЕБ,
+                                                     'apple_redirect': 'https://aiustaz.pro/', 'код': 4}
+    assert к.post('/api/account/apple/nonce', headers={'origin': 'https://aiustaz.pro'}).status_code == 403
+    assert к.post('/api/account/apple/nonce', headers={**СВОЙ, 'origin': 'https://evil.example'}).status_code == 403
+
+    def nonce() -> str:
+        р = к.post('/api/account/apple/nonce', headers=СВОЙ)
+        assert р.status_code == 200 and р.headers['cache-control'] == 'no-store'
+        return р.json()['nonce']
+
+    def токен(n: str | None, **над) -> str:
+        return ключи.токен(**{'iss': 'https://appleid.apple.com', 'aud': APPLE_ВЕБ, 'sub': '001234.apple', 'email': 'Brat@iCloud.com',
+                              'email_verified': 'true', 'nonce': n, 'name': None, 'picture': None, **над})
+
+    def войти_apple(клиент_, t: str, n: str, возраст: bool = True):
+        return клиент_.post('/api/account/apple', json={'id_token': t, 'nonce': n, 'age16': возраст}, headers=СВОЙ)
+
+    n = nonce()
+    with с['х'].соединение() as с_:
+        assert n not in str(с_.execute('SELECT * FROM account_nonces').fetchall()), 'nonce в базе — только sha256'
+    assert войти_apple(к, токен(n), n, False).json() == {'ошибка': 'age'}, 'новый аккаунт без 16+ — нет'
+    # nonce уже погашен проверкой подписи выше (подпись и поля верны) — нужен новый
+    assert войти_apple(к, токен(n), n).json() == {'ошибка': 'nonce'}, 'nonce — один раз'
+    n = nonce()
+    р = войти_apple(к, токен(n), n)
+    assert р.status_code == 200, р.text
+    assert р.json()['я']['email'] == 'brat@icloud.com' and р.json()['я']['способы'] == ['email', 'apple'] and р.json()['я']['скрытая'] is False
+    assert 'aiustaz_account=' in р.headers['set-cookie'] and к.get('/api/account/me').json()['email'] == 'brat@icloud.com'
+    with с['х'].соединение() as с_:
+        assert с_.execute("SELECT method FROM account_sessions").fetchone()[0] == 'apple'
+    # Повтор того же токена с тем же nonce — нет
+    assert войти_apple(клиент(с), токен(n), n).json() == {'ошибка': 'nonce'}
+    # Nonce в токене не тот, что прислали; nonce, который сервер не выдавал; мусор
+    n = nonce()
+    assert войти_apple(к, токен('Z' * 43), n).json() == {'ошибка': 'nonce'}
+    чужой = 'Q' * 43
+    assert войти_apple(к, токен(чужой), чужой).json() == {'ошибка': 'nonce'}
+    assert войти_apple(к, токен(n), 'коротко').json() == {'ошибка': 'nonce'}
+    # Просрочен: 10 минут
+    n = nonce()
+    с['часы'].мс += 601_000
+    assert войти_apple(к, токен(n), n).json() == {'ошибка': 'nonce'}
+    # Неверные aud / iss / подпись — 400 token (nonce при этом не гасится)
+    n = nonce()
+    for плохой in (токен(n, aud='pro.aiustaz.evil'), токен(n, iss='https://accounts.google.com'), токен(n, ключ=ключи.чужой),
+                   токен(n, email_verified='false')):
+        assert войти_apple(к, плохой, n).json() == {'ошибка': 'token'}
+    # Нативный вход iPhone-приложения: aud — bundle ID, nonce в токене — sha256 hex выданного
+    assert войти_apple(клиент(с), токен(account.хэш_nonce(n), aud=APPLE_IOS), n).status_code == 200
+    # Нет почты в токене — вход по sub Apple (аккаунт есть); незнакомый sub без почты — 400 email
+    n = nonce()
+    assert войти_apple(клиент(с), токен(n, email=None), n).json()['я']['email'] == 'brat@icloud.com'
+    n = nonce()
+    assert войти_apple(клиент(с), токен(n, email=None, sub='новый.sub'), n).json() == {'ошибка': 'email'}
+    # «Скрыть e-mail»: почта-пересылка — свой аккаунт, отметка «скрытая»
+    n = nonce()
+    р = войти_apple(клиент(с), токен(n, sub='relay.sub', email='abc123@privaterelay.appleid.com'), n)
+    assert р.json()['я']['email'] == 'abc123@privaterelay.appleid.com' and р.json()['я']['скрытая'] is True
+    # Та же почта по коду — тот же аккаунт (Apple привязан к почте)
+    к2 = клиент(с)
+    войти(к2, с, почта='brat@icloud.com', возраст=False)
+    assert к2.get('/api/account/me').json()['способы'] == ['email', 'apple']
+    with с['х'].соединение() as с_:
+        assert с_.execute('SELECT count(*) FROM account_users').fetchone()[0] == 2
+        assert 'Имя' not in str(с_.execute('SELECT * FROM account_users').fetchall())
+    # Уборка: nonce старше суток удаляются
+    assert account.ХранилищеАккаунтов(с['х']).убрать_старое(СЕЙЧАС + 2 * 86_400_000)['коды'] >= 9
+
+
 def test_google_не_настроен(pg_адрес):
     from db import Хранилище
 
@@ -353,7 +471,10 @@ def test_google_не_настроен(pg_адрес):
                      секрет='с', ключ_лимита=lambda з: 'ip', безопасная_кука=False)
     к = TestClient(app, base_url='http://aiustaz.pro')
     assert к.get('/api/account/config').json()['google_client_id'] is None
+    assert к.get('/api/account/config').json()['apple_client_id'] is None and к.get('/api/account/config').json()['apple_redirect'] is None
     assert к.post('/api/account/google', json={'credential': 'x', 'age16': True}, headers=СВОЙ).json() == {'ошибка': 'google'}
+    assert к.post('/api/account/apple/nonce', headers=СВОЙ).json() == {'ошибка': 'apple'}
+    assert к.post('/api/account/apple', json={'id_token': 'x', 'nonce': 'N' * 43, 'age16': True}, headers=СВОЙ).json() == {'ошибка': 'apple'}
     assert к.post('/api/account/admin', headers=СВОЙ).status_code == 401
 
 

@@ -71,7 +71,7 @@ iPhone ─ AI Ustaz.app (Capacitor 8.6.2, WKWebView)
 | `src/notify/push.ts`, `support.ts`, `useNotify.ts` | внутри приложения все функции уходят в `local.ts`; Web Push и `/api/push/` не трогаются |
 | `src/screens/NotificationsScreen.tsx` | нажатие → окно iOS → сразу «Уведомления включены»; отказ — одна строка «Настройки» → «Уведомления» → AI Ustaz (владелец 30.11.2026) |
 | `src/screens/MoreScreen.tsx` | без «Установить приложение»; «Поделиться AI Ustaz» → лист iOS |
-| `src/screens/AccountScreen.tsx` | вход почтой + код — как на сайте; **«Войти через Google» скрыт** (правило 4.8 требует тогда «Вход через Apple»; Google к тому же не пускает вход из WKWebView) — до решения владельца |
+| `src/screens/AccountScreen.tsx` | вход почтой + код — как на сайте; **«Войти через Apple» и «Войти через Google» скрыты** (окна appleid.apple.com и accounts.google.com в WKWebView не открываются: allowNavigation — только aiustaz.pro; Google — disallowed_useragent; правило 4.8: Google — только вместе с Apple). Нативный вход Apple (ASAuthorization) — следующий шаг, см. `docs/HANDOFF.md` |
 | `src/screens/DhikrCounterScreen.tsx` | нажатие — `Haptics.impact(LIGHT)`, конец круга — `notification(SUCCESS)` |
 | `src/update/*` | полосы «Вышло обновление» нет — тихое обновление при возвращении |
 | `src/screens/LicensesScreen.tsx` | раздел «Приложение для iPhone» (`src/legal/ios-licenses.json`) |
@@ -208,7 +208,7 @@ TestFlight** (сначала «Processing»). Вопроса о шифрован
 - [ ] Ссылки YouTube, HadeethEnc, почта поддержки — открываются в Safari / Почте, приложение остаётся.
 - [ ] Чтение кари — играет при заблокированном экране.
 - [ ] Мусхаф «Страницами» — поворот в альбомную; вырез не закрывает текст.
-- [ ] «Аккаунт»: вход почтой и кодом; «Войти через Google» нет; «Удалить аккаунт» работает.
+- [ ] «Аккаунт»: вход почтой и кодом; «Войти через Apple» и «Войти через Google» нет; «Удалить аккаунт» работает.
 - [ ] Строка состояния: при теме приложения, отличной от темы iPhone, часы видны (фон полосы — по теме iPhone).
 - [ ] **iPad** (1.0.1): приложение во весь экран (не «увеличенный iPhone»); портрет и альбом, «вверх ногами»; Split View
       и Slide Over (полоса многозадачности «…» сверху) — вёрстка подстраивается, без горизонтальной прокрутки; верх не

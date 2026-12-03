@@ -339,7 +339,7 @@
     "соединяетсяСлева": true,
     "подсказка": {
       "ru": "Обычное «к» впереди; гласный после него — чистое «а». Не делайте его глубоким, как ق.",
-      "kk": "Кәдімгі алдыңғы «к»; одан кейінгі «а» таза. Оны ق әрпіндей терең айтпаңыз.",
+      "kk": "Кәдімгі алдыңғы «к»; одан кейінгі «ә» таза. Оны ق әрпіндей терең айтпаңыз.",
       "uz": "Oddiy «k», oldinda; undan keyingi unli — sof «a». Uni ق kabi chuqur qilmang.",
       "en": "An ordinary “k” at the front; the vowel after it is a pure “a”. Do not make it deep like ق."
     },
@@ -564,7 +564,7 @@
         "код": "A1.ق>к",
         "описание": {
           "ru": "ق звучит как ك (قُلْ → «куль»)",
-          "kk": "ق әрпі ك болып естіледі (قُلْ → «куль»)",
+          "kk": "ق әрпі ك болып естіледі (قُلْ → «кул»)",
           "uz": "ق harfi ك boʻlib eshitiladi (قُلْ → «kul»)",
           "en": "ق sounds like ك (قُلْ → “kul”)"
         },
@@ -1003,7 +1003,7 @@
     "соединяетсяСлева": true,
     "подсказка": {
       "ru": "Звонкий звук из середины горла: горло сжимается, и «а» выходит с усилием. Это не пауза и не «ғ».",
-      "kk": "Тамақтың ортасынан шығатын ұяң дыбыс: тамақ қысылып, «а» күшпен шығады. Бұл үзіліс те, «ғ» да емес.",
+      "kk": "Тамақтың ортасынан шығатын ұяң дыбыс: тамақ қысылып, «ә» күшпен шығады. Бұл үзіліс те, «ғ» да емес.",
       "uz": "Tomoqning oʻrtasidan chiqadigan jarangli tovush: tomoq qisiladi va «a» kuch bilan chiqadi. Bu pauza ham, «gʻ» ham emas.",
       "en": "A voiced sound from the middle of the throat: the throat tightens and the “a” comes out with effort. It is not a pause and not “ғ”."
     },
@@ -1028,7 +1028,7 @@
         "код": "A1.ع>ء",
         "описание": {
           "ru": "‘айн заменён хамзой («на’буду»)",
-          "kk": "ع хамзамен ауысады («на’буду»)",
+          "kk": "ع хамзамен ауысады («нә’буду»)",
           "uz": "ayn hamza bilan almashgan («naʼbudu»)",
           "en": "ʿayn replaced by hamza (“naʾbudu”)"
         },

@@ -4,22 +4,33 @@
  * Владелец 28.11.2026: «Ты лучше создай вход, чтобы кто хочет, мог заходить входом, и у него прогресс сохраняется. И с
  * другого устройства он также может зайти с сохраненным прогрессом. И тогда ты смело можешь сделать мне вход на мой
  * аккаунт»; «Создай кнопку входа и привяжи вход через почту, отправляем код. Google авторизация»; «Код четырёхзначный».
+ * Владелец 03.12.2026: «Кнопку поставь „Зайти“. Через Apple, через Google, через почту».
  * Дизайн — docs/дизайн/13-аккаунт-и-синхронизация.md; сервер — server/account.py; синхронизация — account/sync.ts.
  *
  * Не вошли: что хранится, где и как удалить (простыми словами) → «Мне 16 лет или больше» (без отметки входа нет) →
- *   почта → «Получить код» → 4 цифры (одно поле, autocomplete one-time-code, вход сразу после 4-й цифры);
- *   «Войти через Google» — только если на сервере задан client ID (/api/account/config) и не в iPhone-приложении
- *   (оболочка ios-app/: правило App Store 4.8 требует тогда «Вход через Apple» — до решения владельца кнопки нет); скрипт Google
- *   (accounts.google.com/gsi/client) грузится ТОЛЬКО по нажатию: без нажатия Google не узнаёт о посещении.
+ *   три способа (владелец 03.12.2026: «Через Apple, через Google, через почту»), в этом порядке:
+ *   «Войти через Apple» — только если на сервере задан Services ID (/api/account/config apple_client_id, из
+ *     MUGALIM_APPLE_CLIENT_IDS): nonce с сервера → Sign in with Apple JS (account/apple.ts, скрипт appleid.cdn-apple.com
+ *     — ТОЛЬКО по нажатию) → окно Apple (usePopup) → id_token → /api/account/apple; окно заблокировано — «Нажмите ещё раз»;
+ *   «Войти через Google» — только при client ID Google; скрипт Google (accounts.google.com/gsi/client) — ТОЛЬКО по
+ *     нажатию, дальше — кнопка Google (второе нажатие);
+ *   «Войти по почте» → почта → «Получить код» → 4 цифры (одно поле, autocomplete one-time-code, вход сразу после 4-й
+ *     цифры); нет ни Apple, ни Google — сразу поле почты. Кнопки — по правилам Apple и Google (account/signInButtons.tsx).
+ *   iPhone-приложение (ios-app/, WKWebView): окна appleid.apple.com и accounts.google.com там не открываются (только
+ *     aiustaz.pro; Google к тому же не пускает вход из встроенного браузера) — только почта, как раньше; нативный вход
+ *     Apple — следующий шаг (docs/HANDOFF.md).
+ *   После входа — назад, откуда позвали «Зайти» («Состязание», владелец 03.12.2026: «Обязательно нужен вход»): экран
+ *     викторины ниже в стеке — назад к нему, иначе — по метке account/state.ts запомнитьВозврат (перезагрузка).
  * Вошли: почта, «Синхронизировано: …», «Синхронизировать сейчас», «Сохранять суммы закята в аккаунте» (выкл.),
  *   «Ник для списков лидеров» (владелец 29.11.2026: викторина и конкурс приглашений), «Админ-панель» (если почта — админ; экран #/admin —
  *   админка во фрейме, владелец 30.11.2026),
  *   «Скачать мои данные», «Выйти», «Выйти на всех устройствах», «Удалить аккаунт».
- * testID: экран-аккаунт, аккаунт-16, аккаунт-почта, аккаунт-получить-код, аккаунт-код, аккаунт-google, аккаунт-google-кнопка,
+ * testID: экран-аккаунт, аккаунт-16, аккаунт-способы, аккаунт-apple, аккаунт-apple-ещё, аккаунт-по-почте, аккаунт-другие-способы,
+ *   аккаунт-скрытая, аккаунт-почта, аккаунт-получить-код, аккаунт-код, аккаунт-google, аккаунт-google-кнопка,
  *   аккаунт-ошибка, аккаунт-почта-вошли, аккаунт-статус, аккаунт-синхронизировать, аккаунт-закят, аккаунт-админка,
  *   аккаунт-скачать, аккаунт-выйти, аккаунт-выйти-везде, аккаунт-удалить, аккаунт-удалить-да, аккаунт-готово.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, TextInput, View } from 'react-native';
 import { Кнопка, СтрокаПереключателя, СтрокаСписка, Текст, Экран } from '../components';
 import { useНавигация } from '../engine/navigation';
@@ -27,9 +38,11 @@ import type { ПропсыЭкрана } from '../engine/routes';
 import { ЛОКАЛЬ_INTL, создатьСловарь, useПеревод, useСловарь } from '../i18n';
 import { ШРИФТ_ИНТЕРФЕЙСА, useТема } from '../theme';
 import * as api from '../account/api';
-import { входДоступен, задатьАккаунт, обновитьАккаунт, useАккаунт } from '../account/state';
+import { входДоступен, взятьВозврат, забытьВозврат, задатьАккаунт, обновитьАккаунт, useАккаунт } from '../account/state';
 import { забытьСинхронизацию, остановитьСинхронизацию, запуститьСинхронизацию, синхронизировать } from '../account/sync';
 import { войтиЧерезGoogle } from '../account/google';
+import { подготовитьApple, войтиЧерезApple } from '../account/apple';
+import { КнопкаВхода } from '../account/signInButtons';
 import { внутриПриложенияIOS } from '../native/iosShell';
 
 const СЛОВАРЬ = создатьСловарь({
@@ -48,6 +61,12 @@ const СЛОВАРЬ = создатьСловарь({
     получитьКод: 'Получить код',
     или: 'или',
     google: 'Войти через Google',
+    apple: "Войти через Apple",
+    appleЕщё: "Нажмите ещё раз — откроется окно Apple",
+    appleПояснение: "Apple передаст нам только почту (её можно скрыть — тогда Apple даст адрес-пересылку) и номер аккаунта — без имени.",
+    поПочте: "Войти по почте",
+    другиеСпособы: "Другие способы входа",
+    скрытая: "Почта скрыта через Apple: письма приходят на почту вашего Apple ID",
     googleДальше: 'Нажмите кнопку Google ниже',
     googleПояснение: 'Google передаст нам только почту и номер аккаунта — без имени и фото.',
     кодОтправлен: 'Код отправлен на {почта}. Письмо может попасть в «Спам».',
@@ -86,6 +105,7 @@ const СЛОВАРЬ = создатьСловарь({
     'ош.mail': 'Письмо не отправилось — попробуйте позже',
     'ош.сеть': 'Нет связи — попробуйте позже',
     'ош.google': 'Не удалось войти через Google',
+    'ош.apple': "Не удалось войти через Apple",
     'ош.общая': 'Что-то пошло не так — попробуйте ещё раз',
   },
   kk: {
@@ -103,6 +123,12 @@ const СЛОВАРЬ = создатьСловарь({
     получитьКод: 'Код алу',
     или: 'немесе',
     google: 'Google арқылы кіру',
+    apple: "Apple арқылы кіру",
+    appleЕщё: "Тағы бір рет басыңыз — Apple терезесі ашылады",
+    appleПояснение: "Apple бізге тек поштаны (оны жасыруға болады — сонда Apple жіберу мекенжайын береді) және аккаунт нөмірін береді — атсыз.",
+    поПочте: "Пошта арқылы кіру",
+    другиеСпособы: "Кірудің басқа тәсілдері",
+    скрытая: "Пошта Apple арқылы жасырылған: хаттар Apple ID поштаңызға келеді",
     googleДальше: 'Төмендегі Google батырмасын басыңыз',
     googleПояснение: 'Google бізге тек поштаны және аккаунт нөмірін береді — атсыз және фотосыз.',
     кодОтправлен: 'Код {почта} поштасына жіберілді. Хат «Спам» қалтасына түсуі мүмкін.',
@@ -141,6 +167,7 @@ const СЛОВАРЬ = создатьСловарь({
     'ош.mail': 'Хат жіберілмеді — кейінірек көріңіз',
     'ош.сеть': 'Байланыс жоқ — кейінірек көріңіз',
     'ош.google': 'Google арқылы кіру сәтсіз',
+    'ош.apple': "Apple арқылы кіру сәтсіз",
     'ош.общая': 'Бірдеңе дұрыс болмады — қайта көріңіз',
   },
   uz: {
@@ -158,6 +185,12 @@ const СЛОВАРЬ = создатьСловарь({
     получитьКод: 'Kod olish',
     или: 'yoki',
     google: 'Google orqali kirish',
+    apple: "Apple orqali kirish",
+    appleЕщё: "Yana bir marta bosing — Apple oynasi ochiladi",
+    appleПояснение: "Apple bizga faqat pochtani (uni yashirish mumkin — unda Apple yoʻnaltiruvchi manzil beradi) va akkaunt raqamini beradi — ismsiz.",
+    поПочте: "Pochta orqali kirish",
+    другиеСпособы: "Kirishning boshqa usullari",
+    скрытая: "Pochta Apple orqali yashirilgan: xatlar Apple ID pochtangizga keladi",
     googleДальше: 'Pastdagi Google tugmasini bosing',
     googleПояснение: 'Google bizga faqat pochta va akkaunt raqamini beradi — ism va rasmsiz.',
     кодОтправлен: 'Kod {почта} manziliga yuborildi. Xat «Spam»ga tushishi mumkin.',
@@ -196,6 +229,7 @@ const СЛОВАРЬ = создатьСловарь({
     'ош.mail': 'Xat yuborilmadi — keyinroq urinib koʻring',
     'ош.сеть': 'Aloqa yoʻq — keyinroq urinib koʻring',
     'ош.google': 'Google orqali kirib boʻlmadi',
+    'ош.apple': "Apple orqali kirib boʻlmadi",
     'ош.общая': 'Nimadir xato ketdi — qayta urinib koʻring',
   },
   en: {
@@ -213,6 +247,12 @@ const СЛОВАРЬ = создатьСловарь({
     получитьКод: 'Get a code',
     или: 'or',
     google: 'Sign in with Google',
+    apple: "Sign in with Apple",
+    appleЕщё: "Tap again to open the Apple window",
+    appleПояснение: "Apple gives us only your email (you can hide it — Apple then gives a forwarding address) and account number — no name.",
+    поПочте: "Sign in with email",
+    другиеСпособы: "Other ways to sign in",
+    скрытая: "Email hidden with Apple: messages reach your Apple ID email",
     googleДальше: 'Tap the Google button below',
     googleПояснение: 'Google gives us only your email and account number — no name or photo.',
     кодОтправлен: 'We sent a code to {почта}. Check your Spam folder too.',
@@ -251,6 +291,7 @@ const СЛОВАРЬ = создатьСловарь({
     'ош.mail': 'The email was not sent — try again later',
     'ош.сеть': 'No connection — try again later',
     'ош.google': 'Could not sign in with Google',
+    'ош.apple': "Could not sign in with Apple",
     'ош.общая': 'Something went wrong — please try again',
   },
   // ar — черновик для редактора-носителя (владелец 28.11.2026); здесь, а не в lang-ar.json: чанк языка ≤ 110 КБ,
@@ -270,6 +311,12 @@ const СЛОВАРЬ = создатьСловарь({
     получитьКод: "الحصول على الرمز",
     или: "أو",
     google: "تسجيل الدخول عبر Google",
+    apple: "تسجيل الدخول عبر Apple",
+    appleЕщё: "اضغط مرة أخرى لفتح نافذة Apple",
+    appleПояснение: "يعطينا Apple بريدك الإلكتروني فقط (يمكنك إخفاؤه فيعطينا Apple عنوان إعادة توجيه) ورقم الحساب — بلا اسم.",
+    поПочте: "تسجيل الدخول بالبريد الإلكتروني",
+    другиеСпособы: "طرق أخرى لتسجيل الدخول",
+    скрытая: "البريد مخفي عبر Apple: تصل الرسائل إلى بريد Apple ID الخاص بك",
     googleДальше: "اضغط زر Google أدناه",
     googleПояснение: "يعطينا Google بريدك الإلكتروني ورقم الحساب فقط — بلا اسم ولا صورة.",
     кодОтправлен: "أرسلنا الرمز إلى {почта}. قد تصل الرسالة إلى «البريد المزعج».",
@@ -308,6 +355,7 @@ const СЛОВАРЬ = создатьСловарь({
     'ош.mail': "لم تُرسل الرسالة — حاول لاحقًا",
     'ош.сеть': "لا يوجد اتصال — حاول لاحقًا",
     'ош.google': "تعذّر تسجيل الدخول عبر Google",
+    'ош.apple': "تعذّر تسجيل الدخول عبر Apple",
     'ош.общая': "حدث خطأ — حاول مرة أخرى",
   },
   tr: {
@@ -325,6 +373,12 @@ const СЛОВАРЬ = создатьСловарь({
     получитьКод: "Kod al",
     или: "veya",
     google: "Google ile giriş yap",
+    apple: "Apple ile giriş yap",
+    appleЕщё: "Apple penceresini açmak için tekrar dokun",
+    appleПояснение: "Apple bize yalnızca e-postanı (gizleyebilirsin — o zaman Apple bir yönlendirme adresi verir) ve hesap numaranı verir — ad olmadan.",
+    поПочте: "E-posta ile giriş yap",
+    другиеСпособы: "Diğer giriş yolları",
+    скрытая: "E-posta Apple ile gizlendi: iletiler Apple ID e-postana gelir",
     googleДальше: "Aşağıdaki Google düğmesine dokun",
     googleПояснение: "Google bize yalnızca e-postanı ve hesap numaranı verir — ad ve fotoğraf olmadan.",
     кодОтправлен: "Kodu {почта} adresine gönderdik. Spam klasörüne de bak.",
@@ -363,6 +417,7 @@ const СЛОВАРЬ = создатьСловарь({
     'ош.mail': "E-posta gönderilemedi — daha sonra dene",
     'ош.сеть': "Bağlantı yok — daha sonra dene",
     'ош.google': "Google ile giriş yapılamadı",
+    'ош.apple': "Apple ile giriş yapılamadı",
     'ош.общая': "Bir şeyler ters gitti — yeniden dene",
   },
   id: {
@@ -380,6 +435,12 @@ const СЛОВАРЬ = создатьСловарь({
     получитьКод: "Dapatkan kode",
     или: "atau",
     google: "Masuk dengan Google",
+    apple: "Masuk dengan Apple",
+    appleЕщё: "Ketuk lagi untuk membuka jendela Apple",
+    appleПояснение: "Apple hanya memberi kami email Anda (bisa disembunyikan — Apple lalu memberi alamat penerus) dan nomor akun — tanpa nama.",
+    поПочте: "Masuk dengan email",
+    другиеСпособы: "Cara masuk lainnya",
+    скрытая: "Email disembunyikan lewat Apple: pesan sampai ke email Apple ID Anda",
     googleДальше: "Ketuk tombol Google di bawah",
     googleПояснение: "Google hanya memberi kami email dan nomor akun Anda — tanpa nama dan foto.",
     кодОтправлен: "Kami mengirim kode ke {почта}. Periksa juga folder Spam.",
@@ -418,6 +479,7 @@ const СЛОВАРЬ = создатьСловарь({
     'ош.mail': "Email tidak terkirim — coba lagi nanti",
     'ош.сеть': "Tidak ada koneksi — coba lagi nanti",
     'ош.google': "Gagal masuk dengan Google",
+    'ош.apple': "Gagal masuk dengan Apple",
     'ош.общая': "Terjadi kesalahan — coba lagi",
   },
   ur: {
@@ -435,6 +497,12 @@ const СЛОВАРЬ = создатьСловарь({
     получитьКод: "کوڈ حاصل کریں",
     или: "یا",
     google: "Google کے ذریعے سائن اِن",
+    apple: "Apple کے ذریعے سائن اِن",
+    appleЕщё: "Apple کی ونڈو کھولنے کے لیے دوبارہ دبائیں",
+    appleПояснение: "Apple ہمیں صرف آپ کا ای میل (چھپا بھی سکتے ہیں — تب Apple آگے بھیجنے والا پتہ دیتا ہے) اور اکاؤنٹ نمبر دیتا ہے — نام کے بغیر۔",
+    поПочте: "ای میل کے ذریعے سائن اِن",
+    другиеСпособы: "سائن اِن کے دوسرے طریقے",
+    скрытая: "ای میل Apple کے ذریعے چھپا ہے: پیغامات آپ کے Apple ID ای میل پر آتے ہیں",
     googleДальше: "نیچے Google کا بٹن دبائیں",
     googleПояснение: "Google ہمیں صرف آپ کا ای میل اور اکاؤنٹ نمبر دیتا ہے — نام اور تصویر کے بغیر۔",
     кодОтправлен: "ہم نے کوڈ {почта} پر بھیج دیا ہے۔ اسپام فولڈر بھی دیکھیں۔",
@@ -473,6 +541,7 @@ const СЛОВАРЬ = создатьСловарь({
     'ош.mail': "ای میل نہیں گیا — بعد میں کوشش کریں",
     'ош.сеть': "کنکشن نہیں — بعد میں کوشش کریں",
     'ош.google': "Google کے ذریعے سائن اِن نہیں ہو سکا",
+    'ош.apple': "Apple کے ذریعے سائن اِن نہیں ہو سکا",
     'ош.общая': "کچھ غلط ہو گیا — دوبارہ کوشش کریں",
   },
   bn: {
@@ -490,6 +559,12 @@ const СЛОВАРЬ = создатьСловарь({
     получитьКод: 'কোড নিন',
     или: 'অথবা',
     google: 'Google দিয়ে সাইন ইন করুন',
+    apple: "Apple দিয়ে সাইন ইন করুন",
+    appleЕщё: "Apple উইন্ডো খুলতে আবার চাপুন",
+    appleПояснение: "Apple আমাদের শুধু আপনার ইমেইল (লুকাতেও পারেন — তখন Apple একটি ফরওয়ার্ডিং ঠিকানা দেয়) ও অ্যাকাউন্ট নম্বর দেয় — নাম নয়।",
+    поПочте: "ইমেইল দিয়ে সাইন ইন করুন",
+    другиеСпособы: "সাইন ইনের অন্য উপায়",
+    скрытая: "ইমেইল Apple দিয়ে লুকানো: বার্তা আপনার Apple ID ইমেইলে যায়",
     googleДальше: 'নিচে Google বোতাম চাপুন',
     googleПояснение: 'Google আমাদের শুধু আপনার ইমেইল ও অ্যাকাউন্ট নম্বর দেয় — নাম বা ছবি নয়।',
     кодОтправлен: 'আমরা {почта}-এ একটি কোড পাঠিয়েছি। স্প্যাম ফোল্ডারও দেখুন।',
@@ -528,21 +603,36 @@ const СЛОВАРЬ = создатьСловарь({
     'ош.mail': 'ইমেইল পাঠানো যায়নি — পরে আবার চেষ্টা করুন',
     'ош.сеть': 'সংযোগ নেই — পরে আবার চেষ্টা করুন',
     'ош.google': 'Google দিয়ে সাইন ইন করা যায়নি',
+    'ош.apple': "Apple দিয়ে সাইন ইন করা যায়নি",
     'ош.общая': 'কিছু একটা ভুল হয়েছে — আবার চেষ্টা করুন',
   },
 }, 'screens/AccountScreen');
 
-type КлючОшибки = 'ош.code' | 'ош.age' | 'ош.email' | 'ош.rate' | 'ош.mail' | 'ош.сеть' | 'ош.google' | 'ош.общая';
+type КлючОшибки = 'ош.code' | 'ош.age' | 'ош.email' | 'ош.rate' | 'ош.mail' | 'ош.сеть' | 'ош.google' | 'ош.apple' | 'ош.общая';
 
 function ключОшибки(код: string): КлючОшибки {
   if (код === 'нет-сети') return 'ош.сеть';
   if (код === 'token' || код === 'google' || код === 'keys') return 'ош.google';
+  if (код === 'nonce' || код === 'apple') return 'ош.apple';
   return (['code', 'age', 'email', 'rate', 'mail'].includes(код) ? 'ош.' + код : 'ош.общая') as КлючОшибки;
 }
 
 export function Аккаунт(_: ПропсыЭкрана<'аккаунт'>) {
   const т = useСловарь(СЛОВАРЬ);
   const я = useАккаунт();
+  const { стек, назад, заменить } = useНавигация();
+  const был = useRef(я);
+  // После входа — туда, откуда позвали «Зайти» (владелец 03.12.2026: «Состязание» только со входом): экран ниже в стеке
+  // — назад к нему; после перезагрузки (стека нет) — по метке sessionStorage (account/state.ts запомнитьВозврат).
+  useEffect(() => {
+    if (!был.current && я) {
+      const куда = взятьВозврат();
+      if (стек.length > 1 && стек[стек.length - 2].экран === 'викторина') назад();
+      else if (куда === 'викторина') заменить('викторина');
+    }
+    был.current = я;
+  }, [я, стек, назад, заменить]);
+  useEffect(() => () => забытьВозврат(), []); // ушли без входа — метку не оставляем
   return (
     <Экран заголовок={т('заголовок')} testID="экран-аккаунт">
       {!входДоступен() ? <Текст вид="второй">{т('недоступно')}</Текст> : я ? <Вошли /> : <Вход />}
@@ -554,18 +644,30 @@ function Вход() {
   const т = useСловарь(СЛОВАРЬ);
   const { язык } = useПеревод();
   const { цвет, отступ, радиус, тёмная } = useТема();
+  // iPhone-приложение (WKWebView): окна Apple и Google там не открываются (только aiustaz.pro, limitsNavigationsTo-
+  // AppBoundDomains; Google к тому же не пускает вход из встроенного браузера — disallowed_useragent) — только почта.
+  const вПриложении = внутриПриложенияIOS();
   const [возраст, установитьВозраст] = useState(false);
   const [почта, установитьПочту] = useState('');
   const [код, установитьКод] = useState('');
-  const [этап, установитьЭтап] = useState<'почта' | 'код'>('почта');
+  const [этап, установитьЭтап] = useState<'выбор' | 'почта' | 'код'>(вПриложении ? 'почта' : 'выбор');
   const [занято, установитьЗанято] = useState(false);
   const [ошибка, установитьОшибку] = useState<string | null>(null);
-  const [google, установитьGoogle] = useState<string | null>(null);
+  const [настройка, установитьНастройку] = useState<api.Настройка | null>(null);
   const [googleЖдёт, установитьGoogleЖдёт] = useState(false);
+  const [apple, установитьApple] = useState<'нет' | 'готовим' | 'ещё-раз' | 'окно'>('нет');
+  const nonce = useRef<string | null>(null);
+  const google = !вПриложении ? настройка?.google_client_id ?? null : null;
+  const appleId = !вПриложении && настройка?.apple_redirect ? настройка.apple_client_id ?? null : null;
 
   useEffect(() => {
     let живой = true;
-    void api.настройкаВхода().then((о) => живой && о.ок && установитьGoogle(о.данные.google_client_id));
+    void api.настройкаВхода().then((о) => {
+      if (!живой) return;
+      if (о.ок) установитьНастройку(о.данные);
+      // Ни Apple, ни Google на сервере (или нет связи) — сразу поле почты.
+      if (!о.ок || (!о.данные.google_client_id && !о.данные.apple_client_id)) установитьЭтап((э) => (э === 'выбор' ? 'почта' : э));
+    });
     return () => {
       живой = false;
     };
@@ -584,9 +686,10 @@ function Вход() {
     ...(Platform.OS === 'web' ? ({ outlineColor: цвет.фокус } as object) : null),
   } as const;
 
-  const вошёл = async (о: api.Ответ<{ я: api.Я }>) => {
+  const вошёл = async (о: api.Ответ<{ я: api.Я }>, провайдер?: 'apple') => {
     if (!о.ок) {
-      установитьОшибку(ключОшибки(о.код));
+      const к = ключОшибки(о.код);
+      установитьОшибку(провайдер === 'apple' && к === 'ош.google' ? 'ош.apple' : к);
       return;
     }
     задатьАккаунт({ email: о.данные.я.email, роль: о.данные.я.роль, закят: о.данные.я.закят, синхронизировано: null, статус: 'идёт' });
@@ -643,11 +746,49 @@ function Вход() {
     }
   };
 
+  /** Окно Apple — прямо из нажатия; заблокировано (скрипт грузился долго) — просим нажать ещё раз. */
+  const окноApple = async () => {
+    установитьApple('окно');
+    const р = await войтиЧерезApple();
+    if (р.ок) {
+      const н = nonce.current ?? '';
+      nonce.current = null;
+      установитьApple('нет');
+      await вошёл(await api.войтиApple(р.idToken, н), 'apple');
+      return;
+    }
+    if (р.причина === 'нужно-нажатие') return установитьApple('ещё-раз');
+    установитьApple('нет');
+    nonce.current = null;
+    if (р.причина === 'ошибка') установитьОшибку('ош.apple');
+  };
+
+  const appleНажали = async () => {
+    установитьОшибку(null);
+    if (нуженВозраст() || !appleId || !настройка?.apple_redirect) return;
+    if (apple === 'ещё-раз') return void окноApple();
+    if (apple !== 'нет') return;
+    установитьApple('готовим');
+    const н = await api.nonceApple();
+    if (!н.ок) {
+      установитьApple('нет');
+      return установитьОшибку(н.код === 'нет-сети' ? 'ош.сеть' : н.код === 'rate' ? 'ош.rate' : 'ош.apple');
+    }
+    nonce.current = н.данные.nonce;
+    const готово = await подготовитьApple({ clientId: appleId, redirectURI: настройка.apple_redirect, nonce: н.данные.nonce });
+    if (готово !== 'ок') {
+      установитьApple('нет');
+      return установитьОшибку(готово === 'нет-сети' ? 'ош.сеть' : 'ош.apple');
+    }
+    await окноApple();
+  };
+
   const ош = ошибка ? (
     <Текст вид="обычный" цвет={цвет.внимание} testID="аккаунт-ошибка" accessibilityLiveRegion="polite">
       {т(ошибка as КлючОшибки)}
     </Текст>
   ) : null;
+  const естьДругие = !!(google || appleId);
 
   return (
     <View style={{ gap: отступ.m }}>
@@ -661,7 +802,26 @@ function Вход() {
         <Текст вид="мелкий">{т('какУдалитьТекст')}</Текст>
       </View>
       <СтрокаПереключателя заголовок={т('возраст')} подпись={т('возрастПодпись')} включено={возраст} приСмене={(в) => { установитьВозраст(в); установитьОшибку(null); }} вид="карточка" testID="аккаунт-16" />
-      {этап === 'почта' ? (
+      {этап === 'выбор' ? (
+        // Владелец 03.12.2026: «Через Apple, через Google, через почту» — в этом порядке.
+        <View style={{ gap: отступ.s }} testID="аккаунт-способы">
+          {appleId ? (
+            <>
+              <КнопкаВхода вид="apple" надпись={т('apple')} тёмная={тёмная} отключена={apple === 'готовим' || apple === 'окно'} приНажатии={() => void appleНажали()} testID="аккаунт-apple" />
+              {apple === 'ещё-раз' ? <Текст вид="мелкий" testID="аккаунт-apple-ещё" accessibilityLiveRegion="polite">{т('appleЕщё')}</Текст> : null}
+            </>
+          ) : null}
+          {google ? (
+            <>
+              {!googleЖдёт ? <КнопкаВхода вид="google" надпись={т('google')} тёмная={тёмная} приНажатии={() => void googleНажали()} testID="аккаунт-google" /> : <Текст вид="мелкий">{т('googleДальше')}</Текст>}
+              <View nativeID="аккаунт-google-место" testID="аккаунт-google-кнопка" style={{ alignItems: 'center', minHeight: googleЖдёт ? 44 : 0 }} />
+            </>
+          ) : null}
+          <КнопкаВхода вид="почта" надпись={т('поПочте')} тёмная={тёмная} приНажатии={() => { установитьОшибку(null); установитьЭтап('почта'); }} testID="аккаунт-по-почте" />
+          {appleId ? <Текст вид="мелкий">{т('appleПояснение')}</Текст> : null}
+          {google ? <Текст вид="мелкий">{т('googleПояснение')}</Текст> : null}
+        </View>
+      ) : этап === 'почта' ? (
         <View style={{ gap: отступ.s }}>
           <Текст вид="мелкий" nativeID="аккаунт-почта-метка">{т('почта')}</Текст>
           <TextInput
@@ -680,15 +840,8 @@ function Вход() {
             testID="аккаунт-почта"
           />
           <Кнопка надпись={т('получитьКод')} приНажатии={() => void прислать()} отключена={занято || !почта.includes('@')} testID="аккаунт-получить-код" />
-          {/* iPhone-приложение (30.11.2026): без «Войти через Google» — Apple тогда требует «Вход через Apple» (правило
-              4.8), а Google не пускает вход из WKWebView; почта + код работает как на сайте. */}
-          {google && !внутриПриложенияIOS() ? (
-            <View style={{ gap: отступ.s }}>
-              <Текст вид="мелкий" стиль={{ textAlign: 'center' }}>{т('или')}</Текст>
-              {!googleЖдёт ? <Кнопка надпись={т('google')} вид="вторичная" значок="внешняя" приНажатии={() => void googleНажали()} testID="аккаунт-google" /> : <Текст вид="мелкий">{т('googleДальше')}</Текст>}
-              <View nativeID="аккаунт-google-место" testID="аккаунт-google-кнопка" style={{ alignItems: 'center', minHeight: googleЖдёт ? 44 : 0 }} />
-              <Текст вид="мелкий">{т('googleПояснение')}</Текст>
-            </View>
+          {естьДругие ? (
+            <Кнопка надпись={т('другиеСпособы')} вид="тихая" приНажатии={() => { установитьОшибку(null); установитьЭтап('выбор'); }} testID="аккаунт-другие-способы" />
           ) : null}
         </View>
       ) : (
@@ -980,6 +1133,8 @@ function Вошли() {
       <Текст вид="подзаголовок" testID="аккаунт-почта-вошли">
         {т('вошли', { почта: я.email })}
       </Текст>
+      {/* «Скрыть e-mail» Apple: почта аккаунта — адрес-пересылка (server/account.py скрытая_почта). */}
+      {я.email.endsWith('@privaterelay.appleid.com') ? <Текст вид="мелкий" testID="аккаунт-скрытая">{т('скрытая')}</Текст> : null}
       <Текст вид="мелкий" testID="аккаунт-статус" accessibilityLiveRegion="polite">
         {статус}
       </Текст>

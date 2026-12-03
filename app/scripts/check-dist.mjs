@@ -43,7 +43,10 @@
  *       открывает внешнее приложение); встраивания нет: ни youtube.com/embed, ни youtube-nocookie, ни ytimg,
  *       ни <iframe (своя админка #/admin — фрейм только на /admin/ этого сайта, frame-src 'self'); CSP: media-src только 'self' (+ blob: для своей записи), без youtube; google — только Google Identity
  *       Services для «Войти через Google» (владелец 28.11.2026): script-src …/gsi/client, connect-src и frame-src …/gsi/,
- *       style-src …/gsi/style — и больше нигде (скрипт вставляется только по нажатию, src/account/google.ts);
+ *       style-src …/gsi/style — и больше нигде (скрипт вставляется только по нажатию, src/account/google.ts); apple —
+ *       только Sign in with Apple JS для «Войти через Apple» (владелец 03.12.2026): script-src
+ *       https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/, frame-src и connect-src https://appleid.apple.com/
+ *       (скрипт — только по нажатию, src/account/apple.ts);
  *     — метка <meta name="aiustaz-media-preview" content="on|off">: «on» (сборка с EXPO_PUBLIC_MEDIA_PREVIEW=1,
  *       видео без разрешения авторов) — ошибка, если не сказано MUGALIM_TARGET=preview.
  *  8а. Видеоуроки «Арабский алфавит» (владелец 01.12.2026, вертикальные 9:16): content/alifba/videos.json — только свой
@@ -494,11 +497,17 @@ const ПУТЬ_В_BATR = 'web/public/aiustaz/';
 // на 6,1 КБ сверх 3160. 3160 → 3171 КБ (запас 4,9 КБ).
 // 02.12.2026: видео уроков 1–5 на 8 языках (videos.generated.json, +40 записей) и таблица на месяц (+1,5 КБ в главном) —
 // 3175 КБ; 3171 → 3185 КБ (запас ~10 КБ на уроки 6–7).
+// 03.12.2026 «Состязание» только со входом и «Войти через Apple» (владелец 03.12.2026: «Обязательно нужен вход… Через
+// Apple, через Google, через почту»): сборки 2d52e03 и с правкой, по чанкам (expo export, байты) — account 86 224 → 99 776
+// (+13 552: кнопки Apple/Google/почта со встроенными логотипами SVG, поток Apple с nonce, строки на 9 языках), game
+// 85 956 → 87 883 (+1 927: экран «Нужен вход», «сервер недоступен»), главный 870 494 → 871 020 (+526: возврат после
+// входа, account/state.ts). Итого +16 005 Б: 3196 КБ при бюджете 3185. 3185 → 3200 КБ (запас ≈ 4 КБ).
+
 // 03.12.2026 ky, tt, az, zh (владелец: «…Киргизский, татарский, азербайджанский… Китайский ещё нужно добавить»): сборки ee2b65a
 // и этой ветки, все .js без языковых чанков и «Месяца» — 3 235 194 → 3 244 760 Б (+9 566: главный +2 582 — языки в
 // переключателе, ЯзыкТаблиц и шаблоны дат; scr-prayer +2 316, общий модуль +2 768 — ПОЛЕ_ПОСЛЕ, румбы, уведомления
-// ky/tt/az/zh; lesson0 +1 441 — ИИ-предупреждение на 4 языках). 3185 → 3195 КБ (+9,4 КБ, ровно рост).
-const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 3195);
+// ky/tt/az/zh; lesson0 +1 441 — ИИ-предупреждение на 4 языках). +9,4 КБ к бюджету «Состязания» 3200: БЮДЖЕТ_JS_ВЕТКИ.
+const БЮДЖЕТ_JS_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_JS_КБ ?? 3210);
 // Главный чанк (index-<хэш>.js) — то, что качается и выполняется до первой главной React (29.11.2026). Был 1746 КБ (весь
 // код экранов), стал 845 КБ (каркас, навигация, главная, React и react-native-web; сборка этой ветки на 1782e3a).
 // Рост — только с замером и причиной; новое — в ленивый чанк (screens/lazy.ts).
@@ -674,9 +683,12 @@ const ЧАНК_МЕСЯЦА = /^_expo\/static\/js\/web\/PrayerMonthScreen-[0-9a-
 // Значок сайта (владелец 02.12.2026: в выдаче Google — глобус; п. 1а): 6 файлов в корне, +36 569 байт (35,7 КБ). Сборка
 // 4abb6b0 без них — 39020,3 КБ, с ними — 39056,0 КБ. 39023 → 39060 КБ (запас 4 КБ, как был).
 // 02.12.2026: те же видео-записи — 39062 КБ; 39060 → 39080 КБ.
+// 03.12.2026 «Состязание» только со входом и «Войти через Apple» — тот же рост JS (+16 005 Б, выше): 39090 КБ; 39080 →
+// 39095 КБ.
+
 // 03.12.2026 ky, tt, az, zh: 4 языковых чанка +323 272 байта (lang-ky 95 250, tt 92 425, az 70 725, zh 64 872), JS +9 566
-// (выше), шрифт Inter с Ə ə (+0,9 КБ на 4 файла), каркас и контент — 39398 КБ. 39080 → 39406 КБ (+326 КБ, ровно рост).
-const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 39406);
+// (выше), шрифт Inter с Ə ə (+0,9 КБ на 4 файла), каркас и контент — 39398 КБ. +326 КБ к 39095: БЮДЖЕТ_ВСЕГО_ВЕТКИ.
+const БЮДЖЕТ_ВСЕГО_КБ = Number(process.env.MUGALIM_БЮДЖЕТ_ВСЕГО_КБ ?? 39421);
 
 const РАСТР = /\.(png|jpe?g|webp|gif|ico|bmp|avif|tiff?)$/i;
 /** Свои видео и аудио партнёров (content/media.json → файл_видео, аудио.файл) — только в media/. */
@@ -733,6 +745,8 @@ const РАЗРЕШЁННЫЕ_URL = [
   ['https://www.youtube.com/watch?v=', 'content/media.json: ссылка на урок учителя — текст для кнопки «Смотреть на YouTube» (внешнее приложение); не загрузка, не встраивание'],
   ['https://cdn.islamic.network', 'аудио Корана AlQuran Cloud: только CSP media-src (стриминг, не connect/script; адрес аята собирается в src/audio/core.ts); владелец 27.11.2026, условия AlQuran Cloud — учебное использование; на aiustaz.pro плеер идёт через свой кэш /aiustaz-audio/cdn/… (30.11.2026), прямой адрес — запасной путь и чужой хост'],
   ['https://accounts.google.com/gsi/', '«Войти через Google» (владелец 28.11.2026): src/account/google.ts вставляет скрипт …/gsi/client ТОЛЬКО по нажатию кнопки на aiustaz.pro; в index.html — только CSP (script-src …/gsi/client, connect-src и frame-src …/gsi/, style-src …/gsi/style; п. 8)'],
+  ['https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/', '«Войти через Apple» (владелец 03.12.2026): src/account/apple.ts вставляет Sign in with Apple JS ТОЛЬКО по нажатию кнопки на aiustaz.pro; в index.html — только CSP (script-src …/appleid/1/; п. 8)'],
+  ['https://appleid.apple.com/', '«Войти через Apple»: окно Apple (usePopup) и его сообщения; в index.html — только CSP frame-src и connect-src (п. 8)'],
   ['https://apps.apple.com/app/id', 'install/links.ts: iPhone-приложение AI Ustaz в App Store (владелец 02.12.2026: «айфонам сразу приложение») — кнопка «Скачать в App Store» на экране установки, в баннере и листах главной; ссылка-переход (<a target=_blank>), не загрузка'],
   ['https://play.google.com/store/apps/details?id=', 'install/links.ts: Android-приложение в Google Play — кнопка появится, когда ПЛЕЙ_ОПУБЛИКОВАН = true (владелец 02.12.2026); ссылка-переход (<a target=_blank>), не загрузка'],
   ['https://schema.org', 'SEO-страницы и index.html (п. 20): «@context» JSON-LD — словарь schema.org для поисковиков; не загружается'],
@@ -1026,10 +1040,14 @@ for (const { абс, отн } of файлы) {
   const директива = (имя) => csp.split(';').map((ч) => ч.trim()).find((ч) => ч.startsWith(имя + ' ')) ?? '';
   // Google — только Google Identity Services для «Войти через Google» (владелец 28.11.2026) и ровно в этих директивах.
   const GIS = 'https://accounts.google.com/gsi/';
+  // Apple — только Sign in with Apple JS для «Войти через Apple» (владелец 03.12.2026) и ровно в этих директивах.
+  const APPLE_JS = 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/';
+  const APPLE_ID = 'https://appleid.apple.com/';
   const безGIS = csp.split(GIS + 'client').join('').split(GIS + 'style').join('').split(GIS).join('');
   if (/youtube|google/i.test(безGIS)) ошибка('CSP открыта для youtube/google — видео партнёров только ссылкой или своим файлом; Google — только ' + GIS);
+  if (/apple/i.test(безGIS.split(APPLE_JS).join('').split(APPLE_ID).join(''))) ошибка(`CSP: Apple — только ${APPLE_JS} (script-src) и ${APPLE_ID} (frame-src, connect-src)`);
   // 'self' — админка /admin/ во фрейме экрана #/admin (владелец 30.11.2026); чужие сайты не встраиваются.
-  if (директива('frame-src') !== `frame-src 'self' ${GIS}`) ошибка(`CSP: нужен frame-src 'self' ${GIS} (своя админка и кнопка Google), сейчас «${директива('frame-src')}»`);
+  if (директива('frame-src') !== `frame-src 'self' ${GIS} ${APPLE_ID}`) ошибка(`CSP: нужен frame-src 'self' ${GIS} ${APPLE_ID} (своя админка, кнопки Google и Apple), сейчас «${директива('frame-src')}»`);
   // Встроенный скрипт — ровно один, каркас главной (#aiustaz-karkas-skript, быстрая первая загрузка 29.11.2026), и в
   // script-src разрешён только его sha256 (не 'unsafe-inline'): хэш = тексту скрипта в этой сборке.
   // JSON-LD (type="application/ld+json", п. 20) — данные для поисковиков, браузер их не исполняет и CSP их не касается.
@@ -1037,10 +1055,10 @@ for (const { абс, отн } of файлы) {
   const скриптКаркаса = встроенные.length === 1 && /\sid="aiustaz-karkas-skript"/.test(встроенные[0][1] ?? '') ? встроенные[0][2] : null;
   if (!скриптКаркаса) ошибка(`index.html: встроенный скрипт — только каркас главной (<script id="aiustaz-karkas-skript">), найдено встроенных: ${встроенные.length}`);
   const хэшКаркаса = скриптКаркаса == null ? '' : `'sha256-${crypto.createHash('sha256').update(скриптКаркаса, 'utf8').digest('base64')}'`;
-  if (директива('script-src') !== `script-src 'self' ${GIS}client ${хэшКаркаса}`)
-    ошибка(`CSP: script-src — только 'self', ${GIS}client и sha256 скрипта каркаса ${хэшКаркаса}, сейчас «${директива('script-src')}»`);
+  if (директива('script-src') !== `script-src 'self' ${GIS}client ${APPLE_JS} ${хэшКаркаса}`)
+    ошибка(`CSP: script-src — только 'self', ${GIS}client, ${APPLE_JS} и sha256 скрипта каркаса ${хэшКаркаса}, сейчас «${директива('script-src')}»`);
   if (/unsafe-inline|unsafe-eval/.test(директива('script-src'))) ошибка('CSP: script-src без unsafe-inline и unsafe-eval');
-  if (директива('connect-src') !== `connect-src 'self' ${GIS}`) ошибка(`CSP: connect-src — только 'self' и ${GIS}, сейчас «${директива('connect-src')}»`);
+  if (директива('connect-src') !== `connect-src 'self' ${GIS} ${APPLE_ID}`) ошибка(`CSP: connect-src — только 'self', ${GIS} и ${APPLE_ID}, сейчас «${директива('connect-src')}»`);
   // Чтение Корана — только CDN AlQuran Cloud (владелец 27.11.2026; условия: стриминг для учебного использования).
   if (!/^media-src 'self'( blob:)?( https:\/\/cdn\.islamic\.network)?$/.test(директива('media-src'))) ошибка(`CSP: media-src только 'self' (+ blob:, + https://cdn.islamic.network), сейчас «${директива('media-src')}»`);
   if (/cdn\.islamic\.network/.test(директива('connect-src') + директива('script-src') + директива('img-src'))) ошибка('CSP: cdn.islamic.network — только в media-src (аудио), не в connect/script/img');

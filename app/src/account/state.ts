@@ -12,6 +12,9 @@
  *   текущийАккаунт(), задатьАккаунт(а | null), обновитьАккаунт(часть) — то же без React (ключ aiustaz:account.v1:
  *     почта и отметки для экрана; токена здесь нет — он в cookie HttpOnly);
  *   запуститьАккаунт() — App.tsx, один раз: если человек вошёл — грузит чанк синхронизации и сверяет данные.
+ *   запомнитьВозврат('викторина') / взятьВозврат() / забытьВозврат() — куда вернуться после входа (владелец 03.12.2026:
+ *     «Состязание» — только со входом, кнопка «Зайти»): sessionStorage aiustaz:after-login на 30 минут; экран входа
+ *     берёт метку после входа, а уходя без входа — забывает (переживает только перезагрузку страницы).
  */
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
@@ -94,4 +97,33 @@ export function запуститьАккаунт(): void {
   void import('./account').then((м) => м.запуститьСинхронизацию()).catch(() => {
     запущено = false; // чанк не загрузился (нет сети) — попробуем при следующем открытии
   });
+}
+
+const КЛЮЧ_ВОЗВРАТА = 'aiustaz:after-login';
+export type Возврат = 'викторина';
+
+export function запомнитьВозврат(экран: Возврат): void {
+  try {
+    globalThis.sessionStorage?.setItem(КЛЮЧ_ВОЗВРАТА, JSON.stringify({ экран, до: Date.now() + 30 * 60_000 }));
+  } catch {
+    // приватный режим — вернёт стек навигации
+  }
+}
+
+export function забытьВозврат(): void {
+  try {
+    globalThis.sessionStorage?.removeItem(КЛЮЧ_ВОЗВРАТА);
+  } catch {
+    // нечего забывать
+  }
+}
+
+export function взятьВозврат(): Возврат | null {
+  try {
+    const з = JSON.parse(globalThis.sessionStorage?.getItem(КЛЮЧ_ВОЗВРАТА) ?? 'null') as { экран?: string; до?: number } | null;
+    забытьВозврат();
+    return з?.экран === 'викторина' && typeof з.до === 'number' && з.до > Date.now() ? 'викторина' : null;
+  } catch {
+    return null;
+  }
 }

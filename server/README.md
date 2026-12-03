@@ -107,12 +107,13 @@ setup-server.sh), `MUGALIM_ADMIN_OWNER_EMAILS` (через запятую; ст�
 
 | Метод | Путь | Что |
 |---|---|---|
-| GET | `/api/account/config` | `{google_client_id \| null, apple_services_id \| null, apple_redirect \| null, код: 4}` — нет client ID — нет кнопки Google |
+| GET | `/api/account/config` | `{google_client_id \| null, apple_client_id \| null, apple_redirect \| null, код: 4}` — нет client ID — нет кнопки Google / Apple |
 | POST | `/api/account/start` `{email}` | код 4 цифры письмом («Код входа: 1234»); 400 `email`, 429 `rate` (5 в час на почту, 20 в час с IP), 503 `mail` / `no_secret` |
 | POST | `/api/account/verify` `{email, code, age16}` | `{ок, я}` + cookie; 400 `code` (5 попыток, 10 минут), 400 `age` — новый аккаунт без 16+ |
 | POST | `/api/account/google` `{credential, age16}` | ID token Google → `{ок, я}` + cookie; 400 `token`, 503 `google` (нет `MUGALIM_GOOGLE_CLIENT_ID`), 503 `keys` (ключи Google недоступны и кэша нет) |
-| POST | `/api/account/apple` `{id_token, age16}` | то же для Apple — только при `MUGALIM_APPLE_SERVICES_ID` (кнопки в приложении пока нет) |
-| GET | `/api/account/me` | `{email, создан, способы, роль, закят}`; 401 `login` |
+| POST | `/api/account/apple/nonce` | `{nonce}` — одноразовый (10 минут, в базе только sha256, миграция 037); 503 `apple` — не настроен, 429 `rate` |
+| POST | `/api/account/apple` `{id_token, nonce, age16}` | id_token Apple (владелец 03.12.2026) → `{ок, я}` + cookie; aud ∈ `MUGALIM_APPLE_CLIENT_IDS`, nonce в токене = выданный (или его sha256 hex — нативный вход), гасится один раз; 400 `token` / `nonce` / `email` / `age`, 503 `apple` / `keys` |
+| GET | `/api/account/me` | `{email, создан, способы, роль, закят, скрытая}` (скрытая — почта-пересылка Apple); 401 `login` |
 | POST | `/api/account/logout`, `/logout-all`; GET `/sessions`; POST `/sessions/revoke {id}` | выход, выход везде, мои входы |
 | POST | `/api/account/settings` `{zakat: bool}` | «Сохранять суммы закята в аккаунте»; выключили — документ `zakat` удалён сразу |
 | GET / PUT | `/api/account/sync` | `{docs:{ключ:{v, at, data}}, закят}` / `{docs:{ключ:{base, data}}}` → `{docs:{ключ:{v, at}}, conflicts:{ключ: текущий \| null}}`; ключи `progress`, `dhikr`, `quran`, `settings`, `zakat`; документ ≤ 64 КБ, тело ≤ 256 КБ, 30 записей в минуту |
@@ -123,8 +124,10 @@ setup-server.sh), `MUGALIM_ADMIN_OWNER_EMAILS` (через запятую; ст�
 Изменения — только с `X-Aiustaz-Account: 1` и своим Origin. Сервер не сливает документы — пишет только поверх версии, которую
 видел клиент; сливает приложение (`app/src/account/merge.ts`). Окружение: `MUGALIM_ADMIN_SECRET` (HMAC кодов, своя область),
 `MUGALIM_GOOGLE_CLIENT_ID` (ставит workflow batr-world «AI Ustaz account: Google client ID» из секрета или переменной
-`AIUSTAZ_GOOGLE_CLIENT_ID`), `MUGALIM_APPLE_SERVICES_ID` и `MUGALIM_APPLE_REDIRECT` (пока не задаются). Ключи Google —
-`https://www.googleapis.com/oauth2/v3/certs` (кэш в `account_jwks` на 6 часов). Уборка — jobs.py раз в час. Тесты —
+`AIUSTAZ_GOOGLE_CLIENT_ID`), `MUGALIM_APPLE_CLIENT_IDS` (через запятую: первым — Services ID сайта, дальше — bundle ID
+`pro.aiustaz.app`; старое имя `MUGALIM_APPLE_SERVICES_ID` — запасное) и `MUGALIM_APPLE_REDIRECT` (нет — `https://aiustaz.pro/`).
+Ключи Google — `https://www.googleapis.com/oauth2/v3/certs`, Apple — `https://appleid.apple.com/auth/keys` (кэш в
+`account_jwks` на 6 часов). Уборка — jobs.py раз в час. Тесты —
 `server/tests/test_account.py`, `app/scripts/e2e-account.mjs` (+ `app/scripts/e2e-account-server.py`).
 
 ## Мусабака (викторина) и конкурс приглашений (`quiz.py`, `nick.py`, `referral.py`, миграции 029, 031, 033; владелец 29.11.2026)
@@ -140,7 +143,7 @@ setup-server.sh), `MUGALIM_ADMIN_OWNER_EMAILS` (через запятую; ст�
 | Метод | Путь | Что |
 |---|---|---|
 | GET | `/api/account/quiz/topics` | темы банка по порядку: `{темы: [{id, всего, в_игре, рейтинг, можно}]}` (рейтинг — проверенных ≥ 10; можно — всего ≥ 10). Приложение с 01.12.2026 не спрашивает: раунд общий — вопросы разных тем, не больше 2 одной (для старых клиентов) |
-| POST | `/api/account/quiz/start` `{lang, dev?, topic?}` | раунд 3 лёгких + 4 средних + 3 сложных: `{раунд, рейтинг, тема, тренировка, осталось, вопрос:{i, из, q, n?, ar?, o[4], уровень, база, секунд, серия, черновик?}}`; `topic` — тема (нет — общий раунд: все вопросы банка с ru и en, черновики с `черновик: true`, не больше 2 одной темы, рейтинг — владелец 01.12.2026); тема без 10 проверенных — тренировка по черновикам без рейтинга; 400 `topic`; без аккаунта нужен `dev` (случайный номер устройства, хранится sha256); 429 `day_limit` (10 в сутки на аккаунт, 20 на устройство — `MUGALIM_QUIZ_ROUNDS_DAY`, `…_DEVICE`), 429 `rate` (30 раундов в час с IP-хэша), 503 `bank` |
+| POST | `/api/account/quiz/start` `{lang, dev?, topic?}` | раунд 3 лёгких + 4 средних + 3 сложных: `{раунд, рейтинг, тема, тренировка, осталось, вопрос:{i, из, q, n?, ar?, o[4], уровень, база, секунд, серия, черновик?}}`; `topic` — тема (нет — общий раунд: все вопросы банка с ru и en, черновики с `черновик: true`, не больше 2 одной темы, рейтинг — владелец 01.12.2026); тема без 10 проверенных — тренировка по черновикам без рейтинга; 400 `topic`; **только со входом** (владелец 03.12.2026: «Обязательно нужен вход»): без аккаунта — 401 `login`, раунд не создаётся; `dev` — необязателен; 429 `day_limit` (10 в сутки на аккаунт — `MUGALIM_QUIZ_ROUNDS_DAY`), 429 `rate` (30 раундов в час с IP-хэша), 503 `bank` |
 | POST | `/api/account/quiz/answer` `{раунд, i, выбор}` | `{верно, правильный, очки, база, скорость, серия, уровень, мс, счёт, верных, ист?, ссылки?, далее, итог: {…, по_уровням, тренировка}}` (ист — подпись источника вопроса, ссылки — адреса источников у мечетей); выбор −1 — время вышло; 409 `order`, 410 `expired` (новый раунд бросает прежний; 10 минут без ответа) |
 | POST | `/api/account/quiz/next` `{раунд}` | следующий вопрос — время идёт только с этой минуты; повтор — тот же вопрос, `прошло_мс` не сбрасывается |
 | GET | `/api/account/quiz/leaders?period=week\|all` | топ-50 `{место, ник, очки, верных, я}` + своё место; неделя — пн–вс по Алматы |

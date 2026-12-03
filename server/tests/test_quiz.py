@@ -1,8 +1,8 @@
 """Викторина «Вопросы по исламу», ник и список лидеров (server/quiz.py, server/nick.py, миграция 029).
 
 Владелец 29.11.2026: «Должны быть соревнования. Например, вопросы по исламу. Кто отвечает быстро и на большее количество
-вопросов, он набирает очки. И такой будет список лидеров»; в списке — ник, только с аккаунтом 16+; без аккаунта играть
-можно, но без места. Без базы: очки, выбор вопросов, банк (проверенное и черновики с плашкой), ник. На своей
+вопросов, он набирает очки. И такой будет список лидеров»; в списке — ник, только с аккаунтом 16+; играть — только со
+входом (владелец 03.12.2026: «Обязательно нужен вход»; без аккаунта quiz/start — 401 login). Без базы: очки, выбор вопросов, банк (проверенное и черновики с плашкой), ник. На своей
 временной базе (MUGALIM_TEST_PG): раунд по одному вопросу, время по серверу, один раунд за раз, лимит в сутки, лидеры
 недели и всего времени, скрытый ник и дисквалификация, выгрузка и удаление аккаунта.
 Общий раунд (владелец 01.12.2026: «Здесь темы выбирать не нужно, должна быть общая тема, то есть мы должны задавать
@@ -245,35 +245,49 @@ def сыграть(с, клиент: TestClient, *, верных: int = 10, мс
     return итог
 
 
-def test_раунд_без_аккаунта(среда):
+def test_раунд_только_со_входом(среда):
+    """Владелец 03.12.2026: «Обязательно нужен вход»: без аккаунта раунд не начинается — 401 login (приложение показывает
+    «нужен вход» и «Зайти»); списки лидеров смотреть можно без входа."""
     клиент = TestClient(среда['app'])
+    for тело in ({'lang': 'ru', 'dev': 'x' * 20}, {'lang': 'ru'}, {'lang': 'ru', 'dev': 'tema' * 6, 'topic': 'quran'}):
+        о = клиент.post('/api/account/quiz/start', json=тело, headers=СВОЙ)
+        assert о.status_code == 401 and о.json() == {'ошибка': 'login'}, о.text
+    # Чужая кука (не сеанс) — тоже вход нужен
+    клиент.cookies.set('aiustaz_account', 'x' * 43)
+    assert клиент.post('/api/account/quiz/start', json={'lang': 'ru'}, headers=СВОЙ).json() == {'ошибка': 'login'}
+    клиент.cookies.clear()
+    with среда['х'].соединение() as с:
+        assert с.execute('SELECT count(*) FROM quiz_rounds').fetchone()[0] == 0, 'без входа раунд не создан'
+    assert клиент.get('/api/account/quiz/leaders?period=week').status_code == 200, 'лидеры — без входа'
+    # Заголовок аккаунта и свой Origin — как раньше
+    assert клиент.post('/api/account/quiz/start', json={'lang': 'ru', 'dev': 'x' * 20}, headers={'origin': 'https://aiustaz.pro'}).status_code == 403
+    assert клиент.post('/api/account/quiz/start', json={'lang': 'ru', 'dev': 'x' * 20}, headers={**СВОЙ, 'origin': 'https://evil.example'}).status_code == 403
+    войти(среда, клиент, 'vhod@example.org')
     итог = сыграть(среда, клиент, верных=7, мс=1000)
     with среда['х'].соединение() as с:
-        р = с.execute('SELECT topic, rated, questions FROM quiz_rounds').fetchone()
+        р = с.execute('SELECT topic, rated, questions, device, user_id FROM quiz_rounds').fetchone()
     б = quiz.загрузить_банк()
     темы = [б.тема_вопроса(в['q']) for в in р[2]]
     assert р[0] is None and р[1] is True, 'общий раунд — без темы, рейтинговый'
+    assert р[3] is None and р[4] is not None, 'раунд аккаунта — номер устройства не хранится'
     assert len(set(темы)) >= 4 and max(темы.count(т) for т in темы) <= quiz.МАКС_ТЕМЫ, темы
     assert среда['_уровни'] == [1, 1, 1, 2, 2, 2, 2, 3, 3, 3], 'раунд 3/4/3 от лёгких к сложным'
     # 7 верных подряд в первую секунду: 50 + 55 + 60 + 130 + 140 + 150 + 150 = 735, дальше неверно — 0
-    assert итог['счёт'] == 735 and итог['верных'] == 7 and итог['из'] == 10 and итог['рейтинг'] is False
+    assert итог['счёт'] == 735 and итог['верных'] == 7 and итог['из'] == 10 and итог['рейтинг'] is True
+    assert итог['ник'] is False and итог['место_недели'] is None, 'без ника — без места'
     assert итог['по_уровням'] == {'1': {'из': 3, 'верных': 3, 'очки': 165}, '2': {'из': 4, 'верных': 4, 'очки': 570},
                                   '3': {'из': 3, 'верных': 0, 'очки': 0}}
     with среда['х'].соединение() as с:
         стат = с.execute('SELECT sum(shown), sum(correct), count(*) FROM quiz_question_stats').fetchone()
     assert tuple(стат) == (10, 7, 10), 'счётчики вопросов: 10 показов, 7 верных'
-    assert клиент.get('/api/account/quiz/leaders?period=week').json()['топ'] == [], 'без аккаунта — не в рейтинге'
-    # Нужен номер устройства (лимит без аккаунта) и заголовок аккаунта
-    assert клиент.post('/api/account/quiz/start', json={'lang': 'ru'}, headers=СВОЙ).status_code == 400
-    assert клиент.post('/api/account/quiz/start', json={'lang': 'ru', 'dev': 'x' * 20}, headers={'origin': 'https://aiustaz.pro'}).status_code == 403
-    assert клиент.post('/api/account/quiz/start', json={'lang': 'ru', 'dev': 'x' * 20}, headers={**СВОЙ, 'origin': 'https://evil.example'}).status_code == 403
-    with среда['х'].соединение() as с:
-        р = с.execute('SELECT device, user_id FROM quiz_rounds').fetchone()
-    assert р[1] is None and len(р[0]) == 32 and 'устройство' not in р[0], 'номер устройства — только хэшем'
+    # Вышли — снова 401
+    assert клиент.post('/api/account/logout', headers=СВОЙ).status_code == 200
+    assert клиент.post('/api/account/quiz/start', json={'lang': 'ru'}, headers=СВОЙ).json() == {'ошибка': 'login'}
 
 
 def test_время_по_серверу_и_порядок(среда):
     клиент = TestClient(среда['app'])
+    войти(среда, клиент, 'vremya@example.org')
     д = клиент.post('/api/account/quiz/start', json={'lang': 'en', 'dev': 'a' * 20}, headers=СВОЙ).json()
     т = д['раунд']
     # Вперёд нельзя: только текущий вопрос
@@ -389,6 +403,7 @@ def test_уровень_по_ответам_в_раунде(среда):
     стат = среда['игра'].статистика_вопросов()
     assert стат[сложный] == (30, 27) and 'q.sura-ayahs.40' not in стат, 'меньше 30 показов — не учитываем'
     клиент = TestClient(среда['app'])
+    войти(среда, клиент, 'uroven@example.org')
     д = клиент.post('/api/account/quiz/start', json={'lang': 'ru', 'dev': 'dev0001' + 'x' * 16}, headers=СВОЙ).json()
     with среда['х'].соединение() as с:
         вопросы = с.execute('SELECT questions FROM quiz_rounds').fetchone()[0]
@@ -398,7 +413,10 @@ def test_уровень_по_ответам_в_раунде(среда):
 
 
 def test_уборка(среда):
+    # Раунды без аккаунта (до 03.12.2026) удаляются через 7 дней; раунд аккаунта — остаётся.
+    среда['игра'].начать('a' * 64, None, 'd' * 32, 'ru', [], среда['часы'].мс)
     клиент = TestClient(среда['app'])
+    войти(среда, клиент, 'uborka@example.org')
     сыграть(среда, клиент, верных=3)
     среда['часы'].мс += 8 * 86_400_000
     assert среда['игра'].убрать_старое(среда['часы'].мс)['раунды без аккаунта'] == 1
@@ -487,6 +505,7 @@ def сыграть_тему(с, клиент: TestClient, тема: str, dev: st
 
 def test_раунд_по_теме(среда):
     клиент = TestClient(среда['app'])
+    войти(среда, клиент, 'temy@example.org')
     т = клиент.get('/api/account/quiz/topics').json()['темы']
     по_ид = {з['id']: з for з in т}
     assert по_ид['quran']['рейтинг'] is True and по_ид['names']['рейтинг'] is False and по_ид['names']['можно'] is True

@@ -1,10 +1,11 @@
 /**
  * Запросы викторины и конкурса приглашений к своему серверу (server/quiz.py, server/referral.py) — ленивый чанк игр.
- * Под /api/account/ (кука аккаунта HttpOnly живёт на Path=/api/account; без входа — тоже можно: раунд без рейтинга).
+ * Под /api/account/ (кука аккаунта HttpOnly живёт на Path=/api/account). Раунд — только со входом (владелец 03.12.2026:
+ * «Обязательно нужен вход»: без аккаунта quiz/start — 401 'login'); списки лидеров — без входа.
  * Свой маленький помощник, не account/api.ts: иначе Metro вынес бы общее в __common, который грузится всем (account.ts).
  *
  * Контракт: каждый запрос → Promise<Ответ<T>>: { ок: true, данные } | { ок: false, код, данные? } — код ошибки сервера
- * ('day_limit', 'rate', 'login', 'nick_taken', …) или 'нет-сети'. Изменения — POST с X-Aiustaz-Account: 1.
+ * ('day_limit', 'rate', 'login', 'nick_taken', …), 'сервер' (любой 5xx) или 'нет-сети'. Изменения — POST с X-Aiustaz-Account: 1.
  */
 export type Ответ<T> = { ок: true; данные: T } | { ок: false; код: string; данные?: Record<string, unknown> };
 
@@ -33,7 +34,9 @@ async function запрос<T>(путь: string, тело?: unknown): Promise<О
       body: тело === undefined ? undefined : JSON.stringify(тело),
     });
     const д = (await о.json().catch(() => null)) as (T & { ошибка?: string }) | null;
-    if (!о.ok) return { ок: false, код: д?.ошибка ?? (о.status === 401 ? 'login' : 'ошибка'), данные: (д ?? undefined) as Record<string, unknown> | undefined };
+    // 401 — нужен вход; любой 5xx (nginx, «Internal Server Error», 503 bank, JSON с чужим кодом) — 'сервер' («сервер
+    // недоступен», не «нет связи»: интернет у человека есть, ответил наш сервер).
+    if (!о.ok) return { ок: false, код: о.status >= 500 ? 'сервер' : д?.ошибка ?? (о.status === 401 ? 'login' : 'ошибка'), данные: (д ?? undefined) as Record<string, unknown> | undefined };
     return { ок: true, данные: д as T };
   } catch {
     return { ок: false, код: 'нет-сети' };
