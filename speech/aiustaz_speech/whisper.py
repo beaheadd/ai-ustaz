@@ -1,0 +1,71 @@
+"""Распознавание слов Корана моделью Whisper (tarteel-ai/whisper-base-ar-quran, Apache-2.0) — только слова, без таджвида.
+
+Владелец 03.12.2026: «в Коране подключи обычный Whisper» (слежение за чтением и чтение по памяти, как в Tarteel);
+таджвид — по-прежнему quran-muaalem (core.py) в разделе «Таджвид». sled.py — сопоставление услышанного с Tanzil.
+
+Контракт:
+- РаспознавательСлов(путь, потоков, int8=True).слова(волна) -> list[str] — слова, которые услышала модель (арабица
+  имляи). Это ВНУТРЕННИЙ результат: наружу (в ответ API, в журнал) не уходит — правило 8.
+- Свой жадный цикл декодера с кэшем ключей (EncoderDecoderCache) вместо generate(): на CPU в 3–4 раза быстрее
+  (замер 03.12.2026, 3 потока: 12 с чтения — 1,3–1,6 с; с int8 — 0,6–0,7 с); у generate() ≈ 65 мс на токен.
+- int8: динамическое квантование линейных слоёв torch (веса не меняем и не сохраняем — только в памяти процесса);
+  на чтецах (Хусари, Афаси: 1, 67:1–2, 112) текст тот же, что у fp32.
+- Подсказка декодеру: <|startoftranscript|><|ar|><|transcribe|><|notimestamps|> (generation_config модели старый —
+  language= в generate() не принимает). Без текстовой подсказки эталоном: иначе Whisper ещё охотнее «дописывает» аят.
+- Предел токенов — по длительности (≈ 9 токенов на секунду + 16): на шуме модель не уходит в бесконечный повтор.
+- Замок: одна запись за раз на процесс (потолок нагрузки, как у core.py).
+Приватность: волна только в памяти, на диск и в журнал не пишется.
+"""
+from __future__ import annotations
+
+import threading
+
+import numpy as np
+import torch
+
+from .audio import ЧАСТОТА
+
+ПОДСКАЗКА = ('<|startoftranscript|>', '<|ar|>', '<|transcribe|>', '<|notimestamps|>')
+
+
+class РаспознавательСлов:
+    def __init__(self, путь: str, потоков: int = 2, int8: bool = True):
+        from transformers import WhisperForConditionalGeneration, WhisperProcessor
+
+        torch.set_num_threads(max(1, потоков))
+        self._процессор = WhisperProcessor.from_pretrained(путь)
+        модель = WhisperForConditionalGeneration.from_pretrained(путь).eval()
+        if int8:
+            модель = torch.ao.quantization.quantize_dynamic(модель, {torch.nn.Linear}, dtype=torch.qint8)
+        self._модель = модель
+        т = self._процессор.tokenizer
+        self._начало = [т.convert_tokens_to_ids(x) for x in ПОДСКАЗКА]
+        self._конец = т.convert_tokens_to_ids('<|endoftext|>')
+        self._служебные = int(т.convert_tokens_to_ids('<|endoftext|>'))   # всё, что ≥ — служебные токены
+        self._замок = threading.Lock()
+
+    @torch.inference_mode()
+    def слова(self, волна: np.ndarray) -> list[str]:
+        from transformers.cache_utils import DynamicCache, EncoderDecoderCache
+
+        секунд = len(волна) / ЧАСТОТА
+        предел = int(16 + 9 * секунд)
+        with self._замок:
+            признаки = self._процессор(волна, sampling_rate=ЧАСТОТА, return_tensors='pt').input_features
+            м = self._модель.model
+            код = м.encoder(признаки).last_hidden_state
+            кэш = EncoderDecoderCache(DynamicCache(), DynamicCache())
+            вход = torch.tensor([self._начало])
+            выход: list[int] = []
+            for _ in range(предел):
+                о = м.decoder(input_ids=вход, encoder_hidden_states=код, past_key_values=кэш, use_cache=True)
+                кэш = о.past_key_values
+                логиты = self._модель.proj_out(о.last_hidden_state[:, -1])
+                следующий = int(логиты.argmax(-1))
+                if следующий == self._конец:
+                    break
+                выход.append(следующий)
+                вход = torch.tensor([[следующий]])
+        выход = [т for т in выход if т < self._служебные]
+        текст = self._процессор.tokenizer.decode(выход, skip_special_tokens=True)
+        return текст.split()

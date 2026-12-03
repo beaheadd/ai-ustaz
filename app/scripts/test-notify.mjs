@@ -431,7 +431,7 @@ for (const [имя, ф] of Object.entries({
   // зависимости сервера (веса Whisper, Tesseract) — тоже на экране, но без версии pip.
   const треб = ['requirements.txt', 'requirements-asr.txt'].map((ф) => fs.readFileSync(path.join(корень, '..', 'server', ф), 'utf8')).join('\n');
   const версии = Object.fromEntries([...треб.matchAll(/^([a-z0-9-]+)(?:\[[a-z]+\])?==([0-9.]+)/gim)].map((м) => [м[1].toLowerCase(), м[2]]));
-  const неPip = new Set(['whisper-weights', 'tesseract', 'dbip-city-lite']);  // база DB-IP — данные, не pip (30.11.2026)
+  const неPip = new Set(['whisper-weights', 'whisper-base-ar-quran', 'tesseract', 'dbip-city-lite']);  // DB-IP — данные (30.11.2026); whisper-base-ar-quran — веса речевого сервиса (03.12.2026)
   assert.deepEqual(Object.fromEntries(пакеты.filter((п) => !неPip.has(п.пакет)).map((п) => [п.пакет, п.версия])), версии);
   assert.equal(пакеты.find((п) => п.пакет === 'pywebpush').лицензия, 'MPL-2.0');
   const тексты = fs.readdirSync(path.join(корень, '..', 'licenses', 'server'));

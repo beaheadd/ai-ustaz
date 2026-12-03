@@ -26,6 +26,16 @@ MODEL_DIR="$MODELS/muaalem-model-v3_2-${MODEL_REV:0:7}"
 if [ ! -f "$MODEL_DIR/model.safetensors" ]; then
   "$APP/.venv/bin/python" -I -c "from huggingface_hub import snapshot_download; snapshot_download('$MODEL_REPO', revision='$MODEL_REV', local_dir='$MODEL_DIR')"
 fi
+# Слежение за чтением по словам (владелец 03.12.2026: «в Коране подключи обычный Whisper»): tarteel-ai/whisper-base-ar-quran,
+# Apache-2.0, версия закреплена; веса — pytorch_model.bin (torch.load с weights_only), sha256 сверяем.
+WHISPER_REPO=tarteel-ai/whisper-base-ar-quran
+WHISPER_REV=5c3c53fdf9272c4f6ee0bee09a1e5a4a615ee25c
+WHISPER_SHA=ec75894993a4570a237b2b1c19fd8a448f1e8f6e083cfab699574f7be53874fa
+WHISPER_DIR="$MODELS/whisper-base-ar-quran-${WHISPER_REV:0:7}"
+if [ ! -f "$WHISPER_DIR/pytorch_model.bin" ]; then
+  "$APP/.venv/bin/python" -I -c "from huggingface_hub import snapshot_download; snapshot_download('$WHISPER_REPO', revision='$WHISPER_REV', local_dir='$WHISPER_DIR', allow_patterns=['*.json', 'merges.txt', 'pytorch_model.bin'])"
+fi
+echo "$WHISPER_SHA  $WHISPER_DIR/pytorch_model.bin" | sha256sum -c --quiet
 chown -R mugalim:mugalim /opt/mugalim
 
 # Настройки: создаём, только если файла нет (секретов здесь нет, но права 600 — по правилу CLAUDE.md).
@@ -39,10 +49,10 @@ ENV
   chmod 600 /etc/mugalim.env
 fi
 # Нагрузка — по решению владельца 19.11.2026 (сервер BATR: 8 ядер, 16 ГБ): 2 процесса × 3 потока, очередь 8 на процесс. Эти два ключа
-# выкатка ведёт сама и в уже созданном файле; остальные настройки не трогает.
-for kv in MUGALIM_SPEECH_THREADS=3 MUGALIM_SPEECH_QUEUE=8; do
+# выкатка ведёт сама и в уже созданном файле (и путь к Whisper); остальные настройки не трогает.
+for kv in MUGALIM_SPEECH_THREADS=3 MUGALIM_SPEECH_QUEUE=8 "MUGALIM_SPEECH_WHISPER_DIR=$WHISPER_DIR"; do
   k="${kv%%=*}"
-  if grep -q "^$k=" /etc/mugalim.env; then sed -i "s/^$k=.*/$kv/" /etc/mugalim.env; else echo "$kv" >> /etc/mugalim.env; fi
+  if grep -q "^$k=" /etc/mugalim.env; then sed -i "s|^$k=.*|$kv|" /etc/mugalim.env; else echo "$kv" >> /etc/mugalim.env; fi
 done
 
 install -m 644 "$APP/deploy/mugalim-speech.service" /etc/systemd/system/mugalim-speech.service
