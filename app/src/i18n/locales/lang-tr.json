@@ -1243,7 +1243,7 @@
    "Meccan": "Mekkî",
    "Medinan": "Medenî",
    "продолжить": "Okumaya devam et",
-   "закладка": "Yer imi",
+   "закладки": "Yer imleri · {н}",
    "продолжитьГде": "{сура}, ayet {аят}",
    "поиск": "Numara, ad veya 2:255",
    "поискПодпись": "Bir sure bulun ya da bir ayete gidin",
@@ -1541,6 +1541,16 @@
   "components/quran/AutoScroll": {
    "авто": "Otomatik kaydırma",
    "скорость": "Kaydırma hızı: 5 üzerinden {н}"
+  },
+  "screens/quran/BookmarksSheet": {
+   "заголовок": "Yer imleri",
+   "закрыть": "Kapat",
+   "место": "{сура}, ayet {аят}",
+   "добавлена": "Eklendi: {дата}",
+   "удалить": "Yer imini sil: {место}",
+   "удалена": "Yer imi silindi: {сура}:{аят}",
+   "вернуть": "Geri al",
+   "пусто": "Henüz yer imi yok. Eklemek için suredeki ayet numarasına dokunun ve “Yer imi kaydet”i seçin."
   }
  },
  "таблицы": {
