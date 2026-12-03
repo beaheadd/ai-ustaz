@@ -182,7 +182,7 @@
       "соединяетсяСлева": true,
       "подсказка": {
         "ru": "Звонкий звук из середины горла: горло сжимается, и «а» выходит с усилием. Это не пауза и не «ғ».",
-        "kk": "Тамақтың ортасынан шығатын ұяң дыбыс: тамақ қысылып, «а» күшпен шығады. Бұл үзіліс те, «ғ» да емес.",
+        "kk": "Тамақтың ортасынан шығатын ұяң дыбыс: тамақ қысылып, «ә» күшпен шығады. Бұл үзіліс те, «ғ» да емес.",
         "uz": "Tomoqning oʻrtasidan chiqadigan jarangli tovush: tomoq qisiladi va «a» kuch bilan chiqadi. Bu pauza ham, «gʻ» ham emas.",
         "en": "A voiced sound from the middle of the throat: the throat tightens and the “a” comes out with effort. It is not a pause and not “ғ”."
       },
@@ -195,7 +195,7 @@
         },
         {
           "ru": "‘айн заменён хамзой («на’буду»)",
-          "kk": "ع хамзамен ауысады («на’буду»)",
+          "kk": "ع хамзамен ауысады («нә’буду»)",
           "uz": "ayn hamza bilan almashgan («naʼbudu»)",
           "en": "ʿayn replaced by hamza (“naʾbudu”)"
         },
@@ -220,7 +220,7 @@
       "вид": "буква",
       "вопрос": {
         "ru": "Найдите букву «‘айн».",
-        "kk": "«‘айн» әрпін табыңыз.",
+        "kk": "«айн» әрпін табыңыз.",
         "uz": "«ayn» harfini toping.",
         "en": "Find the letter “ʿayn”."
       },
@@ -252,7 +252,7 @@
       "вид": "огласовка",
       "вопрос": {
         "ru": "Какой знак на букве «‘айн»?",
-        "kk": "«‘айн» әрпінде қандай белгі тұр?",
+        "kk": "«айн» әрпінде қандай белгі тұр?",
         "uz": "«ayn» harfida qanday belgi bor?",
         "en": "Which mark is on the letter “ʿayn”?"
       },
@@ -269,7 +269,7 @@
         {
           "текст": {
             "ru": "фатха («а»)",
-            "kk": "фатха («а»)",
+            "kk": "фатха («ә»)",
             "uz": "fatha («a»)",
             "en": "fatha (“a”)"
           }
@@ -305,7 +305,7 @@
       "вид": "форма",
       "вопрос": {
         "ru": "Найдите конечную форму буквы «‘айн».",
-        "kk": "«‘айн» әрпінің соңғы түрін табыңыз.",
+        "kk": "«айн» әрпінің соңғы түрін табыңыз.",
         "uz": "«ayn» harfining oxirgi shaklini toping.",
         "en": "Find the final form of the letter “ʿayn”."
       },
@@ -424,7 +424,7 @@
       },
       "текст": {
         "ru": "ع — Звонкий звук из середины горла: горло сжимается, и «а» выходит с усилием. Это не пауза и не «ғ».\nغ — Звонкий звук из верхней части горла, ближе ко рту (там же, где خ), похож на картавое «р», но не «г». У казахов опора — «ғ».\nء — Короткая смычка в горле, как перерыв в «а-а!».",
-        "kk": "ع — Тамақтың ортасынан шығатын ұяң дыбыс: тамақ қысылып, «а» күшпен шығады. Бұл үзіліс те, «ғ» да емес.\nغ — Тамақтың жоғарғы, ауызға жақын бөлігінен (خ шығатын жерден) айтылатын ұяң дыбыс — қазақтың «ғ» дыбысына жақын, «г» емес.\nء — Тамақтағы қысқа тоқтау, «а-а!» дегендегі үзіліс сияқты.",
+        "kk": "ع — Тамақтың ортасынан шығатын ұяң дыбыс: тамақ қысылып, «ә» күшпен шығады. Бұл үзіліс те, «ғ» да емес.\nغ — Тамақтың жоғарғы, ауызға жақын бөлігінен (خ шығатын жерден) айтылатын ұяң дыбыс — қазақтың «ғ» дыбысына жақын, «г» емес.\nء — Тамақтағы қысқа тоқтау, «а-а!» дегендегі үзіліс сияқты.",
         "uz": "ع — Tomoqning oʻrtasidan chiqadigan jarangli tovush: tomoq qisiladi va «a» kuch bilan chiqadi. Bu pauza ham, «gʻ» ham emas.\nغ — Tomoqning yuqori, ogʻizga yaqin qismidan (خ chiqadigan joydan) chiqadigan jarangli tovush, burro «r»ga oʻxshaydi, lekin «g» emas. Qozoqlarda tayanch — «ғ».\nء — Tomoqdagi qisqa toʻxtash, «a-a!» dagi uzilish kabi.",
         "en": "ع — A voiced sound from the middle of the throat: the throat tightens and the “a” comes out with effort. It is not a pause and not “ғ”.\nغ — A voiced sound from the upper part of the throat, closer to the mouth (the same place as خ), similar to a guttural “r”, but not “g”. For Kazakh speakers the anchor is “ғ”.\nء — A short stop in the throat, like the break in “uh-oh!”."
       },
@@ -483,7 +483,7 @@
       "верный": 1,
       "пояснение": {
         "ru": "ع: Звонкий звук из середины горла: горло сжимается, и «а» выходит с усилием. Это не пауза и не «ғ».",
-        "kk": "ع: Тамақтың ортасынан шығатын ұяң дыбыс: тамақ қысылып, «а» күшпен шығады. Бұл үзіліс те, «ғ» да емес.",
+        "kk": "ع: Тамақтың ортасынан шығатын ұяң дыбыс: тамақ қысылып, «ә» күшпен шығады. Бұл үзіліс те, «ғ» да емес.",
         "uz": "ع: Tomoqning oʻrtasidan chiqadigan jarangli tovush: tomoq qisiladi va «a» kuch bilan chiqadi. Bu pauza ham, «gʻ» ham emas.",
         "en": "ع: A voiced sound from the middle of the throat: the throat tightens and the “a” comes out with effort. It is not a pause and not “ғ”."
       }
@@ -510,7 +510,7 @@
       "верный": 0,
       "пояснение": {
         "ru": "ع: Звонкий звук из середины горла: горло сжимается, и «а» выходит с усилием. Это не пауза и не «ғ».",
-        "kk": "ع: Тамақтың ортасынан шығатын ұяң дыбыс: тамақ қысылып, «а» күшпен шығады. Бұл үзіліс те, «ғ» да емес.",
+        "kk": "ع: Тамақтың ортасынан шығатын ұяң дыбыс: тамақ қысылып, «ә» күшпен шығады. Бұл үзіліс те, «ғ» да емес.",
         "uz": "ع: Tomoqning oʻrtasidan chiqadigan jarangli tovush: tomoq qisiladi va «a» kuch bilan chiqadi. Bu pauza ham, «gʻ» ham emas.",
         "en": "ع: A voiced sound from the middle of the throat: the throat tightens and the “a” comes out with effort. It is not a pause and not “ғ”."
       }
@@ -558,7 +558,7 @@
       "верный": 1,
       "пояснение": {
         "ru": "ع: Звонкий звук из середины горла: горло сжимается, и «а» выходит с усилием. Это не пауза и не «ғ».",
-        "kk": "ع: Тамақтың ортасынан шығатын ұяң дыбыс: тамақ қысылып, «а» күшпен шығады. Бұл үзіліс те, «ғ» да емес.",
+        "kk": "ع: Тамақтың ортасынан шығатын ұяң дыбыс: тамақ қысылып, «ә» күшпен шығады. Бұл үзіліс те, «ғ» да емес.",
         "uz": "ع: Tomoqning oʻrtasidan chiqadigan jarangli tovush: tomoq qisiladi va «a» kuch bilan chiqadi. Bu pauza ham, «gʻ» ham emas.",
         "en": "ع: A voiced sound from the middle of the throat: the throat tightens and the “a” comes out with effort. It is not a pause and not “ғ”."
       }

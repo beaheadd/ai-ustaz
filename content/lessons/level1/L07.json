@@ -65,7 +65,7 @@
       "вид": "буква",
       "вопрос": {
         "ru": "Найдите букву «фа».",
-        "kk": "«фа» әрпін табыңыз.",
+        "kk": "«фә» әрпін табыңыз.",
         "uz": "«fo» harfini toping.",
         "en": "Find the letter “fa”."
       },
@@ -97,7 +97,7 @@
       "вид": "огласовка",
       "вопрос": {
         "ru": "Какой знак на букве «фа»?",
-        "kk": "«фа» әрпінде қандай белгі тұр?",
+        "kk": "«фә» әрпінде қандай белгі тұр?",
         "uz": "«fo» harfida qanday belgi bor?",
         "en": "Which mark is on the letter “fa”?"
       },
@@ -106,7 +106,7 @@
         {
           "текст": {
             "ru": "фатха («а»)",
-            "kk": "фатха («а»)",
+            "kk": "фатха («ә»)",
             "uz": "fatha («a»)",
             "en": "fatha (“a”)"
           }
@@ -131,7 +131,7 @@
       "верный": 0,
       "пояснение": {
         "ru": "Короткая косая черта над буквой. Звук «а».",
-        "kk": "Әріптің үстіндегі қысқа қиғаш сызық. Дыбысы — «а».",
+        "kk": "Әріптің үстіндегі қысқа қиғаш сызық. Дыбысы — «ә».",
         "uz": "Harf ustidagi qisqa qiya chiziq. Tovushi — «a».",
         "en": "A short slanted stroke above the letter. The sound “a”."
       }
@@ -142,7 +142,7 @@
       "вид": "форма",
       "вопрос": {
         "ru": "Найдите начальную форму буквы «фа».",
-        "kk": "«фа» әрпінің бастапқы түрін табыңыз.",
+        "kk": "«фә» әрпінің бастапқы түрін табыңыз.",
         "uz": "«fo» harfining boshlangʻich shaklini toping.",
         "en": "Find the initial form of the letter “fa”."
       },
@@ -189,7 +189,7 @@
       "подмены": [
         {
           "ru": "ق звучит как ك (قُلْ → «куль»)",
-          "kk": "ق әрпі ك болып естіледі (قُلْ → «куль»)",
+          "kk": "ق әрпі ك болып естіледі (قُلْ → «кул»)",
           "uz": "ق harfi ك boʻlib eshitiladi (قُلْ → «kul»)",
           "en": "ق sounds like ك (قُلْ → “kul”)"
         }
@@ -412,7 +412,7 @@
       },
       "текст": {
         "ru": "ق — Корень языка смыкается с самым задним нёбом, глубже русского «к». Опора — казахское «қ».\nك — Обычное «к» впереди; гласный после него — чистое «а». Не делайте его глубоким, как ق.",
-        "kk": "ق — Тіл түбі таңдайдың ең артына тиеді — қазақтың «қ» дыбысына жақын.\nك — Кәдімгі алдыңғы «к»; одан кейінгі «а» таза. Оны ق әрпіндей терең айтпаңыз.",
+        "kk": "ق — Тіл түбі таңдайдың ең артына тиеді — қазақтың «қ» дыбысына жақын.\nك — Кәдімгі алдыңғы «к»; одан кейінгі «ә» таза. Оны ق әрпіндей терең айтпаңыз.",
         "uz": "ق — Til ildizi tanglayning eng orqa qismiga tegadi, ruscha «k» dan chuqurroq. Tayanch — qozoqcha «қ».\nك — Oddiy «k», oldinda; undan keyingi unli — sof «a». Uni ق kabi chuqur qilmang.",
         "en": "ق — The root of the tongue closes against the very back of the palate, deeper than the Russian “k”. Anchor — the Kazakh “қ”.\nك — An ordinary “k” at the front; the vowel after it is a pure “a”. Do not make it deep like ق."
       },
@@ -443,7 +443,7 @@
       "верный": 0,
       "пояснение": {
         "ru": "ك: Обычное «к» впереди; гласный после него — чистое «а». Не делайте его глубоким, как ق.",
-        "kk": "ك: Кәдімгі алдыңғы «к»; одан кейінгі «а» таза. Оны ق әрпіндей терең айтпаңыз.",
+        "kk": "ك: Кәдімгі алдыңғы «к»; одан кейінгі «ә» таза. Оны ق әрпіндей терең айтпаңыз.",
         "uz": "ك: Oddiy «k», oldinda; undan keyingi unli — sof «a». Uni ق kabi chuqur qilmang.",
         "en": "ك: An ordinary “k” at the front; the vowel after it is a pure “a”. Do not make it deep like ق."
       }
@@ -497,7 +497,7 @@
       "верный": 1,
       "пояснение": {
         "ru": "ك: Обычное «к» впереди; гласный после него — чистое «а». Не делайте его глубоким, как ق.",
-        "kk": "ك: Кәдімгі алдыңғы «к»; одан кейінгі «а» таза. Оны ق әрпіндей терең айтпаңыз.",
+        "kk": "ك: Кәдімгі алдыңғы «к»; одан кейінгі «ә» таза. Оны ق әрпіндей терең айтпаңыз.",
         "uz": "ك: Oddiy «k», oldinda; undan keyingi unli — sof «a». Uni ق kabi chuqur qilmang.",
         "en": "ك: An ordinary “k” at the front; the vowel after it is a pure “a”. Do not make it deep like ق."
       }
@@ -524,7 +524,7 @@
       "верный": 1,
       "пояснение": {
         "ru": "ك: Обычное «к» впереди; гласный после него — чистое «а». Не делайте его глубоким, как ق.",
-        "kk": "ك: Кәдімгі алдыңғы «к»; одан кейінгі «а» таза. Оны ق әрпіндей терең айтпаңыз.",
+        "kk": "ك: Кәдімгі алдыңғы «к»; одан кейінгі «ә» таза. Оны ق әрпіндей терең айтпаңыз.",
         "uz": "ك: Oddiy «k», oldinda; undan keyingi unli — sof «a». Uni ق kabi chuqur qilmang.",
         "en": "ك: An ordinary “k” at the front; the vowel after it is a pure “a”. Do not make it deep like ق."
       }
