@@ -17,8 +17,9 @@
 # Виджет «Время намаза» (владелец 30.11.2026, с версии 1.0.2): расширение pro.aiustaz.app.widget встроено в App.app/PlugIns
 # и делит с приложением группу group.pro.aiustaz.app. Перед архивом ios-app/store/asc_ids.py создаёт App ID виджета и
 # включает App Groups (шаг не останавливает сборку). Подпись cloud: архив подписывается ad-hoc («-»), чтобы права
-# (entitlements: App Groups) попали в архив и экспорт подписал ими облачным сертификатом; не вышло — архив без подписи,
-# как раньше. Проверка .ipa: виджет на месте, его версия = версии приложения, у обоих есть группа (иначе — предупреждение:
+# (entitlements: App Groups) попали в архив и экспорт подписал ими облачным сертификатом; не вышло (группа не привязана
+# к App ID — «No profiles for 'pro.aiustaz.app'») — ad-hoc без App Groups (Sign in with Apple в подписи остаётся); и это не
+# вышло — архив без подписи, как раньше. Проверка .ipa: виджет на месте, его версия = версии приложения, у обоих есть группа (иначе — предупреждение:
 # виджет покажет «Откройте AI Ustaz»; тогда signing=automatic или группа вручную — ios-app/README.md, «Виджет»).
 #
 # Вход через Apple в приложении (владелец 03.12.2026: «Можно заходить именно в приложение айфона?», с версии 1.0.3): право
@@ -198,6 +199,14 @@ jobs:
             local sign_args=()
             case "$1" in
               adhoc) sign_args=(CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER= AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO) ;;
+              # Как adhoc, но без App Groups в правах (Sign in with Apple остаётся): экспорт adhoc падает «No profiles for
+              # 'pro.aiustaz.app'», пока группа group.pro.aiustaz.app не привязана к App ID (публичный API этого не умеет) —
+              # тогда хотя бы вход через Apple (владелец 03.12.2026) попадает в подпись; виджет — как при unsigned.
+              adhoc-nogroups)
+                for e in App/App.entitlements PrayerWidget/PrayerWidget.entitlements; do
+                  /usr/libexec/PlistBuddy -c "Delete :com.apple.security.application-groups" "$e" > /dev/null 2>&1 || true
+                done
+                sign_args=(CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER= AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO) ;;
               unsigned) sign_args=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="") ;;
               automatic) sign_args=(CODE_SIGN_STYLE=Automatic) ;;
             esac
@@ -230,7 +239,7 @@ jobs:
           }
 
           if [ "$SIGNING" = "cloud" ]; then
-            modes=(adhoc unsigned)
+            modes=(adhoc adhoc-nogroups unsigned)
           else
             modes=(automatic)
           fi
