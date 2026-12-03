@@ -4,7 +4,7 @@
  * Владелец 02.12.2026: «Да, начинай SEO с намаза и сур». Координаты, пояс и страна города берутся ТОЛЬКО из своих
  * данных приложения: места РК (src/prayer/places-kz.json, ДУМК/GeoNames), Узбекистана (places-uz.json) и мира
  * (app/public/prayer — GeoNames, tools/prayer/build_world.py). Здесь — только выбор городов и их названия на языках, у
- * которых своих названий мест в данных нет (ar, tr, id, ur, bn; en — привычное английское: Mecca, не Makkah).
+ * которых своих названий мест в данных нет (ar, tr, id, ur, bn, ky, tt, az, zh; en — привычное английское: Mecca, не Makkah).
  * Названия — черновик для редактора-носителя (как названия мест в приложении).
  *
  * Владелец 03.12.2026: «Да, начинай. Обязательно добавь все крупные города мира дополнительно.» — с 195 страниц до ≈ 2000:
@@ -75,6 +75,11 @@ export const ГЛАВНЫЕ = {
   id: ['jakarta', 'surabaya', 'bandung', 'medan', 'semarang', 'makassar', 'palembang', 'yogyakarta', 'banda-aceh', 'padang', 'pekanbaru', 'malang', 'denpasar', 'balikpapan', 'bekasi', ...СВЯТЫЕ],
   ur: ['karachi', 'lahore', 'islamabad', 'rawalpindi', 'faisalabad', 'multan', 'peshawar', 'quetta', 'hyderabad', 'sialkot', 'gujranwala', ...СВЯТЫЕ],
   bn: ['dhaka', 'chattogram', 'khulna', 'rajshahi', 'sylhet', 'barishal', 'rangpur', 'mymensingh', 'comilla', 'narayanganj', ...СВЯТЫЕ],
+  // ky, tt, az, zh — ведущий 03.12.2026, этап 3 (по образцу bn: свои страны и святые места).
+  ky: ['bishkek', 'osh', 'jalal-abad', 'karakol', 'tokmok', 'kara-balta', 'uzgen', 'naryn', 'talas', 'balykchy', 'batken', ...СВЯТЫЕ, 'moscow', 'istanbul'],
+  tt: ['kazan', 'naberezhnyye-chelny', 'nizhnekamsk', 'almetyevsk', 'zelenodolsk', 'bugulma', 'yelabuga', 'moscow', 'saint-petersburg', 'ufa', ...СВЯТЫЕ],
+  az: ['baku', 'sumgayit', 'ganja', 'mingachevir', 'nakhchivan', 'lankaran', 'shirvan', 'sheki', 'yevlakh', ...СВЯТЫЕ, 'istanbul', 'moscow'],
+  zh: ['beijing', 'shanghai', 'guangzhou', 'shenzhen', 'urumqi', 'kashgar', 'yinchuan', 'lanzhou', 'xining', 'linxia', 'xian', 'chengdu', 'chongqing', 'wuhan', 'tianjin', ...СВЯТЫЕ],
 };
 
 /** Все страницы языка: свои места РК/УЗ и города мира, у которых есть название на этом языке. */

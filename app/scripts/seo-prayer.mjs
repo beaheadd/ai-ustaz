@@ -58,7 +58,7 @@ import { установитьТаблицыЯзыков } from './node-tables.mj
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Intl: цифры — западные во всех языках (как src/i18n/languages.ts ЛОКАЛЬ_INTL). */
-const ЛОКАЛЬ = { ru: 'ru', kk: 'kk', uz: 'uz-Latn', en: 'en', ar: 'ar-u-nu-latn', tr: 'tr', id: 'id', ur: 'ur-u-nu-latn', bn: 'bn-u-nu-latn' };
+const ЛОКАЛЬ = { ru: 'ru', kk: 'kk', uz: 'uz-Latn', en: 'en', ar: 'ar-u-nu-latn', tr: 'tr', id: 'id', ur: 'ur-u-nu-latn', bn: 'bn-u-nu-latn', ky: 'ky', tt: 'tt', az: 'az-Latn', zh: 'zh-Hans' };
 const ИМЕНА_ПОПРАВОК = {
   ru: { fajr: 'фаджр', sunrise: 'восход', dhuhr: 'зухр', asr: 'аср', maghrib: 'магриб', isha: 'иша' },
   kk: { fajr: 'таң', sunrise: 'күн шығуы', dhuhr: 'бесін', asr: 'екінті', maghrib: 'ақшам', isha: 'құптан' },
@@ -163,7 +163,7 @@ function текстыОфициального() {
     const найдено = [...исх.matchAll(new RegExp(`\\n\\s+${ключ}:\\s*\\n?\\s*(?:'((?:[^'\\\\]|\\\\.)*)'|"((?:[^"\\\\]|\\\\.)*)")`, 'g'))].map((м) => (м[1] ?? м[2]).replace(/\\(.)/g, '$1'));
     if (найдено.length !== 4) throw new Error(`seo-prayer: ${ключ} в PrayerTimesScreen.tsx — ${найдено.length} вместо 4 (ru, kk, uz, en)`);
     ['ru', 'kk', 'uz', 'en'].forEach((я, i) => ((итог[я] ??= {})[ключ] = найдено[i]));
-    for (const я of ['ar', 'tr', 'id', 'ur', 'bn']) {
+    for (const я of ['ar', 'tr', 'id', 'ur', 'bn', 'ky', 'tt', 'az', 'zh']) {
       const с = JSON.parse(fs.readFileSync(path.join(корень, `src/i18n/locales/lang-${я}.json`), 'utf8')).словари?.['screens/PrayerTimesScreen']?.[ключ];
       if (typeof с !== 'string') throw new Error(`seo-prayer: нет ${ключ} в lang-${я}.json`);
       (итог[я] ??= {})[ключ] = с;
@@ -214,8 +214,8 @@ function A(s){B.classList.toggle('sh',s);var a=document.getElementById('ah'),b=d
 var a=document.getElementById('ah'),b=document.getElementById('as'),p=document.getElementById('pr');if(a)a.onclick=function(){A(false)};if(b)b.onclick=function(){A(true)};if(p)p.onclick=function(){window.print()};
 T();setInterval(T,30000)})()`;
 
-/** Десятичный разделитель языка — один на странице (углы, координаты): запятая — ru, kk, uz, tr, id; точка — остальные. */
-export const дробь = (ч, я) => (['ru', 'kk', 'uz', 'tr', 'id'].includes(я) ? String(ч).replace('.', ',') : String(ч));
+/** Десятичный разделитель языка — один на странице (углы, координаты): запятая — ru, kk, uz, tr, id, ky, tt, az; точка — остальные. */
+export const дробь = (ч, я) => (['ru', 'kk', 'uz', 'tr', 'id', 'ky', 'tt', 'az'].includes(я) ? String(ч).replace('.', ',') : String(ч));
 
 /** Официальный текст на два года (диапазон 13 месяцев): ru «на 2026–2027 годы», uz «2026–2027-yillar», tr «yılları». */
 export function годыВТексте(шаблон, я, лет) {

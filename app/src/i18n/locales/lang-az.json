@@ -1831,7 +1831,7 @@
    "всеПройдены": "Bütün 28 hərf keçilib — maşallah! Sonra hərəkələr və təcvidlə oxu gəlir.",
    "букваПодпись": "{знак} — {название}",
    "букваПройдена": "{знак} — {название}, keçilib",
-   "позиция": "{N} hərfdən {n}-ci",
+   "позиция": "Hərf {n} / {N}",
    "пред": "Əvvəlki hərf",
    "след": "Növbəti hərf",
    "видео": "Video dərs",
@@ -1877,7 +1877,7 @@
   "screens/AlifbaTrainerScreen": {
    "заголовок": "Tapşırıqlar",
    "черновик": "Qaralama: tapşırıqları ustad yoxlayır",
-   "позиция": "{N} tapşırıqdan {n}-ci",
+   "позиция": "Tapşırıq {n} / {N}",
    "повтор": "Təkrar",
    "найди": "«{название}» hərfini tapın",
    "сёстры": "«{название}» hərfini tapın — nöqtələrə baxın",

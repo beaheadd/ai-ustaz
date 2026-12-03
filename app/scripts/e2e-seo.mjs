@@ -74,6 +74,12 @@ const ОБРАЗЦЫ = [
   'ar/qibla',
   'bn/qada',
   'ru/about',
+  // ky, tt, az, zh (этап 3, 03.12.2026).
+  'ky/namaz/bishkek',
+  'zh/namaz/kashgar',
+  'tt/quran/1-al-fatihah',
+  'az/zakat',
+  'zh/alphabet/ba',
 ];
 const ДАННЫЕ = (отн) => {
   const D = JSON.parse(fs.readFileSync(path.join(dist, отн + '.html'), 'utf8').match(/<script type="application\/json" id="d">([^<]*)<\/script>/)[1]);
@@ -152,7 +158,8 @@ try {
       assert.ok(и.ширина <= и.окно, `ширина ${и.ширина} > ${и.окно}`);
       const язык = отн.split('/')[0];
       // uz: хадисы и их разделы — кириллица HadeethEnc (uz-Cyrl, ревью 03.12.2026), остальное — латиница.
-      assert.equal(и.lang, язык === 'uz' ? (/^uz\/hadith\/(\d+|topic-\d+)$/.test(отн) ? 'uz-Cyrl' : 'uz-Latn') : язык);
+      // az, zh — письмо в теге (az-Latn, zh-Hans), как seo-shell ЯЗЫК_HTML (03.12.2026).
+      assert.equal(и.lang, язык === 'uz' ? (/^uz\/hadith\/(\d+|topic-\d+)$/.test(отн) ? 'uz-Cyrl' : 'uz-Latn') : ({ az: 'az-Latn', zh: 'zh-Hans' }[язык] ?? язык));
       assert.equal(и.dir, ['ar', 'ur'].includes(язык) ? 'rtl' : 'ltr');
       assert.deepEqual(и.мелкие, []);
       assert.equal(и.безAlt, 0);
