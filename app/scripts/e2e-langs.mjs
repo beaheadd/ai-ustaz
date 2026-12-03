@@ -24,6 +24,12 @@
  *      Коран, «Ещё», алфавит — 360 px без горизонтальной прокрутки; «Учимся намазу» — en и «Перевод готовится»; место
  *      в Бангладеш (Дакка) — метод Карачи и ханафитский аср в «Как считаем». Снимки 390 px (BN_SHOTS=папка):
  *      bn-home.png, bn-more.png, bn-dua.png.
+ *   9. ky, tt, az, zh (владелец 03.12.2026: «…туркоязычные языки. Киргизский, татарский, азербайджанский… Китайский ещё
+ *      нужно добавить»): первый вход с телефоном ky-KG / tt-RU / az-AZ / zh-CN — онбординг на своём языке, 13 языков;
+ *      <html lang> ky / tt / az-Latn / zh-Hans, dir=ltr, загружен только свой чанк; главная, «Ещё», время намаза, зикры,
+ *      Коран — намазы на своём языке, письмо (ky/tt — кириллица, az — латиница без кириллицы, zh — иероглифы без
+ *      кириллицы), 360 px без прокрутки вбок, нет ошибок/чужих запросов/CSP. Снимки 360×780, deviceScaleFactor 1
+ *      (LANG4_SHOTS=папка): <я>-home.png, <я>-more.png (вся страница, с переключателем языка), <я>-prayer.png.
  * И всё время: нет ошибок в консоли, запросов на другие адреса, нарушений CSP, горизонтальной прокрутки.
  *
  * Снимки 360×780 (LANG_SHOTS=папка): lang-<язык>-home.png, lang-<язык>-hadith.png, lang-ar-sura.png, lang-ar-chat.png.
@@ -44,6 +50,8 @@ const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 const ВРЕМЯ = '2026-11-21T12:40:00+05:00';
 // Исключения «Әліппе» больше нет: у раздела алфавита название на каждом языке (владелец 01.12.2026; uz «Arab alifbosi»).
 const КИРИЛЛИЦА = /[а-яёәіңғүұқөһ]/i;
+/** Порядок переключателя (OnboardingScreen порядок; 13 языков с 03.12.2026). */
+const ВСЕ_13 = ['kk', 'ru', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn', 'ky', 'tt', 'az', 'zh'];
 const ПРОГРЕСС = (язык) => ({
   версия: 1,
   язык,
@@ -78,7 +86,7 @@ async function страница(браузер, база, { язык, прогр
   const чанки = [];
   стр.on('request', (з) => {
     const u = з.url();
-    if (/\/lang-(ar|tr|id|ur|bn)-[0-9a-f]+\.js$/.test(u)) чанки.push(u.match(/lang-(ar|tr|id|ur|bn)/)[1]);
+    if (/\/lang-(ar|tr|id|ur|bn|ky|tt|az|zh)-[0-9a-f]+\.js$/.test(u)) чанки.push(u.match(/lang-(ar|tr|id|ur|bn|ky|tt|az|zh)/)[1]);
     if (!u.startsWith(база + '/') && !u.startsWith('data:') && !u.startsWith('blob:')) проблемы.push('запрос на другой адрес: ' + u);
   });
   стр.on('console', (с) => {
@@ -219,7 +227,7 @@ export async function языкиСквозной(браузер, база, { п�
     const h = await п.html();
     п.проверить(h.lang === 'ar' && h.dir === 'rtl', 'язык телефона ar-SA → интерфейс сразу по-арабски, dir=rtl');
     const языки = await стр.evaluate(() => [...document.querySelectorAll('[data-testid^="онбординг-язык-"]')].map((э) => э.getAttribute('data-testid').slice(15)));
-    п.проверить(JSON.stringify(языки) === JSON.stringify(['kk', 'ru', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']), `шаг «Язык»: 9 языков (${языки.join(', ')})`);
+    п.проверить(JSON.stringify(языки) === JSON.stringify(ВСЕ_13), `шаг «Язык»: 13 языков (${языки.join(', ')})`);
     п.проверить((await стр.getByTestId('онбординг-язык-ar').getAttribute('aria-checked')) === 'true', 'выбран العربية');
     const заголовок = await стр.evaluate(() => document.body.innerText);
     п.проверить(/السلام عليكم/.test(заголовок) && /اختر اللغة/.test(заголовок), 'шаг 1: «السلام عليكم», «اختر اللغة»');
@@ -334,6 +342,8 @@ export async function языкиСквозной(браузер, база, { п�
 
   // ── 8. bn — бенгальский (владелец 02.12.2026) ──
   await бенгальский(браузер, база, адрес, папкаСнимков);
+  // ── 9. ky, tt, az, zh (владелец 03.12.2026) ──
+  await тюркскиеИКитайский(браузер, база, адрес);
   return проверок;
 }
 
@@ -350,7 +360,7 @@ async function бенгальский(браузер, база, адрес, па
     п.проверить(h.lang === 'bn' && h.dir === 'ltr', 'язык телефона bn-BD → интерфейс сразу по-бенгальски, dir=ltr');
     п.проверить(JSON.stringify([...new Set(чанки)]) === JSON.stringify(['bn']), `загружен только чанк словарей bn (${[...new Set(чанки)].join(', ')})`);
     const языки = await стр.evaluate(() => [...document.querySelectorAll('[data-testid^="онбординг-язык-"]')].map((э) => э.getAttribute('data-testid').slice(15)));
-    п.проверить(JSON.stringify(языки) === JSON.stringify(['kk', 'ru', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']), `шаг «Язык»: 9 языков (${языки.join(', ')})`);
+    п.проверить(JSON.stringify(языки) === JSON.stringify(ВСЕ_13), `шаг «Язык»: 13 языков (${языки.join(', ')})`);
     п.проверить((await стр.getByTestId('онбординг-язык-bn').getAttribute('aria-checked')) === 'true', 'выбран বাংলা');
     const текст = await стр.evaluate(() => document.body.innerText);
     п.проверить(/আসসালামু আলাইকুম/.test(текст) && /একটি ভাষা বেছে নিন/.test(текст), 'шаг 1: «আসসালামু আলাইকুম», «একটি ভাষা বেছে নিন»');
@@ -403,8 +413,8 @@ async function бенгальский(браузер, база, адрес, па
       await п.э(экран).waitFor({ timeout: 20000 });
       await стр.waitForTimeout(300);
       const т = await стр.evaluate((id) => document.querySelector(`[data-testid="${id}"]`).innerText, экран);
-      // Родные названия языков в переключателе «Ещё» (Русский, Қазақша) — не перевод, их не считаем.
-      const кир = т.replace(/Русский|Қазақша/g, '').match(/[^\n]*[а-яёәіңғүұқөһ][^\n]*/i)?.[0];
+      // Родные названия языков в переключателе «Ещё» (Русский, Қазақша, Кыргызча, Татарча) — не перевод, их не считаем.
+      const кир = т.replace(/Русский|Қазақша|Кыргызча|Татарча/g, '').match(/[^\n]*[а-яёәіңғүұқөһ][^\n]*/i)?.[0];
       п.проверить(!кир, `bn, ${что}: нет кириллицы${кир ? ` («${кир}»)` : ''}`);
       п.проверить(/[\u0980-\u09FF]/.test(т), `bn, ${что}: текст по-бенгальски`);
       await п.безГоризонтальнойПрокрутки(`bn, ${что}`);
@@ -461,6 +471,74 @@ async function бенгальский(браузер, база, адрес, па
   }
 }
 
+const ЧЕТЫРЕ = [
+  { я: 'ky', локаль: 'ky-KG', html: 'ky', имя: 'Кыргызча', намазы: ['Багымдат', 'Бешим', 'Аср'], меню: 'Башкы', письмо: 'кириллица' },
+  { я: 'tt', локаль: 'tt-RU', html: 'tt', имя: 'Татарча', намазы: ['Иртәнге', 'Өйлә', 'Икенде'], меню: 'Баш бит', письмо: 'кириллица' },
+  { я: 'az', локаль: 'az-AZ', html: 'az-Latn', имя: 'Azərbaycanca', намазы: ['Sübh', 'Zöhr', 'Əsr'], меню: 'Ana səhifə', письмо: 'латиница' },
+  { я: 'zh', локаль: 'zh-CN', html: 'zh-Hans', имя: '简体中文', намазы: ['晨礼', '晌礼', '晡礼'], меню: '首页', письмо: 'иероглифы' },
+];
+
+async function тюркскиеИКитайский(браузер, база, адрес) {
+  const папка = process.env.LANG4_SHOTS ? path.resolve(process.env.LANG4_SHOTS) : null;
+  if (папка) fs.mkdirSync(папка, { recursive: true });
+  for (const { я, локаль, html, имя, намазы, меню, письмо } of ЧЕТЫРЕ) {
+    console.log(`\n══ ${имя} (${я}): первый вход с телефоном ${локаль}, главная, «Ещё», время намаза ══`);
+    {
+      const { контекст, стр, проблемы, чанки } = await страница(браузер, база, { язык: null, прогресс: false, локаль });
+      const п = помощники(стр, проблемы, `${я}, онбординг`, null);
+      await стр.goto(адрес('#/'));
+      await п.э(`онбординг-язык-${я}`).waitFor({ timeout: 20000 });
+      const h = await п.html();
+      п.проверить(h.lang === html && h.dir === 'ltr', `язык телефона ${локаль} → <html lang="${h.lang}" dir="${h.dir}">`);
+      п.проверить(JSON.stringify([...new Set(чанки)]) === JSON.stringify([я]), `загружен только чанк словарей ${я} (${[...new Set(чанки)].join(', ')})`);
+      const языки = await стр.evaluate(() => [...document.querySelectorAll('[data-testid^="онбординг-язык-"]')].map((э) => э.getAttribute('data-testid').slice(15)));
+      п.проверить(JSON.stringify(языки) === JSON.stringify(ВСЕ_13), `шаг «Язык»: 13 языков (${языки.join(', ')})`);
+      п.проверить((await стр.getByTestId(`онбординг-язык-${я}`).getAttribute('aria-checked')) === 'true', `выбран ${имя}`);
+      await п.безГоризонтальнойПрокрутки(`${я}, онбординг`);
+      await п.безПроблем(`${я}, онбординг: нет ошибок, чужих запросов и нарушений CSP`);
+      await контекст.close();
+    }
+    {
+      const { контекст, стр, проблемы, чанки } = await страница(браузер, база, { язык: я });
+      const п = помощники(стр, проблемы, я, null);
+      await стр.goto(адрес('#/'));
+      await п.э('экран-главная').waitFor({ timeout: 20000 });
+      п.проверить(JSON.stringify([...new Set(чанки)]) === JSON.stringify([я]), `${я}: загружен только свой чанк`);
+      const текст = await стр.evaluate(() => document.querySelector('[data-testid="экран-главная"]').innerText);
+      п.проверить(намазы.every((н) => текст.includes(н)), `${я}: намазы ${намазы.join(' · ')}`);
+      const м = await стр.evaluate(() => document.querySelector('[data-testid="нижнее-меню"]').innerText);
+      п.проверить(м.includes(меню), `${я}: меню «${меню}»`);
+      for (const [хэш, экран, что, файл] of [
+        ['#/', 'экран-главная', 'главная', 'home'],
+        ['#/more', 'экран-ещё', '«Ещё»', 'more'],
+        ['#/prayer', 'экран-намаз', 'время намаза', 'prayer'],
+        ['#/dhikr', 'экран-зикры', 'зикры', null],
+        ['#/quran', 'экран-коран', 'Коран', null],
+      ]) {
+        await стр.goto(адрес(хэш));
+        await п.э(экран).waitFor({ timeout: 20000 });
+        await стр.waitForTimeout(400);
+        const т = (await стр.evaluate((id) => document.querySelector(`[data-testid="${id}"]`).innerText, экран)).replace(/Русский|Қазақша|Кыргызча|Татарча/g, '');
+        if (письмо === 'кириллица') п.проверить(/[а-яё]/i.test(т), `${я}, ${что}: текст кириллицей`);
+        else {
+          const кир = т.match(/[^\n]*[а-яёәіңғүұқөһ][^\n]*/i)?.[0];
+          п.проверить(!кир, `${я}, ${что}: нет кириллицы${кир ? ` («${кир}»)` : ''}`);
+          if (письмо === 'иероглифы') п.проверить(/[\u4E00-\u9FFF]/.test(т), `${я}, ${что}: текст иероглифами`);
+          else п.проверить(/[əğışçöü]/i.test(т), `${я}, ${что}: азербайджанская латиница`);
+        }
+        await п.безГоризонтальнойПрокрутки(`${я}, ${что}`);
+        if (папка && файл) {
+          await стр.waitForTimeout(400);
+          await стр.screenshot({ path: path.join(папка, `${я}-${файл}.png`), fullPage: файл === 'more' });
+        }
+      }
+      await п.безПроблем(`${я}: нет ошибок, чужих запросов и нарушений CSP`);
+      await контекст.close();
+    }
+  }
+  if (папка) console.log(`  снимки ky, tt, az, zh 360 px → ${папка}`);
+}
+
 // Запуск напрямую.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { chromium } = require('playwright');
@@ -469,7 +547,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const сХостом = await chromium.launch({ args: флагиБраузера(new URL(сервер.адрес).port) });
   try {
     const н = await языкиСквозной(браузер, сервер.адрес, { браузерСХостом: сХостом });
-    console.log(`\nOK: языки ar, tr, id, ur, bn — ${н} проверок`);
+    console.log(`\nOK: языки ar, tr, id, ur, bn, ky, tt, az, zh — ${н} проверок`);
   } catch (е) {
     console.error('\n' + (е?.stack ?? е));
     process.exitCode = 1;

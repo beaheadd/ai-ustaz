@@ -34,7 +34,7 @@
  */
 import { useEffect, useState } from 'react';
 import { прочитатьJSON, записатьJSON, приВнешнемИзменении } from '../engine/storage';
-import { этоНовый, type Язык, type ЯзыкНовый, type ЯзыкОсновной } from '../i18n/languages';
+import { НОВЫЕ_ЯЗЫКИ, этоНовый, type Язык, type ЯзыкНовый, type ЯзыкОсновной } from '../i18n/languages';
 import { загрузитьФайл, изКэша, useЗагрузка, type Результат } from '../quran/data';
 import { деньРК } from '../prayer/day';
 import { проверитьАудиоЗикра, type АудиоЗикра } from './audioField';
@@ -107,7 +107,7 @@ export const ТЕМЫ_ДУА = ['утро-вечер', 'дом', 'мечеть',
 export type ТемаДуа = (typeof ТЕМЫ_ДУА)[number];
 
 const ЯЗЫКИ_ЗИКРОВ: readonly ЯзыкОсновной[] = ['kk', 'ru', 'uz', 'en'];
-const ЯЗЫКИ_НОВЫЕ: readonly ЯзыкНовый[] = ['ar', 'tr', 'id', 'ur', 'bn'];
+const ЯЗЫКИ_НОВЫЕ: readonly ЯзыкНовый[] = НОВЫЕ_ЯЗЫКИ;
 const КЛЮЧ_КЭША = 'зикры';
 
 function строка(з: unknown): з is string {

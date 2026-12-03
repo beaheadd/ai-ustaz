@@ -21,7 +21,7 @@ import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { записатьJSON } from '../../engine/storage';
 import { создатьСловарь, useПеревод, useСловарь } from '../../i18n';
-import { НАЗВАНИЯ, деньРК, приглашениеПослеНамаза } from '../../prayer/day';
+import { НАЗВАНИЯ, ПОЛЕ_ПОСЛЕ, деньРК, приглашениеПослеНамаза } from '../../prayer/day';
 import { useЧасы, временаДняКэш } from '../../prayer/hooks';
 import { useМестоНамаза } from '../../prayer/store';
 import type { КлючВремени } from '../../prayer/times';
@@ -70,7 +70,8 @@ function скрытоСразу(): string {
   }
 }
 
-const ПОСЛЕ = { ru: 'послеRu', kk: 'послеKk', uz: 'послеUz', en: 'послеEn', ar: 'послеAr', tr: 'послеTr', id: 'послеId', ur: 'послеUr', bn: 'послеBn' } as const;
+/** Поле «после …» названия намаза — prayer/day.ts ПОЛЕ_ПОСЛЕ (все 13 языков, 03.12.2026). */
+const ПОСЛЕ = ПОЛЕ_ПОСЛЕ;
 
 export type Приглашение = { ключ: КлючВремени; названиеПосле: string };
 

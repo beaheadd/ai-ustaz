@@ -26,9 +26,13 @@
       "tr": "Bu Kur'an öğretmeni, hata yapabilen bir yapay zekâ modelidir. Yalnızca yardım amaçlıdır ve ona güvenilmemelidir. Yetkin ve icazetli bir öğretmenin yerini tutmaz; çünkü Kur'an yalnızca ağızdan ağıza (müşâfehe) alınır.",
       "id": "Guru Al-Qur'an ini adalah model kecerdasan buatan yang bisa keliru. Ia hanya dimaksudkan sebagai bantuan dan tidak boleh dijadikan sandaran. Ia bukan pengganti guru yang mahir dan berwenang (berijazah), karena Al-Qur'an hanya diterima melalui lisan secara langsung (musyafahah).",
       "ur": "یہ قرآنی معلّم مصنوعی ذہانت کا ایک ماڈل ہے جو غلطی کر سکتا ہے۔ یہ صرف مدد کے لیے ہے اور اس پر بھروسا نہیں کیا جانا چاہیے۔ یہ کسی ماہر اور مجاز استاد کا متبادل نہیں، کیونکہ قرآن صرف زبانی روایت (مشافہہ) ہی سے حاصل کیا جاتا ہے۔",
-      "bn": "এই কুরআন শিক্ষক একটি কৃত্রিম বুদ্ধিমত্তার মডেল, যা ভুল করতে পারে। এটি কেবল সহায়তার জন্য, এর ওপর নির্ভর করা যাবে না। এটি কোনো দক্ষ ও অনুমোদিত শিক্ষকের বিকল্প নয়, কারণ কুরআন কেবল মৌখিকভাবে সরাসরি (মুশাফাহা) গ্রহণ করা হয়।"
+      "bn": "এই কুরআন শিক্ষক একটি কৃত্রিম বুদ্ধিমত্তার মডেল, যা ভুল করতে পারে। এটি কেবল সহায়তার জন্য, এর ওপর নির্ভর করা যাবে না। এটি কোনো দক্ষ ও অনুমোদিত শিক্ষকের বিকল্প নয়, কারণ কুরআন কেবল মৌখিকভাবে সরাসরি (মুশাফাহা) গ্রহণ করা হয়।",
+      "ky": "Бул Куран мугалими — ката кетириши мүмкүн болгон жасалма интеллект модели. Ал жардам үчүн гана, ага таянууга болбойт. Ал чебер жана уруксаты (ижазасы) бар мугалимдин ордун баспайт, анткени Куран түз оозеки гана (мушафаха жолу менен) кабыл алынат.",
+      "tt": "Бу Коръән укытучысы — хата җибәрә алучы ясалма интеллект моделе. Ул ярдәм өчен генә, аңа таянырга ярамый. Ул оста һәм рөхсәтле (иҗазәле) укытучыны алыштырмый, чөнки Коръән бары тик авыздан-авызга, турыдан-туры (мушафәһә юлы белән) кабул ителә.",
+      "az": "Bu Quran müəllimi səhv edə bilən süni intellekt modelidir. O, yalnız köməkçi vasitədir və ona etibar etmək olmaz. O, bacarıqlı və icazəli müəllimi əvəz etmir, çünki Quran yalnız şifahi olaraq, birbaşa (müşafəhə yolu ilə) qəbul edilir.",
+      "zh": "本古兰经老师是一个可能出错的人工智能模型。它仅作为辅助工具，不应依赖它。它不能取代熟练且获得传授许可（伊加宰）的老师，因为古兰经只能通过口耳面授（穆沙法哈）来领受。"
     },
-    "источник": "quran-muaalem, файл NOTICE (QML-1.0); ar, ru и en — официальные тексты (en прочитан 20.11.2026); kk, uz, tr, id, ur и bn — наш перевод, черновик (docs/программа-курса.md §5.1; uz — tools/content_uz.py)",
+    "источник": "quran-muaalem, файл NOTICE (QML-1.0); ar, ru и en — официальные тексты (en прочитан 20.11.2026); kk, uz, tr, id, ur, bn, ky, tt, az и zh — наш перевод, черновик (docs/программа-курса.md §5.1; uz — tools/content_uz.py)",
     "ссылка": "github.com/obadx/quran-muaalem — файл NOTICE",
     "прочитано": "2026-11-18"
   },

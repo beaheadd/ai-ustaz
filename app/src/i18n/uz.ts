@@ -102,7 +102,7 @@ export const uz: Record<КлючСтроки, string> = {
 
   'урок.неНайден': 'Dars topilmadi.',
 
-  'оПроекте.казахский': 'Qozoq, oʻzbek, ingliz, arab, turk, indonez, urdu va bengal tillaridagi matnlar — til sohibi muharriri uchun qoralama.',
+  'оПроекте.казахский': 'Rus tilidan boshqa barcha tillardagi matnlar — til sohibi muharriri uchun qoralama.',
   'оПроекте.версияКонтента': 'Darslar versiyasi: {версия} ({статус})',
   'оПроекте.удалитьДанные': 'Shu qurilmadagi natijalarimni oʻchirish',
   'оПроекте.данныеУдалены': 'Shu qurilmadagi natijalar oʻchirildi.',

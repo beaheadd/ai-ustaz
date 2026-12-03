@@ -164,7 +164,8 @@ export function проверитьИндекс(сырые: unknown): Индек�
       id: б.id,
       номер: i + 1,
       знак: б.знак,
-      название: { ru: имена.ru, kk: имена.kk, uz: имена.uz, en: имена.en, ...(ИМЕНА_БУКВ_НОВЫЕ[б.id] ?? { ar: б.знак, tr: имена.en, id: имена.en, ur: б.знак, bn: имена.en }) },
+      // ky, tt — русские названия из данных (кириллица), zh — английские (своих названий нет; владелец 03.12.2026).
+      название: { ru: имена.ru, kk: имена.kk, uz: имена.uz, en: имена.en, ky: имена.ru, tt: имена.ru, zh: имена.en, ...(ИМЕНА_БУКВ_НОВЫЕ[б.id] ?? { ar: б.знак, tr: имена.en, id: имена.en, ur: б.знак, bn: имена.en, az: имена.en }) },
     };
     if (б.состав !== undefined) {
       if (!Array.isArray(б.состав) || !б.состав.every(строка)) return null;
@@ -222,40 +223,42 @@ export function адресСхемы(файл: string): string {
 /**
  * Названия букв для ar, tr, id, ur (владелец 28.11.2026) и bn (владелец 02.12.2026; черновик для редактора-носителя):
  * ar — арабские названия букв, tr — названия турецкого «elifba», id — как в индонезийских букварях (Iqro'), ur — урдуские
- * названия арабских букв, bn — как в бангладешских кайда (ছা, ছোয়াদ, দোয়াদ, ত্বোয়া, যোয়া; ح и ه — обе «হা», буква видна рядом).
+ * названия арабских букв, bn — как в бангладешских кайда (ছা, ছোয়াদ, দোয়াদ, ত্বোয়া, যোয়া; ح и ه — обе «হা», буква видна рядом),
+ * az (владелец 03.12.2026) — азербайджанское «əlifba» (как турецкое, письмом az: Əlif, Cim, Xı, Qaf, Qeyn, Vav). ky и tt — русские
+ * названия из данных, zh — английские (выше, при разборе). Черновик для редактора-носителя.
  * Описания махраджей на этих языках нет — показывается русский текст с пометкой (поРусски).
  */
-const ИМЕНА_БУКВ_НОВЫЕ: Record<string, { ar: string; tr: string; id: string; ur: string; bn: string }> = {
-  alif: { ar: 'ألف', tr: 'Elif', id: 'Alif', ur: 'الف', bn: 'আলিফ' },
-  hamza: { ar: 'همزة', tr: 'Hemze', id: 'Hamzah', ur: 'ہمزہ', bn: 'হামযা' },
-  ha: { ar: 'هاء', tr: 'He', id: 'Ha', ur: 'ہا', bn: 'হা' },
-  ain: { ar: 'عين', tr: 'Ayn', id: "'Ain", ur: 'عین', bn: 'আইন' },
-  hha: { ar: 'حاء', tr: 'Ha', id: 'Ḥa', ur: 'حا', bn: 'হা' },
-  ghain: { ar: 'غين', tr: 'Gayn', id: 'Ghain', ur: 'غین', bn: 'গাইন' },
-  kha: { ar: 'خاء', tr: 'Hı', id: 'Kha', ur: 'خا', bn: 'খা' },
-  qaf: { ar: 'قاف', tr: 'Kaf', id: 'Qaf', ur: 'قاف', bn: 'ক্বাফ' },
-  kaf: { ar: 'كاف', tr: 'Kef', id: 'Kaf', ur: 'کاف', bn: 'কাফ' },
-  jim: { ar: 'جيم', tr: 'Cim', id: 'Jim', ur: 'جیم', bn: 'জীম' },
-  shin: { ar: 'شين', tr: 'Şın', id: 'Syin', ur: 'شین', bn: 'শীন' },
-  ya: { ar: 'ياء', tr: 'Ye', id: 'Ya', ur: 'یا', bn: 'ইয়া' },
-  dad: { ar: 'ضاد', tr: 'Dad', id: 'Ḍad', ur: 'ضاد', bn: 'দোয়াদ' },
-  lam: { ar: 'لام', tr: 'Lam', id: 'Lam', ur: 'لام', bn: 'লাম' },
-  nun: { ar: 'نون', tr: 'Nun', id: 'Nun', ur: 'نون', bn: 'নূন' },
-  ra: { ar: 'راء', tr: 'Ra', id: 'Ra', ur: 'را', bn: 'রা' },
-  tta: { ar: 'طاء', tr: 'Tı', id: 'Ṭa', ur: 'طا', bn: 'ত্বোয়া' },
-  dal: { ar: 'دال', tr: 'Dal', id: 'Dal', ur: 'دال', bn: 'দাল' },
-  ta: { ar: 'تاء', tr: 'Te', id: 'Ta', ur: 'تا', bn: 'তা' },
-  sad: { ar: 'صاد', tr: 'Sad', id: 'Ṣad', ur: 'صاد', bn: 'ছোয়াদ' },
-  sin: { ar: 'سين', tr: 'Sin', id: 'Sin', ur: 'سین', bn: 'সীন' },
-  zay: { ar: 'زاي', tr: 'Ze', id: 'Zai', ur: 'زا', bn: 'যা' },
-  zza: { ar: 'ظاء', tr: 'Zı', id: 'Ẓa', ur: 'ظا', bn: 'যোয়া' },
-  dhal: { ar: 'ذال', tr: 'Zel', id: 'Dzal', ur: 'ذال', bn: 'যাল' },
-  tha: { ar: 'ثاء', tr: 'Se', id: 'Tsa', ur: 'ثا', bn: 'ছা' },
-  fa: { ar: 'فاء', tr: 'Fe', id: 'Fa', ur: 'فا', bn: 'ফা' },
-  ba: { ar: 'باء', tr: 'Be', id: 'Ba', ur: 'با', bn: 'বা' },
-  mim: { ar: 'ميم', tr: 'Mim', id: 'Mim', ur: 'میم', bn: 'মীম' },
-  waw: { ar: 'واو', tr: 'Vav', id: 'Wau', ur: 'واؤ', bn: 'ওয়াও' },
-  'lam-alif': { ar: 'لام ألف', tr: 'Lamelif', id: 'Lam alif', ur: 'لام الف', bn: 'লাম আলিফ' },
+const ИМЕНА_БУКВ_НОВЫЕ: Record<string, { ar: string; tr: string; id: string; ur: string; bn: string; az: string }> = {
+  alif: { ar: 'ألف', tr: 'Elif', id: 'Alif', ur: 'الف', bn: 'আলিফ', az: 'Əlif' },
+  hamza: { ar: 'همزة', tr: 'Hemze', id: 'Hamzah', ur: 'ہمزہ', bn: 'হামযা', az: 'Həmzə' },
+  ha: { ar: 'هاء', tr: 'He', id: 'Ha', ur: 'ہا', bn: 'হা', az: 'He' },
+  ain: { ar: 'عين', tr: 'Ayn', id: "'Ain", ur: 'عین', bn: 'আইন', az: 'Eyn' },
+  hha: { ar: 'حاء', tr: 'Ha', id: 'Ḥa', ur: 'حا', bn: 'হা', az: 'Ha' },
+  ghain: { ar: 'غين', tr: 'Gayn', id: 'Ghain', ur: 'غین', bn: 'গাইন', az: 'Qeyn' },
+  kha: { ar: 'خاء', tr: 'Hı', id: 'Kha', ur: 'خا', bn: 'খা', az: 'Xı' },
+  qaf: { ar: 'قاف', tr: 'Kaf', id: 'Qaf', ur: 'قاف', bn: 'ক্বাফ', az: 'Qaf' },
+  kaf: { ar: 'كاف', tr: 'Kef', id: 'Kaf', ur: 'کاف', bn: 'কাফ', az: 'Kef' },
+  jim: { ar: 'جيم', tr: 'Cim', id: 'Jim', ur: 'جیم', bn: 'জীম', az: 'Cim' },
+  shin: { ar: 'شين', tr: 'Şın', id: 'Syin', ur: 'شین', bn: 'শীন', az: 'Şin' },
+  ya: { ar: 'ياء', tr: 'Ye', id: 'Ya', ur: 'یا', bn: 'ইয়া', az: 'Ye' },
+  dad: { ar: 'ضاد', tr: 'Dad', id: 'Ḍad', ur: 'ضاد', bn: 'দোয়াদ', az: 'Dad' },
+  lam: { ar: 'لام', tr: 'Lam', id: 'Lam', ur: 'لام', bn: 'লাম', az: 'Lam' },
+  nun: { ar: 'نون', tr: 'Nun', id: 'Nun', ur: 'نون', bn: 'নূন', az: 'Nun' },
+  ra: { ar: 'راء', tr: 'Ra', id: 'Ra', ur: 'را', bn: 'রা', az: 'Re' },
+  tta: { ar: 'طاء', tr: 'Tı', id: 'Ṭa', ur: 'طا', bn: 'ত্বোয়া', az: 'Tı' },
+  dal: { ar: 'دال', tr: 'Dal', id: 'Dal', ur: 'دال', bn: 'দাল', az: 'Dal' },
+  ta: { ar: 'تاء', tr: 'Te', id: 'Ta', ur: 'تا', bn: 'তা', az: 'Te' },
+  sad: { ar: 'صاد', tr: 'Sad', id: 'Ṣad', ur: 'صاد', bn: 'ছোয়াদ', az: 'Sad' },
+  sin: { ar: 'سين', tr: 'Sin', id: 'Sin', ur: 'سین', bn: 'সীন', az: 'Sin' },
+  zay: { ar: 'زاي', tr: 'Ze', id: 'Zai', ur: 'زا', bn: 'যা', az: 'Ze' },
+  zza: { ar: 'ظاء', tr: 'Zı', id: 'Ẓa', ur: 'ظا', bn: 'যোয়া', az: 'Zı' },
+  dhal: { ar: 'ذال', tr: 'Zel', id: 'Dzal', ur: 'ذال', bn: 'যাল', az: 'Zal' },
+  tha: { ar: 'ثاء', tr: 'Se', id: 'Tsa', ur: 'ثا', bn: 'ছা', az: 'Se' },
+  fa: { ar: 'فاء', tr: 'Fe', id: 'Fa', ur: 'فا', bn: 'ফা', az: 'Fe' },
+  ba: { ar: 'باء', tr: 'Be', id: 'Ba', ur: 'با', bn: 'বা', az: 'Be' },
+  mim: { ar: 'ميم', tr: 'Mim', id: 'Mim', ur: 'میم', bn: 'মীম', az: 'Mim' },
+  waw: { ar: 'واو', tr: 'Vav', id: 'Wau', ur: 'واؤ', bn: 'ওয়াও', az: 'Vav' },
+  'lam-alif': { ar: 'لام ألف', tr: 'Lamelif', id: 'Lam alif', ur: 'لام الف', bn: 'লাম আলিফ', az: 'Laməlif' },
 };
 
 /** Текст махраджа на языке интерфейса: kk — казахский, остальные — русский (uz, en, ar, tr, id, ur в данных пока нет). */

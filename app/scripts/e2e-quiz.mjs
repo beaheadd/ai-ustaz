@@ -407,7 +407,8 @@ export async function викторинаСквозной(браузер, { па�
 
   // ── 5. Языки, 360 px ──
   console.log('\n══ Состязание: языки и 360 px ══');
-  for (const [язык, ждём, rtl] of [['kk', 'Бастау', false], ['ar', 'ابدأ', true], ['tr', 'Başla', false], ['ur', 'شروع کریں', true], ['uz', 'Boshlash', false], ['id', 'Mulai', false], ['en', 'Start', false], ['bn', 'শুরু করুন', false]]) {
+  for (const [язык, ждём, rtl] of [['kk', 'Бастау', false], ['ar', 'ابدأ', true], ['tr', 'Başla', false], ['ur', 'شروع کریں', true], ['uz', 'Boshlash', false], ['id', 'Mulai', false], ['en', 'Start', false], ['bn', 'শুরু করুন', false], ['ky', 'Start', false], ['zh', 'Start', false]]) {
+    // ky, zh (03.12.2026): тексты Состязания на ky/tt/az/zh ещё не переведены — en; проверяем 360 px и запасной язык.
     const сервер = игровойСервер({ корень });
     const { контекст, стр, проблемы } = await открытьИгру(браузер, { папка, сервер, путь: '#/quiz', язык, ширина: 360, высота: 780 });
     await экран(стр, 'экран-викторина');

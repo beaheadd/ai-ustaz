@@ -22,6 +22,11 @@
  *     lang-bn.json (как ar/tr/id/ur): бенгальское письмо в каждой строке с буквами (кроме бренда и родных названий
  *     языков), без кириллицы, цифры — западные 0–9 (не ০–৯), кавычки “…”; язык телефона bn-BD и bn-IN → bn; раздел
  *     алфавита — «আরবি বর্ণমালা»; намазы, даты, отсчёт, ведомства, румбы — на bn.
+ *  7в. Владелец 03.12.2026: «Нужно добавить на наш сайт туркоязычные языки. Киргизский, татарский, азербайджанский языки…
+ *     Китайский ещё нужно добавить. В Китае тоже есть мусульмане.» — ky, tt, az, zh (13 языков), ленивые чанки как bn
+ *     (таблицы главного чанка — тоже в чанке). ky, tt — кириллица (ky без татарских/казахских ә җ һ қ ғ ұ і; tt без
+ *     казахских қ ғ ұ і); az — латиница без кириллицы; zh — иероглифы в каждой строке с буквами (кроме бренда и имён
+ *     собственных латиницей), без кириллицы. Словарь не переведён целиком — предупреждение (показывается en).
  *  8. Владелец 28.11.2026: «про Казахстан много не должно быть» — на главной, в первом входе, карточке намаза, чате,
  *     хадисе, «Ещё» и «О приложении» нет ДУМК / ҚМДБ / QMDB / SAMK / muftyat / Imam AI ни на одном языке
  *     («Разработано в Казахстане» — только «О приложении»; подробности ведомства — «Время намаза» → «Как считаем»).
@@ -98,7 +103,9 @@ const { en } = await import('../src/i18n/en.ts');
 сравнить('i18n/en.ts', ru, en, 'en');
 
 // ── 7. Новые языки: ленивые словари ──
-const НОВЫЕ = ['ar', 'tr', 'id', 'ur', 'bn'];
+const НОВЫЕ = ['ar', 'tr', 'id', 'ur', 'bn', 'ky', 'tt', 'az', 'zh'];
+/** Языки с таблицами главного чанка в ленивом чанке (i18n/languages.ts ЯЗЫКИ_ТАБЛИЦ). */
+const ТАБЛИЧНЫЕ = ['bn', 'ky', 'tt', 'az', 'zh'];
 const ЛОКАЛИ = Object.fromEntries(
   НОВЫЕ.map((я) => [я, JSON.parse(fs.readFileSync(path.join(ИСХОДНИКИ, 'i18n', 'locales', `lang-${я}.json`), 'utf8'))]),
 );
@@ -106,11 +113,23 @@ const предупреждения = [];
 const АРАБСКОЕ = /[\u0600-\u06FF]/;
 const БЕНГАЛЬСКОЕ = /[\u0980-\u09FF]/;
 const ЦИФРЫ_БЕНГАЛЬСКИЕ = /[\u09E6-\u09EF]/;
+const КИТАЙСКОЕ = /[\u4E00-\u9FFF]/;
+// Строки ky/tt/zh из одних латинских имён собственных (источник, ссылка, магазин) — письмо не проверяем.
+const ЛАТИНИЦА_МОЖНО = /^(HadeethEnc № \{[^{}]+\}|HadeethEnc 第 \{[^{}]+\} 号|aiustaz\.pro|Google Play|App Store|Tanzil Uthmani v1\.1|AI Ustaz.*)$/;
 // Строки без букв языка (бренд, числа, подстановки, родные названия языков) — письмо не проверяем.
-const БЕЗ_БУКВ_МОЖНО = /^(AI Ustaz|Google Play|Русский|Қазақша|Oʻzbekcha|English|Türkçe|Bahasa Indonesia|বাংলা|العربية|اردو)$/;
+const БЕЗ_БУКВ_МОЖНО = /^(AI Ustaz|Google Play|Русский|Қазақша|Oʻzbekcha|English|Türkçe|Bahasa Indonesia|বাংলা|العربية|اردو|Кыргызча|Татарча|Azərbaycanca|简体中文)$/;
 function проверитьНовый(где, с, язык) {
   const без = с.replace(/\{[^{}]+\}/g, '');
+  if (язык === 'ky' || язык === 'tt') {
+    // Кириллица; латиница — только имена собственные внутри строки (Chrome, Tanzil, HadeethEnc).
+    if (/\p{L}/u.test(без) && !КИРИЛЛИЦА.test(без) && !БЕЗ_БУКВ_МОЖНО.test(с.trim()) && !ЛАТИНИЦА_МОЖНО.test(с.trim())) ошибка(где, `в ${язык} нет кириллицы: «${с}»`);
+    const чужие = язык === 'ky' ? /[әӘҗҖһҺқҚғҒұҰіІ]/ : /[қҚғҒұҰіІ]/;
+    if (чужие.test(без) && !/^(Қазақша)$/.test(с)) ошибка(где, `чужие буквы в ${язык}: «${с}»`);
+    return;
+  }
   if (КИРИЛЛИЦА.test(без) && !/^(Русский|Қазақша)$/.test(с)) ошибка(где, `кириллица в ${язык}: «${с}»`);
+  if (язык === 'zh' && /\p{L}/u.test(без) && !КИТАЙСКОЕ.test(без) && !БЕЗ_БУКВ_МОЖНО.test(с.trim()) && !ЛАТИНИЦА_МОЖНО.test(с.trim())) ошибка(где, `в zh нет иероглифов: «${с}»`);
+  if (язык === 'az' && /[äÄ]/.test(без)) ошибка(где, `в az — «ə», не «ä»: «${с}»`);
   if (язык === 'tr' || язык === 'id') {
     if (/[’ʼ]/.test(без)) ошибка(где, `апостроф в ${язык} — ASCII ': «${с}»`);
     if (/[«»]/.test(без)) ошибка(где, `кавычки в ${язык} — “…”: «${с}»`);
@@ -139,18 +158,28 @@ const { МЕТОДЫ: МЕТОДЫ_Т } = await import('../src/prayer/methods.ts
     for (const [к, с] of Object.entries(в)) проверитьНовый(`lang-${я} таблицы ведомство ${к}`, с, я);
     установитьТаблицы(я, ЛОКАЛИ[я].таблицы);
   }
-  const т = ЛОКАЛИ.bn.таблицы;
-  assert.ok(т && т['prayer/day'] && т['prayer/methods'] && т['prayer/official'] && т['prayer/world'] && т['quran/common'], 'lang-bn.json: таблицы');
-  const обойти = (з, где) => {
-    if (typeof з === 'string') {
-      проверок++;
-      if (ЦИФРЫ_БЕНГАЛЬСКИЕ.test(з)) ошибка(где, `в bn цифры — западные 0–9: «${з}»`);
-      if (КИРИЛЛИЦА.test(з.replace(/\{[^{}]+\}/g, ''))) ошибка(где, `кириллица в bn: «${з}»`);
-    } else if (з && typeof з === 'object') for (const [к, в] of Object.entries(з)) обойти(в, `${где}.${к}`);
-  };
-  обойти(т, 'lang-bn таблицы');
-  assert.equal(т['prayer/day'].месяцы.length, 12);
-  assert.equal(т['prayer/day'].дни.length, 7);
+  // Структура таблиц — как у bn (тот же набор ключей) у всех табличных языков; ky/tt — кириллица, az/zh — без неё.
+  const ключи = (з, п = '') => (з && typeof з === 'object' && !Array.isArray(з) ? Object.entries(з).flatMap(([к, в]) => ключи(в, `${п}.${к}`)) : [п]);
+  const ЭТАЛОН = new Set(ключи(ЛОКАЛИ.bn.таблицы));
+  for (const я of ТАБЛИЧНЫЕ) {
+    const т = ЛОКАЛИ[я].таблицы;
+    assert.ok(т && т['prayer/day'] && т['prayer/methods'] && т['prayer/official'] && т['prayer/world'] && т['quran/common'], `lang-${я}.json: таблицы`);
+    // дата и месяцГод — необязательные шаблоны (ky «3-декабрь», zh «12月3日», «2026年12月»).
+    const свои = ключи(т).filter((к) => к !== '.prayer/day.дата' && к !== '.prayer/day.месяцГод');
+    for (const к of свои) if (!ЭТАЛОН.has(к)) ошибка(`lang-${я}.json таблицы`, `лишний ключ ${к}`);
+    for (const к of ЭТАЛОН) if (!свои.includes(к)) ошибка(`lang-${я}.json таблицы`, `нет ключа ${к}`);
+    const обойти = (з, где) => {
+      if (typeof з === 'string') {
+        проверок++;
+        if (ЦИФРЫ_БЕНГАЛЬСКИЕ.test(з)) ошибка(где, `цифры — западные 0–9: «${з}»`);
+        if (я === 'ky' || я === 'tt') проверитьНовый(где, з, я);
+        else if (КИРИЛЛИЦА.test(з.replace(/\{[^{}]+\}/g, ''))) ошибка(где, `кириллица в ${я}: «${з}»`);
+      } else if (з && typeof з === 'object') for (const [к, в] of Object.entries(з)) обойти(в, `${где}.${к}`);
+    };
+    обойти(т, `lang-${я} таблицы`);
+    assert.equal(т['prayer/day'].месяцы.length, 12, `${я}: 12 месяцев`);
+    assert.equal(т['prayer/day'].дни.length, 7, `${я}: 7 дней`);
+  }
 }
 for (const я of НОВЫЕ) {
   const л = ЛОКАЛИ[я];
@@ -318,17 +347,17 @@ assert.match(индекс, /uz: 'uz-Latn'/, 'ЯЗЫК_HTML.uz = uz-Latn');
 assert.match(индекс, /\{ код: 'uz', название: 'Oʻzbekcha' \}/, 'ЯЗЫКИ: Oʻzbekcha');
 assert.match(индекс, /en: 'en', ar: 'ar'/, 'ЯЗЫК_HTML.en = en');
 assert.match(индекс, /\{ код: 'en', название: 'English' \}/, 'ЯЗЫКИ: English');
-assert.ok(индекс.includes("return код === 'ru' || код === 'kk' || код === 'uz' || код === 'en' || код === 'ar' || код === 'tr' || код === 'id' || код === 'ur' || код === 'bn' ? код : null;"), 'языкБраузера знает 9 языков');
+assert.ok(индекс.includes("return код === 'ru' || код === 'kk' || код === 'uz' || код === 'en' || код === 'ar' || код === 'tr' || код === 'id' || код === 'ur' || код === 'bn' || код === 'ky' || код === 'tt' || код === 'az' || код === 'zh' ? код : null;"), 'языкБраузера знает 13 языков');
 assert.ok(индекс.includes("if (код === 'in') return 'id';"), 'языкБраузера: старый код in → id');
-for (const [код, имя] of [['ar', 'العربية'], ['tr', 'Türkçe'], ['id', 'Bahasa Indonesia'], ['ur', 'اردو'], ['bn', 'বাংলা']]) {
+for (const [код, имя, html] of [['ar', 'العربية'], ['tr', 'Türkçe'], ['id', 'Bahasa Indonesia'], ['ur', 'اردو'], ['bn', 'বাংলা'], ['ky', 'Кыргызча'], ['tt', 'Татарча'], ['az', 'Azərbaycanca', 'az-Latn'], ['zh', '简体中文', 'zh-Hans']]) {
   assert.ok(индекс.includes(`{ код: '${код}', название: '${имя}' }`), `ЯЗЫКИ: ${имя}`);
-  assert.ok(индекс.includes(`${код}: '${код}'`), `ЯЗЫК_HTML.${код}`);
+  assert.ok(индекс.includes(`${код}: '${html ?? код}'`), `ЯЗЫК_HTML.${код}`);
 }
 const языкБраузера = (тег) => {
   // та же логика, что в i18n/index.tsx (файл с JSX — node его не импортирует; сверяем текст функции)
   const код = (тег ?? '').toLowerCase().split(/[-_]/)[0];
   if (код === 'in') return 'id';
-  return ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn'].includes(код) ? код : null;
+  return ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn', 'ky', 'tt', 'az', 'zh'].includes(код) ? код : null;
 };
 assert.equal(языкБраузера('ar-SA'), 'ar');
 assert.equal(языкБраузера('tr-TR'), 'tr');
@@ -339,9 +368,20 @@ assert.equal(языкБраузера('ur-PK'), 'ur');
 assert.equal(языкБраузера('bn-BD'), 'bn');
 assert.equal(языкБраузера('bn-IN'), 'bn');
 assert.equal(языкБраузера('bn'), 'bn');
+// Владелец 03.12.2026: ky-KG, tt-RU, az-AZ (и az-Latn-AZ), zh-CN/zh-Hans → свои языки.
+assert.equal(языкБраузера('ky-KG'), 'ky');
+assert.equal(языкБраузера('tt-RU'), 'tt');
+assert.equal(языкБраузера('az-Latn-AZ'), 'az');
+assert.equal(языкБраузера('zh-CN'), 'zh');
+assert.equal(языкБраузера('zh-Hans'), 'zh');
+проверок += 5;
 const { справаНалево, основной, ВСЕ_ЯЗЫКИ } = await import('../src/i18n/languages.ts');
-assert.deepEqual([...ВСЕ_ЯЗЫКИ], ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']);
+assert.deepEqual([...ВСЕ_ЯЗЫКИ], ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn', 'ky', 'tt', 'az', 'zh']);
 assert.ok(справаНалево('ar') && справаНалево('ur') && !справаНалево('tr') && !справаНалево('id') && !справаНалево('bn') && !справаНалево('ru'));
+for (const я of ['ky', 'tt', 'az', 'zh']) {
+  assert.ok(!справаНалево(я), `${я} — слева направо`);
+  assert.equal(основной(я), 'en', `${я}: запасной — en`);
+}
 assert.equal(основной('bn'), 'en');
 {
   const { ЛОКАЛЬ_INTL, языкСервера } = await import('../src/i18n/languages.ts');
@@ -351,6 +391,13 @@ assert.equal(основной('bn'), 'en');
   assert.equal(языкСервера('bn'), 'en', 'сервер bn пока не знает — en');
   assert.equal(языкСервера('ur'), 'ur');
   проверок += 4;
+  // ky, tt, az, zh: сервер их пока не знает — en; Intl с западными цифрами.
+  for (const [я, л] of [['ky', 'ky-KG'], ['tt', 'tt-RU'], ['az', 'az-Latn-AZ'], ['zh', 'zh-Hans-CN']]) {
+    assert.equal(ЛОКАЛЬ_INTL[я], л);
+    assert.equal(new Intl.NumberFormat(ЛОКАЛЬ_INTL[я]).format(1234.5).replace(/\D/g, ''), '12345');
+    assert.equal(языкСервера(я), 'en');
+    проверок += 3;
+  }
 }
 assert.equal(основной('ar'), 'en');
 assert.equal(основной('kk'), 'kk');
@@ -444,18 +491,39 @@ assert.equal(индексКорана.суры[113].транслит.en, 'An-Naa
   assert.equal(методСтраны('IN').id, 'karachi');
   assert.equal(подписьМетода(МЕТОДЫ.karachi, 'bn'), 'ইসলামিক সায়েন্সেস বিশ্ববিদ্যালয় (করাচি) পদ্ধতিতে হিসাব করা হয়েছে');
   assert.equal(подписьАсра('hanafi', 'bn'), 'আসর: হানাফি');
+  // ky, tt, az, zh (03.12.2026): намазы, даты (ky «20-ноябрь», zh «11月20日»), отсчёт — из таблиц чанка.
+  assert.deepEqual(Object.values(Н).map((н) => н.ky), ['Багымдат', 'Күн чыгуу', 'Бешим', 'Аср', 'Шам', 'Куптан']);
+  assert.deepEqual(Object.values(Н).map((н) => н.tt), ['Иртәнге', 'Кояш чыгу', 'Өйлә', 'Икенде', 'Ахшам', 'Ястү']);
+  assert.deepEqual(Object.values(Н).map((н) => н.az), ['Sübh', 'Günəş', 'Zöhr', 'Əsr', 'Məğrib', 'İşa']);
+  assert.deepEqual(Object.values(Н).map((н) => н.zh), ['晨礼', '日出', '晌礼', '晡礼', '昏礼', '宵礼']);
+  assert.equal(д('2026-11-20', 'ky'), '20-ноябрь');
+  assert.equal(д('2026-11-20', 'tt'), '20 ноябрь');
+  assert.equal(д('2026-11-20', 'az'), '20 noyabr');
+  assert.equal(д('2026-11-20', 'zh'), '11月20日');
+  assert.equal(пд('2026-11-20', 'zh', '2026-11-20'), '今天，11月20日');
+  assert.equal(пд('2026-11-20', 'az', '2026-11-20'), 'Bu gün, 20 noyabr');
+  assert.equal(оо(65 * 60_000, 'ky'), '1 саат 05 мүн калды');
+  assert.equal(оо(65 * 60_000, 'zh'), '1小时05分钟后');
+  assert.equal(оп(61 * 60_000, 'zh'), '1小时1分钟后');
+  assert.equal(оп(61 * 60_000, 'tt'), '1 сәг 1 мин калды');
+  assert.equal(короткийДень('2026-11-20', 'zh').деньНедели, '周五');
+  assert.equal(подписьАсра('hanafi', 'az'), 'Əsr: Hənəfi');
+  // Азербайджан (задача 03.12.2026): тем же способом, что другие города мира, без «официального».
+  assert.ok(!['dumk', 'umuz'].includes(методСтраны('AZ').id), 'AZ — не ДУМК/УМУз');
+  for (const я of ['ru', 'en', 'az']) if (/официал|official|rəsmi/i.test(подписьМетода(методСтраны('AZ'), я, { кратко: true }))) ошибка('prayer/methods.ts', `AZ ${я}: «официальное»`);
+  проверок += 18;
   for (const я of НОВЫЕ) {
     assert.ok(подписьМетода(МЕТОДЫ.diyanet, я).length > 5);
     for (const м of Object.values(МЕТОДЫ)) assert.ok(м.ведомство[я]?.trim(), `ведомство ${м.id} ${я}`);
-    assert.ok(румб(0, я).length >= 2);
+    assert.ok(румб(0, я).length >= (я === 'zh' ? 1 : 2), `румб ${я}`);
     assert.ok(подписьАсра('hanafi', я).length > 3);
   }
   // Владелец 28.11.2026: на главной и в первом входе — без имени ведомства.
   for (const я of ['ru', 'kk', 'uz', 'en', ...НОВЫЕ]) {
     const к = подписьМетода(МЕТОДЫ.dumk, я, { кратко: true });
-    if (/ДУМК|ҚМДБ|QMDB|SAMK|Казахстан|Kazakh|كازاخستان|قازقستان|কাজাখস্তান/.test(к)) ошибка('prayer/methods.ts', `кратко ${я}: «${к}»`);
+    if (/ДУМК|ҚМДБ|QMDB|SAMK|Казахстан|Kazakh|كازاخستان|قازقستان|কাজাখস্তান|Казакстан|Qazaxıstan|哈萨克斯坦/.test(к)) ошибка('prayer/methods.ts', `кратко ${я}: «${к}»`);
     const о = подписьОфициального('dumk', '2026-11-20', я, { кратко: true });
-    if (/ДУМК|ҚМДБ|QMDB|SAMK|Казахстан|Kazakh|كازاخستان|قازقستان|কাজাখস্তান/.test(о)) ошибка('prayer/official.ts', `кратко ${я}: «${о}»`);
+    if (/ДУМК|ҚМДБ|QMDB|SAMK|Казахстан|Kazakh|كازاخستان|قازقستان|কাজাখস্তান|Казакстан|Qazaxıstan|哈萨克斯坦/.test(о)) ошибка('prayer/official.ts', `кратко ${я}: «${о}»`);
   }
   // названиеСуры/словоАятов (ar: «سورة الفاتحة (1)», «7 آيات») — screens/quran/common.ts импортирует хранилище без
   // расширения (node не грузит); проверяет e2e ar (scripts/e2e-langs.mjs).
@@ -466,7 +534,7 @@ assert.equal(индексКорана.суры[113].транслит.en, 'An-Naa
 {
   const ВИДНЫЕ = ['screens/HomeScreen', 'screens/OnboardingScreen', 'components/prayer/PrayerCard', 'screens/AskScreen', 'screens/HadithItemScreen', 'screens/MoreScreen', 'screens/AboutScreen', 'components/info/Roadmap'];
   const ЗАПРЕТ = /ДУМК|ҚМДБ|QMDB|SAMK|muftyat|Imam AI/;
-  const СТРАНА = /Казахстан|Қазақстан|Qozogʻiston|Kazakhstan|Kazakistan|كازاخستان|قازقستان|কাজাখস্তান/;
+  const СТРАНА = /Казахстан|Қазақстан|Qozogʻiston|Kazakhstan|Kazakistan|كازاخستان|قازقستان|কাজাখস্তান|Казакстан|Qazaxıstan|哈萨克斯坦/;
   const тексты = (имя) => {
     const tsx = path.join(ИСХОДНИКИ, имя + '.tsx');
     const файл = fs.existsSync(tsx) ? tsx : path.join(ИСХОДНИКИ, имя + '.ts');

@@ -20,6 +20,8 @@ export const СЕМЕЙСТВО_ИНТЕРФЕЙСА = 'AiUstazInter';
 export const ШРИФТ_ИНТЕРФЕЙСА = СЕМЕЙСТВО_ИНТЕРФЕЙСА;
 /** Урду нативно — системный шрифт (насталик/насх подбирает система). См. fonts.web.ts. */
 export const ШРИФТ_УРДУ = 'System';
+/** Китайский нативно — системный шрифт (иероглифы подбирает система). См. fonts.web.ts. */
+export const ШРИФТ_КИТАЙСКИЙ = 'System';
 export const МЕЖСТРОЧНЫЙ_УРДУ = 1.4;
 
 export const ШРИФТЫ_ИНТЕРФЕЙСА: FontFamilyDefinition[] = [

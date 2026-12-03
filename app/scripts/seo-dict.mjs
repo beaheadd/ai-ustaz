@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// ky, tt, az, zh — не нужны, пока их нет в ЯЗЫКИ_SEO (seo-shell.mjs, 03.12.2026).
 const НОВЫЕ = ['ar', 'tr', 'id', 'ur', 'bn'];
 const чанки = {};
 const чанк = (я) => (чанки[я] ??= JSON.parse(fs.readFileSync(path.join(корень, `src/i18n/locales/lang-${я}.json`), 'utf8')).словари ?? {});

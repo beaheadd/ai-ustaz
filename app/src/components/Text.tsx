@@ -20,7 +20,7 @@
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Platform, Text, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 import { useНаправление, useЯзыкМягко } from '../i18n';
-import { МЕЖСТРОЧНЫЙ_УРДУ, ТИПОГРАФИКА, ШРИФТ_ИНТЕРФЕЙСА, ШРИФТ_УРДУ, useТема, type ВидТипографики } from '../theme';
+import { МЕЖСТРОЧНЫЙ_УРДУ, ТИПОГРАФИКА, ШРИФТ_ИНТЕРФЕЙСА, ШРИФТ_КИТАЙСКИЙ, ШРИФТ_УРДУ, useТема, type ВидТипографики } from '../theme';
 
 export type ВидТекста = ВидТипографики;
 
@@ -54,17 +54,24 @@ export function стильУрду(вид: ВидТекста): TextStyle {
   return { fontFamily: ШРИФТ_УРДУ, lineHeight: Math.round(ТИПОГРАФИКА[вид].строка * МЕЖСТРОЧНЫЙ_УРДУ) };
 }
 
+const СТИЛЬ_КИТАЙСКИЙ: TextStyle = { fontFamily: ШРИФТ_КИТАЙСКИЙ };
+
+/** Стиль письма языка поверх шкалы: ur — насталик (стильУрду), zh — системные упрощённые иероглифы (03.12.2026); иначе null. */
+export function стильПисьма(вид: ВидТекста, язык: string): TextStyle | null {
+  return язык === 'ur' ? стильУрду(вид) : язык === 'zh' ? СТИЛЬ_КИТАЙСКИЙ : null;
+}
+
 export function Текст({ вид = 'обычный', цвет, табличные = false, стиль, уровень, children, ...остальное }: СвойстваТекста) {
   const тема = useТема();
   const направление = useНаправление();
-  const урду = useЯзыкМягко() === 'ur';
+  const язык = useЯзыкМягко();
   const цветВида = вид === 'второй' || вид === 'мелкий' ? тема.цвет.текстВторой : тема.цвет.текст;
   return (
     <Text
       {...(Platform.OS === 'web' ? ({ dir: направление, ...(уровень ? { 'aria-level': уровень } : null) } as object) : null)}
       {...остальное}
       accessibilityRole={остальное.accessibilityRole ?? (вид === 'заголовок' ? 'header' : undefined)}
-      style={[стильТекста(вид, табличные), урду ? стильУрду(вид) : null, { color: цвет ?? цветВида }, стиль]}
+      style={[стильТекста(вид, табличные), стильПисьма(вид, язык), { color: цвет ?? цветВида }, стиль]}
     >
       {children}
     </Text>
