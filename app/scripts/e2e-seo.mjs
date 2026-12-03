@@ -11,7 +11,9 @@
  *      строка «сегодня»; за пределами 13 месяцев данных — плашка «устарело», отсчёт, карточка и таблица скрыты.
  *   Ночь перевода часов (Нью-Йорк, 14.03.2027 01:30 EST): отсчёт до фаджра — по моментам UTC (ревью 02.12.2026).
  *   3. Коран: шрифт Amiri (семейство AQ) загружен (document.fonts), аятов на странице = Tanzil.
- *   4. Lighthouse (если задан LIGHTHOUSE=путь к CLI lighthouse — в зависимости проекта его нет): 3 страницы,
+ *   3а. Группа 3 (зикры, дуа, 99 имён, намаз, умра, хадисы, закят, кибла, када, «О проекте»): образцы — как в п. 1; на
+ *      странице зикра аят — шрифтом Amiri, аудио «Хисн» — <audio preload="none"> без запроса до нажатия.
+ *   4. Lighthouse (если задан LIGHTHOUSE=путь к CLI lighthouse — в зависимости проекта его нет): 7 страниц групп 1–3,
  *      мобильный профиль, SEO и доступность ≥ 0,95, блокирующих отрисовку ресурсов нет.
  * Снимки: SEO_SHOTS=папка (390 × 844, по экрану и целиком).
  * Запуск: npm run test:seo (вместе с test-seo.mjs) или node scripts/e2e-seo.mjs.
@@ -57,6 +59,21 @@ const ОБРАЗЦЫ = [
   'ru/tajweed/',
   'kk/tajweed/makharij/',
   'ru/tajweed/makharij/jawf',
+  // Группа 3.
+  'ru/dhikr/ayat-al-kursi',
+  'kk/dhikr/',
+  'ru/dhikr/travel', // ревью 03.12.2026: аяты с видимой ссылкой «Коран, с:а»
+  'en/dua/',
+  'uz/names/11-al-mutakabbir',
+  'ru/salah/dva-rakaata',
+  'en/umra/hajj/day9',
+  'ar/hadith/10575',
+  'ur/hadith/10011',
+  'uz/hadith/topic-12',
+  'ru/zakat',
+  'ar/qibla',
+  'bn/qada',
+  'ru/about',
 ];
 const ДАННЫЕ = (отн) => {
   const D = JSON.parse(fs.readFileSync(path.join(dist, отн + '.html'), 'utf8').match(/<script type="application\/json" id="d">([^<]*)<\/script>/)[1]);
@@ -95,6 +112,9 @@ try {
         ? з.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(path.join(dist, 'favicon-192x192.png')) })
         : з.fulfill({ status: 204 }),
     );
+    // Записи «Хисн» /aiustaz-audio/… в сборке нет (их отдаёт nginx): тишина 204; запросы считаются.
+    const аудио = [];
+    await контекст.route('**/aiustaz-audio/**', (з) => (аудио.push(з.request().url()), з.fulfill({ status: 204 })));
     const стр = await контекст.newPage();
     const ошибки = [];
     const чужие = [];
@@ -103,7 +123,7 @@ try {
     стр.on('request', (з) => !з.url().startsWith(сервер.адрес) && чужие.push(з.url()));
     if (время !== undefined) await стр.clock.install({ time: время });
     const ответ = await стр.goto(`${сервер.адрес}/${отн}`, { waitUntil: 'load' });
-    return { контекст, стр, ответ, ошибки, чужие };
+    return { контекст, стр, ответ, ошибки, чужие, аудио };
   }
 
   for (const отн of ОБРАЗЦЫ) {
@@ -131,7 +151,8 @@ try {
       });
       assert.ok(и.ширина <= и.окно, `ширина ${и.ширина} > ${и.окно}`);
       const язык = отн.split('/')[0];
-      assert.equal(и.lang, язык === 'uz' ? 'uz-Latn' : язык);
+      // uz: хадисы и их разделы — кириллица HadeethEnc (uz-Cyrl, ревью 03.12.2026), остальное — латиница.
+      assert.equal(и.lang, язык === 'uz' ? (/^uz\/hadith\/(\d+|topic-\d+)$/.test(отн) ? 'uz-Cyrl' : 'uz-Latn') : язык);
       assert.equal(и.dir, ['ar', 'ur'].includes(язык) ? 'rtl' : 'ltr');
       assert.deepEqual(и.мелкие, []);
       assert.equal(и.безAlt, 0);
@@ -267,9 +288,39 @@ try {
     });
   }
 
+  await тест('ru/dhikr/before-sleep и ayat-al-kursi: аят шрифтом Amiri = data-ref 2:255, аудио «Хисн» без запроса до нажатия', async () => {
+    {
+      const { контекст, стр, ошибки } = await открыть('ru/dhikr/ayat-al-kursi');
+      await стр.evaluate(() => document.fonts.ready);
+      const и = await стр.evaluate(() => ({
+        шрифт: [...document.fonts].some((ш) => ш.status === 'loaded' && ш.family.replace(/"/g, '') === 'AQ'),
+        ссылка: document.querySelector('span.ar')?.dataset.ref,
+        плашка: document.querySelector('.pl')?.textContent,
+      }));
+      assert.ok(и.шрифт, 'Amiri не загружен');
+      assert.equal(и.ссылка, '2:255');
+      assert.ok(и.плашка, 'нет плашки «черновик»');
+      assert.deepEqual(ошибки, []);
+      await контекст.close();
+    }
+    const { контекст, стр, ошибки, аудио } = await открыть('ru/dhikr/before-sleep');
+    const а = await стр.evaluate(() => [...document.querySelectorAll('audio')].map((э) => ({ preload: э.preload, autoplay: э.autoplay, src: э.getAttribute('src'), подпись: э.getAttribute('aria-label') })));
+    assert.ok(а.length >= 1, 'нет <audio>');
+    for (const з of а) {
+      assert.equal(з.preload, 'none');
+      assert.equal(з.autoplay, false);
+      assert.match(з.src, /^\/aiustaz-audio\/hisn\/\d+\.mp3$/);
+      assert.ok(з.подпись);
+    }
+    await стр.waitForTimeout(300);
+    assert.deepEqual(аудио, [], 'запрос записи до нажатия');
+    assert.deepEqual(ошибки, []);
+    await контекст.close();
+  });
+
   const LH = process.env.LIGHTHOUSE;
   if (LH) {
-    for (const отн of ['kk/namaz/almaty', 'ar/quran/112-al-ikhlas', 'ru/quran/', 'kk/alphabet/zay']) {
+    for (const отн of ['kk/namaz/almaty', 'ar/quran/112-al-ikhlas', 'ru/quran/', 'kk/alphabet/zay', 'ru/dhikr/ayat-al-kursi', 'ar/hadith/10575', 'en/umra/hajj/day9']) {
       await тест(`Lighthouse ${отн}: SEO и доступность ≥ 0,95, блокирующих отрисовку ресурсов нет`, async () => {
         const файл = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aiustaz-lh-')), 'отчёт.json');
         // Асинхронно: сервер страниц живёт в этом же процессе и должен отвечать, пока идёт Lighthouse.
