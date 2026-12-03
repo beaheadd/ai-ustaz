@@ -17,7 +17,7 @@ on:
       version:
         description: 'Версия в App Store (= версия сборки)'
         type: string
-        default: '1.0.1'
+        default: '1.0.3'
       build:
         description: 'Номер сборки для шага build (пусто — самая свежая готовая)'
         type: string

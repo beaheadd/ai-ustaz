@@ -129,9 +129,14 @@ const цель = Object.entries(объекты.PBXNativeTarget).find(([, ц]) =>
 
 // ── Виджет «Время намаза» (владелец 30.11.2026: «на экране блокировки, как Sajda»), свой модуль AiUstaz, звуки ──────────
 const ГРУППА = 'group.pro.aiustaz.app';
-for (const п of ['ios/App/App/App.entitlements', 'ios/App/PrayerWidget/PrayerWidget.entitlements']) {
+// Права: виджет — только App Groups; приложение — App Groups и Sign in with Apple (владелец 03.12.2026: «Можно заходить
+// именно в приложение айфона?» — вход через Apple в приложении, с 1.0.3). Ничего больше (ни Push, ни iCloud).
+for (const [п, нужно] of [
+  ['ios/App/App/App.entitlements', { 'com.apple.security.application-groups': [ГРУППА], 'com.apple.developer.applesignin': ['Default'] }],
+  ['ios/App/PrayerWidget/PrayerWidget.entitlements', { 'com.apple.security.application-groups': [ГРУППА] }],
+]) {
   const права = есть(п) ? plist.parse(читать(п)) : {};
-  проверить(JSON.stringify(права) === JSON.stringify({ 'com.apple.security.application-groups': [ГРУППА] }), `${п}: только App Groups = ${ГРУППА}`);
+  проверить(JSON.stringify(права) === JSON.stringify(нужно), `${п}: только ${Object.keys(нужно).join(' и ')} (${JSON.stringify(нужно)})`);
 }
 const виджетЦель = Object.entries(объекты.PBXNativeTarget).find(([, ц]) => ц?.name === 'PrayerWidget');
 проверить(!!виджетЦель && виджетЦель[1].productType === '"com.apple.product-type.app-extension"', 'цель PrayerWidget — расширение (app-extension)');
@@ -176,6 +181,19 @@ for (const сем of ['accessoryInline', 'accessoryCircular', 'accessoryRectangu
 проверить(swiftВиджета.includes('containerBackground(for: .widget)') && swiftВиджета.includes('widgetURL(URL(string: "aiustaz://home"))'), 'виджет: containerBackground (iOS 17) и нажатие → aiustaz://home');
 проверить(/registerPluginInstance\(AiUstazPlugin\(\)\)/.test(читать('ios/App/App/ViewController.swift')), 'ViewController регистрирует модуль AiUstaz');
 проверить(/jsName = "AiUstaz"/.test(swiftМодуля) && /"writeWidget"/.test(swiftМодуля) && /"sounds"/.test(swiftМодуля), 'модуль AiUstaz: writeWidget и sounds');
+// Вход через Apple в приложении (AiUstaz.appleSignIn, с 1.0.3): метод объявлен и есть, только системные фреймворки,
+// scope — только почта, nonce — sha256 hex (server/account.py при native: true), отмена — свой код, ответ — на главном.
+проверить(/CAPPluginMethod\(name: "appleSignIn", returnType: CAPPluginReturnPromise\)/.test(swiftМодуля) && /@objc func appleSignIn\(_ call: CAPPluginCall\)/.test(swiftМодуля), 'модуль AiUstaz: метод appleSignIn объявлен (pluginMethods) и есть (@objc)');
+проверить(/^import AuthenticationServices$/m.test(swiftМодуля) && /^import CryptoKit$/m.test(swiftМодуля), 'appleSignIn: только системные AuthenticationServices и CryptoKit');
+проверить(/ASAuthorizationAppleIDProvider\(\)\.createRequest\(\)/.test(swiftМодуля) && /requestedScopes = \[\.email\]/.test(swiftМодуля), 'appleSignIn: ASAuthorizationAppleIDProvider, scope — только email (без имени)');
+проверить(/\.nonce = AiUstazPlugin\.sha256\(nonce\)/.test(swiftМодуля) && /SHA256\.hash\(data:/.test(swiftМодуля) && swiftМодуля.includes('"%02x"'), 'appleSignIn: в запрос Apple — sha256 hex от nonce сервера');
+проверить(/presentationContextProvider = self/.test(swiftМодуля) && /bridge\?\.viewController\?\.view\.window/.test(swiftМодуля) && /DispatchQueue\.main\.async/.test(swiftМодуля), 'appleSignIn: лист — на главном потоке, окно — из bridge.viewController');
+проверить(/\.code == \.canceled/.test(swiftМодуля) && /reject\("canceled", "canceled"\)/.test(swiftМодуля), 'appleSignIn: отмена человеком — отдельный код canceled');
+проверить(/"identityToken": токен/.test(swiftМодуля) && /"authorizationCode": код/.test(swiftМодуля), 'appleSignIn: ответ — identityToken и authorizationCode');
+const сервер = fs.readFileSync(path.join(КОРЕНЬ, 'server', 'account.py'), 'utf8');
+проверить(/ПАКЕТЫ_ПРИЛОЖЕНИЙ = frozenset\(\{'pro\.aiustaz\.app'\}\)/.test(сервер) && сервер.includes("'apple_native'"), 'server/account.py: bundle ID pro.aiustaz.app — нативный вход (config apple_native)');
+const идентификаторы = fs.readFileSync(path.join(ЗДЕСЬ, 'store', 'asc_ids.py'), 'utf8');
+проверить(идентификаторы.includes("'APPLE_ID_AUTH'") && идентификаторы.includes("'PRIMARY_APP_CONSENT'"), 'store/asc_ids.py: включает Sign in with Apple у App ID (APPLE_ID_AUTH)');
 проверить(/"namaz-azan"/.test(swiftМодуля) && /"namaz-takbir"/.test(swiftМодуля), 'модуль AiUstaz: ищет namaz-azan и namaz-takbir (имена фазы сборки)');
 // Звуки уведомлений (владелец 30.11.2026: «Азан», «Такбир», «Обычный звук»): записи живого муэдзина — content/sounds/,
 // каждая в sources.json (sha256, автор, лицензия без NC/ND, ссылка); для iOS — PCM WAV/CAF не длиннее 30 с.
@@ -288,6 +306,7 @@ for (const с of ['APP_STORE_CONNECT_ISSUER_ID', 'APP_STORE_CONNECT_KEY_ID', 'AP
 const сборкаБезКомментариев = сборка.split('\n').filter((с) => !/^\s*#/.test(с)).join('\n');
 проверить(!/echo[^\n]*\$\{\{\s*secrets\./.test(сборкаБезКомментариев) && !/set -x|set -o xtrace/.test(сборкаБезКомментариев), 'ios-build.yml не печатает секреты (нет echo ${{ secrets… }} и set -x)');
 проверить(/workflow_dispatch:/.test(сборка) && !/^\s+(push|pull_request):/m.test(сборка), 'сборка — только по кнопке (workflow_dispatch)');
+проверить(сборка.includes('ios-app/store/asc_ids.py') && сборка.includes('com.apple.developer.applesignin'), 'ios-build.yml: возможности App ID (asc_ids.py) и проверка права Sign in with Apple в .ipa');
 
 if (ошибки.length) {
   console.error(`ОШИБКИ (${ошибки.length} из ${проверок}):\n - ` + ошибки.join('\n - '));

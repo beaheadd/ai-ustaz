@@ -12,6 +12,9 @@
  *     есть nativePromise). Только по нему включаются нативные пути (метка userAgent или ?source=ios — не довод).
  *   естьМодуль(имя) → boolean — нативный модуль есть в ЭТОЙ сборке оболочки (Capacitor.Plugins[имя]): старая версия
  *     приложения из App Store может не знать нового модуля — перед вызовом всегда проверять.
+ *   естьМетод(модуль, метод) → boolean — у модуля этой сборки есть метод (Capacitor.Plugins[модуль][метод] — функция,
+ *     которую оболочка создаёт по pluginMethods, или метод в Capacitor.PluginHeaders): модуль AiUstaz сборки 1.0.2 есть,
+ *     а appleSignIn в нём — только с 1.0.3.
  *   вызвать<T>(модуль, метод, параметры?) → Promise<T> — нативный метод; нет моста или отказ — исключение.
  *   слушать(модуль, событие, обработчик) → отписка — событие нативного модуля (без моста — пустая отписка).
  *   отклик(вид) — тактильный отклик Haptics: 'нажатие' — лёгкий удар, 'готово' — «успех»; без моста — ничего
@@ -22,7 +25,7 @@
  *     public/index.html), если страница внутри приложения (мост или метка userAgent).
  * Модули оболочки (ios-app/package.json): LocalNotifications (notify/local.ts), Haptics, Share; свой AiUstaz
  *   (ios-app/ios/App/App/AiUstazPlugin.swift, с 1.0.2): writeWidget — виджет «Время намаза» (notify/widget.ts), sounds —
- *   звуки уведомлений (notify/local.ts).
+ *   звуки уведомлений (notify/local.ts); с 1.0.3 — appleSignIn, вход через Apple в приложении (account/apple.ts).
  * Ничего не отправляет в сеть и не хранит.
  */
 import { МЕТКА_UA_IOS } from '../install/platform.ts';
@@ -34,6 +37,7 @@ type Мост = {
   isNativePlatform?: () => boolean;
   getPlatform?: () => string;
   Plugins?: Record<string, unknown>;
+  PluginHeaders?: unknown;
   nativePromise?: (модуль: string, метод: string, параметры?: unknown) => Promise<unknown>;
   addListener?: (модуль: string, событие: string, обработчик: (данные: unknown) => void) => ПодпискаМоста | Promise<ПодпискаМоста> | undefined;
 };
@@ -56,6 +60,20 @@ export function мостIOS(): boolean {
 export function естьМодуль(имя: МодульОболочки): boolean {
   const модули = мост()?.Plugins;
   return мостIOS() && !!модули && typeof модули === 'object' && Object.prototype.hasOwnProperty.call(модули, имя);
+}
+
+export function естьМетод(модуль: МодульОболочки, метод: string): boolean {
+  if (!естьМодуль(модуль)) return false;
+  try {
+    const м = мост();
+    const объект = м?.Plugins?.[модуль] as Record<string, unknown> | undefined;
+    if (объект && typeof объект[метод] === 'function') return true;
+    const заголовки = Array.isArray(м?.PluginHeaders) ? (м.PluginHeaders as { name?: unknown; methods?: unknown }[]) : [];
+    const з = заголовки.find((х) => х?.name === модуль);
+    return Array.isArray(з?.methods) && з.methods.some((х) => (х as { name?: unknown })?.name === метод);
+  } catch {
+    return false;
+  }
 }
 
 export async function вызвать<T = unknown>(модуль: МодульОболочки, метод: string, параметры: Record<string, unknown> = {}): Promise<T> {

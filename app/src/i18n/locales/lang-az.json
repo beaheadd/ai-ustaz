@@ -1243,7 +1243,7 @@
    "Meccan": "Məkkə",
    "Medinan": "Mədinə",
    "продолжить": "Oxumağa davam et",
-   "закладка": "Əlfəcin",
+   "закладки": "Əlfəcinlər · {н}",
    "продолжитьГде": "{сура}, ayə {аят}",
    "поиск": "Nömrə, ad və ya 2:255",
    "поискПодпись": "Surə tapın və ya ayəyə keçin",
@@ -1558,6 +1558,16 @@
   "components/quran/AutoScroll": {
    "авто": "Avtomatik sürüşdürmə",
    "скорость": "Sürüşdürmə sürəti: {н} / 5"
+  },
+  "screens/quran/BookmarksSheet": {
+   "заголовок": "Əlfəcinlər",
+   "закрыть": "Bağla",
+   "место": "{сура}, ayə {аят}",
+   "добавлена": "Əlavə edilib: {дата}",
+   "удалить": "Əlfəcini sil: {место}",
+   "удалена": "Əlfəcin silindi: {сура}:{аят}",
+   "вернуть": "Geri qaytar",
+   "пусто": "Hələ əlfəcin yoxdur. Əlavə etmək üçün surədə ayə nömrəsinə toxunun və “Əlfəcini saxla” seçin."
   },
   "alifba/scheme": {
    "откуда": "Səs haradan çıxır: № {n} məxrəc — {название}"

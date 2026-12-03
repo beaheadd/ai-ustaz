@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""App ID виджета «Время намаза» и возможность App Groups — через App Store Connect API (до архива в ios-build.yml).
+"""App ID виджета «Время намаза», возможности App Groups и Sign in with Apple — через App Store Connect API (до архива в
+ios-build.yml).
 
 Владелец 30.11.2026: «время намаза, чтобы постоянно на экране блокировки выходил, как Sajda» — расширение WidgetKit
 pro.aiustaz.app.widget (ios-app/ios/App/PrayerWidget/) читает расписание из общей группы group.pro.aiustaz.app.
 Скрипт (повторный запуск безопасен):
   1) App ID pro.aiustaz.app.widget — создаёт, если его нет (имя «AI Ustaz Widget», iOS);
-  2) у pro.aiustaz.app и pro.aiustaz.app.widget включает возможность APP_GROUPS, если она выключена.
+  2) у pro.aiustaz.app и pro.aiustaz.app.widget включает возможность APP_GROUPS, если она выключена;
+  3) у pro.aiustaz.app включает Sign in with Apple (APPLE_ID_AUTH, «основное приложение» — PRIMARY_APP_CONSENT), если
+     она выключена (владелец 03.12.2026: «Можно заходить именно в приложение айфона?» — вход через Apple в приложении,
+     право com.apple.developer.applesignin в App.entitlements; без возможности у App ID экспорт не подпишет сборку с этим
+     правом). Уже включена — пропуск.
 Саму группу group.pro.aiustaz.app публичный API не создаёт и к App ID не привязывает: это делает автоматическая
 подпись Xcode (-allowProvisioningUpdates) или владелец один раз руками (ios-app/README.md, «Виджет»). Скрипт пишет
 об этом в сводку. Ключ — из окружения (ASC_ISSUER_ID, ASC_KEY_ID, ASC_KEY_P8), значения не печатаются.
@@ -45,7 +50,7 @@ def app_id(идентификатор, имя, создавать):
 
 
 def группы_приложений(з):
-    типы = {в['attributes'].get('capabilityType') for в in все(f"/v1/bundleIds/{з['id']}/bundleIdCapabilities")}
+    типы = типы_возможностей(з)
     идентификатор = з['attributes'].get('identifier')
     if 'APP_GROUPS' in типы:
         print(f'  {идентификатор}: App Groups включены')
@@ -54,19 +59,49 @@ def группы_приложений(з):
     print(f'  {идентификатор}: App Groups включены (сейчас)')
 
 
+def типы_возможностей(з):
+    return {в['attributes'].get('capabilityType') for в in все(f"/v1/bundleIds/{з['id']}/bundleIdCapabilities")}
+
+
+def вход_apple(з):
+    """Sign in with Apple у App ID приложения: есть — пропуск; нет — включить (сначала с настройкой «основное
+    приложение», как в портале; API её не принял — без настроек, Apple подставит ту же по умолчанию)."""
+    идентификатор = з['attributes'].get('identifier')
+    if 'APPLE_ID_AUTH' in типы_возможностей(з):
+        print(f'  {идентификатор}: Sign in with Apple включён')
+        return
+    связи = {'bundleId': ('bundleIds', з['id'])}
+    try:
+        создать('bundleIdCapabilities', {'capabilityType': 'APPLE_ID_AUTH', 'settings': [
+            {'key': 'APPLE_ID_AUTH_APP_CONSENT', 'options': [{'key': 'PRIMARY_APP_CONSENT'}]}]}, связи)
+    except ОшибкаAPI as о:
+        print(f'  {идентификатор}: Sign in with Apple с настройкой не принят ({о}) — пробую без настроек')
+        создать('bundleIdCapabilities', {'capabilityType': 'APPLE_ID_AUTH'}, связи)
+    print(f'  {идентификатор}: Sign in with Apple включён (сейчас)')
+
+
 def main():
     итог = []
     for идентификатор, имя, создавать in ((ПРИЛОЖЕНИЕ, 'AI Ustaz', False), (ВИДЖЕТ, 'AI Ustaz Widget', True)):
         try:
-            группы_приложений(app_id(идентификатор, имя, создавать))
+            з = app_id(идентификатор, имя, создавать)
+            группы_приложений(з)
             итог.append((идентификатор, 'OK'))
         except (ОшибкаAPI, RuntimeError) as о:
             print(f'  ОШИБКА {идентификатор}: {о}')
             итог.append((идентификатор, f'ОШИБКА: {о}'))
+            continue
+        if идентификатор == ПРИЛОЖЕНИЕ:
+            try:
+                вход_apple(з)
+                итог.append((идентификатор + ' · Sign in with Apple', 'OK'))
+            except (ОшибкаAPI, RuntimeError) as о:
+                print(f'  ОШИБКА {идентификатор} Sign in with Apple: {о}')
+                итог.append((идентификатор + ' · Sign in with Apple', f'ОШИБКА: {о}'))
     сводка = os.environ.get('GITHUB_STEP_SUMMARY')
     if сводка:
         with open(сводка, 'a', encoding='utf-8') as ф:
-            ф.write('### App ID и App Groups (виджет «Время намаза»)\n' + ''.join(f'- {и}: {р}\n' for и, р in итог) +
+            ф.write('### App ID, App Groups (виджет «Время намаза») и Sign in with Apple\n' + ''.join(f'- {и}: {р}\n' for и, р in итог) +
                     f'- группа `{ГРУППА}` должна быть отмечена у обоих App ID (developer.apple.com → Identifiers)\n')
     sys.exit(1 if any(р != 'OK' for _, р in итог) else 0)
 

@@ -14,13 +14,20 @@
  *   4. нажатие на уведомление (событие localNotificationActionPerformed, кнопка «Кибла») → экран «Кибла»;
  *   5. выключение → cancelAll, итог «Уведомления выключены.»; отказ iOS — одна строка «Настройки» → «Уведомления» → AI Ustaz;
  *   6. счётчик зикров: нажатие → Haptics.impact LIGHT (вместо navigator.vibrate);
- *   7. «Аккаунт»: вход почтой есть, «Войти через Google» и «Войти через Apple» нет (даже если сервер дал client ID — правило App Store 4.8, окна в WKWebView не открываются);
+ *   7. «Аккаунт»: вход почтой есть, «Войти через Google» и «Войти через Apple» нет (даже если сервер дал client ID и
+ *      apple_native — у сборки 1.0.1 нет модуля AiUstaz; окна Apple JS и Google в WKWebView не открываются);
  *   8. новая версия сайта (version.json) — полосы «Вышло обновление» нет (тихое обновление);
  *   9. сборка 1.0.2 (модуль AiUstaz, владелец 30.11.2026): при запуске — расписание виджета «Время намаза» на 30 дней
  *      (AiUstaz.writeWidget, и при выключенных уведомлениях), строка о виджете; выбор звука «Полный азан / Часть азана /
  *      Обычное уведомление / Без звука» — всегда (владелец 02.12.2026); записей нет — «На этом устройстве звучит
  *      стандартный сигнал» и обычный звук; с записями — без этой строки, выбор переставляет расписание; старая сборка (1–8)
  *      виджет и звуки не трогает.
+ *  10. Вход через Apple в приложении (владелец 03.12.2026: «Можно заходить именно в приложение айфона?»; сборка 1.0.3,
+ *      AiUstaz.appleSignIn): сервер без apple_native — только почта; с apple_native — «Войти через Apple» и «Войти по
+ *      почте», Google нет; без «16+» — ни nonce, ни листа; нажали — nonce с сервера → appleSignIn({ nonce }) с тем же
+ *      nonce; закрыли лист (canceled) — без ошибки на экране; ещё раз — id_token → POST /api/account/apple { native: true,
+ *      nonce, id_token } → вошли; ни скрипта Apple JS, ни запросов к Apple; сборка 1.0.2 (AiUstaz без appleSignIn) —
+ *      кнопки нет, хотя сервер разрешил.
  * И всё время: ни ошибок в консоли, ни запросов на другой адрес, ни нарушений CSP, ни горизонтальной прокрутки.
  * Запуск (из app/, после сборки): node scripts/e2e-ios.mjs; из scripts/e2e.mjs — айфонСквозной(браузер) (E2E_IOS=0 —
  * пропустить). Снимки — SHOTS_IOS=папка (или SCREENSHOTS).
@@ -43,7 +50,7 @@ const ТЕЛЕФОН = { viewport: { width: 393, height: 852 }, deviceScaleFacto
 const СУТКИ = 86_400_000;
 
 /** Мост Capacitor, как его вставляет оболочка iOS (native-bridge.js + заголовки модулей). Журнал — в sessionStorage. */
-function подменаМоста({ разрешение, модули, звуки }) {
+function подменаМоста({ разрешение, модули, звуки, методы, apple }) {
   const ss = window.sessionStorage;
   const читать = (к, д) => {
     try {
@@ -54,6 +61,7 @@ function подменаМоста({ разрешение, модули, звук
   };
   const писать = (к, з) => ss.setItem('__мост_' + к, JSON.stringify(з));
   if (ss.getItem('__мост_разрешение') === null) писать('разрешение', 'prompt');
+  if (ss.getItem('__мост_apple') === null) писать('apple', apple ?? []);
   const слушатели = [];
   window.__мост = { слушатели };
   const журнал = (запись) => писать('вызовы', [...читать('вызовы', []), запись]);
@@ -62,11 +70,13 @@ function подменаМоста({ разрешение, модули, звук
       const сырое = this[к];
       return сырое instanceof Date ? { __дата: сырое.getTime() } : в;
     }));
+  // Как exportJS оболочки: у модуля — функции по его pluginMethods, в PluginHeaders — имена методов.
+  const методыМодуля = (м) => методы?.[м] ?? [];
   window.Capacitor = {
     DEBUG: false,
     isLoggingEnabled: false,
-    Plugins: Object.fromEntries(модули.map((м) => [м, {}])),
-    PluginHeaders: модули.map((name) => ({ name })),
+    Plugins: Object.fromEntries(модули.map((м) => [м, Object.fromEntries(методыМодуля(м).map((и) => [и, (п) => window.Capacitor.nativePromise(м, и, п)]))])),
+    PluginHeaders: модули.map((name) => ({ name, methods: методыМодуля(name).map((и) => ({ name: и, rtype: 'promise' })) })),
     isNativePlatform: () => true,
     getPlatform: () => 'ios',
     async nativePromise(модуль, метод, параметры) {
@@ -79,6 +89,13 @@ function подменаМоста({ разрешение, модули, звук
       if (модуль === 'LocalNotifications' && метод === 'schedule') return { notifications: (параметры.notifications ?? []).map((у) => ({ id: у.id })) };
       if (модуль === 'AiUstaz' && метод === 'sounds') return звуки;
       if (модуль === 'AiUstaz' && метод === 'writeWidget') return { ok: true };
+      if (модуль === 'AiUstaz' && метод === 'appleSignIn') {
+        // Лист Apple: по очереди из apple — 'отмена' (человек закрыл лист: код canceled) или 'ок' (токен с этим nonce).
+        const [итог, ...дальше] = читать('apple', []);
+        писать('apple', дальше);
+        if (итог !== 'ок') throw Object.assign(new Error('canceled'), { code: 'canceled' });
+        return { identityToken: 'e2e.' + btoa(JSON.stringify({ nonce: параметры.nonce })) + '.подпись', authorizationCode: 'c-e2e' };
+      }
       return {};
     },
     addListener(модуль, событие, обработчик) {
@@ -100,7 +117,10 @@ export async function айфонСквозной(браузер, { снимки 
   const коммит = (fs.readFileSync(path.join(папка, 'index.html'), 'utf8').match(/name="aiustaz-commit" content="([0-9a-f]+)"/) ?? [])[1] ?? '';
 
   const МОДУЛИ_1_0_1 = ['LocalNotifications', 'Haptics', 'Share'];
-  async function открыть({ путь = '#/', разрешение = 'granted', начальное = {}, модули = МОДУЛИ_1_0_1, звуки = { azan: '', takbir: '' } } = {}) {
+  const МЕТОДЫ_1_0_2 = { AiUstaz: ['writeWidget', 'sounds'] };
+  const МЕТОДЫ_1_0_3 = { AiUstaz: ['writeWidget', 'sounds', 'appleSignIn'] };
+  const ВОШЛИ = { email: 'brat@icloud.com', создан: 1764720000000, способы: ['email', 'apple'], роль: null, закят: false, скрытая: false };
+  async function открыть({ путь = '#/', разрешение = 'granted', начальное = {}, модули = МОДУЛИ_1_0_1, звуки = { azan: '', takbir: '' }, методы = МЕТОДЫ_1_0_2, apple = [], appleНатив = true } = {}) {
     const контекст = await браузер.newContext({ ...ТЕЛЕФОН, locale: 'ru-RU', colorScheme: 'light' });
     await контекст.addInitScript(
       ({ ключ, значение, начальное }) => {
@@ -113,13 +133,22 @@ export async function айфонСквозной(браузер, { снимки 
       },
       { ключ: КЛЮЧ, значение: ПРОГРЕСС, начальное },
     );
-    await контекст.addInitScript(подменаМоста, { разрешение, модули, звуки });
+    await контекст.addInitScript(подменаМоста, { разрешение, модули, звуки, методы, apple });
     const api = [];
+    const тела = [];
+    const json = (маршрут, данные) => маршрут.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(данные) });
     await контекст.route(САЙТ + '/**', async (маршрут) => {
       const п = decodeURIComponent(new URL(маршрут.request().url()).pathname);
       if (п.startsWith('/api/')) {
         api.push(п);
-        if (п === '/api/account/config') return маршрут.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ google_client_id: 'e2e.apps.googleusercontent.com', apple_client_id: 'pro.aiustaz.web', apple_redirect: 'https://aiustaz.pro/', код: 4 }) });
+        const метод = маршрут.request().method();
+        if (метод !== 'GET') тела.push({ п, тело: маршрут.request().postDataJSON() });
+        if (п === '/api/account/config') return json(маршрут, { google_client_id: 'e2e.apps.googleusercontent.com', apple_client_id: 'pro.aiustaz.web', apple_redirect: 'https://aiustaz.pro/', apple_native: appleНатив, код: 4 });
+        if (п === '/api/account/apple/nonce') return json(маршрут, { nonce: 'e2eNonce' + 'x'.repeat(30) + тела.length });
+        if (п === '/api/account/apple') return json(маршрут, { ок: true, я: ВОШЛИ });
+        if (п === '/api/account/me') return json(маршрут, ВОШЛИ);
+        if (п === '/api/account/sync' && метод === 'GET') return json(маршрут, { docs: {}, закят: false });
+        if (п === '/api/account/sync') return json(маршрут, { docs: Object.fromEntries(Object.keys(маршрут.request().postDataJSON()?.docs ?? {}).map((к) => [к, { v: 1, at: 1764720000000 }])), conflicts: {} });
         return маршрут.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
       }
       // Новая версия сайта на сервере — у приложения полосы быть не должно (тихое обновление).
@@ -141,7 +170,7 @@ export async function айфонСквозной(браузер, { снимки 
     });
     стр.on('pageerror', (о) => проблемы.push('исключение на странице: ' + о.message));
     await стр.goto(САЙТ + '/?source=ios' + путь);
-    return { контекст, стр, проблемы, api };
+    return { контекст, стр, проблемы, api, тела };
   }
   const ждать = (стр, id, мс = 15000) => стр.getByTestId(id).first().waitFor({ state: 'visible', timeout: мс });
   const есть = async (стр, id) => (await стр.getByTestId(id).count()) > 0;
@@ -281,10 +310,10 @@ export async function айфонСквозной(браузер, { снимки 
     await ждать(стр, 'экран-аккаунт');
     await ждать(стр, 'аккаунт-почта');
     await стр.waitForTimeout(800); // /api/account/config уже ответил client ID
-    проверить(api.includes('/api/account/config'), 'настройки входа получены (сервер дал client ID Google и Services ID Apple)');
+    проверить(api.includes('/api/account/config'), 'настройки входа получены (сервер дал client ID Google, Services ID Apple и apple_native)');
     // Окна appleid.apple.com и accounts.google.com в WKWebView не открываются (allowNavigation — только aiustaz.pro;
-    // Google — disallowed_useragent): в приложении только почта и код; нативный вход Apple — следующий шаг (docs/HANDOFF.md).
-    проверить(!(await есть(стр, 'аккаунт-google')) && !(await есть(стр, 'аккаунт-apple')) && !(await есть(стр, 'аккаунт-способы')), 'в приложении ни «Войти через Apple», ни «Войти через Google»; почта + код — есть');
+    // Google — disallowed_useragent); нативного входа Apple у сборки 1.0.1 нет (модуль AiUstaz — с 1.0.2, appleSignIn — с 1.0.3).
+    проверить(!(await есть(стр, 'аккаунт-google')) && !(await есть(стр, 'аккаунт-apple')) && !(await есть(стр, 'аккаунт-способы')), 'старая сборка: ни «Войти через Apple», ни «Войти через Google»; почта + код — есть');
     if (коммит) {
       await стр.waitForTimeout(4000); // проверка версии — через 3 с после запуска
       проверить(api.includes('/version.json') && !(await есть(стр, 'обновление')), 'новая версия на сервере (version.json спрошен) — полосы «Вышло обновление» нет (тихое обновление)');
@@ -348,6 +377,63 @@ export async function айфонСквозной(браузер, { снимки 
     проверить((тихо.at(-1)?.параметры.notifications ?? []).every((х) => !('sound' in х)), '«Тихо» — расписание без звука (поле sound не уходит)');
     await снимок(стр, 'уведомления-звук-виджет');
     await безПроблем(стр, проблемы, api, 'выбор звука (1.0.2, с записями)');
+    await контекст.close();
+  }
+
+  // ── 10. Вход через Apple в приложении (сборка 1.0.3, AiUstaz.appleSignIn) ──
+  console.log('10. Вход через Apple в приложении: nonce → appleSignIn → /api/account/apple { native: true }; отмена — без ошибки');
+  const МОДУЛИ_1_0_3 = [...МОДУЛИ_1_0_1, 'AiUstaz'];
+  {
+    // Сервер без bundle ID приложения (apple_native: false) — кнопки нет, только почта.
+    const { контекст, стр, проблемы, api } = await открыть({ путь: '#/account', модули: МОДУЛИ_1_0_3, методы: МЕТОДЫ_1_0_3, appleНатив: false });
+    await ждать(стр, 'экран-аккаунт');
+    await ждать(стр, 'аккаунт-почта');
+    await стр.waitForTimeout(800);
+    проверить(!(await есть(стр, 'аккаунт-apple')) && !(await есть(стр, 'аккаунт-способы')), 'сборка 1.0.3, сервер без apple_native — «Войти через Apple» нет, сразу почта');
+    await безПроблем(стр, проблемы, api, 'аккаунт 1.0.3 без apple_native');
+    await контекст.close();
+  }
+  {
+    // Сборка 1.0.2 (AiUstaz без appleSignIn) — кнопки нет, даже если сервер разрешил.
+    const { контекст, стр, проблемы, api } = await открыть({ путь: '#/account', модули: МОДУЛИ_1_0_3, методы: МЕТОДЫ_1_0_2 });
+    await ждать(стр, 'экран-аккаунт');
+    await ждать(стр, 'аккаунт-почта');
+    await стр.waitForTimeout(800);
+    проверить(!(await есть(стр, 'аккаунт-apple')) && !(await есть(стр, 'аккаунт-google')), 'сборка 1.0.2 (AiUstaz без appleSignIn) — «Войти через Apple» нет, хотя сервер разрешил');
+    await безПроблем(стр, проблемы, api, 'аккаунт 1.0.2');
+    await контекст.close();
+  }
+  {
+    const { контекст, стр, проблемы, api, тела } = await открыть({ путь: '#/account', модули: МОДУЛИ_1_0_3, методы: МЕТОДЫ_1_0_3, apple: ['отмена', 'ок'] });
+    await ждать(стр, 'экран-аккаунт');
+    await ждать(стр, 'аккаунт-apple');
+    проверить(await есть(стр, 'аккаунт-по-почте'), '«Войти через Apple» и «Войти по почте» — есть');
+    проверить(!(await есть(стр, 'аккаунт-google')), 'Google в приложении нет (disallowed_useragent)');
+    проверить((await текст(стр, 'аккаунт-apple')).includes('Войти через Apple'), 'надпись «Войти через Apple»');
+    await снимок(стр, 'аккаунт-apple');
+    await стр.getByTestId('аккаунт-apple').first().click();
+    await ждать(стр, 'аккаунт-ошибка');
+    проверить(!api.includes('/api/account/apple/nonce') && !(await методы(стр, 'AiUstaz')).includes('appleSignIn'), 'без «16+» — ни nonce, ни листа Apple');
+    await стр.getByTestId('аккаунт-16').first().click();
+    await стр.getByTestId('аккаунт-apple').first().click();
+    const [отмена] = await ждатьВызова(стр, 'appleSignIn');
+    await стр.waitForTimeout(500);
+    const первый = тела.find((т) => т.п === '/api/account/apple/nonce');
+    проверить(!!первый && api.indexOf('/api/account/apple/nonce') >= 0, 'нажали — nonce с сервера');
+    проверить(отмена?.модуль === 'AiUstaz' && /^e2eNonce/.test(отмена.параметры.nonce ?? ''), 'appleSignIn({ nonce }) — nonce сервера как есть (sha256 считает iPhone)');
+    проверить(!(await есть(стр, 'аккаунт-ошибка')) && !api.includes('/api/account/apple'), 'закрыли лист Apple (canceled) — без ошибки на экране и без входа');
+    проверить(await стр.getByTestId('аккаунт-apple').first().isEnabled(), 'после отмены кнопку можно нажать снова');
+    await стр.getByTestId('аккаунт-apple').first().click();
+    await ждать(стр, 'аккаунт-почта-вошли');
+    const [, вход] = await ждатьВызова(стр, 'appleSignIn', 2);
+    const тело = тела.find((т) => т.п === '/api/account/apple')?.тело ?? {};
+    проверить(тело.native === true && тело.age16 === true && тело.nonce === вход.параметры.nonce && /^e2e\./.test(тело.id_token ?? ''),
+      'вход: POST /api/account/apple { id_token, nonce (тот же, что ушёл в лист), age16, native: true }');
+    проверить(вход.параметры.nonce !== отмена.параметры.nonce, 'на каждое нажатие — новый nonce');
+    проверить((await текст(стр, 'аккаунт-почта-вошли')).includes('brat@icloud.com'), 'вошли через Apple: почта аккаунта на экране');
+    проверить(!(await стр.evaluate(() => [...document.scripts].some((с) => с.src.includes('apple')))), 'скрипт Sign in with Apple JS не загружался');
+    await снимок(стр, 'аккаунт-apple-вошли');
+    await безПроблем(стр, проблемы, api, 'вход через Apple в приложении');
     await контекст.close();
   }
   return проверок;

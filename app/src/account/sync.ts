@@ -21,26 +21,21 @@ import { нормализоватьПрогресс, датаАлматы } from
 import { наблюдатьЗаписи, сообщитьВнешнееИзменение } from '../engine/storage';
 import { видЧтенияИз } from '../quran/readingView';
 import { ВСЕ_ЯЗЫКИ } from '../i18n/languages';
+import { вХранилище, закладкиИз } from '../quran/bookmarks';
 import { документы, записатьДокументы, кто, type ДокСервера } from './api';
 import {
   СИНХРОННЫЕ_КЛЮЧИ,
-  вДокументЗикров,
-  вДокументПолей,
-  вДокументПрогресса,
+  вДокумент,
   зикрыОдинаковы,
-  изДокументаЗикров,
-  изДокументаПолей,
-  изДокументаПрогресса,
+  изДокумента,
   одинаково,
   разобратьДокумент,
   слить,
-  type ДокЗикров,
-  type ДокПолей,
-  type ДокПрогресса,
   type Документ,
   type КлючСинхронизации,
   type Контекст,
   type ЛокальныеЗикры,
+  type ЛокальныйКоран,
   type ЛокальныйПрогресс,
 } from './merge';
 import { задатьАккаунт, обновитьАккаунт, текущийАккаунт } from './state';
@@ -65,6 +60,13 @@ function положить(ключ: string, з: unknown): void {
     globalThis.localStorage?.setItem(П + ключ, JSON.stringify(з));
   } catch {
     // переполнено или приватный режим — останется как было
+  }
+}
+function убрать(ключ: string): void {
+  try {
+    globalThis.localStorage?.removeItem(П + ключ);
+  } catch {
+    // недоступно — останется как было
   }
 }
 function строкаЧтеца(): string | undefined {
@@ -103,8 +105,14 @@ export function прочитатьЛокальное(ключ: КлючСинх�
       return { счёт, избранное } satisfies ЛокальныеЗикры;
     }
     case 'quran': {
-      const закладка = взять('quran-bookmark.v1');
-      return { чтение: место(взять('quran-reading.v1')) ?? undefined, закладка: закладка === undefined ? undefined : место(закладка) };
+      // Закладки (владелец 03.12.2026: «должны выходить все закладки») — список; старую одиночную закладку
+      // (quran-bookmark.v1) переносим здесь же, если экран Корана ещё не перенёс (quran/bookmarks.ts закладкиИз).
+      const { закладки, перенесено } = закладкиИз(взять('quran-bookmarks.v1'), взять('quran-bookmark.v1'), Date.now());
+      if (перенесено) {
+        положить('quran-bookmarks.v1', вХранилище(закладки));
+        убрать('quran-bookmark.v1');
+      }
+      return { чтение: место(взять('quran-reading.v1')) ?? undefined, закладки } satisfies ЛокальныйКоран;
     }
     case 'settings': {
       const п = объект(взять('progress.v1'));
@@ -163,10 +171,9 @@ export function записатьЛокальное(ключ: КлючСинхр�
     case 'quran': {
       const ч = место(з.чтение);
       if (ч) если('quran-reading.v1', { версия: 1, ...ч }, () => положить('quran-reading.v1', { версия: 1, ...ч }));
-      if ('закладка' in з && з.закладка !== undefined) {
-        const к = з.закладка === null ? null : место(з.закладка);
-        const новое = к ? { версия: 1, ...к } : null;
-        если('quran-bookmark.v1', новое, () => положить('quran-bookmark.v1', новое));
+      if (Array.isArray(з.закладки)) {
+        const новое = вХранилище(закладкиИз({ версия: 1, закладки: з.закладки }, undefined, 0).закладки);
+        если('quran-bookmarks.v1', новое, () => положить('quran-bookmarks.v1', новое));
       }
       break;
     }
@@ -270,18 +277,6 @@ export function забытьСинхронизацию(): void {
   }
 }
 
-function вДокумент(ключ: КлючСинхронизации, л: unknown, база: Документ | null, к: Контекст): Документ {
-  if (ключ === 'progress') return вДокументПрогресса(л as ЛокальныйПрогресс, база as ДокПрогресса | null, к.сейчас);
-  if (ключ === 'dhikr') return вДокументЗикров(л as ЛокальныеЗикры, база as ДокЗикров | null, к);
-  return вДокументПолей(л as Record<string, unknown>, база as ДокПолей | null, к.сейчас);
-}
-
-function изДокумента(ключ: КлючСинхронизации, д: Документ, л: unknown, к: Контекст): unknown {
-  if (ключ === 'progress') return изДокументаПрогресса(д as ДокПрогресса);
-  if (ключ === 'dhikr') return изДокументаЗикров(д as ДокЗикров, л as ЛокальныеЗикры, к.день);
-  return изДокументаПолей(д as ДокПолей);
-}
-
 // ───────────── сама синхронизация ─────────────
 let идёт: Promise<string> | null = null;
 let ещёРаз = false;
@@ -370,7 +365,7 @@ function объявить(ключи: string[]): void {
 }
 
 // ───────────── когда синхронизировать ─────────────
-const СИНХРОННЫЕ_ИМЕНА = new Set(['progress.v1', 'dhikr.v1', 'quran-reading.v1', 'quran-bookmark.v1', 'theme.v1', 'prayer-place.v1', 'prayer-asr.v1', 'notify.v1', 'zakat.v1']);
+const СИНХРОННЫЕ_ИМЕНА = new Set(['progress.v1', 'dhikr.v1', 'quran-reading.v1', 'quran-bookmarks.v1', 'theme.v1', 'prayer-place.v1', 'prayer-asr.v1', 'notify.v1', 'zakat.v1']);
 let таймер: ReturnType<typeof setTimeout> | null = null;
 let запущено = false;
 

@@ -5,8 +5,9 @@
  * ('code', 'age', 'email', 'rate', 'login', 'nonce', …) или 'нет-сети'. Изменения — с заголовком X-Aiustaz-Account: 1.
  */
 export type Я = { email: string; создан: number | null; способы: string[]; роль: 'owner' | 'admin' | 'viewer' | null; закят: boolean; скрытая?: boolean };
-/** apple_client_id — Services ID сайта (первый из MUGALIM_APPLE_CLIENT_IDS); null — кнопки Apple нет. */
-export type Настройка = { google_client_id: string | null; apple_client_id: string | null; apple_redirect: string | null; код: number };
+/** apple_client_id — Services ID сайта (из MUGALIM_APPLE_CLIENT_IDS, не bundle ID); null — кнопки Apple на сайте нет.
+ *  apple_native — на сервере есть bundle ID iPhone-приложения: вход через Apple в приложении (нет поля — старый сервер). */
+export type Настройка = { google_client_id: string | null; apple_client_id: string | null; apple_redirect: string | null; apple_native?: boolean; код: number };
 export type Ответ<T> = { ок: true; данные: T } | { ок: false; код: string };
 export type ДокСервера = { v: number; at: number; data: unknown };
 
@@ -35,7 +36,9 @@ export const проверитьКод = (email: string, code: string) => зап�
 export const войтиGoogle = (credential: string) => запрос<{ я: Я }>('google', 'POST', { credential, age16: true });
 /** Apple (владелец 03.12.2026): одноразовый nonce с сервера → Apple кладёт его в id_token → сервер сверяет и гасит. */
 export const nonceApple = () => запрос<{ nonce: string }>('apple/nonce', 'POST', {});
-export const войтиApple = (idToken: string, nonce: string) => запрос<{ я: Я }>('apple', 'POST', { id_token: idToken, nonce, age16: true });
+/** native — вход из iPhone-приложения: сервер ждёт aud = bundle ID и sha256 hex от nonce в токене. */
+export const войтиApple = (idToken: string, nonce: string, native = false) =>
+  запрос<{ я: Я }>('apple', 'POST', native ? { id_token: idToken, nonce, age16: true, native: true } : { id_token: idToken, nonce, age16: true });
 export const кто = () => запрос<Я>('me');
 export const выйти = () => запрос<{ ок: true }>('logout', 'POST', {});
 export const выйтиВезде = () => запрос<{ ок: true; закрыто: number }>('logout-all', 'POST', {});

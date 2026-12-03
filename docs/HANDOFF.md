@@ -70,8 +70,91 @@
   tsc, test-i18n 27 651, test-game/account/trainer/zakat/qada/install/notify; e2e-alifba 335 (короткие ссылки
   a/2/ky, a/1/zh с `lang="zh-Hans"`, «Задания» на 4 языках), e2e-quiz 208, e2e-langs 191, e2e-account 76, e2e-zakat 139,
   e2e-qada 156, e2e-install 87, e2e-notify 180, e2e-dhikr 220, e2e-umra 154.
+- **Слияние ccr-2a2e1f47-0y7nhw (b157497: закладки списком, вход Apple в iPhone, альбомная ширина).** Новые строки
+  переведены на ky/tt/az/zh (черновик): QuranScreen «закладки» («Кыстармалар · N», «Кыстыргычлар · N», «Əlfəcinlər · N»,
+  «书签 · N») и словарь `screens/quran/BookmarksSheet` (8 ключей). Бюджеты `check-dist.mjs` — сумма обоих приростов: JS
+  3215 + 9,4 → 3225 КБ (замер 3221), всего 39095 + 17 + 572 → 39684 КБ (замер 39683); язык 115 КБ (их), lang-ky 171 625 Б
+  — в `БЮДЖЕТ_ЧЕТЫРЁХ_КБ` 168. Проверки: tsc, test-i18n 27 747, export:web, check-dist, e2e-quran, e2e-account, e2e-ios,
+  e2e-langs, test:seo.
 - **Ждёт:** редактора-носителя ky/tt/az/zh (чанки целиком); устаза (ИИ-предупреждение, термины);
   носителя — SEO-тексты и названия городов ky/tt (сейчас с ru); владельца — языки на сервере (миграция `lang_tag`), отдельный zh-TW.
+## 03.12.2026: вход через Apple прямо в iPhone-приложении (1.0.3) — ветка claude/mg-ios-apple, НЕ выкачено, сборка НЕ запускалась
+- **Владелец 03.12.2026:** «Сейчас приложение айфона вход работает через Apple? Можно заходить именно в приложение
+  айфона?» До этого — нет: в приложении (WKWebView) окна Apple JS и Google не открываются, была только почта.
+- **Нативный метод** `AiUstaz.appleSignIn({ nonce })` (`ios-app/ios/App/App/AiUstazPlugin.swift`, тот же модуль, что
+  виджет; регистрация прежняя — `ViewController.capacitorDidLoad`): `ASAuthorizationAppleIDProvider`, scope только
+  `email`, в запрос — **sha256 hex** от nonce сервера (CryptoKit), лист — на главном потоке, окно —
+  `bridge?.viewController?.view.window`. Ответ `{ identityToken, authorizationCode }`; закрыли лист — `canceled` (экран
+  молчит), прочее — `failed`, повторное нажатие при открытом листе — `busy`. Только AuthenticationServices и CryptoKit.
+  **Swift здесь не компилировался** (нет Xcode) — первая проверка — сборка в Actions.
+- **Права:** `App.entitlements` + `com.apple.developer.applesignin = [Default]`. Возможность у App ID включает
+  `ios-app/store/asc_ids.py` (тот же шаг сборки, что App Groups виджета): `APPLE_ID_AUTH` с настройкой
+  `APPLE_ID_AUTH_APP_CONSENT = PRIMARY_APP_CONSENT` (не приняли — без настроек); уже включена — пропуск. ios-build.yml:
+  имя шага, проверка `.ipa` — право в подписи приложения (нет — предупреждение и строка в сводке), `version` по умолчанию
+  **1.0.3** (и в ios-store.yml); `MARKETING_VERSION` проекта 1.0.2 → 1.0.3.
+- **Сервер** (`server/account.py`, без миграций): bundle ID из `ПАКЕТЫ_ПРИЛОЖЕНИЙ` (`pro.aiustaz.app`) в
+  `MUGALIM_APPLE_CLIENT_IDS` — нативный; остальное — Services ID сайта. `/api/account/config`: `apple_client_id` —
+  первый **не** bundle ID (раньше — просто первый: при `MUGALIM_APPLE_CLIENT_IDS=pro.aiustaz.app` сайт показал бы кнопку
+  с неверным ID), новое поле `apple_native: bool`. `POST /api/account/apple` с `native: true` — `aud` только bundle ID и
+  nonce в токене только sha256 выданного; без `native` (сайт) — `aud` только Services ID и nonce как выдан (раньше
+  принимались оба вида в любом сочетании). Тесты: `test_apple` (нативный вход, перекрёстные отказы), новый
+  `test_apple_только_приложение` (только bundle ID: config без кнопки сайта, вход сайта — 503 apple, нативный — OK).
+- **Сайт в приложении** (`app/src/native/iosShell.ts` `естьМетод`, `account/apple.ts` `нативныйAppleЕсть` /
+  `войтиЧерезAppleВПриложении`, `account/api.ts` `войтиApple(…, native)`, `AccountScreen.tsx`): кнопка «Войти через
+  Apple» — только если в сборке есть `appleSignIn` (1.0.1 и 1.0.2 не покажут) **и** сервер дал `apple_native`; nonce — с
+  сервера, как на сайте; Apple JS не грузится. **Google в приложении нет и не будет в этом виде:** Google запрещает вход
+  из встроенных браузеров (`disallowed_useragent`), а окно accounts.google.com в WKWebView не откроется (allowNavigation —
+  только aiustaz.pro); нативный Google Sign-In — сторонний SDK (GoogleSignIn), это отдельное решение владельца.
+- **Включить:** на сервере `MUGALIM_APPLE_CLIENT_IDS` должен содержать `pro.aiustaz.app` (делает ведущий/владелец;
+  можно `pro.aiustaz.web,pro.aiustaz.app` или только `pro.aiustaz.app`) → перезапуск → `/api/account/config` →
+  `"apple_native": true`. Выкатить веб-часть этой ветки (сервер + сайт) **до** выпуска 1.0.3.
+- **Выпуск 1.0.3:** Actions → «iPhone (App Store) — сборка и TestFlight», `version=1.0.3` (номер сборки = номер
+  запуска); в сводке — «Sign in with Apple — OK» и «Sign in with Apple в подписи приложения: да» → TestFlight на iPhone
+  (чек-лист `ios-app/README.md`, «Вход через Apple») → ios-store `steps=texts,screenshots,build`, `version=1.0.3` →
+  владелец «Добавить для проверки». Если 1.0.2 ещё не отправлялась на проверку, можно выпустить и под `version=1.0.2`:
+  сайт смотрит на наличие метода, а не на номер версии.
+- **Риски сборки:** (1) Swift не проверен компилятором — ошибка будет в шаге «Архив…» (журнал `ios-logs-<номер>`,
+  `error:` в AiUstazPlugin.swift); (2) API не включит `APPLE_ID_AUTH` — ошибка в сводке шага App ID (шаг не
+  останавливает сборку), затем экспорт может упасть на профиле без права `applesignin` — включить Sign in with Apple у
+  App ID руками и перезапустить; (3) экспорт прошёл только «без подписи» (`archive: unsigned`) — права в архив не попадут,
+  сборка предупредит «в подписи нет права com.apple.developer.applesignin» — тогда `signing=automatic`.
+- **Проверки:** tsc — OK; `ios-app/scripts/check-ios.mjs` 194 (+9: права приложения, appleSignIn в pluginMethods и @objc,
+  только AuthenticationServices/CryptoKit, scope email, sha256 nonce, главный поток и окно, canceled, ответ, сервер
+  apple_native, asc_ids APPLE_ID_AUTH, workflow); `e2e-ios.mjs` 73 (+17, п. 10: сервер без apple_native — нет кнопки,
+  сборка 1.0.2 без метода — нет кнопки, без 16+ — ни nonce, ни листа, отмена — без ошибки, вход с native: true, новый
+  nonce на каждое нажатие, без Apple JS); `e2e-account.mjs` 76 (веб-вход Apple и Google — без изменений);
+  `test:account` 15; pytest `test_account.py` 15 (временная база); py_compile; export:web + check-dist — OK в прежних
+  бюджетах (JS 3197 из 3200 КБ, было 3196; бюджеты не меняли). Python-шаг asc_ids.py проверен с подменённым API
+  (включает один раз, повтор — пропуск).
+
+## 03.12.2026: закладки Корана списком — ветка claude/mg-bookmarks, НЕ выкачено
+- **Владелец 03.12.2026** (снимок «Коран»: «Продолжить чтение — 9:1», «Закладка — 9:2»): «Почему сохраняется только одна
+  закладка? Когда закладку нажимают, должны выходить все закладки, которые сохраненные. На каждую нажимаешь и переходишь на
+  этот аят. Сделай так.»
+- **Хранение** (`app/src/quran/bookmarks.ts` — чистые функции, `screens/quran/common.ts` — чтение и запись): было
+  `aiustaz:quran-bookmark.v1` = `{версия, сура, аят}` (одна, новая заменяла старую); стало `aiustaz:quran-bookmarks.v1` =
+  `{версия: 1, закладки: [{сура, аят, время}]}`, новые первыми, без повторов, ≤ 500. Старая одиночная переносится при первом
+  чтении (время — момент переноса), после успешной записи старый ключ удаляется. У аята — «Сохранить / Убрать закладку» как
+  раньше; метка — у каждого аята с закладкой (строки, мусхаф, страницы).
+- **«Коран»**: карточка «Закладки · N» (подпись — последняя добавленная); закладок нет — карточки нет. Нажатие — лист
+  «Закладки» (`screens/quran/BookmarksSheet.tsx`, как листы зикров): «Сура ат-Тауба (9), аят 2», начало аята (≤ 6 слов,
+  префикс строки Tanzil по границе «слово + знаки», `quran/text.ts началоАята`; «…» — отдельный элемент, не в тексте Корана;
+  текст — только у первых 12 закладок, суры грузятся по одной из кэша/файла с проверкой sha256), дата «Добавлена 19 ноября
+  2026» (месяцы — `prayer/day`, Intl в браузере не знает kk). Строка → сура у аята. ⌫ — удалить сразу, полоса «Закладка
+  удалена: 9:1 · Вернуть» (8 с). Тексты — 9 языков (кроме ru — черновик).
+- **Синхронизация** (`app/src/account/merge.ts`, `sync.ts`): документ `quran` — свободный JSON, **server/ не менялся**.
+  Закладки — поля `з:<сура>:<аят>` = `[время | false, когда]` (множество с «надгробиями», как избранное зикров): два
+  устройства — объединение, удалённое не воскресает, «надгробий» ≤ 300 свежих. Старое поле `закладка` новые клиенты читают
+  (добавляют, если его не убирали позже), но не пишут; «убрать» на старом клиенте в список не переходит.
+- **Проверки**: typecheck EXIT 0; test-quran 36 (новые: список, перенос, началоАята на всех 6236 аятах); test-account 19
+  (новые: объединение, удаление без воскрешения, старая закладка с сервера, мусор/надгробия); test-i18n 96 словарей, 18589;
+  e2e-quran 598 проверок (из них закладки 30); e2e-account 77 проверок (временный PostgreSQL); export:web и check-dist OK. pytest не нужен — server/
+  не менялся.
+- **Бюджеты** (замер c10847f → правка, разбор — в check-dist): JS 3200 → 3215 КБ (+14,0 КБ: scr-quran +9,1, главный +2,8,
+  account +2,0), язык 114 → 115 КБ (ur 114,4), сборка 39095 → 39112 КБ.
+- **Снимки** 390 px: `e2e-quran.mjs закладкиСписком`, папка — `BOOKMARKS_SHOTS`; только закладки — `QURAN_ONLY=bookmarks`.
+- **Что дальше**: устазу/редактору — тексты листа (kk/uz/ar/tr/id/ur/bn — черновик); при желании — текст у всех закладок
+  (сейчас первые 12, чтобы не грузить десятки сур).
 
 ## 03.12.2026: «Состязание» — только со входом; вход через Apple, Google и почту — ветка ccr-2a2e1f47-0y7nhw, НЕ выкачено
 - **Владелец 03.12.2026** (снимок #/quiz с «Не получилось. Попробуйте ещё раз.»): «У пользователя раздел не работает
@@ -101,11 +184,11 @@
   3. Для адресов-пересылок (пользователь выбрал «Скрыть e-mail»): Services → «Sign in with Apple for Email Communication» →
      добавить домен отправки и адрес, с которого уходят письма с кодом (иначе Apple не перешлёт их на скрытую почту).
   4. На сервере в `/etc/mugalim.env`: `MUGALIM_APPLE_CLIENT_IDS=pro.aiustaz.web,pro.aiustaz.app` (первым — Services ID
-     сайта из п. 2, дальше — bundle ID приложения для будущего нативного входа), перезапустить mugalim.service.
+     сайта из п. 2, дальше — bundle ID приложения для входа в iPhone-приложении — раздел выше), перезапустить mugalim.service.
      `MUGALIM_APPLE_REDIRECT` не нужен (по умолчанию `https://aiustaz.pro/`). Проверка: `/api/account/config` →
      `apple_client_id` = Services ID — кнопка появится сама.
 - **iPhone-приложение:** окна Apple и Google в WKWebView не открываются (allowNavigation — только aiustaz.pro, Google —
-  `disallowed_useragent`), поэтому в приложении только почта и код (e2e-ios проверяет). Следующий шаг — нативный вход Apple:
+  `disallowed_useragent`), поэтому в приложении только почта и код (e2e-ios проверяет). **Сделано** (раздел выше, 1.0.3) — нативный вход Apple:
   capability «Sign in with Apple» в Xcode (entitlement `com.apple.developer.applesignin` + новый профиль подписи, иначе
   сборка не подпишется), плагин Capacitor с `ASAuthorizationAppleIDProvider` (nonce: сервер выдаёт, в запрос Apple —
   `sha256(nonce)`, на сервер — сырой nonce; сервер это уже принимает, aud — bundle ID), затем показать кнопку в приложении.
