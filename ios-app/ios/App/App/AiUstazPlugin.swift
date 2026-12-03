@@ -82,7 +82,6 @@ public class AiUstazPlugin: CAPPlugin, CAPBridgedPlugin {
         let такбир: String = есть("namaz-takbir", "caf") ?? есть("namaz-takbir", "wav") ?? ""
         call.resolve(["azan": азан, "takbir": такбир])
     }
-}
 
     @objc func appleSignIn(_ call: CAPPluginCall) {
         guard let nonce = call.getString("nonce"),

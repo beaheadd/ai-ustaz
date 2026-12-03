@@ -183,6 +183,27 @@ for (const сем of ['accessoryInline', 'accessoryCircular', 'accessoryRectangu
 проверить(/jsName = "AiUstaz"/.test(swiftМодуля) && /"writeWidget"/.test(swiftМодуля) && /"sounds"/.test(swiftМодуля), 'модуль AiUstaz: writeWidget и sounds');
 // Вход через Apple в приложении (AiUstaz.appleSignIn, с 1.0.3): метод объявлен и есть, только системные фреймворки,
 // scope — только почта, nonce — sha256 hex (server/account.py при native: true), отмена — свой код, ответ — на главном.
+// Скобки Swift (сборка 1.0.3 #1 упала на Mac: лишняя «}» закрыла класс, appleSignIn оказался вне его — «static methods may
+// only be declared on a type»). Здесь, на Linux, swiftc нет — считаем глубину { } без строк и комментариев: баланс в каждом
+// файле, методы @objc и static — только внутри типа, а все @objc func модуля — прямо в классе AiUstazPlugin (глубина 1).
+function глубиныSwift(текст) {
+  const чистый = текст.replace(/\/\*[\s\S]*?\*\//g, (м) => м.replace(/[^\n]/g, ' ')).split('\n').map((с) => с.replace(/"(?:[^"\\]|\\.)*"/g, '""').replace(/\/\/.*$/, ''));
+  let глубина = 0; let минимум = 0; const строки = [];
+  for (const с of чистый) { строки.push({ с, глубина }); for (const з of с) { if (з === '{') глубина++; else if (з === '}') { глубина--; минимум = Math.min(минимум, глубина); } } }
+  return { строки, итог: глубина, минимум };
+}
+for (const ф of ['ios/App/App/AiUstazPlugin.swift', 'ios/App/App/ViewController.swift', 'ios/App/App/SceneDelegate.swift', 'ios/App/App/AppDelegate.swift', 'ios/App/PrayerWidget/PrayerWidget.swift', 'ios/App/PrayerWidget/PrayerWidgetData.swift']) {
+  const г = глубиныSwift(читать(ф));
+  проверить(г.итог === 0 && г.минимум === 0, `${ф}: скобки { } сбалансированы (итог ${г.итог}, минимум ${г.минимум})`);
+  проверить(!г.строки.some((х) => х.глубина === 0 && /^\s*(?:@objc\s+func|(?:\w+\s+)*static\s+func)\b/.test(х.с)), `${ф}: методы @objc и static — внутри типа`);
+}
+{
+  const г = глубиныSwift(swiftМодуля);
+  const начало = г.строки.findIndex((х) => /^public class AiUstazPlugin\b/.test(х.с));
+  let конец = начало; while (конец + 1 < г.строки.length && г.строки[конец + 1].глубина >= 1) конец++;
+  const методы = г.строки.map((х, i) => ({ ...х, i })).filter((х) => /@objc func \w+\(_ call: CAPPluginCall\)/.test(х.с));
+  проверить(начало >= 0 && методы.length >= 3 && методы.every((х) => х.i > начало && х.i <= конец && х.глубина === 1), `модуль AiUstaz: все @objc func (${методы.length}) — прямо в классе AiUstazPlugin`);
+}
 проверить(/CAPPluginMethod\(name: "appleSignIn", returnType: CAPPluginReturnPromise\)/.test(swiftМодуля) && /@objc func appleSignIn\(_ call: CAPPluginCall\)/.test(swiftМодуля), 'модуль AiUstaz: метод appleSignIn объявлен (pluginMethods) и есть (@objc)');
 проверить(/^import AuthenticationServices$/m.test(swiftМодуля) && /^import CryptoKit$/m.test(swiftМодуля), 'appleSignIn: только системные AuthenticationServices и CryptoKit');
 проверить(/ASAuthorizationAppleIDProvider\(\)\.createRequest\(\)/.test(swiftМодуля) && /requestedScopes = \[\.email\]/.test(swiftМодуля), 'appleSignIn: ASAuthorizationAppleIDProvider, scope — только email (без имени)');
