@@ -795,6 +795,11 @@ function ТелоСуры({ сура, суры, цель, поток, сплош
   const н = сура.сура;
   const аятов = сура.аятов;
   const бумага = поток;
+  // Поток мусхафа («Сплошной текст» и вид «Мусхаф») в альбомной — на всю ширину экрана, не колонкой 480 (владелец
+  // 03.12.2026: «Сплошной текст при перевороте по горизонтали сделай на полную страницу»); по бокам — вырез экрана
+  // (safe-area) и отступ. «Аят за аятом» с переводом остаётся колонкой: длинные строки перевода читать трудно.
+  const { width: ширинаОкна, height: высотаОкна } = useWindowDimensions();
+  const воВсюШирину = поток && ширинаОкна > высотаОкна;
   const ПОРЦИЯ = порцияВида(поток);
   const нетАята = цель !== null && цель > аятов;
   const старт = цель !== null && !нетАята ? цель : 1;
@@ -1060,14 +1065,15 @@ function ТелоСуры({ сура, суры, цель, поток, сплош
 
   const цельКнопок = () => выбран ?? верхний.current;
   const п = ПАЛИТРЫ_МУСХАФА[тема];
-  const колонка = { width: '100%' as const, maxWidth: ШИРИНА_КОЛОНКИ, alignSelf: 'center' as const };
+  const колонка = { width: '100%' as const, maxWidth: воВсюШирину ? undefined : ШИРИНА_КОЛОНКИ, alignSelf: 'center' as const };
+  const бокВсюШирину = (о: number) => (ВЕБ ? { paddingLeft: `calc(${о}px + env(safe-area-inset-left))`, paddingRight: `calc(${о}px + env(safe-area-inset-right))` } as unknown as object : { paddingHorizontal: о });
 
   return (
     <View style={{ flex: 1 }}>
       <ScrollView
         ref={свиток}
         style={{ flex: 1, width: '100%' }}
-        contentContainerStyle={[колонка, { paddingHorizontal: бумага ? отступ.m : отступ.l, paddingTop: отступСверху + отступ.s, paddingBottom: ОТСТУП_ПОД_КНОПКИ, gap: бумага ? 4 : отступ.s }]}
+        contentContainerStyle={[колонка, воВсюШирину ? бокВсюШирину(бумага ? отступ.l : отступ.xl) : { paddingHorizontal: бумага ? отступ.m : отступ.l }, { paddingTop: отступСверху + отступ.s, paddingBottom: ОТСТУП_ПОД_КНОПКИ, gap: бумага ? 4 : отступ.s }]}
         onScroll={приПрокрутке}
         scrollEventThrottle={50}
         onLayout={(е) => {
@@ -1306,6 +1312,9 @@ function ПлавающиеКнопки({ сура, видны, выбран, с
   const { цвет, отступ } = useТема();
   const снимок = useПлеер();
   const появление = useПоявление(видны, 120, true);
+  // В альбомной кнопки — у правого края экрана, а не колонки 480 (текст потока там на всю ширину, владелец 03.12.2026).
+  const { width: ширинаОкна, height: высотаОкна } = useWindowDimensions();
+  const максШирина = полоса ? полоса.максШирина : ширинаОкна > высотаОкна ? undefined : ШИРИНА_КОЛОНКИ;
   const [безЗвука, установитьБезЗвука] = useState(false);
   const [сообщение, установитьСообщение] = useState<string | null>(начальное);
   useEffect(() => {
@@ -1355,7 +1364,7 @@ function ПлавающиеКнопки({ сура, видны, выбран, с
         ...появление,
       }}
     >
-      <View pointerEvents="box-none" style={{ width: '100%', maxWidth: полоса ? полоса.максШирина : ШИРИНА_КОЛОНКИ, paddingHorizontal: отступ.l, ...(полоса ? { paddingRight: полоса.справа } : null), alignItems: 'flex-end', gap: отступ.s }}>
+      <View pointerEvents="box-none" style={{ width: '100%', maxWidth: максШирина, paddingHorizontal: отступ.l, ...(полоса ? { paddingRight: полоса.справа } : null), alignItems: 'flex-end', gap: отступ.s }}>
         {безЗвука ? (
           <View testID="сура-без-звука" style={{ alignSelf: 'stretch', backgroundColor: цвет.поверхность, borderRadius: 14, borderWidth: 1, borderColor: цвет.граница, paddingHorizontal: отступ.m, paddingVertical: отступ.s }}>
             <СтрокаБезЗвука />
