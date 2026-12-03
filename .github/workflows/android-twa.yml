@@ -133,6 +133,8 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -euo pipefail
           if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASS" ]; then
@@ -141,6 +143,24 @@ jobs:
           fi
           printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/upload.keystore"
           chmod 600 "$RUNNER_TEMP/upload.keystore"
+          # Владелец 03.12.2026: подпись дважды падала «keystore password was incorrect». Пароли из секретов — без пробелов
+          # и переводов строки по краям (частая ошибка копирования); значения не печатаем (add-mask), только длину и итог.
+          обрезать() { printf '%s' "$1" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+          sp="$(обрезать "$STORE_PASS")"; kp="$(обрезать "${KEY_PASS:-$STORE_PASS}")"
+          echo "::add-mask::$sp"; echo "::add-mask::$kp"
+          [ "$sp" = "$STORE_PASS" ] || echo "::warning::в ANDROID_KEYSTORE_PASSWORD были пробелы или перевод строки по краям — убраны"
+          [ -z "$KEY_PASS" ] || [ "$kp" = "$KEY_PASS" ] || echo "::warning::в ANDROID_KEY_PASSWORD были пробелы или перевод строки по краям — убраны"
+          echo "keystore: $(stat -c %s "$RUNNER_TEMP/upload.keystore") байт, начало $(head -c 4 "$RUNNER_TEMP/upload.keystore" | od -An -tx1 | tr -d ' \n') (feedfeed — JKS, 3082… — PKCS12); пароль хранилища: ${#sp} знаков"
+          if ! keytool -list -keystore "$RUNNER_TEMP/upload.keystore" -storepass "$sp" > "$RUNNER_TEMP/ks-list.txt" 2>&1; then
+            head -3 "$RUNNER_TEMP/ks-list.txt"   # сообщение keytool (пароля в нём нет)
+            echo "::error::keytool не открыл keystore этим паролем: ANDROID_KEYSTORE_PASSWORD не от этого файла (Key store password из signing-key-info.txt того же zip, что и signing.keystore) — или ANDROID_KEYSTORE_BASE64 сделан из другого файла."
+            exit 1
+          fi
+          echo "aliases в keystore: $(grep -oE '^[^,]+, ' "$RUNNER_TEMP/ks-list.txt" | sed 's/, $//' | tr '\n' ' ')"
+          if [ -n "$KEY_ALIAS" ] && ! grep -q "^$KEY_ALIAS," "$RUNNER_TEMP/ks-list.txt"; then
+            echo "::error::в keystore нет alias из ANDROID_KEY_ALIAS (список выше)"; exit 1
+          fi
+          { echo "BUBBLEWRAP_KEYSTORE_PASSWORD=$sp"; echo "BUBBLEWRAP_KEY_PASSWORD=$kp"; } >> "$GITHUB_ENV"
       - name: twa-manifest для сборки (версия, ключ; сайт выкачен — значки и манифест PWA отвечают)
         env:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -164,12 +184,9 @@ jobs:
           node ../twa/ci/twa-ci.mjs звуки .
       - name: Сборка и подпись (bubblewrap build)
         working-directory: build-twa
-        env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          export BUBBLEWRAP_KEY_PASSWORD="${KEY_PASS:-$BUBBLEWRAP_KEYSTORE_PASSWORD}"
+          # BUBBLEWRAP_KEYSTORE_PASSWORD и BUBBLEWRAP_KEY_PASSWORD — из шага «Ключ подписи» (проверены keytool, без пробелов по краям).
           bubblewrap build --manifest="$PWD/twa-manifest.json"
           ls -l app-release-bundle.aab app-release-signed.apk
       - name: Проверка APK — нет AD_ID, рекламы, биллинга
@@ -180,10 +197,9 @@ jobs:
           node ../twa/ci/twa-ci.mjs проверить-разрешения permissions.txt
       - name: Отпечаток SHA-256 ключа загрузки (не секрет) и итог
         working-directory: build-twa
-        env:
-          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
+          STORE_PASS="$BUBBLEWRAP_KEYSTORE_PASSWORD"
           alias=$(node -p "require('./twa-manifest.json').signingKey.alias")
           sha=$(keytool -list -v -keystore "$RUNNER_TEMP/upload.keystore" -alias "$alias" -storepass "$STORE_PASS" | sed -n 's/^\s*SHA256: //p')
           code=$(node -p "require('./twa-manifest.json').appVersionCode")
