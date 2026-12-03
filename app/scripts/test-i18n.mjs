@@ -309,8 +309,13 @@ for (const я of НОВЫЕ) {
     id: ['Tugas', 'Ke tugas'],
     ur: ['مشقیں', 'مشقوں پر جائیں'],
     bn: ['কাজ', 'কাজগুলোতে যান'],
+    // ky, tt, az, zh (03.12.2026, этап 2: словари алфавита и заданий переведены).
+    ky: ['Тапшырмалар', 'Тапшырмаларга өтүү'],
+    tt: ['Биремнәр', 'Биремнәргә күчү'],
+    az: ['Tapşırıqlar', 'Tapşırıqlara keç'],
+    zh: ['练习', '去做练习'],
   };
-  const СТАРЫЕ = /тренаж|Жаттықтырғыш|Mashq|Practice|Alıştırma|Latihan|التمرين/i;
+  const СТАРЫЕ = /тренаж|Жаттықтырғыш|Mashq|Practice|Alıştırma|Latihan|التمرين|Машыктыргыч|Məşqedici|训练器/i;
   const экран = словариПоИмени.get('screens/AlifbaScreen');
   const тренажёр = словариПоИмени.get('screens/AlifbaTrainerScreen');
   if (!экран || !тренажёр) ошибка('п. 9в', 'нет словарей screens/AlifbaScreen или screens/AlifbaTrainerScreen');
