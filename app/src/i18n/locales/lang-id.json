@@ -1230,6 +1230,14 @@
    "честно": "Kompas ponsel biasanya meleset 5–15°, lebih jauh di dekat logam, magnet, casing magnetik, dan di dalam mobil. Untuk ketepatan, cocokkan dengan mihrab masjid terdekat.",
    "склонение": "Deklinasi magnetik diperhitungkan ({город}): {с}°. Arah adalah jalur terpendek ke Ka'bah (busur lingkaran besar) dari pusat kota.",
    "склонениеТочка": "Deklinasi magnetik diperhitungkan ({город}): {с}°. Arah adalah jalur terpendek ke Ka'bah (busur lingkaran besar) dari titik Anda (≈ 1 km).",
+   "доКаабыМ": "{м} m ke Ka'bah",
+   "поGPS": "menurut GPS, ±{т} m",
+   "рядомИщем": "Anda berada dekat Ka'bah: di sini arah bergantung pada tempat Anda berdiri. Menentukan posisi Anda dengan GPS…",
+   "рядомНет": "Anda berada dekat Ka'bah: arah dari pusat kota di sini tidak tepat. Izinkan akses lokasi agar kami menghitung dari titik Anda.",
+   "рядомНеточно": "GPS belum akurat (±{т} m), jadi panah tidak ditampilkan. Pindahlah ke tempat terbuka atau tunggu sebentar.",
+   "уКаабы": "Anda berada dekat Ka'bah. Jika Anda melihatnya, menghadaplah ke Ka'bah itu sendiri: di dekatnya GPS dan kompas bisa keliru.",
+   "уточнить": "Perbarui lokasi",
+   "склонениеGPS": "Deklinasi magnetik diperhitungkan ({город}): {с}°. Arah adalah jalur terpendek ke Ka'bah (busur lingkaran besar) dari titik Anda (GPS).",
    "приватно": "Semua dihitung di ponsel, tanpa internet dan tanpa peta. Data sensor dan lokasi tidak dikirim ke mana pun."
   },
   "screens/QuranScreen": {

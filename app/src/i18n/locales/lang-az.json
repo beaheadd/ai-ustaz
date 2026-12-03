@@ -1230,6 +1230,14 @@
    "честно": "Telefon kompası adətən 5–15° yanılır, metal, maqnit, maqnitli örtük yanında və avtomobildə daha çox. Dəqiqlik üçün yaxın məscidin mehrabı ilə müqayisə edin.",
    "склонение": "Maqnit meyli nəzərə alınıb ({город}): {с}°. İstiqamət şəhər mərkəzindən Kəbəyə ən qısa yoldur (böyük çevrə qövsü).",
    "склонениеТочка": "Maqnit meyli nəzərə alınıb ({город}): {с}°. İstiqamət sizin nöqtənizdən (≈ 1 km) Kəbəyə ən qısa yoldur (böyük çevrə qövsü).",
+   "доКаабыМ": "Kəbəyə qədər {м} m",
+   "поGPS": "GPS ilə, ±{т} m",
+   "рядомИщем": "Siz Kəbənin yaxınlığındasınız: burada istiqamət dəqiq harada dayandığınızdan asılıdır. Yeriniz GPS ilə dəqiqləşdirilir…",
+   "рядомНет": "Siz Kəbənin yaxınlığındasınız: burada şəhər mərkəzindən hesablanan istiqamət düzgün deyil. Məkana icazə verin — sizin nöqtənizdən hesablayaq.",
+   "рядомНеточно": "GPS hələ dəqiq deyil (±{т} m), ona görə ox göstərilmir. Açıq yerə çıxın və ya bir az gözləyin.",
+   "уКаабы": "Siz Kəbənin yaxınlığındasınız. Onu görürsünüzsə, birbaşa Kəbəyə yönəlin: onun yanında GPS və kompas yanıla bilər.",
+   "уточнить": "Yeri dəqiqləşdir",
+   "склонениеGPS": "Maqnit meyli nəzərə alınıb ({город}): {с}°. İstiqamət sizin nöqtənizdən (GPS) Kəbəyə ən qısa yoldur (böyük çevrə qövsü).",
    "приватно": "Hər şey telefonda, internetsiz və xəritəsiz hesablanır. Sensor məlumatları və yer heç yerə göndərilmir."
   },
   "screens/QuranScreen": {

@@ -1230,6 +1230,14 @@
    "честно": "Telefon pusulası genellikle 5–15° yanılır; metal, mıknatıs, mıknatıslı kılıf yakınında ve arabada daha fazla. Doğruluk için en yakın caminin mihrabıyla karşılaştırın.",
    "склонение": "Manyetik sapma hesaba katıldı ({город}): {с}°. Yön, şehir merkezinden Kâbe'ye en kısa yoldur (büyük daire yayı).",
    "склонениеТочка": "Manyetik sapma hesaba katıldı ({город}): {с}°. Yön, noktanızdan (≈ 1 km) Kâbe'ye en kısa yoldur (büyük daire yayı).",
+   "доКаабыМ": "Kâbe'ye {м} m",
+   "поGPS": "GPS ile, ±{т} m",
+   "рядомИщем": "Kâbe'nin yakınındasınız: burada yön tam olarak nerede durduğunuza bağlıdır. Konumunuz GPS ile belirleniyor…",
+   "рядомНет": "Kâbe'nin yakınındasınız: şehir merkezinden hesaplanan yön burada yanlıştır. Konum izni verin, sizin noktanızdan hesaplayalım.",
+   "рядомНеточно": "GPS henüz hassas değil (±{т} m), bu yüzden ok gösterilmiyor. Açık bir yere çıkın veya biraz bekleyin.",
+   "уКаабы": "Kâbe'nin yakınındasınız. Onu görüyorsanız doğrudan Kâbe'ye yönelin: yakınında GPS ve pusula yanılabilir.",
+   "уточнить": "Konumu güncelle",
+   "склонениеGPS": "Manyetik sapma hesaba katıldı ({город}): {с}°. Yön, noktanızdan (GPS) Kâbe'ye en kısa yoldur (büyük daire yayı).",
    "приватно": "Her şey telefonda, internetsiz ve haritasız hesaplanır. Sensör verileri ve konum hiçbir yere gönderilmez."
   },
   "screens/QuranScreen": {
