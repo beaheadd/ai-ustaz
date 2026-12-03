@@ -115,14 +115,18 @@ export const OG_ЛОКАЛЬ = { ru: 'ru_RU', kk: 'kk_KZ', uz: 'uz_UZ', en: 'en_
  * Оболочка страницы. альтернативы — [{ язык, путь }] той же страницы на других языках (вместе с этой); крошки —
  * [{ имя, путь, lang? }] от хаба языка до этой страницы (последняя — сама страница; lang — язык имени, если не язык страницы).
  */
-export function оболочка({ язык, путь, вид, титул, описание, крошки, тело, ld = [], альтернативы, скрипт = '', данные = '', стиль = '', шрифты = '', приложение, предзагрузка = '', медиа = false }) {
+export function оболочка({ язык, путь, вид, титул, описание, крошки, тело, ld = [], альтернативы, скрипт = '', данные = '', стиль = '', шрифты = '', приложение, предзагрузка = '', медиа = false, языкСтраницы }) {
   const т = ТЕКСТЫ[язык];
+  // lang страницы — язык и письмо основного текста (uz хадисы — кириллица: uz-Cyrl); шапка, крошки, подвал и полоса —
+  // строки сайта на письме языка (ЯЗЫК_HTML) со своим lang.
+  const langСтраницы = языкСтраницы ?? ЯЗЫК_HTML[язык];
+  const langСайта = langСтраницы !== ЯЗЫК_HTML[язык] ? ` lang="${ЯЗЫК_HTML[язык]}"` : '';
   const а = (п) => адрес(п, вид);
   const канон = ДОМЕН + а(путь);
   const альт = [...альтернативы].sort((x, y) => ЯЗЫКИ_SEO.indexOf(x.язык) - ЯЗЫКИ_SEO.indexOf(y.язык));
   const поУмолчанию = альт.find((x) => x.язык === 'en') ?? альт.find((x) => x.язык === 'ru') ?? альт[0];
   const hreflang = альт.length > 1
-    ? альт.map((x) => `<link rel="alternate" hreflang="${x.язык}" href="${ДОМЕН + а(x.путь)}">`).join('') +
+    ? альт.map((x) => `<link rel="alternate" hreflang="${x.hreflang ?? x.язык}" href="${ДОМЕН + а(x.путь)}">`).join('') +
       `<link rel="alternate" hreflang="x-default" href="${ДОМЕН + а(поУмолчанию.путь)}">`
     : '';
   const крошкиLd = {
@@ -136,13 +140,13 @@ export function оболочка({ язык, путь, вид, титул, оп�
   const языкиПодвала = ЯЗЫКИ_SEO.map((я) => {
     const своя = альт.find((x) => x.язык === я);
     const п = своя ? своя.путь : `${я}/`;
-    return я === язык ? `<b lang="${ЯЗЫК_HTML[я]}">${экр(ТЕКСТЫ[я].язык)}</b>` : `<a href="${а(п)}" hreflang="${я}" lang="${ЯЗЫК_HTML[я]}">${экр(ТЕКСТЫ[я].язык)}</a>`;
+    return я === язык ? `<b lang="${ЯЗЫК_HTML[я]}">${экр(ТЕКСТЫ[я].язык)}</b>` : `<a href="${а(п)}" hreflang="${своя?.hreflang ?? я}" lang="${ЯЗЫК_HTML[я]}">${экр(ТЕКСТЫ[я].язык)}</a>`;
   }).join('');
   const ссылкаРаздела = (р) => `<a href="${а(р.хаб(язык))}">${экр(р.имя(язык))}</a>`;
   const разделы = разделыЯзыка(язык).filter((р) => р.шапка !== false).map(ссылкаРаздела).join('');
   const всеРазделы = разделыЯзыка(язык).map(ссылкаРаздела).join('');
   return (
-    `<!doctype html>\n<html lang="${ЯЗЫК_HTML[язык]}"${RTL.has(язык) ? ' dir="rtl"' : ''}><head><meta charset="utf-8">` +
+    `<!doctype html>\n<html lang="${langСтраницы}"${RTL.has(язык) ? ' dir="rtl"' : ''}><head><meta charset="utf-8">` +
     `<meta http-equiv="Content-Security-Policy" content="${политика}">` +
     `<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">` +
     `<title>${экр(титул)}</title><meta name="description" content="${экр(описание)}">` +
@@ -156,17 +160,17 @@ export function оболочка({ язык, путь, вид, титул, оп�
     `<style>${СТИЛЬ}${шрифты}${стиль}</style>` +
     [крошкиLd, ...ld].map((о) => `<script type="application/ld+json">${jsonВHtml(о)}</script>`).join('') +
     `</head><body>` +
-    `<header class="h"><div class="w"><a class="b" href="${а(`${язык}/`)}"><img src="/favicon.svg" width="28" height="28" alt="">AI Ustaz</a><nav class="n">${разделы}</nav></div></header>` +
-    `<main class="w"><nav class="bc" aria-label="breadcrumb"><ol>` +
+    `<header class="h"${langСайта}><div class="w"><a class="b" href="${а(`${язык}/`)}"><img src="/favicon.svg" width="28" height="28" alt="">AI Ustaz</a><nav class="n">${разделы}</nav></div></header>` +
+    `<main class="w"><nav class="bc" aria-label="breadcrumb"${langСайта}><ol>` +
     крошки.map((к, i) => {
       // lang крошки — когда имя на другом языке или письме (тема хадиса без перевода на язык страницы).
-      const ln = к.lang && к.lang !== ЯЗЫК_HTML[язык] ? ` lang="${к.lang}"` : '';
+      const ln = (к.lang && к.lang !== ЯЗЫК_HTML[язык] ? ` lang="${к.lang}"` : '') + (к.класс ? ` class="${к.класс}"` : '');
       return i === крошки.length - 1 ? `<li aria-current="page"${ln}>${экр(к.имя)}</li>` : `<li${ln}><a href="${а(к.путь)}">${экр(к.имя)}</a></li>`;
     }).join('') +
     `</ol></nav>${тело}</main>` +
-    `<footer class="f w"><nav>${всеРазделы}</nav><nav aria-label="${экр(т.языки)}">${языкиПодвала}</nav>` +
+    `<footer class="f w"${langСайта}><nav>${всеРазделы}</nav><nav aria-label="${экр(т.языки)}">${языкиПодвала}</nav>` +
     `<p>${экр(т.подвал)}</p><nav><a href="${а(`${язык}/about`)}">${экр(оПроекте(язык))}</a><a href="/privacy.html">${экр(т.приватность)}</a><a href="/support.html">${экр(т.поддержка)}</a><a href="/account-delete.html">${экр(удалитьАккаунт(язык))}</a><a href="/">aiustaz.pro</a></nav></footer>` +
-    `<div class="bar"><a class="btn" href="${экр(приложение)}">${экр(т.полоса)}</a></div>` +
+    `<div class="bar"${langСайта}><a class="btn" href="${экр(приложение)}">${экр(т.полоса)}</a></div>` +
     данные +
     (скрипт ? `<script>${скрипт}</script>` : '') +
     `</body></html>\n`

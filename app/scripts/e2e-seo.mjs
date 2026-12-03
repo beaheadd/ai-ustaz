@@ -62,6 +62,7 @@ const ОБРАЗЦЫ = [
   // Группа 3.
   'ru/dhikr/ayat-al-kursi',
   'kk/dhikr/',
+  'ru/dhikr/travel', // ревью 03.12.2026: аяты с видимой ссылкой «Коран, с:а»
   'en/dua/',
   'uz/names/11-al-mutakabbir',
   'ru/salah/dva-rakaata',
@@ -150,7 +151,8 @@ try {
       });
       assert.ok(и.ширина <= и.окно, `ширина ${и.ширина} > ${и.окно}`);
       const язык = отн.split('/')[0];
-      assert.equal(и.lang, язык === 'uz' ? 'uz-Latn' : язык);
+      // uz: хадисы и их разделы — кириллица HadeethEnc (uz-Cyrl, ревью 03.12.2026), остальное — латиница.
+      assert.equal(и.lang, язык === 'uz' ? (/^uz\/hadith\/(\d+|topic-\d+)$/.test(отн) ? 'uz-Cyrl' : 'uz-Latn') : язык);
       assert.equal(и.dir, ['ar', 'ur'].includes(язык) ? 'rtl' : 'ltr');
       assert.deepEqual(и.мелкие, []);
       assert.equal(и.безAlt, 0);

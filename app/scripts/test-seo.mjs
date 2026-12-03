@@ -20,6 +20,10 @@
  *      сервера и preload="none", скрытый в админке хадис — без страницы, «Проверил устаз» — вместо плашки, када — без
  *      пункта о хиджре и без плашки, «О проекте» — без строк о проверке голосом; отрицательные — знак мусхафа в тексте
  *      источника, порча аята зикра, нет плашки, плашка у када, хадис без HadeethEnc, чужое аудио, preload, хиджра.
+ *   8. Ревью 03.12.2026: детектор цитат Корана (без огласовок, ﴿﴾, формулы Сунны), хадисы с цитатой и с постановлением —
+ *      без страниц и ссылок, без «Разъяснения» и «Хадис № n», блок хадиса с цитатой убран из зикра, data-sunna, видимая
+ *      ссылка «сура:аят» у каждого аята, uz-хадисы — uz-Cyrl; отрицательные — цитата в хадисе и в зикре, аят без
+ *      ссылки, чужой data-sunna, фетва в тексте и в title, «Хадис № n», строка о вариантах чтения, знак и кавычка в title.
  * Запуск: npm run test:seo (сначала npm run export:web — нужен dist).
  */
 import assert from 'node:assert/strict';
@@ -31,7 +35,7 @@ import { записатьSEO, построитьSEO, ПАПКИ_SEO, КАРТЫ 
 import { проверитьSEO } from './check-seo.mjs';
 import { ФАЙЛ_КЭША, разжатьСтроки, загрузитьОфициальное } from './seo-prayer.mjs';
 import { страницыХадисов } from './seo-hadith.mjs';
-import { настройкиСодержимого, индексХисн, текстПоСсылке } from './seo-sources.mjs';
+import { настройкиСодержимого, индексХисн, текстПоСсылке, цитатыКорана, словоФетвы, ДУА_СУННЫ } from './seo-sources.mjs';
 import { словарьЭкрана } from './seo-dict.mjs';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -277,7 +281,7 @@ try {
     }
     for (const я of ['ar', 'tr', 'id', 'ur', 'bn']) for (const р of ['dhikr', 'dua', 'names', 'salah', 'umra']) assert.ok(!есть(`${я}/${р}`), `${я}/${р}: в приложении — чужой язык, страниц нет`);
     for (const я of ['kk', 'bn']) assert.ok(!есть(`${я}/hadith`), `${я}/hadith: в приложении — чужой перевод, страниц нет`);
-    for (const я of ['ru', 'en', 'ar', 'tr', 'id', 'ur']) assert.ok(число(`${я}/hadith`) > 800, `${я}/hadith: ${число(`${я}/hadith`)}`);
+    for (const я of ['ru', 'en', 'ar', 'tr', 'id', 'ur']) assert.ok(число(`${я}/hadith`) > 700, `${я}/hadith: ${число(`${я}/hadith`)}`);
     for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']) {
       for (const п of ['zakat', 'qibla', 'qada', 'about']) assert.ok(есть(`${я}/${п}.html`), `${я}/${п}`);
       const хаб = прочитать(`${я}/index.html`);
@@ -329,6 +333,52 @@ try {
     assert.match(обычный, /href="https:\/\/hadeethenc\.com\/ru\/browse\/hadith\/10575"/);
     assert.match(обычный, /HadeethEnc № 10575/);
     assert.match(обычный, /<b>Степень: <span class="hx" lang="ru">/);
+  });
+
+  await тест('ревью 03.12.2026: Коран в хадисах и зикрах, без «Разъяснения», без «Хадис № n», видимая ссылка, uz-Cyrl', () => {
+    // Детектор: аят без огласовок и с другим письмом алифа — находится; формула Сунны и обычная фраза — нет.
+    assert.ok(цитатыКорана('قل هو الله احد الله الصمد لم يلد ولم يولد').flatMap((ц) => ц.аяты).includes('112:1'), 'сура 112 без огласовок');
+    assert.equal(цитатыКорана('﴿ قُلْ ﴾').length, 1, 'текст в ﴿﴾ — всегда цитата');
+    assert.equal(цитатыКорана('لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير').length, 0, 'тахлиль — формула Сунны');
+    assert.equal(цитатыКорана('قدم حذيفة على عثمان وكان يغازي أهل الشام').length, 0);
+    assert.ok(словоФетвы('Ваш намаз недействителен'));
+    assert.ok(словоФетвы('Your prayer is not valid'));
+    assert.equal(словоФетвы('Время намаза в Алматы'), null);
+    assert.ok(ДУА_СУННЫ['dhikr:amsayna']?.includes('23:97'));
+    // Хадисы с цитатой Корана и с постановлением — без страниц и без ссылок; только в ur — страница есть на других языках.
+    const есть = (отн) => fs.existsSync(path.join(папка, отн));
+    for (const id of [2977, 6003, 5141, 5401]) for (const я of ['ru', 'en', 'ar', 'tr', 'id', 'ur']) assert.ok(!есть(`${я}/hadith/${id}.html`), `${я}/hadith/${id}`);
+    assert.ok(!есть('ur/hadith/5204.html') && есть('ru/hadith/5204.html'), '5204: исключён только в ur (﴿﴾ в переводе)');
+    assert.ok(!прочитать('ru/hadith/topic-121.html').includes('/hadith/5401"'), 'ссылка на исключённый хадис');
+    // Страница хадиса: без «Разъяснения» и «Пользы», без внутреннего номера; заголовок источника — в крошках и у соседей.
+    const х = прочитать('ru/hadith/10575.html');
+    assert.doesNotMatch(х, /<h2>(Разъяснение|Польза|Выводы)/);
+    assert.doesNotMatch(х, /Хадис № \d/);
+    assert.match(х, /<li aria-current="page" class="hx">Хузайфа ибн аль-Яман/);
+    assert.match(х, /<title>Хузайфа ибн аль-Яман/);
+    assert.match(х, /дословно с HadeethEnc\.com/);
+    if (есть('id/hadith/5452.html')) assert.match(прочитать('id/hadith/5452.html'), /<h1 class="hx" lang="id">Rasulullah/, 'id/5452: огласовка в начале заголовка');
+    // Зикр: блок хадиса с цитатой убран, дуа Сунны с фразой аята — data-sunna; аят — с видимой ссылкой «сура:аят».
+    const ам = прочитать('ru/dhikr/amsayna.html');
+    assert.ok(!ам.includes('/hadith/3008'), 'amsayna: блок хадиса 3008');
+    assert.match(ам, /data-sunna="23:97"/);
+    // Аят целиком внутри дуа Сунны (113:2) — следом текст Tanzil с видимой ссылкой.
+    assert.match(прочитать('ru/dhikr/audhu-bi-kalimat.html'), /<p data-sunna="113:2" class="hd"[^>]*>[^<]*<\/p><p class="qa"><span class="ar" lang="ar" dir="rtl" data-ref="113:2">[^<]+<\/span> <a class="qr" href="\/ru\/quran\/113-al-falaq#a2">Коран, 113:2<\/a><\/p>/);
+    for (const отн of ['ru/dhikr/travel.html', 'uz/umra/duas.html', 'en/dua/travel.html']) {
+      if (!есть(отн)) continue;
+      const html = прочитать(отн);
+      const аяты = [...html.matchAll(/<span class="ar"[^>]* data-ref="(\d+):(\d+)[^"]*">[^<]*<\/span> <a class="qr" href="\/[a-z]{2}\/quran\/(\d+)-[^"#]*#a(\d+)">[^<]*\1:\2<\/a>/g)];
+      assert.ok(аяты.length >= 1 && аяты.length === (html.match(/data-ref="/g) ?? []).length, `${отн}: аят без видимой ссылки`);
+      assert.ok(аяты.every((м) => м[1] === м[3] && м[2] === м[4]), `${отн}: ссылка не на свой аят`);
+    }
+    assert.match(прочитать('ru/dhikr/travel.html'), /<a class="qr" href="\/ru\/quran\/43-az-zukhruf#a13">Коран, 43:13<\/a>/);
+    // uz: страница хадиса на кириллице — lang и hreflang uz-Cyrl; оболочка — uz-Latn.
+    const uz = прочитать('uz/hadith/10036.html');
+    assert.match(uz, /<html lang="uz-Cyrl"/);
+    assert.match(uz, /<header class="h" lang="uz-Latn">/);
+    assert.match(прочитать('ru/hadith/10036.html'), /<link rel="alternate" hreflang="uz-Cyrl" href="https:\/\/aiustaz\.pro\/uz\/hadith\/10036">/);
+    // «О проекте»: без строки о допустимых вариантах чтения.
+    for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']) assert.doesNotMatch(прочитать(`${я}/about.html`), /Допустимые варианты чтения|Acceptable recitation variants|Рұқсат етілген оқу нұсқаларын|Joiz qiroat|Caiz kıraat|Variasi bacaan yang sah|جائز قراءتوں|أوجه القراءة الجائزة|কিরাআতের গ্রহণযোগ্য/);
   });
 
   await тест('группа 3: када без хиджры и без плашки; умра без строки ведомства; «О проекте» без проверки голосом', () => {
@@ -456,6 +506,18 @@ try {
   await порча('умра без плашки', 'en/umra/ihram.html', (с) => с.replace(/<span class="pl">[^<]*<\/span>/g, ''), /нет плашки/);
   await порча('плашка у када', 'ru/qada.html', (с) => один(с, '<h1>', '<span class="pl">Черновик</span><h1>'), /плашка у када/);
   await порча('хадис без ссылки на HadeethEnc', 'en/hadith/10575.html', (с) => с.replace(/https:\/\/hadeethenc\.com\/en\/browse\/hadith\/10575/g, 'https://hadeethenc.com/en/'), /HadeethEnc/);
+  // Ревью 03.12.2026.
+  await порча('цитата Корана без ссылки в тексте хадиса', 'ru/hadith/10575.html', (с) => один(с, '<p class="hd" lang="ar" dir="rtl">', '<p class="hd" lang="ar" dir="rtl">قل هو الله أحد الله الصمد '), /цитата Корана вне блока аята \(112:1/);
+  await порча('цитата Корана в переводе зикра', 'ru/dhikr/subhanallah.html', (с) => один(с, '<main class="w">', '<main class="w"><p>إن الله وملائكته يصلون على النبي</p>'), /цитата Корана вне блока аята \(33:56/);
+  await порча('аят зикра без видимой ссылки', 'ru/dhikr/travel.html', (с) => с.replace(/ <a class="qr" href="[^"]*">[^<]*<\/a>/, ''), /без видимой ссылки/);
+  await порча('data-sunna не из списка', 'ru/dhikr/amsayna.html', (с) => один(с, 'data-sunna="23:97"', 'data-sunna="23:98"'), /data-sunna «23:98»|цитата Корана/);
+  await порча('фетва в тексте страницы', 'ru/salah/index.html', (с) => один(с, '<main class="w">', '<main class="w"><p>Такой намаз недействителен.</p>'), /фетва/);
+  await порча('фетва в title', 'en/umra/ihram.html', (с) => с.replace(/<title>/, '<title>Prayer not valid — '), /фетва \/ «недействительно» в title/);
+  await порча('«Хадис № n»', 'ru/hadith/10575.html', (с) => один(с, '<p class="m">HadeethEnc № 10575</p>', '<p class="m">Хадис № 12</p>'), /Хадис № …/);
+  await порча('строка о вариантах чтения', 'ru/about.html', (с) => один(с, '<main class="w">', '<main class="w"><p>Допустимые варианты чтения не считаем ошибкой.</p>'), /о проверке чтения голосом/);
+  await порча('title со знака препинания', 'ru/hadith/10566.html', (с) => с.replace(/<title>/, '<title>، '), /<title> начинается со знака/);
+  await порча('title с непарной кавычкой', 'ru/hadith/10599.html', (с) => с.replace(/<title>/, '<title>«'), /непарные кавычки/);
+  await порча('uz-хадис с lang uz-Latn', 'uz/hadith/10036.html', (с) => с.replace('<html lang="uz-Cyrl"', '<html lang="uz-Latn"'), /нужен uz-Cyrl/);
   await порча('аудио не из списка сервера', 'ru/dhikr/before-sleep.html', (с) => с.replace(/\/aiustaz-audio\/hisn\/\d+\.mp3/, '/aiustaz-audio/hisn/99999.mp3'), /аудио не из списка/);
   await порча('аудио с preload="auto"', 'ru/dhikr/before-sleep.html', (с) => с.replace('preload="none"', 'preload="auto"'), /preload="none"/);
   await порча('хиджра на странице закята', 'en/zakat.html', (с) => один(с, '<h1>', '<p>Hijri year</p><h1>'), /хиджра/);
