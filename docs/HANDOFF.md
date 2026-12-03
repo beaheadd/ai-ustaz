@@ -2,6 +2,55 @@
 
 Читать перед работой, обновлять после крупного куска.
 
+## 03.12.2026: вход через Apple прямо в iPhone-приложении (1.0.3) — ветка claude/mg-ios-apple, НЕ выкачено, сборка НЕ запускалась
+- **Владелец 03.12.2026:** «Сейчас приложение айфона вход работает через Apple? Можно заходить именно в приложение
+  айфона?» До этого — нет: в приложении (WKWebView) окна Apple JS и Google не открываются, была только почта.
+- **Нативный метод** `AiUstaz.appleSignIn({ nonce })` (`ios-app/ios/App/App/AiUstazPlugin.swift`, тот же модуль, что
+  виджет; регистрация прежняя — `ViewController.capacitorDidLoad`): `ASAuthorizationAppleIDProvider`, scope только
+  `email`, в запрос — **sha256 hex** от nonce сервера (CryptoKit), лист — на главном потоке, окно —
+  `bridge?.viewController?.view.window`. Ответ `{ identityToken, authorizationCode }`; закрыли лист — `canceled` (экран
+  молчит), прочее — `failed`, повторное нажатие при открытом листе — `busy`. Только AuthenticationServices и CryptoKit.
+  **Swift здесь не компилировался** (нет Xcode) — первая проверка — сборка в Actions.
+- **Права:** `App.entitlements` + `com.apple.developer.applesignin = [Default]`. Возможность у App ID включает
+  `ios-app/store/asc_ids.py` (тот же шаг сборки, что App Groups виджета): `APPLE_ID_AUTH` с настройкой
+  `APPLE_ID_AUTH_APP_CONSENT = PRIMARY_APP_CONSENT` (не приняли — без настроек); уже включена — пропуск. ios-build.yml:
+  имя шага, проверка `.ipa` — право в подписи приложения (нет — предупреждение и строка в сводке), `version` по умолчанию
+  **1.0.3** (и в ios-store.yml); `MARKETING_VERSION` проекта 1.0.2 → 1.0.3.
+- **Сервер** (`server/account.py`, без миграций): bundle ID из `ПАКЕТЫ_ПРИЛОЖЕНИЙ` (`pro.aiustaz.app`) в
+  `MUGALIM_APPLE_CLIENT_IDS` — нативный; остальное — Services ID сайта. `/api/account/config`: `apple_client_id` —
+  первый **не** bundle ID (раньше — просто первый: при `MUGALIM_APPLE_CLIENT_IDS=pro.aiustaz.app` сайт показал бы кнопку
+  с неверным ID), новое поле `apple_native: bool`. `POST /api/account/apple` с `native: true` — `aud` только bundle ID и
+  nonce в токене только sha256 выданного; без `native` (сайт) — `aud` только Services ID и nonce как выдан (раньше
+  принимались оба вида в любом сочетании). Тесты: `test_apple` (нативный вход, перекрёстные отказы), новый
+  `test_apple_только_приложение` (только bundle ID: config без кнопки сайта, вход сайта — 503 apple, нативный — OK).
+- **Сайт в приложении** (`app/src/native/iosShell.ts` `естьМетод`, `account/apple.ts` `нативныйAppleЕсть` /
+  `войтиЧерезAppleВПриложении`, `account/api.ts` `войтиApple(…, native)`, `AccountScreen.tsx`): кнопка «Войти через
+  Apple» — только если в сборке есть `appleSignIn` (1.0.1 и 1.0.2 не покажут) **и** сервер дал `apple_native`; nonce — с
+  сервера, как на сайте; Apple JS не грузится. **Google в приложении нет и не будет в этом виде:** Google запрещает вход
+  из встроенных браузеров (`disallowed_useragent`), а окно accounts.google.com в WKWebView не откроется (allowNavigation —
+  только aiustaz.pro); нативный Google Sign-In — сторонний SDK (GoogleSignIn), это отдельное решение владельца.
+- **Включить:** на сервере `MUGALIM_APPLE_CLIENT_IDS` должен содержать `pro.aiustaz.app` (делает ведущий/владелец;
+  можно `pro.aiustaz.web,pro.aiustaz.app` или только `pro.aiustaz.app`) → перезапуск → `/api/account/config` →
+  `"apple_native": true`. Выкатить веб-часть этой ветки (сервер + сайт) **до** выпуска 1.0.3.
+- **Выпуск 1.0.3:** Actions → «iPhone (App Store) — сборка и TestFlight», `version=1.0.3` (номер сборки = номер
+  запуска); в сводке — «Sign in with Apple — OK» и «Sign in with Apple в подписи приложения: да» → TestFlight на iPhone
+  (чек-лист `ios-app/README.md`, «Вход через Apple») → ios-store `steps=texts,screenshots,build`, `version=1.0.3` →
+  владелец «Добавить для проверки». Если 1.0.2 ещё не отправлялась на проверку, можно выпустить и под `version=1.0.2`:
+  сайт смотрит на наличие метода, а не на номер версии.
+- **Риски сборки:** (1) Swift не проверен компилятором — ошибка будет в шаге «Архив…» (журнал `ios-logs-<номер>`,
+  `error:` в AiUstazPlugin.swift); (2) API не включит `APPLE_ID_AUTH` — ошибка в сводке шага App ID (шаг не
+  останавливает сборку), затем экспорт может упасть на профиле без права `applesignin` — включить Sign in with Apple у
+  App ID руками и перезапустить; (3) экспорт прошёл только «без подписи» (`archive: unsigned`) — права в архив не попадут,
+  сборка предупредит «в подписи нет права com.apple.developer.applesignin» — тогда `signing=automatic`.
+- **Проверки:** tsc — OK; `ios-app/scripts/check-ios.mjs` 194 (+9: права приложения, appleSignIn в pluginMethods и @objc,
+  только AuthenticationServices/CryptoKit, scope email, sha256 nonce, главный поток и окно, canceled, ответ, сервер
+  apple_native, asc_ids APPLE_ID_AUTH, workflow); `e2e-ios.mjs` 73 (+17, п. 10: сервер без apple_native — нет кнопки,
+  сборка 1.0.2 без метода — нет кнопки, без 16+ — ни nonce, ни листа, отмена — без ошибки, вход с native: true, новый
+  nonce на каждое нажатие, без Apple JS); `e2e-account.mjs` 76 (веб-вход Apple и Google — без изменений);
+  `test:account` 15; pytest `test_account.py` 15 (временная база); py_compile; export:web + check-dist — OK в прежних
+  бюджетах (JS 3197 из 3200 КБ, было 3196; бюджеты не меняли). Python-шаг asc_ids.py проверен с подменённым API
+  (включает один раз, повтор — пропуск).
+
 ## 03.12.2026: «Состязание» — только со входом; вход через Apple, Google и почту — ветка ccr-2a2e1f47-0y7nhw, НЕ выкачено
 - **Владелец 03.12.2026** (снимок #/quiz с «Не получилось. Попробуйте ещё раз.»): «У пользователя раздел не работает
   состязание. Почему? Обязательно нужен вход. Если нужен вход, ты здесь поставь, что нужен вход. Кнопку поставь „Зайти“.
@@ -30,11 +79,11 @@
   3. Для адресов-пересылок (пользователь выбрал «Скрыть e-mail»): Services → «Sign in with Apple for Email Communication» →
      добавить домен отправки и адрес, с которого уходят письма с кодом (иначе Apple не перешлёт их на скрытую почту).
   4. На сервере в `/etc/mugalim.env`: `MUGALIM_APPLE_CLIENT_IDS=pro.aiustaz.web,pro.aiustaz.app` (первым — Services ID
-     сайта из п. 2, дальше — bundle ID приложения для будущего нативного входа), перезапустить mugalim.service.
+     сайта из п. 2, дальше — bundle ID приложения для входа в iPhone-приложении — раздел выше), перезапустить mugalim.service.
      `MUGALIM_APPLE_REDIRECT` не нужен (по умолчанию `https://aiustaz.pro/`). Проверка: `/api/account/config` →
      `apple_client_id` = Services ID — кнопка появится сама.
 - **iPhone-приложение:** окна Apple и Google в WKWebView не открываются (allowNavigation — только aiustaz.pro, Google —
-  `disallowed_useragent`), поэтому в приложении только почта и код (e2e-ios проверяет). Следующий шаг — нативный вход Apple:
+  `disallowed_useragent`), поэтому в приложении только почта и код (e2e-ios проверяет). **Сделано** (раздел выше, 1.0.3) — нативный вход Apple:
   capability «Sign in with Apple» в Xcode (entitlement `com.apple.developer.applesignin` + новый профиль подписи, иначе
   сборка не подпишется), плагин Capacitor с `ASAuthorizationAppleIDProvider` (nonce: сервер выдаёт, в запрос Apple —
   `sha256(nonce)`, на сервер — сырой nonce; сервер это уже принимает, aud — bundle ID), затем показать кнопку в приложении.

@@ -13,13 +13,18 @@ v1 — 16+): создать его можно лишь с отметкой «М�
   • Google (Google Identity Services): приложение присылает ID token; проверяем подпись RS256 по открытым ключам Google
     (кэш в account_jwks), aud = MUGALIM_GOOGLE_CLIENT_ID, iss, exp, email_verified. Берём только email и sub;
   • Apple (владелец 03.12.2026: «Через Apple, через Google, через почту»; Sign in with Apple JS, usePopup) — только при
-    MUGALIM_APPLE_CLIENT_IDS (через запятую: ПЕРВЫМ — Services ID сайта, дальше — bundle ID iPhone-приложения
-    pro.aiustaz.app для будущего нативного входа; envnum.строка_из_окружения; старое имя MUGALIM_APPLE_SERVICES_ID —
+    MUGALIM_APPLE_CLIENT_IDS (через запятую: Services ID сайта и bundle ID iPhone-приложения pro.aiustaz.app для
+    нативного входа в приложении, порядок не важен; envnum.строка_из_окружения; старое имя MUGALIM_APPLE_SERVICES_ID —
     запасное). Нет значения — кнопки Apple нет (config отдаёт apple_client_id: null). Секрет (.p8) не нужен: id_token
     проверяется открытыми ключами Apple (JWKS appleid.apple.com/auth/keys, кэш account_jwks), iss
     https://appleid.apple.com, aud ∈ MUGALIM_APPLE_CLIENT_IDS, exp/iat, email_verified, и nonce: приложение берёт его у
     сервера (POST /api/account/apple/nonce, в базе — только sha256, миграция 037), Apple кладёт его в токен (веб — как
     есть; нативный вход — sha256 hex от него), сервер гасит его одним UPDATE — повтор и чужой nonce не проходят.
+    Нативный вход iPhone-приложения (владелец 03.12.2026: «Можно заходить именно в приложение айфона?»; ios-app/,
+    AiUstazPlugin.appleSignIn, ASAuthorizationAppleIDProvider): bundle ID из ПАКЕТЫ_ПРИЛОЖЕНИЙ (pro.aiustaz.app) в
+    MUGALIM_APPLE_CLIENT_IDS — config отдаёт apple_native: true (кнопка в приложении и без Services ID сайта); тело входа
+    с native: true — aud только bundle ID и nonce в токене только sha256 hex выданного; без native (веб) — aud только
+    Services ID и nonce как выдан. Так токен сайта не пройдёт за нативный и наоборот.
     Почта — из токена; «Скрыть e-mail» Apple (…@privaterelay.appleid.com) — обычная почта аккаунта (письма туда идут,
     только если отправитель зарегистрирован в Apple Developer → Sign in with Apple for Email Communication). Нет почты в
     токене — входим по sub Apple, если аккаунт уже есть; иначе 400 email.
@@ -38,12 +43,15 @@ v1 — 16+): создать его можно лишь с отметкой «М�
   голос, фото, id статистики. «Удалить аккаунт» удаляет пользователя, сеансы и документы сразу; «Скачать мои данные» — JSON.
 
 Контракт API (JSON; ошибки — {ошибка: '<код>'}; все ответы no-store):
-  GET  /api/account/config                         -> {google_client_id | null, apple_client_id | null, apple_redirect | null, код: 4}
+  GET  /api/account/config                         -> {google_client_id | null, apple_client_id | null, apple_redirect | null,
+                                                        apple_native: bool, код: 4}  (apple_client_id — Services ID сайта,
+                                                        не bundle ID; apple_native — есть bundle ID iPhone-приложения)
   POST /api/account/start   {email}                -> {ок}             (400 email, 429 rate, 503 mail/no_secret)
   POST /api/account/verify  {email, code, age16}   -> {ок, я} + cookie (400 code; 400 age — новый аккаунт без 16+)
   POST /api/account/google  {credential, age16}    -> {ок, я} + cookie (400 token, 400 age, 503 google — не настроен)
   POST /api/account/apple/nonce                    -> {nonce}  (одноразовый, 10 минут; 429 rate, 503 apple — не настроен)
-  POST /api/account/apple   {id_token, nonce, age16} -> {ок, я} + cookie (400 token | nonce | email | age, 503 apple)
+  POST /api/account/apple   {id_token, nonce, age16, native?} -> {ок, я} + cookie (400 token | nonce | email | age, 503 apple;
+                                                        native: true — iPhone-приложение, aud = bundle ID, nonce — sha256 hex)
   GET  /api/account/me                             -> я: {email, создан, способы, роль, закят, скрытая}   (401 login;
                                                         скрытая — почта-пересылка Apple «Скрыть e-mail»)
   POST /api/account/logout                         -> {ок}
@@ -117,6 +125,7 @@ import admin
 ПОВТОР_КЛЮЧЕЙ_С = 300           # неизвестный kid — перекачать ключи не чаще раза в 5 минут
 СРОК_NONCE_С = 600              # nonce Apple — 10 минут, один раз
 ДОМЕН_ПЕРЕСЫЛКИ_APPLE = 'privaterelay.appleid.com'   # «Скрыть e-mail» Apple
+ПАКЕТЫ_ПРИЛОЖЕНИЙ = frozenset({'pro.aiustaz.app'})  # bundle ID iPhone-приложения (ios-app/capacitor.config.json appId)
 CLIENT_ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$')
 
 
@@ -485,6 +494,9 @@ def register(app, *, аккаунты: ХранилищеАккаунтов, х�
              дополнения: tuple[Callable[[int], dict], ...] = ()) -> None:
     разрешённые = {и.strip().rstrip('/') for и in источники.split(',') if и.strip()}
     apple_client_ids = tuple(apple_client_ids)
+    # Сайт (Sign in with Apple JS) — Services ID; iPhone-приложение (нативный вход) — bundle ID (владелец 03.12.2026).
+    apple_веб = tuple(и for и in apple_client_ids if и not in ПАКЕТЫ_ПРИЛОЖЕНИЙ)
+    apple_нативные = tuple(и for и in apple_client_ids if и in ПАКЕТЫ_ПРИЛОЖЕНИЙ)
     # Return URL Apple для веба (usePopup: ответ приходит в окно сайта сообщением, но адрес обязателен и должен совпадать
     # с Return URL у Services ID в Apple Developer): по умолчанию — главная первого своего адреса.
     apple_redirect = apple_redirect or (next((и.strip().rstrip('/') for и in источники.split(',') if и.strip()), '') + '/')
@@ -565,8 +577,9 @@ def register(app, *, аккаунты: ХранилищеАккаунтов, х�
     @app.get('/api/account/config')
     async def настройка():
         return ок({'google_client_id': google_client_id or None,
-                   'apple_client_id': apple_client_ids[0] if apple_client_ids else None,
-                   'apple_redirect': apple_redirect if apple_client_ids else None, 'код': admin.ЦИФР_КОДА})
+                   'apple_client_id': apple_веб[0] if apple_веб else None,
+                   'apple_redirect': apple_redirect if apple_веб else None,
+                   'apple_native': bool(apple_нативные), 'код': admin.ЦИФР_КОДА})
 
     # ───────────── вход по коду ─────────────
     @app.post('/api/account/start')
@@ -649,11 +662,18 @@ def register(app, *, аккаунты: ХранилищеАккаунтов, х�
         nonce = д.get('nonce')
         if apple and (not isinstance(nonce, str) or not re.fullmatch(r'[A-Za-z0-9_-]{32,64}', nonce)):
             return ошибка(400, 'nonce')
+        # Apple: сайт — aud Services ID и nonce в токене как выдали (Apple JS); iPhone-приложение (native: true) — aud
+        # bundle ID и sha256 hex от nonce (AiUstazPlugin.appleSignIn кладёт в запрос ASAuthorizationAppleIDProvider хэш).
+        нативный = apple and д.get('native') is True
+        if apple:
+            аудитория = apple_нативные if нативный else apple_веб
+            if not аудитория:
+                return ошибка(503, 'apple')
         try:
             набор = await run_in_threadpool(ключи, провайдер, kid_токена(токен))
-            # Apple: nonce в токене — как выдали (веб) или sha256 hex от него (нативный ASAuthorizationAppleIDProvider).
             данные = проверить_id_token(токен, набор, издатели=ИЗДАТЕЛИ[провайдер], аудитория=аудитория, сейчас_с=сейчас() / 1000,
-                                        nonce=(nonce, хэш_nonce(nonce)) if apple else None, почта_необязательна=apple)
+                                        nonce=((хэш_nonce(nonce),) if нативный else (nonce,)) if apple else None,
+                                        почта_необязательна=apple)
         except ОшибкаТокена as е:
             журнал.info('вход %s отклонён: %s', провайдер, е.код)
             if е.код == 'keys':

@@ -39,7 +39,8 @@ iPhone ─ AI Ustaz.app (Capacitor 8.6.2, WKWebView)
           │  мост window.Capacitor                         (вставляет оболочка; в веб-бандл @capacitor/core не входит)
           ├─ LocalNotifications — уведомления о намазе по расписанию на самом телефоне
           ├─ Haptics            — отклик Taptic Engine на счётчике зикров
-          └─ Share              — системный лист «Поделиться»
+          ├─ Share              — системный лист «Поделиться»
+          └─ AiUstaz (свой)     — виджет «Время намаза», звуки уведомлений, вход через Apple (appleSignIn, с 1.0.3)
 ```
 
 - **Сайт тот же**, что в браузере и в Android-приложении: обновления приходят сами, без выпуска в App Store (тихо —
@@ -71,7 +72,7 @@ iPhone ─ AI Ustaz.app (Capacitor 8.6.2, WKWebView)
 | `src/notify/push.ts`, `support.ts`, `useNotify.ts` | внутри приложения все функции уходят в `local.ts`; Web Push и `/api/push/` не трогаются |
 | `src/screens/NotificationsScreen.tsx` | нажатие → окно iOS → сразу «Уведомления включены»; отказ — одна строка «Настройки» → «Уведомления» → AI Ustaz (владелец 30.11.2026) |
 | `src/screens/MoreScreen.tsx` | без «Установить приложение»; «Поделиться AI Ustaz» → лист iOS |
-| `src/screens/AccountScreen.tsx` | вход почтой + код — как на сайте; **«Войти через Apple» и «Войти через Google» скрыты** (окна appleid.apple.com и accounts.google.com в WKWebView не открываются: allowNavigation — только aiustaz.pro; Google — disallowed_useragent; правило 4.8: Google — только вместе с Apple). Нативный вход Apple (ASAuthorization) — следующий шаг, см. `docs/HANDOFF.md` |
+| `src/screens/AccountScreen.tsx`, `src/account/apple.ts` | вход почтой + код — как на сайте; **«Войти через Apple» — нативный** (с 1.0.3: `AiUstaz.appleSignIn`, ниже «Вход через Apple»; в старых сборках кнопки нет); **«Войти через Google» нет** (окно accounts.google.com в WKWebView не открывается: allowNavigation — только aiustaz.pro, Google — `disallowed_useragent`) |
 | `src/screens/DhikrCounterScreen.tsx` | нажатие — `Haptics.impact(LIGHT)`, конец круга — `notification(SUCCESS)` |
 | `src/update/*` | полосы «Вышло обновление» нет — тихое обновление при возвращении |
 | `src/screens/LicensesScreen.tsx` | раздел «Приложение для iPhone» (`src/legal/ios-licenses.json`) |
@@ -110,6 +111,36 @@ Push Notifications.
 **App Groups** → `group.pro.aiustaz.app`; затем App ID `pro.aiustaz.app` и `pro.aiustaz.app.widget` → App Groups →
 Configure → отметить группу → Save; запустить сборку снова (или `signing = automatic`).
 
+### Вход через Apple в приложении (с версии 1.0.3)
+
+Владелец 03.12.2026: «Сейчас приложение айфона вход работает через Apple? Можно заходить именно в приложение айфона?».
+Окно Sign in with Apple JS (appleid.apple.com) в WKWebView не открывается, поэтому в приложении — системный лист Apple:
+- `App/AiUstazPlugin.swift`, метод **`appleSignIn({ nonce })`** модуля AiUstaz: `ASAuthorizationAppleIDProvider`, scope
+  только `email` (без имени), в запрос — **sha256 hex** от nonce сервера (`CryptoKit`); ответ — `identityToken` (JWT,
+  `aud = pro.aiustaz.app`) и `authorizationCode`. Человек закрыл лист — код `canceled` (экран молчит); прочее — `failed`.
+  Только системные `AuthenticationServices` и `CryptoKit`, без пакетов.
+- Сайт (`app/src/account/apple.ts`, `AccountScreen.tsx`): кнопка есть, только если в сборке есть `appleSignIn`
+  (`естьМетод('AiUstaz', 'appleSignIn')` — 1.0.1 и 1.0.2 её не покажут) **и** сервер отдаёт `apple_native: true`.
+  Нажали → `POST /api/account/apple/nonce` → лист Apple → `POST /api/account/apple { id_token, nonce, age16, native: true }`.
+- Сервер (`server/account.py`): `native: true` — `aud` только bundle ID и `nonce` в токене только sha256 выданного; сайт —
+  `aud` только Services ID и nonce как есть. Секрет `.p8` не нужен (подпись — по открытым ключам Apple).
+- Права: `App/App.entitlements` — `com.apple.developer.applesignin = [Default]`. Возможность «Sign in with Apple» у App ID
+  `pro.aiustaz.app` включает `store/asc_ids.py` (шаг сборки до архива; уже включена — пропуск; в сводке запуска — строка).
+  Проверка `.ipa`: право в подписи приложения — иначе предупреждение.
+
+**Как включить** (один раз):
+1. Сервер: в `/etc/mugalim.env` в `MUGALIM_APPLE_CLIENT_IDS` должен быть `pro.aiustaz.app` (вместе с Services ID сайта,
+   если он есть: `pro.aiustaz.web,pro.aiustaz.app`; можно и только `pro.aiustaz.app` — тогда кнопка будет только в
+   приложении). Перезапустить mugalim.service; проверка: `https://aiustaz.pro/api/account/config` → `"apple_native": true`.
+   Веб-часть этой ветки должна быть выкачена (иначе сервер не знает `native`, а сайт — `appleSignIn`).
+2. Сборка: Actions → «iPhone (App Store) — сборка и TestFlight», `version = 1.0.3` (номер сборки — номер запуска).
+   В сводке: «Sign in with Apple — OK» (шаг App ID) и «Sign in with Apple в подписи приложения: да». Если шаг App ID
+   написал ошибку — developer.apple.com → Identifiers → `pro.aiustaz.app` → отметить **Sign in with Apple** (Enable as a
+   primary App ID) → Save, и запустить сборку снова.
+3. TestFlight на iPhone: «Ещё» → «Вход и прогресс» → «Мне 16 лет или больше» → «Войти через Apple» → лист Apple (Face ID)
+   → вошли, почта на экране (или адрес-пересылка, если «Скрыть e-mail»). Закрыть лист крестиком — без ошибки. Тот же
+   Apple ID на сайте (когда там будет Services ID) и почта кодом — тот же аккаунт.
+
 ### Звук уведомлений: «Полный азан», «Часть азана», «Обычное уведомление», «Без звука» (с версии 1.0.2)
 
 Владелец 30.11.2026 и 02.12.2026 («полный азан, часть азана и простое уведомление»). Значения поля «звук» прежние
@@ -141,8 +172,9 @@ ios-build) и выпуск в App Store**; до этого iPhone-приложе
 
 1. **Team ID.** developer.apple.com/account → **Membership details** → Team ID (10 знаков).
 2. **App ID.** developer.apple.com → Certificates, Identifiers & Profiles → **Identifiers** → «+» → App IDs → App →
-   Description `AI Ustaz`, Bundle ID **Explicit** `pro.aiustaz.app`. Capabilities — ничего дополнительно не нужно
-   (Push Notifications **не** включать: уведомления локальные).
+   Description `AI Ustaz`, Bundle ID **Explicit** `pro.aiustaz.app`. Capabilities — руками ничего не нужно: App Groups и
+   Sign in with Apple (с 1.0.3) включает сборка (`store/asc_ids.py`); Push Notifications **не** включать (уведомления
+   локальные).
 3. **Приложение в App Store Connect.** appstoreconnect.apple.com → Apps → «+» → New App: iOS, имя `AI Ustaz`, основной
    язык — Russian, Bundle ID `pro.aiustaz.app`, SKU `aiustaz-ios`, доступ — Full Access.
 4. **Ключ App Store Connect API.** App Store Connect → **Users and Access → Integrations → App Store Connect API** →
@@ -208,7 +240,9 @@ TestFlight** (сначала «Processing»). Вопроса о шифрован
 - [ ] Ссылки YouTube, HadeethEnc, почта поддержки — открываются в Safari / Почте, приложение остаётся.
 - [ ] Чтение кари — играет при заблокированном экране.
 - [ ] Мусхаф «Страницами» — поворот в альбомную; вырез не закрывает текст.
-- [ ] «Аккаунт»: вход почтой и кодом; «Войти через Apple» и «Войти через Google» нет; «Удалить аккаунт» работает.
+- [ ] «Аккаунт»: вход почтой и кодом; «Войти через Google» нет; «Удалить аккаунт» работает.
+- [ ] **Вход через Apple** (1.0.3, на сервере `apple_native: true`): «Войти через Apple» → лист Apple → вошли; закрыть
+      лист — без ошибки; «Скрыть e-mail» — строка «Почта скрыта через Apple»; выйти и войти снова — тот же аккаунт.
 - [ ] Строка состояния: при теме приложения, отличной от темы iPhone, часы видны (фон полосы — по теме iPhone).
 - [ ] **iPad** (1.0.1): приложение во весь экран (не «увеличенный iPhone»); портрет и альбом, «вверх ногами»; Split View
       и Slide Over (полоса многозадачности «…» сверху) — вёрстка подстраивается, без горизонтальной прокрутки; верх не

@@ -185,7 +185,7 @@ def test_вход_по_коду(среда):
     к = клиент(среда)
     assert к.get('/api/account/me').status_code == 401
     assert к.get('/api/account/config').json() == {'google_client_id': КЛИЕНТ_GOOGLE, 'apple_client_id': None,
-                                                     'apple_redirect': None, 'код': 4}
+                                                     'apple_redirect': None, 'apple_native': False, 'код': 4}
     # Плохая почта, чужой сайт, без заголовка.
     assert к.post('/api/account/start', json={'email': 'нет'}, headers=СВОЙ).json() == {'ошибка': 'email'}
     assert к.post('/api/account/start', json={'email': 'a@b.kz'}, headers={'origin': 'https://evil.example', 'x-aiustaz-account': '1'}).status_code == 403
@@ -393,7 +393,7 @@ def test_apple(среда_apple, ключи):
     с = среда_apple
     к = клиент(с)
     assert к.get('/api/account/config').json() == {'google_client_id': None, 'apple_client_id': APPLE_ВЕБ,
-                                                     'apple_redirect': 'https://aiustaz.pro/', 'код': 4}
+                                                     'apple_redirect': 'https://aiustaz.pro/', 'apple_native': True, 'код': 4}
     assert к.post('/api/account/apple/nonce', headers={'origin': 'https://aiustaz.pro'}).status_code == 403
     assert к.post('/api/account/apple/nonce', headers={**СВОЙ, 'origin': 'https://evil.example'}).status_code == 403
 
@@ -406,8 +406,8 @@ def test_apple(среда_apple, ключи):
         return ключи.токен(**{'iss': 'https://appleid.apple.com', 'aud': APPLE_ВЕБ, 'sub': '001234.apple', 'email': 'Brat@iCloud.com',
                               'email_verified': 'true', 'nonce': n, 'name': None, 'picture': None, **над})
 
-    def войти_apple(клиент_, t: str, n: str, возраст: bool = True):
-        return клиент_.post('/api/account/apple', json={'id_token': t, 'nonce': n, 'age16': возраст}, headers=СВОЙ)
+    def войти_apple(клиент_, t: str, n: str, возраст: bool = True, **над):
+        return клиент_.post('/api/account/apple', json={'id_token': t, 'nonce': n, 'age16': возраст, **над}, headers=СВОЙ)
 
     n = nonce()
     with с['х'].соединение() as с_:
@@ -439,8 +439,17 @@ def test_apple(среда_apple, ключи):
     for плохой in (токен(n, aud='pro.aiustaz.evil'), токен(n, iss='https://accounts.google.com'), токен(n, ключ=ключи.чужой),
                    токен(n, email_verified='false')):
         assert войти_apple(к, плохой, n).json() == {'ошибка': 'token'}
-    # Нативный вход iPhone-приложения: aud — bundle ID, nonce в токене — sha256 hex выданного
-    assert войти_apple(клиент(с), токен(account.хэш_nonce(n), aud=APPLE_IOS), n).status_code == 200
+    # Нативный вход iPhone-приложения (native: true): aud — bundle ID, nonce в токене — sha256 hex выданного.
+    # Токен приложения без native, токен сайта с native, «сырой» nonce в нативном токене — нет (nonce при этом не гасится).
+    assert войти_apple(клиент(с), токен(account.хэш_nonce(n), aud=APPLE_IOS), n).json() == {'ошибка': 'token'}
+    assert войти_apple(клиент(с), токен(account.хэш_nonce(n), aud=APPLE_IOS), n, native='да').json() == {'ошибка': 'token'}
+    assert войти_apple(клиент(с), токен(n), n, native=True).json() == {'ошибка': 'token'}
+    assert войти_apple(клиент(с), токен(n, aud=APPLE_IOS), n, native=True).json() == {'ошибка': 'nonce'}
+    assert войти_apple(клиент(с), токен(account.хэш_nonce(n)), n).json() == {'ошибка': 'nonce'}, 'сайт: nonce как выдан, не хэш'
+    р = войти_apple(клиент(с), токен(account.хэш_nonce(n), aud=APPLE_IOS), n, native=True)
+    assert р.status_code == 200 and р.json()['я']['email'] == 'brat@icloud.com', р.text
+    assert войти_apple(клиент(с), токен(account.хэш_nonce(n), aud=APPLE_IOS), n, native=True).json() == {'ошибка': 'nonce'}, 'один раз'
+    с['часы'].мс += 901_000  # окно лимита входов (20 за 15 минут) — заново
     # Нет почты в токене — вход по sub Apple (аккаунт есть); незнакомый sub без почты — 400 email
     n = nonce()
     assert войти_apple(клиент(с), токен(n, email=None), n).json()['я']['email'] == 'brat@icloud.com'
@@ -461,6 +470,31 @@ def test_apple(среда_apple, ключи):
     assert account.ХранилищеАккаунтов(с['х']).убрать_старое(СЕЙЧАС + 2 * 86_400_000)['коды'] >= 9
 
 
+def test_apple_только_приложение(pg_адрес, ключи):
+    """MUGALIM_APPLE_CLIENT_IDS = только bundle ID iPhone-приложения (Services ID сайта ещё нет, владелец 03.12.2026): в
+    config — apple_native, без apple_client_id (кнопки Apple на сайте нет); вход сайта — 503 apple, нативный — работает."""
+    from db import Хранилище
+
+    х = Хранилище(pg_адрес)
+    х.применить_миграции()
+    app = FastAPI()
+    account.register(app, аккаунты=account.ХранилищеАккаунтов(х), хранилище=х, отправить_письмо=lambda *а: True,
+                     секрет='с', ключ_лимита=lambda з: 'ip', apple_client_ids=account.разобрать_client_ids(APPLE_IOS),
+                     ключи_провайдера=lambda провайдер: ключи.jwks, часы=Часы(СЕЙЧАС), безопасная_кука=False)
+    к = TestClient(app, base_url='http://aiustaz.pro')
+    assert к.get('/api/account/config').json() == {'google_client_id': None, 'apple_client_id': None, 'apple_redirect': None,
+                                                     'apple_native': True, 'код': 4}
+    n = к.post('/api/account/apple/nonce', headers=СВОЙ).json()['nonce']
+
+    def токен(nonce: str, aud: str) -> str:
+        return ключи.токен(iss='https://appleid.apple.com', aud=aud, sub='ios.sub', email='ios@icloud.com', email_verified='true',
+                           nonce=nonce, name=None, picture=None)
+
+    assert к.post('/api/account/apple', json={'id_token': токен(n, APPLE_ВЕБ), 'nonce': n, 'age16': True}, headers=СВОЙ).json() == {'ошибка': 'apple'}
+    р = к.post('/api/account/apple', json={'id_token': токен(account.хэш_nonce(n), APPLE_IOS), 'nonce': n, 'age16': True, 'native': True}, headers=СВОЙ)
+    assert р.status_code == 200 and р.json()['я']['email'] == 'ios@icloud.com' and р.json()['я']['способы'] == ['email', 'apple'], р.text
+
+
 def test_google_не_настроен(pg_адрес):
     from db import Хранилище
 
@@ -472,6 +506,8 @@ def test_google_не_настроен(pg_адрес):
     к = TestClient(app, base_url='http://aiustaz.pro')
     assert к.get('/api/account/config').json()['google_client_id'] is None
     assert к.get('/api/account/config').json()['apple_client_id'] is None and к.get('/api/account/config').json()['apple_redirect'] is None
+    assert к.get('/api/account/config').json()['apple_native'] is False
+    assert к.post('/api/account/apple', json={'id_token': 'x', 'nonce': 'N' * 43, 'age16': True, 'native': True}, headers=СВОЙ).json() == {'ошибка': 'apple'}
     assert к.post('/api/account/google', json={'credential': 'x', 'age16': True}, headers=СВОЙ).json() == {'ошибка': 'google'}
     assert к.post('/api/account/apple/nonce', headers=СВОЙ).json() == {'ошибка': 'apple'}
     assert к.post('/api/account/apple', json={'id_token': 'x', 'nonce': 'N' * 43, 'age16': True}, headers=СВОЙ).json() == {'ошибка': 'apple'}

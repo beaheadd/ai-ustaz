@@ -13,13 +13,22 @@
  * CSP (scripts/after-export.mjs): script-src …/appleauth/static/jsapi/appleid/1/, frame-src и connect-src
  * https://appleid.apple.com/ — только эти адреса.
  * iPhone-приложение (WKWebView, ios-app/): окно appleid.apple.com там не открывается (limitsNavigationsToAppBoundDomains,
- * allowNavigation — только aiustaz.pro) — экран кнопку не показывает; нативный вход — следующий шаг (docs/HANDOFF.md).
+ * allowNavigation — только aiustaz.pro) — вместо Apple JS нативный вход (владелец 03.12.2026: «Можно заходить именно в
+ * приложение айфона?»): AiUstaz.appleSignIn({ nonce }) (ios-app/ios/App/App/AiUstazPlugin.swift, с 1.0.3) — системный
+ * лист Sign in with Apple (ASAuthorizationAppleIDProvider, scope email); в запрос Apple уходит sha256 hex от nonce
+ * сервера, ответ — identityToken (aud = bundle ID pro.aiustaz.app) → /api/account/apple с native: true. Скрипт Apple
+ * при этом не грузится. Старая сборка без appleSignIn — кнопки нет (естьМетод).
  *
  * Контракт:
  *   подготовитьApple({ clientId, redirectURI, nonce }) → Promise<'ок' | 'нет-сети' | 'ошибка'> — скрипт и init;
  *   войтиЧерезApple() → Promise<{ ок: true, idToken } | { ок: false, причина: 'отмена' | 'нужно-нажатие' | 'ошибка' }> —
  *     вызывать прямо из обработчика нажатия (после подготовитьApple).
+ *   нативныйAppleЕсть() → boolean — iPhone-приложение и в его сборке есть AiUstaz.appleSignIn;
+ *   войтиЧерезAppleВПриложении(nonce) → Promise<{ ок: true, idToken } | { ок: false, причина: 'отмена' | 'ошибка' }> —
+ *     нативный лист Apple; отказ с кодом 'canceled' (человек закрыл лист) — 'отмена', без ошибки на экране.
  */
+import { вызвать, естьМетод } from '../native/iosShell';
+
 export const АДРЕС_APPLE_JS = 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js';
 
 type ОтветApple = { authorization?: { id_token?: string; code?: string; state?: string } };
@@ -86,5 +95,21 @@ export async function войтиЧерезApple(): Promise<{ ок: true; idToken
     if (код === 'popup_blocked_by_browser') return { ок: false, причина: 'нужно-нажатие' };
     if (код === 'popup_closed_by_user' || код === 'user_cancelled_authorize') return { ок: false, причина: 'отмена' };
     return { ок: false, причина: 'ошибка' };
+  }
+}
+
+export function нативныйAppleЕсть(): boolean {
+  return естьМетод('AiUstaz', 'appleSignIn');
+}
+
+export async function войтиЧерезAppleВПриложении(nonce: string): Promise<{ ок: true; idToken: string } | { ок: false; причина: 'отмена' | 'ошибка' }> {
+  if (!нативныйAppleЕсть()) return { ок: false, причина: 'ошибка' };
+  try {
+    const о = await вызвать<{ identityToken?: unknown }>('AiUstaz', 'appleSignIn', { nonce });
+    const т = о?.identityToken;
+    return typeof т === 'string' && т.split('.').length === 3 ? { ок: true, idToken: т } : { ок: false, причина: 'ошибка' };
+  } catch (е) {
+    const код = String((е as { code?: unknown })?.code ?? (е as { message?: unknown })?.message ?? '');
+    return { ок: false, причина: код === 'canceled' ? 'отмена' : 'ошибка' };
   }
 }

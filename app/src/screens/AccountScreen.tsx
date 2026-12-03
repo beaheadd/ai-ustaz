@@ -17,8 +17,11 @@
  *   «Войти по почте» → почта → «Получить код» → 4 цифры (одно поле, autocomplete one-time-code, вход сразу после 4-й
  *     цифры); нет ни Apple, ни Google — сразу поле почты. Кнопки — по правилам Apple и Google (account/signInButtons.tsx).
  *   iPhone-приложение (ios-app/, WKWebView): окна appleid.apple.com и accounts.google.com там не открываются (только
- *     aiustaz.pro; Google к тому же не пускает вход из встроенного браузера) — только почта, как раньше; нативный вход
- *     Apple — следующий шаг (docs/HANDOFF.md).
+ *     aiustaz.pro; Google к тому же не пускает вход из встроенного браузера — disallowed_useragent) — Google нет;
+ *     «Войти через Apple» — нативный (владелец 03.12.2026: «Можно заходить именно в приложение айфона?»): только если в
+ *     сборке есть AiUstaz.appleSignIn (с 1.0.3) и сервер отдаёт apple_native (bundle ID в MUGALIM_APPLE_CLIENT_IDS) —
+ *     nonce с сервера → системный лист Apple (account/apple.ts войтиЧерезAppleВПриложении) → /api/account/apple с
+ *     native: true; закрыли лист — без ошибки. Иначе — только почта, как раньше.
  *   После входа — назад, откуда позвали «Зайти» («Состязание», владелец 03.12.2026: «Обязательно нужен вход»): экран
  *     викторины ниже в стеке — назад к нему, иначе — по метке account/state.ts запомнитьВозврат (перезагрузка).
  * Вошли: почта, «Синхронизировано: …», «Синхронизировать сейчас», «Сохранять суммы закята в аккаунте» (выкл.),
@@ -41,7 +44,7 @@ import * as api from '../account/api';
 import { входДоступен, взятьВозврат, забытьВозврат, задатьАккаунт, обновитьАккаунт, useАккаунт } from '../account/state';
 import { забытьСинхронизацию, остановитьСинхронизацию, запуститьСинхронизацию, синхронизировать } from '../account/sync';
 import { войтиЧерезGoogle } from '../account/google';
-import { подготовитьApple, войтиЧерезApple } from '../account/apple';
+import { подготовитьApple, войтиЧерезApple, нативныйAppleЕсть, войтиЧерезAppleВПриложении } from '../account/apple';
 import { КнопкаВхода } from '../account/signInButtons';
 import { внутриПриложенияIOS } from '../native/iosShell';
 
@@ -645,12 +648,14 @@ function Вход() {
   const { язык } = useПеревод();
   const { цвет, отступ, радиус, тёмная } = useТема();
   // iPhone-приложение (WKWebView): окна Apple и Google там не открываются (только aiustaz.pro, limitsNavigationsTo-
-  // AppBoundDomains; Google к тому же не пускает вход из встроенного браузера — disallowed_useragent) — только почта.
+  // AppBoundDomains; Google к тому же не пускает вход из встроенного браузера — disallowed_useragent) — Google нет,
+  // Apple — нативный лист (сборка с AiUstaz.appleSignIn и apple_native на сервере), иначе только почта.
   const вПриложении = внутриПриложенияIOS();
+  const [нативныйApple] = useState(() => вПриложении && нативныйAppleЕсть());
   const [возраст, установитьВозраст] = useState(false);
   const [почта, установитьПочту] = useState('');
   const [код, установитьКод] = useState('');
-  const [этап, установитьЭтап] = useState<'выбор' | 'почта' | 'код'>(вПриложении ? 'почта' : 'выбор');
+  const [этап, установитьЭтап] = useState<'выбор' | 'почта' | 'код'>(вПриложении && !нативныйApple ? 'почта' : 'выбор');
   const [занято, установитьЗанято] = useState(false);
   const [ошибка, установитьОшибку] = useState<string | null>(null);
   const [настройка, установитьНастройку] = useState<api.Настройка | null>(null);
@@ -659,14 +664,16 @@ function Вход() {
   const nonce = useRef<string | null>(null);
   const google = !вПриложении ? настройка?.google_client_id ?? null : null;
   const appleId = !вПриложении && настройка?.apple_redirect ? настройка.apple_client_id ?? null : null;
+  const appleНатив = нативныйApple && настройка?.apple_native === true;
 
   useEffect(() => {
     let живой = true;
     void api.настройкаВхода().then((о) => {
       if (!живой) return;
       if (о.ок) установитьНастройку(о.данные);
-      // Ни Apple, ни Google на сервере (или нет связи) — сразу поле почты.
-      if (!о.ок || (!о.данные.google_client_id && !о.данные.apple_client_id)) установитьЭтап((э) => (э === 'выбор' ? 'почта' : э));
+      // Ни Apple, ни Google на сервере (или нет связи) — сразу поле почты; в приложении — если нет нативного Apple.
+      const есть = !о.ок ? false : вПриложении ? нативныйApple && о.данные.apple_native === true : !!(о.данные.google_client_id || о.данные.apple_client_id);
+      if (!есть) установитьЭтап((э) => (э === 'выбор' ? 'почта' : э));
     });
     return () => {
       живой = false;
@@ -763,9 +770,25 @@ function Вход() {
     if (р.причина === 'ошибка') установитьОшибку('ош.apple');
   };
 
+  /** iPhone-приложение: nonce с сервера → системный лист Apple → id_token (aud — bundle ID) → вход с native: true. */
+  const appleВПриложении = async () => {
+    установитьApple('окно');
+    const н = await api.nonceApple();
+    if (!н.ок) {
+      установитьApple('нет');
+      return установитьОшибку(н.код === 'нет-сети' ? 'ош.сеть' : н.код === 'rate' ? 'ош.rate' : 'ош.apple');
+    }
+    const р = await войтиЧерезAppleВПриложении(н.данные.nonce);
+    if (р.ок) await вошёл(await api.войтиApple(р.idToken, н.данные.nonce, true), 'apple');
+    установитьApple('нет');
+    if (!р.ок && р.причина === 'ошибка') установитьОшибку('ош.apple'); // закрыли лист Apple — без ошибки
+  };
+
   const appleНажали = async () => {
     установитьОшибку(null);
-    if (нуженВозраст() || !appleId || !настройка?.apple_redirect) return;
+    if (нуженВозраст()) return;
+    if (appleНатив) return void (apple === 'нет' ? appleВПриложении() : undefined);
+    if (!appleId || !настройка?.apple_redirect) return;
     if (apple === 'ещё-раз') return void окноApple();
     if (apple !== 'нет') return;
     установитьApple('готовим');
@@ -788,7 +811,8 @@ function Вход() {
       {т(ошибка as КлючОшибки)}
     </Текст>
   ) : null;
-  const естьДругие = !!(google || appleId);
+  const естьДругие = !!(google || appleId || appleНатив);
+  const кнопкаApple = !!(appleId || appleНатив);
 
   return (
     <View style={{ gap: отступ.m }}>
@@ -805,7 +829,7 @@ function Вход() {
       {этап === 'выбор' ? (
         // Владелец 03.12.2026: «Через Apple, через Google, через почту» — в этом порядке.
         <View style={{ gap: отступ.s }} testID="аккаунт-способы">
-          {appleId ? (
+          {кнопкаApple ? (
             <>
               <КнопкаВхода вид="apple" надпись={т('apple')} тёмная={тёмная} отключена={apple === 'готовим' || apple === 'окно'} приНажатии={() => void appleНажали()} testID="аккаунт-apple" />
               {apple === 'ещё-раз' ? <Текст вид="мелкий" testID="аккаунт-apple-ещё" accessibilityLiveRegion="polite">{т('appleЕщё')}</Текст> : null}
@@ -818,7 +842,7 @@ function Вход() {
             </>
           ) : null}
           <КнопкаВхода вид="почта" надпись={т('поПочте')} тёмная={тёмная} приНажатии={() => { установитьОшибку(null); установитьЭтап('почта'); }} testID="аккаунт-по-почте" />
-          {appleId ? <Текст вид="мелкий">{т('appleПояснение')}</Текст> : null}
+          {кнопкаApple ? <Текст вид="мелкий">{т('appleПояснение')}</Текст> : null}
           {google ? <Текст вид="мелкий">{т('googleПояснение')}</Текст> : null}
         </View>
       ) : этап === 'почта' ? (
