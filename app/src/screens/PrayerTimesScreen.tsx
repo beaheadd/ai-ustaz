@@ -261,8 +261,13 @@ const ИМЕНА_ПОПРАВОК: Record<Язык, Record<string, string>> = {
   id: { fajr: 'Subuh', sunrise: 'terbit', dhuhr: 'Zuhur', asr: 'Asar', maghrib: 'Magrib', isha: 'Isya' },
   ur: { fajr: 'فجر', sunrise: 'طلوع آفتاب', dhuhr: 'ظہر', asr: 'عصر', maghrib: 'مغرب', isha: 'عشاء' },
   bn: { fajr: 'ফজর', sunrise: 'সূর্যোদয়', dhuhr: 'যোহর', asr: 'আসর', maghrib: 'মাগরিব', isha: 'এশা' },
+  // ky, tt, az, zh — черновик для редактора-носителя (владелец 03.12.2026)
+  ky: { fajr: 'багымдат', sunrise: 'күн чыгуу', dhuhr: 'бешим', asr: 'аср', maghrib: 'шам', isha: 'куптан' },
+  tt: { fajr: 'иртәнге', sunrise: 'кояш чыгу', dhuhr: 'өйлә', asr: 'икенде', maghrib: 'ахшам', isha: 'ястү' },
+  az: { fajr: 'sübh', sunrise: 'günəş', dhuhr: 'zöhr', asr: 'əsr', maghrib: 'məğrib', isha: 'işa' },
+  zh: { fajr: '晨礼', sunrise: '日出', dhuhr: '晌礼', asr: '晡礼', maghrib: '昏礼', isha: '宵礼' },
 };
-const МИН: Record<Язык, string> = { ru: 'мин', kk: 'мин', uz: 'daq.', en: 'min', ar: 'د', tr: 'dk', id: 'mnt', ur: 'منٹ', bn: 'মিনিট' };
+const МИН: Record<Язык, string> = { ru: 'мин', kk: 'мин', uz: 'daq.', en: 'min', ar: 'د', tr: 'dk', id: 'mnt', ur: 'منٹ', bn: 'মিনিট', ky: 'мүн', tt: 'мин', az: 'dəq', zh: '分钟' };
 
 /** Текст «как считаем» для страны не РК — из таблицы метода (prayer/methods.ts), без ручных абзацев на страну. */
 function описаниеМетода(метод: Метод, мазхаб: Мазхаб, страна: string, язык: Язык, т: ТСловаря, широта: number): string {
@@ -450,7 +455,7 @@ const ТаблицаНедели = memo(function ТаблицаНедели({
   return (
     <View
       role="table"
-      aria-label={{ ru: 'Время намаза на неделю', kk: 'Аптаға арналған намаз уақыты', uz: 'Bir haftalik namoz vaqti', en: 'Prayer times for the week', ar: 'مواقيت الصلاة للأسبوع', tr: 'Haftalık namaz vakitleri', id: 'Jadwal salat sepekan', ur: 'ہفتے کے نماز کے اوقات', bn: 'সপ্তাহের নামাজের সময়' }[язык]}
+      aria-label={{ ru: 'Время намаза на неделю', kk: 'Аптаға арналған намаз уақыты', uz: 'Bir haftalik namoz vaqti', en: 'Prayer times for the week', ar: 'مواقيت الصلاة للأسبوع', tr: 'Haftalık namaz vakitleri', id: 'Jadwal salat sepekan', ur: 'ہفتے کے نماز کے اوقات', bn: 'সপ্তাহের নামাজের সময়', ky: 'Бир жумалык намаз убактысы', tt: 'Атналык намаз вакытлары', az: 'Həftəlik namaz vaxtları', zh: '一周礼拜时间' }[язык]}
       testID="намаз-неделя"
       style={{ borderRadius: радиус.l, borderWidth: 1, borderColor: цвет.граница, backgroundColor: цвет.поверхность, overflow: 'hidden' }}
     >
@@ -472,7 +477,7 @@ const ТаблицаНедели = memo(function ТаблицаНедели({
         ))}
       </View>
       <View role="row" style={{ flexDirection: 'row', backgroundColor: цвет.поверхностьВторая }}>
-        <View role="columnheader" aria-label={{ ru: 'День', kk: 'Күн', uz: 'Kun', en: 'Day', ar: 'اليوم', tr: 'Gün', id: 'Hari', ur: 'دن', bn: 'দিন' }[язык]} style={деньСтолбец} />
+        <View role="columnheader" aria-label={{ ru: 'День', kk: 'Күн', uz: 'Kun', en: 'Day', ar: 'اليوم', tr: 'Gün', id: 'Hari', ur: 'دن', bn: 'দিন', ky: 'Күн', tt: 'Көн', az: 'Gün', zh: '日期' }[язык]} style={деньСтолбец} />
         {КЛЮЧИ_ВРЕМЁН.map((к) => (
           <View key={к} role="columnheader" style={[столбец(к), { gap: 2, paddingHorizontal: 1 }]}>
             {узко ? null : <Значок имя={ЗНАЧКИ_НАМАЗА[к]} размер={16} цвет={к === 'sunrise' ? цвет.текстВторой : цвет.акцент} />}

@@ -20,6 +20,7 @@
 import { нормализоватьПрогресс, датаАлматы } from '../engine/progress';
 import { наблюдатьЗаписи, сообщитьВнешнееИзменение } from '../engine/storage';
 import { видЧтенияИз } from '../quran/readingView';
+import { ВСЕ_ЯЗЫКИ } from '../i18n/languages';
 import { вХранилище, закладкиИз } from '../quran/bookmarks';
 import { документы, записатьДокументы, кто, type ДокСервера } from './api';
 import {
@@ -177,7 +178,7 @@ export function записатьЛокальное(ключ: КлючСинхр�
       break;
     }
     case 'settings': {
-      if (typeof з.язык === 'string' && ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn'].includes(з.язык)) {
+      if (typeof з.язык === 'string' && (ВСЕ_ЯЗЫКИ as readonly string[]).includes(з.язык)) {
         const п = нормализоватьПрогресс(взять('progress.v1') ?? null);
         if (п.язык !== з.язык) {
           положить('progress.v1', { ...п, язык: з.язык });

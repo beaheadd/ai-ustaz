@@ -23,7 +23,7 @@ import { ССЫЛКА_APP_STORE } from '../install/links';
 import { useТема } from '../theme';
 import { Кнопка } from './Button';
 import { Значок } from './Icon';
-import { Текст, стильТекста, стильУрду } from './Text';
+import { Текст, стильПисьма, стильТекста } from './Text';
 
 const СЛОВАРЬ = создатьСловарь({
   ru: {
@@ -66,7 +66,7 @@ const ВНЕШНЯЯ = { target: '_blank', rel: 'noopener noreferrer' };
  * На вебе — <a href target=_blank>, нативно — Linking.openURL.
  */
 export function КнопкаМагазина({ адрес, надпись, подсказка, testID }: { адрес: string; надпись: string; подсказка?: string; testID: string }) {
-  const урду = useЯзыкМягко() === 'ur';
+  const язык = useЯзыкМягко();
   const { цвет, радиус, отступ } = useТема();
   if (!ВЕБ) return <Кнопка надпись={надпись} значок="установить" крупная подсказка={подсказка} приНажатии={() => void Linking.openURL(адрес)} testID={testID} />;
   return (
@@ -79,7 +79,7 @@ export function КнопкаМагазина({ адрес, надпись, по�
         testID={testID}
         style={[
           стильТекста('кнопка'),
-          урду ? стильУрду('кнопка') : null,
+          стильПисьма('кнопка', язык),
           {
             minHeight: 56,
             paddingVertical: 15,

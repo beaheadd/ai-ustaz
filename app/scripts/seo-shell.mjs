@@ -7,10 +7,13 @@ import crypto from 'node:crypto';
 import { ТЕКСТЫ } from './seo-texts.mjs';
 import { словарьЭкрана, строка, строкаИнтерфейса } from './seo-dict.mjs';
 
-export const ЯЗЫКИ_SEO = ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn'];
+// ky, tt, az, zh (владелец 03.12.2026: «Нужно добавить на наш сайт туркоязычные языки… Китайский ещё нужно добавить»;
+// ведущий 03.12.2026, этап 3: «SEO-страницы сайта на 4 языках — по образцу bn») — разделы как у bn: хаб, время намаза по
+// городам, Коран (арабский текст, без перевода смыслов), алфавит, закят, кибла, када, «О проекте». Тексты — черновик.
+export const ЯЗЫКИ_SEO = ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn', 'ky', 'tt', 'az', 'zh'];
 export const ДОМЕН = 'https://aiustaz.pro';
 /** lang= страницы; hreflang — двухбуквенный код (Google: ISO 639-1). */
-export const ЯЗЫК_HTML = { ru: 'ru', kk: 'kk', uz: 'uz-Latn', en: 'en', ar: 'ar', tr: 'tr', id: 'id', ur: 'ur', bn: 'bn' };
+export const ЯЗЫК_HTML = { ru: 'ru', kk: 'kk', uz: 'uz-Latn', en: 'en', ar: 'ar', tr: 'tr', id: 'id', ur: 'ur', bn: 'bn', ky: 'ky', tt: 'tt', az: 'az-Latn', zh: 'zh-Hans' };
 export const RTL = new Set(['ar', 'ur']);
 /** Папки языков в сборке — только SEO-страницы (check-dist п. 14). */
 export const ПАПКИ_SEO = ЯЗЫКИ_SEO;
@@ -109,7 +112,7 @@ details summary{cursor:pointer;color:var(--а);font-weight:600}
 @media print{.h,.bar,.f,.bc,.np{display:none!important}body{padding:0;background:#fff;color:#000}.k{border:0;padding:0}}`;
 
 /** og:locale — язык_ТЕРРИТОРИЯ, как ждёт Open Graph (ревью 02.12.2026: не «ru», а «ru_RU»). */
-export const OG_ЛОКАЛЬ = { ru: 'ru_RU', kk: 'kk_KZ', uz: 'uz_UZ', en: 'en_US', ar: 'ar_SA', tr: 'tr_TR', id: 'id_ID', ur: 'ur_PK', bn: 'bn_BD' };
+export const OG_ЛОКАЛЬ = { ru: 'ru_RU', kk: 'kk_KZ', uz: 'uz_UZ', en: 'en_US', ar: 'ar_SA', tr: 'tr_TR', id: 'id_ID', ur: 'ur_PK', bn: 'bn_BD', ky: 'ky_KG', tt: 'tt_RU', az: 'az_AZ', zh: 'zh_CN' };
 
 /**
  * Оболочка страницы. альтернативы — [{ язык, путь }] той же страницы на других языках (вместе с этой); крошки —

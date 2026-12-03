@@ -42,6 +42,10 @@ const ПОДПИСИ: Record<Язык, Omit<Подписи, 'open'>> = {
   id: { title: 'Waktu salat', next: 'Salat berikutnya' },
   ur: { title: 'نماز کے اوقات', next: 'اگلی نماز' },
   bn: { title: 'নামাজের সময়', next: 'পরবর্তী নামাজ' },
+  ky: { title: 'Намаз убактысы', next: 'Кийинки намаз' },
+  tt: { title: 'Намаз вакытлары', next: 'Киләсе намаз' },
+  az: { title: 'Namaz vaxtları', next: 'Növbəti namaz' },
+  zh: { title: '礼拜时间', next: '下一次礼拜' },
 };
 
 export type ДеньВиджета = { d: string; t: number[]; hm: string[] };

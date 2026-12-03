@@ -38,8 +38,8 @@ const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 export const ПАПКА_ССЫЛОК = 'a';
 export const ДОМЕН = 'https://aiustaz.pro';
 /** Как src/i18n/languages.ts ВСЕ_ЯЗЫКИ (check-dist сверяет). */
-export const ЯЗЫКИ_ССЫЛОК = ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn'];
-const ЯЗЫК_HTML = { ru: 'ru', kk: 'kk', uz: 'uz-Latn', en: 'en', ar: 'ar', tr: 'tr', id: 'id', ur: 'ur', bn: 'bn' };
+export const ЯЗЫКИ_ССЫЛОК = ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn', 'ky', 'tt', 'az', 'zh'];
+const ЯЗЫК_HTML = { ru: 'ru', kk: 'kk', uz: 'uz-Latn', en: 'en', ar: 'ar', tr: 'tr', id: 'id', ur: 'ur', bn: 'bn', ky: 'ky', tt: 'tt', az: 'az-Latn', zh: 'zh-Hans' };
 
 export function серииАлифбы() {
   const серии = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'alifba', 'episodes.json'), 'utf8')).серии;

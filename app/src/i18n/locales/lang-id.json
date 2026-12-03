@@ -80,7 +80,7 @@
   "запись.ошибка.занят": "Mikrofon sedang dipakai program lain.",
   "запись.ошибка.неизвестно": "Perekaman gagal. Silakan coba lagi.",
   "урок.неНайден": "Pelajaran tidak ditemukan.",
-  "оПроекте.казахский": "Teks dalam bahasa Kazakh, Uzbek, Inggris, Arab, Turki, Indonesia, Urdu, dan Bengali adalah draf untuk editor penutur asli.",
+  "оПроекте.казахский": "Teks dalam semua bahasa selain Rusia adalah draf untuk editor penutur asli.",
   "оПроекте.версияКонтента": "Versi pelajaran: {версия} ({статус})",
   "оПроекте.удалитьДанные": "Hapus kemajuan saya di perangkat ini",
   "оПроекте.данныеУдалены": "Kemajuan di perangkat ini telah dihapus."
@@ -251,7 +251,7 @@
    "есть5": "hadis dari kitab al-Bukhari;",
    "есть6": "zikir dan doa berharakat, 99 Nama Allah;",
    "есть7": "belajar salat, salat yang terlewat, zakat, panduan umrah, dan Musabaqah — lomba pengetahuan;",
-   "есть8": "9 bahasa: Rusia, Kazakh, Uzbek, Inggris, Arab, Turki, Indonesia, Urdu, dan Bengali.",
+   "есть8": "13 bahasa: Rusia, Kazakh, Uzbek, Inggris, Arab, Turki, Indonesia, Urdu, Bengali, Kirgiz, Tatar, Azerbaijan, dan Tionghoa.",
    "скоро": "Sekitar 2 minggu lagi",
    "скоро1": "aplikasi untuk Android (Google Play) dan iPhone (App Store).",
    "потом": "Selanjutnya",

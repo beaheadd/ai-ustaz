@@ -32,6 +32,7 @@ const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 const СЛОВА = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'adhan', 'adhan.json'), 'utf8'));
 const РАЗМЕТКА = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'sounds', 'adhan-phrases.json'), 'utf8'));
 const СНИМКИ = process.env.E2E_SHOTS || '';
+// ky, tt, az, zh (03.12.2026) — не проверяем: слова азана на них не переведены, экран показывает en (AdhanScreen своё()).
 const ЯЗЫКИ = ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn'];
 const ПРОГРЕСС = (язык) => ({ версия: 1, язык, предупреждениеПоказано: true, пояснениеМикрофонаПоказано: true, согласиеПроверкиГолосом: false, уроки: {}, дниЗанятий: [] });
 

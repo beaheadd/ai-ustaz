@@ -476,7 +476,7 @@ export async function викторинаСквозной(браузер, { па�
 
   // ── 5. Языки, 360 px ──
   console.log('\n══ Состязание: языки и 360 px ══');
-  for (const [язык, заголовок, кнопка] of [['kk', 'Білім жарысына қатысу үшін кіру керек', 'Кіру'], ['en', 'Sign in to take part in the Knowledge Contest', 'Sign in'], ['ur', 'مسابقے میں حصہ لینے کے لیے سائن اِن ضروری ہے', 'سائن اِن کریں']]) {
+  for (const [язык, заголовок, кнопка] of [['kk', 'Білім жарысына қатысу үшін кіру керек', 'Кіру'], ['en', 'Sign in to take part in the Knowledge Contest', 'Sign in'], ['ur', 'مسابقے میں حصہ لینے کے لیے سائن اِن ضروری ہے', 'سائن اِن کریں'], ['az', 'Bilik yarışında iştirak etmək üçün daxil olmaq lazımdır', 'Daxil ol'], ['zh', '参加知识竞赛需要登录', '登录']]) {
     const сервер = игровойСервер({ корень });
     const { контекст, стр, проблемы } = await открытьИгру(браузер, { папка, сервер, путь: '#/quiz', язык, ширина: 360, высота: 780 });
     await экран(стр, 'экран-викторина');
@@ -485,7 +485,8 @@ export async function викторинаСквозной(браузер, { па�
     await безПроблем(стр, проблемы, язык + ', нужен вход, 360 px');
     await контекст.close();
   }
-  for (const [язык, ждём, rtl] of [['kk', 'Бастау', false], ['ar', 'ابدأ', true], ['tr', 'Başla', false], ['ur', 'شروع کریں', true], ['uz', 'Boshlash', false], ['id', 'Mulai', false], ['en', 'Start', false], ['bn', 'শুরু করুন', false]]) {
+  for (const [язык, ждём, rtl] of [['kk', 'Бастау', false], ['ar', 'ابدأ', true], ['tr', 'Başla', false], ['ur', 'شروع کریں', true], ['uz', 'Boshlash', false], ['id', 'Mulai', false], ['en', 'Start', false], ['bn', 'শুরু করুন', false], ['ky', 'Баштоо', false], ['zh', '开始', false]]) {
+    // ky, zh (03.12.2026, этап 2): тексты Состязания переведены (чанк языка, словарь game/texts).
     const сервер = игровойСервер({ корень, вход: { email: 'brat@example.org', ник: 'Абдулла' } });
     const { контекст, стр, проблемы } = await открытьИгру(браузер, { папка, сервер, путь: '#/quiz', язык, ширина: 360, высота: 780, вход: { email: 'brat@example.org' } });
     await экран(стр, 'экран-викторина');

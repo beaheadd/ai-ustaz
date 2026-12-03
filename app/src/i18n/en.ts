@@ -103,7 +103,7 @@ export const en: Record<КлючСтроки, string> = {
 
   'урок.неНайден': 'Lesson not found.',
 
-  'оПроекте.казахский': 'The Kazakh, Uzbek, English, Arabic, Turkish, Indonesian, Urdu and Bengali texts are a draft for a native-speaker editor.',
+  'оПроекте.казахский': 'Texts in all languages except Russian are a draft for a native-speaker editor.',
   'оПроекте.версияКонтента': 'Lesson version: {версия} ({статус})',
   'оПроекте.удалитьДанные': 'Delete my progress on this device',
   'оПроекте.данныеУдалены': 'Progress on this device has been deleted.',

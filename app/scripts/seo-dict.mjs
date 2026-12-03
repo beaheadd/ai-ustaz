@@ -15,7 +15,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const НОВЫЕ = ['ar', 'tr', 'id', 'ur', 'bn'];
+// ky, tt, az, zh — с 03.12.2026 (этап 3: SEO на 4 языках), строки — из своих чанков, как у bn.
+const НОВЫЕ = ['ar', 'tr', 'id', 'ur', 'bn', 'ky', 'tt', 'az', 'zh'];
 const чанки = {};
 const чанк = (я) => (чанки[я] ??= JSON.parse(fs.readFileSync(path.join(корень, `src/i18n/locales/lang-${я}.json`), 'utf8')).словари ?? {});
 
@@ -41,7 +42,7 @@ function литерал(файл, переменная) {
       const текст = с.slice(начало, i + 1);
       const без = текст.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "''").replace(/\/\/[^\n]*/g, '');
       if (/\$\{|=>|\bfunction\b|\(|`/.test(без)) throw new Error(`seo-dict: словарь ${переменная} в ${файл} — не простой литерал`);
-      const хвост = с.slice(i + 1, i + 200).match(/^\s*,\s*'([^']+)'\s*\)/);
+      const хвост = с.slice(i + 1, i + 200).match(/^\s*,\s*'([^']+)'\s*,?\s*\)/);
       return { объект: new Function(`return ${текст}`)(), имя: хвост?.[1] };
     }
   }

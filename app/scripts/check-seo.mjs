@@ -21,7 +21,8 @@
  *     вне блоков аятов нет; плашки «черновик» — там же, где в приложении; бренд — только «AI Ustaz»; CSP: скрипт только
  *     встроенный и по своему sha256, без src, без обработчиков в атрибутах.
  *  6. Текст: нет «{ключ}», TODO, undefined, NaN, null; нет смеси языков — в тексте ru/kk нет латинских слов, в en, uz,
- *     tr, id — кириллических, в ar, ur, bn — ни тех, ни других, кроме названий (AI Ustaz, Tanzil, QuranEnc, GeoNames…)
+ *     tr, id, az — кириллических, в ky, tt — латинских, в ar, ur, bn, zh — ни тех, ни других, кроме названий (AI Ustaz,
+ *     Tanzil, QuranEnc, GeoNames…; в bn, ky, tt, zh — и английской транслитерации сур и букв, как в приложении)
  *     и фрагментов с собственным lang (перевод смыслов, названия языков).
  *  7. Группа 3 (зикры, дуа, 99 имён, хадисы, намаз, умра, закят, кибла, када, «О проекте»): аят вне страниц сур — только
  *     <span class="ar" data-ref="сура:аят[-аят]"> и байт в байт = Tanzil по ссылке; арабский текст источника (hd) и
@@ -74,9 +75,9 @@ const НОМЕР_ХАДИСА = Object.fromEntries(
     .map(([я, д]) => [я, new RegExp(д.номер.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('\\{n\\}', '\\d+').replace('{n}', '\\d+'))]),
 );
 /** Строка «О проекте» о допустимых вариантах чтения (о проверке голосом) — на всех языках приложения. */
-const ВАРИАНТЫ_ЧТЕНИЯ = /Допустимые варианты чтения|Acceptable recitation variants|Рұқсат етілген оқу нұсқаларын|Joiz qiroat variantlarini|Caiz kıraat vecihlerini|Variasi bacaan yang sah|جائز قراءتوں|أوجه القراءة الجائزة|কিরাআতের গ্রহণযোগ্য রূপভেদ/;
+const ВАРИАНТЫ_ЧТЕНИЯ = /Допустимые варианты чтения|Acceptable recitation variants|Рұқсат етілген оқу нұсқаларын|Joiz qiroat variantlarini|Caiz kıraat vecihlerini|Variasi bacaan yang sah|جائز قراءتوں|أوجه القراءة الجائزة|কিরাআতের গ্রহণযোগ্য রূপভেদ|жол берилген варианттары|рөхсәт ителгән вариантлары|icazəli variantları|可接受的诵读差异/;
 const БЕЗ_ХИДЖРЫ = new Set(['namaz', 'salah', 'zakat', 'qibla', 'qada', 'about']);
-const ХИДЖРА = /islamic|umalqura|[Хх]иджр|Hijri|Hicri|Hijriah|Hijriy|ҺИЖРА|Һижра|هجري|ہجری|হিজরি/;
+const ХИДЖРА = /islamic|umalqura|[Хх]иджр|Hijri|Hicri|Hijriah|Hijriy|ҺИЖРА|Һижра|هجري|ہجری|হিজরি|[Хх]ижр|[Һһ]иҗр|[Hh]icri|伊斯兰历|回历/;
 import { ТЕКСТЫ } from './seo-texts.mjs';
 import { SHA256_ИСТОЧНИКА } from './seo-quran.mjs';
 import { ФАЙЛ_КЭША, МЕСЯЦЕВ, разжатьСтроки } from './seo-prayer.mjs';
@@ -253,10 +254,10 @@ export function проверитьSEO(папка) {
   const абсолютный = (u) => (u.startsWith(ДОМЕН + '/') ? файлАдреса(u.slice(ДОМЕН.length).split(/[?#]/)[0]) : null);
 
   const tanzil = прочитатьTanzil();
-  // bn: названия сур — английская транслитерация Tanzil, как в приложении (src/screens/quran/common.ts; черновик).
+  // bn, ky, tt, zh: названия сур — английская транслитерация Tanzil, как в приложении (src/screens/quran/common.ts; черновик).
   const индексКорана = JSON.parse(fs.readFileSync(path.join(корень, 'public', 'quran', fs.readdirSync(path.join(корень, 'public', 'quran')).find((и) => и.startsWith('index.'))), 'utf8'));
   const транслит = new Set(индексКорана.суры.flatMap((з) => (з.транслит.en ?? '').split(/[^A-Za-z'’]+/)).filter(Boolean).map((с) => с.toLowerCase()));
-  // bn: названия букв — en латиницей, как в приложении (alifba/data.ts названиеБуквы).
+  // bn, ky, tt, zh: названия букв — en латиницей, как в приложении (alifba/data.ts названиеБуквы).
   const буквыКонтента = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'letters.json'), 'utf8'));
   for (const б of буквыКонтента) for (const с of (б.название?.en ?? '').split(/[^A-Za-z'’]+/)) if (с) транслит.add(с.toLowerCase());
   // Ролики алфавита: свои файлы /aiustaz-media/… из content/alifba/videos.json (их нет в сборке — их отдаёт nginx
@@ -466,12 +467,12 @@ export function проверитьSEO(папка) {
       // Перевод смыслов и сноски — текст издания QuranEnc как есть (не наш): смесь языков там не проверяем.
       // Текст источника (hd, hx) — дословно из данных приложения, тоже как есть.
       if (к.классы.includes('tr') || к.классы.includes('fn') || источник) continue;
-      const слова = (ре) => [...к.текст.matchAll(ре)].map((м) => м[0]).filter((с) => !ЛАТИНИЦА_МОЖНО.has(с.toLowerCase()) && !(я === 'bn' && транслит.has(с.toLowerCase())));
+      const слова = (ре) => [...к.текст.matchAll(ре)].map((м) => м[0]).filter((с) => !ЛАТИНИЦА_МОЖНО.has(с.toLowerCase()) && !(['bn', 'ky', 'tt', 'zh'].includes(я) && транслит.has(с.toLowerCase())));
       let чужие = [];
-      if (['ru', 'kk'].includes(я)) чужие = слова(/[A-Za-z][A-Za-z'’]+/g);
-      else if (['en', 'uz', 'tr', 'id'].includes(я) && к.язык !== 'uz-Cyrl') чужие = [...к.текст.matchAll(/[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]{2,}/g)].map((м) => м[0]);
+      if (['ru', 'kk', 'ky', 'tt'].includes(я)) чужие = слова(/[A-Za-z][A-Za-z'’]+/g);
+      else if (['en', 'uz', 'tr', 'id', 'az'].includes(я) && к.язык !== 'uz-Cyrl') чужие = [...к.текст.matchAll(/[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]{2,}/g)].map((м) => м[0]);
       else if (к.язык === 'uz-Cyrl') чужие = слова(/[A-Za-z][A-Za-z'’ʻ]+/g);
-      else if (['ar', 'ur', 'bn'].includes(я)) чужие = [...слова(/[A-Za-z][A-Za-z'’]+/g), ...[...к.текст.matchAll(/[А-Яа-яЁё]{2,}/g)].map((м) => м[0])];
+      else if (['ar', 'ur', 'bn', 'zh'].includes(я)) чужие = [...слова(/[A-Za-z][A-Za-z'’]+/g), ...[...к.текст.matchAll(/[А-Яа-яЁё]{2,}/g)].map((м) => м[0])];
       // Опечатки сборки фраз: «в. д..», двойной пробел, пробел перед знаком препинания.
       const опечатка = к.текст.match(/(?<!\.)\.\.(?!\.)|\S {2,}\S| [,.;:!?،۔।](?=\s|$)/);
       if (опечатка) ош(`опечатка «${опечатка[0]}» — «${к.текст.slice(0, 60)}»`);
@@ -693,7 +694,7 @@ export function проверитьSEO(папка) {
       const перевод = тексты.some((с) => с.классы.includes('tr'));
       if (перевод && !плашки.has(т.переводЧерновик)) ош(`нет плашки «${т.переводЧерновик}»`);
       if (перевод && !html.includes('QuranEnc.com')) ош('перевод без подписи QuranEnc.com');
-      if (['ru', 'kk', 'ar', 'bn'].includes(язык) && перевод) ош('перевод на языке без изданного перевода (только en, tr, id, ur, uz)');
+      if (['ru', 'kk', 'ar', 'bn', 'ky', 'tt', 'az', 'zh'].includes(язык) && перевод) ош('перевод на языке без изданного перевода (только en, tr, id, ur, uz)');
     }
   }
 

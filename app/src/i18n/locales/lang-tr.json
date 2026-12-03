@@ -80,7 +80,7 @@
   "запись.ошибка.занят": "Mikrofonu başka bir program kullanıyor.",
   "запись.ошибка.неизвестно": "Kayıt başarısız. Lütfen tekrar deneyin.",
   "урок.неНайден": "Ders bulunamadı.",
-  "оПроекте.казахский": "Kazakça, Özbekçe, İngilizce, Arapça, Türkçe, Endonezce, Urduca ve Bengalce metinler, anadili bu dil olan bir editör için taslaktır.",
+  "оПроекте.казахский": "Rusça dışındaki tüm dillerdeki metinler, anadili bu dil olan bir editör için taslaktır.",
   "оПроекте.версияКонтента": "Ders sürümü: {версия} ({статус})",
   "оПроекте.удалитьДанные": "Bu cihazdaki ilerlememi sil",
   "оПроекте.данныеУдалены": "Bu cihazdaki ilerleme silindi."
@@ -251,7 +251,7 @@
    "есть5": "Buhârî'nin derlemesinden hadisler;",
    "есть6": "harekeli zikirler ve dualar, Allah'ın 99 İsmi;",
    "есть7": "namaz öğrenelim, kaza namazları, zekât, umre rehberi ve Müsabaka — bilgi yarışması;",
-   "есть8": "9 dil: Rusça, Kazakça, Özbekçe, İngilizce, Arapça, Türkçe, Endonezce, Urduca ve Bengalce.",
+   "есть8": "13 dil: Rusça, Kazakça, Özbekçe, İngilizce, Arapça, Türkçe, Endonezce, Urduca, Bengalce, Kırgızca, Tatarca, Azerbaycanca ve Çince.",
    "скоро": "Yaklaşık 2 hafta sonra",
    "скоро1": "Android (Google Play) ve iPhone (App Store) uygulamaları.",
    "потом": "Sonra",

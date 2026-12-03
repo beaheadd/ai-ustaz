@@ -518,7 +518,7 @@ const СЛОВАРЬ_8 = создатьСловарь({
     сбросить: 'রিসেট করুন',
     точноСбросить: 'নিশ্চিতভাবে রিসেট করবেন?',
   },
-});
+}, 'screens/UmraScreen.8');
 
 type Т = ReturnType<typeof useСловарь<keyof (typeof СЛОВАРЬ)['ru']>>;
 type ТХ = ReturnType<typeof useСловарь<keyof (typeof СЛОВАРЬ_ХАДЖА)['ru']>>;

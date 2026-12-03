@@ -22,6 +22,7 @@
  * Модуль без импортов своих файлов, кроме типов (node снимает типы сам — scripts/test-prayer.mjs).
  */
 import { ленивоеПоле, таблица } from '../i18n/tables.ts';
+import { ЯЗЫКИ_ТАБЛИЦ, type ЯзыкТаблиц } from '../i18n/languages.ts';
 import type { Место } from './places';
 
 type Язык = import('../i18n/languages').Язык;
@@ -242,9 +243,10 @@ export function склонениеВТочке(индекс: Pick<ИндексМ
 const СВОИ_СТРАНЫ: Record<string, Record<Язык, string>> = {
   KZ: { ru: 'Казахстан', kk: 'Қазақстан', uz: 'Qozogʻiston', en: 'Kazakhstan', ar: 'كازاخستان', tr: 'Kazakistan', id: 'Kazakhstan', ur: 'قازقستان' },
   UZ: { ru: 'Узбекистан', kk: 'Өзбекстан', uz: 'Oʻzbekiston', en: 'Uzbekistan', ar: 'أوزبكستان', tr: 'Özbekistan', id: 'Uzbekistan', ur: 'ازبکستان' },
-} as Record<string, Omit<Record<Язык, string>, 'bn'>> as Record<string, Record<Язык, string>>;
-// bn (02.12.2026) — таблица «prayer/world» ленивого чанка lang-bn.json: главный чанк не растёт.
-for (const [код, имена] of Object.entries(СВОИ_СТРАНЫ)) ленивоеПоле(имена, 'bn', () => таблица<Record<string, string>>('bn', 'prayer/world')?.[код], () => имена.en);
+} as Record<string, Omit<Record<Язык, string>, ЯзыкТаблиц>> as Record<string, Record<Язык, string>>;
+// bn (02.12.2026), ky, tt, az, zh (03.12.2026) — таблица «prayer/world» ленивого чанка lang-<язык>.json: главный чанк не растёт.
+for (const [код, имена] of Object.entries(СВОИ_СТРАНЫ))
+  for (const я of ЯЗЫКИ_ТАБЛИЦ) ленивоеПоле(имена, я, () => таблица<Record<string, string>>(я, 'prayer/world')?.[код], () => имена.en);
 const имена = new Map<Язык, Intl.DisplayNames | null>();
 
 export function названиеСтраны(код: string, язык: Язык, индекс?: Pick<ИндексМира, 'страны'> | null): string {

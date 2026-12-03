@@ -186,9 +186,9 @@ try {
   } else console.log('  – кэша официальных таблиц нет (сеть?) — сверка Алматы с ДУМК пропущена');
 
   await тест('подписи и тексты по статусу: без «вашей страны», ведомство — только в «Как считаем», Индонезия — не MUIS', () => {
-    const все = fs.readdirSync(папка, { recursive: true }).filter((ф) => /^(?:ru|kk|uz|en|ar|tr|id|ur|bn)\/namaz\/.+\.html$/.test(ф));
+    const все = fs.readdirSync(папка, { recursive: true }).filter((ф) => /^(?:ru|kk|uz|en|ar|tr|id|ur|bn|ky|tt|az|zh)\/namaz\/.+\.html$/.test(ф));
     assert.ok(все.length > 200);
-    const ВАШ = /вашей страны|еліңіздің|mamlakatingiz|your country|في بلدك|ülkenizin|negara Anda|آپ کے ملک|আপনার দেশের/i;
+    const ВАШ = /вашей страны|еліңіздің|mamlakatingiz|your country|في بلدك|ülkenizin|negara Anda|آپ کے ملک|আপনার দেশের|өлкөңүздүн|илегезнең|ölkənizin|您所在国家/i;
     for (const ф of все) assert.doesNotMatch(прочитать(ф), ВАШ, ф);
     // Карточка нейтральна: в ней нет имени ведомства.
     const карточка = (ф) => ((h) => h.slice(h.indexOf('id="c"'), h.indexOf('</section>', h.indexOf('id="c"'))))(прочитать(ф));
@@ -216,7 +216,7 @@ try {
     const и = (д) => Math.round((Date.parse(д) - Date.parse(D.s)) / 864e5);
     for (const [д, мин] of [['2027-02-06', 90], ['2027-02-07', 120], ['2027-03-07', 120], ['2027-03-08', 90]]) assert.equal(t[и(д)][6] - t[и(д)][5], мин, д);
     // Хаб: без «проверки чтения».
-    for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn'])
+    for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn', 'ky', 'tt', 'az', 'zh'])
       assert.doesNotMatch(прочитать(`${я}/index.html`), /проверкой чтения|оқуды тексеретін|oʻqishni tekshiradigan|reading check|فحص التلاوة|okuma kontrollü|pemeriksaan bacaan|تلاوت کی جانچ|তিলাওয়াত যাচাই/, я);
     // Координаты и углы — один десятичный разделитель на странице.
     assert.match(прочитать('ru/namaz/almaty.html'), /Место: [^<]*— 43,\d\d° с\. ш\., 76,\d\d° в\. д\./);
@@ -224,6 +224,17 @@ try {
     // og:locale — язык_ТЕРРИТОРИЯ.
     assert.match(прочитать('kk/namaz/almaty.html'), /<meta property="og:locale" content="kk_KZ">/);
     assert.match(прочитать('bn/index.html'), /<meta property="og:locale" content="bn_BD">/);
+    // ky, tt, az, zh (этап 3, 03.12.2026): og:locale, lang, десятичный разделитель (az — запятая, zh — точка).
+    for (const [я, og, lang] of [['ky', 'ky_KG', 'ky'], ['tt', 'tt_RU', 'tt'], ['az', 'az_AZ', 'az-Latn'], ['zh', 'zh_CN', 'zh-Hans']]) {
+      const х = прочитать(`${я}/index.html`);
+      assert.match(х, new RegExp(`<meta property="og:locale" content="${og}">`), я);
+      assert.match(х, new RegExp(`<html lang="${lang}"`), я);
+    }
+    assert.match(прочитать('az/namaz/baku.html'), /— 40,\d\d° şm\. en\., 49,\d\d° ş\. u\./);
+    assert.match(прочитать('zh/namaz/kashgar.html'), /地点：[^<]*，39\.\d\d° 北纬，75\.\d\d° 东经。/);
+    assert.match(прочитать('zh/namaz/kashgar.html'), /<h1>喀什礼拜时间<\/h1>/);
+    assert.match(прочитать('ky/namaz/bishkek.html'), /<h1>Бишкек — намаз убакыттары<\/h1>/);
+    assert.match(прочитать('tt/namaz/kazan.html'), /<h1>Казань — намаз вакытлары<\/h1>/);
   });
 
   await тест('города (владелец 03.12.2026): все места РК и УЗ, крупные города мира, одноимённые, соседи, списки по странам', async () => {
@@ -234,7 +245,7 @@ try {
     assert.ok(ГОРОДА_KZ.length + Object.keys(БЕЗ_СТРАНИЦЫ).length >= 168 && ГОРОДА_UZ.length + Object.keys(БЕЗ_СТРАНИЦЫ).length >= 176);
     const всего = Object.values(ГОРОДА_ЯЗЫКА).reduce((с, x) => с + x.length, 0);
     assert.ok(всего >= 2000 && ГОРОДА_ЯЗЫКА.en.length >= 800, `страниц городов ${всего}, en ${ГОРОДА_ЯЗЫКА.en.length}`);
-    for (const п of ['en/namaz/tokyo', 'en/namaz/sao-paulo', 'ar/namaz/casablanca', 'tr/namaz/van', 'id/namaz/kuala-lumpur', 'ur/namaz/quetta', 'bn/namaz/sylhet', 'ru/namaz/novosibirsk']) assert.ok(есть(п), п);
+    for (const п of ['en/namaz/tokyo', 'en/namaz/sao-paulo', 'ar/namaz/casablanca', 'tr/namaz/van', 'id/namaz/kuala-lumpur', 'ur/namaz/quetta', 'bn/namaz/sylhet', 'ru/namaz/novosibirsk', 'ky/namaz/tokmok', 'tt/namaz/nizhnekamsk', 'az/namaz/sheki', 'zh/namaz/kashgar', 'zh/namaz/mecca']) assert.ok(есть(п), п);
     // Одноимённые: Suzhou (Цзянсу) и Suzhou (Аньхой) — разные записи данных мира и уточнение в h1.
     const место = (п) => прочитать(п + '.html').match(/<p class="m">Place: ([^<]*)/)[1];
     assert.match(прочитать('en/namaz/suzhou.html'), /<h1>Prayer times in Suzhou \(Jiangsu\)<\/h1>/);
@@ -329,10 +340,10 @@ try {
       assert.equal(число(`${я}/umra`) + число(`${я}/umra/hajj`) + число(`${я}/umra/madina`), 24, `${я}/umra: 6 + 12 + 4 шагов, дуа, вход`);
       for (const п of ['dhikr/index.html', 'dua/index.html', 'dhikr/ayat-al-kursi.html']) assert.ok(есть(`${я}/${п}`), `${я}/${п}`);
     }
-    for (const я of ['ar', 'tr', 'id', 'ur', 'bn']) for (const р of ['dhikr', 'dua', 'names', 'salah', 'umra']) assert.ok(!есть(`${я}/${р}`), `${я}/${р}: в приложении — чужой язык, страниц нет`);
-    for (const я of ['kk', 'bn']) assert.ok(!есть(`${я}/hadith`), `${я}/hadith: в приложении — чужой перевод, страниц нет`);
+    for (const я of ['ar', 'tr', 'id', 'ur', 'bn', 'ky', 'tt', 'az', 'zh']) for (const р of ['dhikr', 'dua', 'names', 'salah', 'umra', 'tajweed']) assert.ok(!есть(`${я}/${р}`), `${я}/${р}: в приложении — чужой язык, страниц нет`);
+    for (const я of ['kk', 'bn', 'ky', 'tt', 'az', 'zh']) assert.ok(!есть(`${я}/hadith`), `${я}/hadith: в приложении — чужой перевод, страниц нет`);
     for (const я of ['ru', 'en', 'ar', 'tr', 'id', 'ur']) assert.ok(число(`${я}/hadith`) > 700, `${я}/hadith: ${число(`${я}/hadith`)}`);
-    for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']) {
+    for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn', 'ky', 'tt', 'az', 'zh']) {
       for (const п of ['zakat', 'qibla', 'qada', 'about']) assert.ok(есть(`${я}/${п}.html`), `${я}/${п}`);
       const хаб = прочитать(`${я}/index.html`);
       assert.match(хаб, new RegExp(`href="/${я}/zakat"`));
@@ -440,7 +451,7 @@ try {
     assert.match(uz, /<header class="h" lang="uz-Latn">/);
     assert.match(прочитать('ru/hadith/10036.html'), /<link rel="alternate" hreflang="uz-Cyrl" href="https:\/\/aiustaz\.pro\/uz\/hadith\/10036">/);
     // «О проекте»: без строки о допустимых вариантах чтения.
-    for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']) assert.doesNotMatch(прочитать(`${я}/about.html`), /Допустимые варианты чтения|Acceptable recitation variants|Рұқсат етілген оқу нұсқаларын|Joiz qiroat|Caiz kıraat|Variasi bacaan yang sah|جائز قراءتوں|أوجه القراءة الجائزة|কিরাআতের গ্রহণযোগ্য/);
+    for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn', 'ky', 'tt', 'az', 'zh']) assert.doesNotMatch(прочитать(`${я}/about.html`), /Допустимые варианты чтения|Acceptable recitation variants|Рұқсат етілген оқу нұсқаларын|Joiz qiroat|Caiz kıraat|Variasi bacaan yang sah|جائز قراءتوں|أوجه القراءة الجائزة|কিরাআতের গ্রহণযোগ্য/);
   });
 
   await тест('группа 3: када без хиджры и без плашки; умра без строки ведомства; «О проекте» без проверки голосом', () => {
@@ -448,7 +459,7 @@ try {
     const ОП = словарьЭкрана('src/screens/AboutScreen.tsx', 'СЛОВАРЬ');
     const УХ = словарьЭкрана('src/umra/texts.ts', 'СЛОВАРЬ_ХАДЖА');
     const экр = (с) => с.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']) {
+    for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn', 'ky', 'tt', 'az', 'zh']) {
       const када = прочитать(`${я}/qada.html`);
       assert.ok(!када.includes(экр(КД.языки[я].как2)), `${я}/qada: пункт о хиджре`);
       assert.ok(када.includes(экр(КД.языки[я].как1)), `${я}/qada: нет «как считаем»`);
