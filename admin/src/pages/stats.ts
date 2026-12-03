@@ -96,17 +96,17 @@ export const ЭКРАНЫ: Record<string, string> = {
   'namaz/section': 'Учимся намазу: раздел', zakat: 'Закят', more: 'Ещё', account: 'Аккаунт', install: 'Установка',
   notifications: 'Уведомления', quiz: 'Мусабака', 'quiz/leaders': 'Мусабака: лидеры', invite: 'Пригласить друзей',
 };
-const РАЗДЕЛЫ: Record<string, string> = {
+export const РАЗДЕЛЫ: Record<string, string> = {
   home: 'Главная', quran: 'Коран', hadith: 'Хадисы', dhikr: 'Зикры и дуа', tajweed: 'Таджвид: уроки и махраджи',
   namaz: 'Учимся намазу', prayer: 'Время намаза и уведомления', zakat: 'Закят', qibla: 'Кибла', ask: 'Чат AI Ustaz',
   install: 'Установка приложения', game: 'Мусабака и приглашения', other: 'Прочее (Ещё, О проекте, аккаунт…)',
 };
-const ЯЗЫКИ: Record<string, string> = {
+export const ЯЗЫКИ: Record<string, string> = {
   ru: 'Русский', kk: 'Казахский', uz: 'Узбекский', en: 'Английский', ar: 'Арабский', tr: 'Турецкий', id: 'Индонезийский',
   ur: 'Урду', '-': 'не указан',
 };
-const УСТРОЙСТВА: Record<string, string> = { phone: 'Телефон', tablet: 'Планшет', desktop: 'Компьютер', '-': 'другое' };
-const СИСТЕМЫ: Record<string, string> = { android: 'Android', ios: 'iPhone / iPad', windows: 'Windows', mac: 'Mac', linux: 'Linux', other: 'другое' };
+export const УСТРОЙСТВА: Record<string, string> = { phone: 'Телефон', tablet: 'Планшет', desktop: 'Компьютер', '-': 'другое' };
+export const СИСТЕМЫ: Record<string, string> = { android: 'Android', ios: 'iPhone / iPad', windows: 'Windows', mac: 'Mac', linux: 'Linux', other: 'другое' };
 const ИСТОЧНИКИ: Record<string, string> = {
   web: 'Сайт в браузере', pwa: 'Установлено с сайта (PWA)', twa: 'Приложение из Google Play', ios: 'iPhone-приложение',
   '': 'Без отметки (старая версия)',
@@ -118,10 +118,10 @@ const ГРУППЫ: Record<string, string> = {
   'batr.kz': 'batr.kz', app: 'Другое приложение', other: 'Другой адрес (без домена)',
 };
 /** «Откуда открыли» (server/stats.py ВХОДЫ, ПРИЛОЖЕНИЯ_ВХОДА). */
-const ВХОДЫ: Record<string, string> = {
+export const ВХОДЫ: Record<string, string> = {
   browser: 'Браузер', inapp: 'Мессенджер / соцсеть', pwa: 'Значок с сайта', twa: 'Google Play', ios: 'App Store (iPhone)',
 };
-const ПРИЛОЖЕНИЯ: Record<string, string> = {
+export const ПРИЛОЖЕНИЯ: Record<string, string> = {
   whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', telegram: 'Telegram', tiktok: 'TikTok', line: 'Line',
   snapchat: 'Snapchat', other: 'другое приложение',
 };
@@ -191,7 +191,7 @@ try {
 function флаг(код: string): string {
   return /^[A-Z]{2}$/.test(код) ? String.fromCodePoint(...[...код].map((б) => 0x1f1e6 + б.charCodeAt(0) - 65)) : '';
 }
-const страна = (код: string) => (код ? `${флаг(код)} ${названиеСтраны(код)}` : 'Не определена');
+export const страна = (код: string) => (код ? `${флаг(код)} ${названиеСтраны(код)}` : 'Не определена');
 
 export async function страницаСтатистики(куда: HTMLElement): Promise<void> {
   const обновлено = h('span', { class: 'тихо мелко', 'data-testid': 'стат-обновлено' });
@@ -278,7 +278,7 @@ export async function страницаСтатистики(куда: HTMLElement
   }, ОБНОВЛЯТЬ_МС);
 }
 
-function плитка(подпись: string, значение: string, пояснение?: string, ид?: string): HTMLElement {
+export function плитка(подпись: string, значение: string, пояснение?: string, ид?: string): HTMLElement {
   return h('div', { class: 'плитка', 'data-testid': ид ?? null }, h('span', { class: 'подпись' }, подпись), h('strong', { class: 'значение' }, значение),
     пояснение ? h('span', { class: 'пояснение' }, пояснение) : null);
 }

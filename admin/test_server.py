@@ -176,6 +176,14 @@ def заполнить(х: Хранилище, статистика: stats.Хр�
             for н in range(приглашено):
                 с.execute("""INSERT INTO ref_visits (device, inviter, token_hash, first_day, visited_at, counted_day, counted_at)
                              VALUES (%s, %s, %s, %s, now(), %s, now())""", (f'{ид:02d}{н:030x}', ид, 'f' * 64, день, день))
+        # «Аккаунты» (владелец 03.12.2026): Google-вход, прогресс (уроки, дни занятий), сеанс с классом устройства.
+        с.execute("UPDATE account_users SET google_sub = 'g-1' WHERE id = 1")
+        с.execute("UPDATE account_users SET last_at = now() - make_interval(days => id::int), created_at = now() - make_interval(days => 3 + id::int) WHERE id IN (2, 3)")
+        с.execute("""INSERT INTO account_docs (user_id, key, version, updated_at, data) VALUES (1, 'progress', 3, now(), %s::jsonb)""",
+                  ('{"эпоха":1,"уроки":{"1":{"п":true,"л":1,"р":2,"д":"2026-11-28"},"2":{"п":true,"л":0.9,"р":1,"д":"2026-11-30"}},'
+                   '"дни":["2026-11-28","2026-11-29","2026-11-30"],"флаги":{}}',))
+        с.execute("""INSERT INTO account_sessions (id, user_id, created_at, last_at, expires_at, device, method)
+                     VALUES ('s1', 1, now() - interval '3 days', now() - interval '2 hours', now() + interval '170 days', 'Android · Chrome', 'google')""")
         с.execute("SELECT setval('account_users_id_seq', 10)")
 
 
@@ -207,6 +215,7 @@ def main() -> None:
     feedback.register(app, сообщения=feedback.ХранилищеСообщений(х), хранилище=х, доступ=доступ, админы=админы,
                       ключ_лимита=ключ, источники=f'http://127.0.0.1:{порт}')
     кто = account.определитель_аккаунта(account.ХранилищеАккаунтов(х))
+    account.register_admin(app, аккаунты=account.ХранилищеАккаунтов(х), доступ=доступ, админы=админы)
     quiz.register(app, игра=quiz.ХранилищеИгры(х), банк=quiz.загрузить_банк(), хранилище=х, аккаунт_запроса=кто, доступ=доступ,
                   админы=админы, ключ_лимита=ключ, источники=f'http://127.0.0.1:{порт}')
     referral.register(app, приглашения=referral.ХранилищеПриглашений(х), хранилище=х, аккаунт_запроса=кто, доступ=доступ,

@@ -102,6 +102,7 @@ User-Agent, координаты, содержимое экранов, текс�
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
@@ -206,6 +207,17 @@ _UA_БОТ = re.compile(r'(?<!cu)bot(?![a-z])|crawl|spider|slurp|scrap|archiver|
 # «Откуда открыли»: browser — браузер; inapp — встроенный браузер приложения (мессенджер, соцсеть); pwa — значок с сайта;
 # twa — Google Play; ios — App Store (iPhone-приложение).
 ВХОДЫ = ('browser', 'inapp', 'pwa', 'twa', 'ios')
+# «Устройства» и «Много пользуются» (владелец 03.12.2026, «Да, делай все три»).
+УСТРОЙСТВ_В_СПИСКЕ = 100
+ПОРОГИ_МИНУТ = (1, 10, 30)   # корзины за сутки: < 1 мин, 1–10, 10–30, 30+
+УСЕРДНЫЙ_МИНУТ = 10          # «много пользуются»: ≥ 10 минут в день…
+УСЕРДНЫЙ_ДНЕЙ = 4            # …хотя бы 4 дня из 7 полных
+
+
+def метка_устройства(sid: str) -> str:
+    """Метка устройства для админки: первые 8 знаков sha256 от sid (сам sid наружу не выходит)."""
+    return hashlib.sha256(('aiustaz-device:' + sid).encode()).hexdigest()[:8]
+
 ПРИЛОЖЕНИЯ_ВХОДА = ('whatsapp', 'instagram', 'facebook', 'telegram', 'tiktok', 'line', 'snapchat', 'other')
 _UA_ПРИЛОЖЕНИЯ: tuple[tuple[str, re.Pattern], ...] = (
     ('instagram', re.compile(r'\bInstagram\b', re.I)),
@@ -1011,6 +1023,89 @@ class ХранилищеСтатистики:
             з = по_дням.get(д, {})
             тело.append(д.isoformat() + ';' + ';'.join(str(з.get((м, к), 0)) for м, к, _ in столбцы))
         return '﻿' + '\r\n'.join(тело) + '\r\n'
+
+    # ───── «Устройства» и «Много пользуются» (владелец 03.12.2026: «Мне нужна информация по пользователям… кто
+    # пользовался, сколько пользовался, какие разделы смотрел, сколько у нас активных клиентов, которые много пользуются
+    # в день» → «Да, делай все три»). IP не храним и не показываем (политика п. 8); устройство — анонимно: в админку идёт
+    # только метка_устройства (хэш sid), сам sid наружу не выходит; со статистикой аккаунты не связываем. ─────
+    def устройства(self, сейчас: int, дней: int = 30, предел: int = УСТРОЙСТВ_В_СПИСКЕ) -> dict:
+        """Самые активные устройства за дней по сегодня: дни, время, сеансы, просмотры, разделы, место, как открыли."""
+        дней = max(1, min(int(дней), ХРАНИТЬ_ДНЕЙ))
+        сегодня = день_алматы(сейчас)
+        от = сегодня - timedelta(days=дней - 1)
+        def последнее(выражение: str) -> str:
+            return f'(array_agg({выражение} ORDER BY last_at DESC))[1]'
+        with self._с() as с:
+            всего = int(с.execute('SELECT count(DISTINCT sid) FROM stats_sessions WHERE day >= %s AND day <= %s',
+                                  (от, сегодня)).fetchone()[0] or 0)
+            строки = с.execute(
+                f"""SELECT sid, count(DISTINCT day), COALESCE(sum(seconds), 0), COALESCE(sum(views), 0), count(*),
+                           max(last_at), COALESCE(sum(seconds) FILTER (WHERE day = %s), 0),
+                           {последнее("COALESCE(NULLIF(city_ru, ''), city)")}, {последнее('country')},
+                           {последнее(_ВХОД_SQL)}, {последнее('inapp')}, {последнее('os')}, {последнее('device')},
+                           {последнее(_ЯЗЫК_SQL)}
+                    FROM stats_sessions WHERE day >= %s AND day <= %s GROUP BY sid
+                    ORDER BY 2 DESC, 3 DESC, 6 DESC LIMIT %s""", (сегодня, от, сегодня, int(предел))).fetchall()
+            sids = [р[0] for р in строки]
+            первые = {р[0]: р[1] for р in с.execute(
+                'SELECT sid, first_day FROM stats_devices WHERE sid = ANY(%s)', (sids,)).fetchall()} if sids else {}
+            разделы: dict[str, dict[str, int]] = {}
+            if sids:
+                for sid, раздел, n in с.execute(
+                        f"""SELECT sid, {_РАЗДЕЛ_SQL}, count(*) FROM stats_views
+                            WHERE day >= %s AND day <= %s AND sid = ANY(%s) GROUP BY 1, 2""", (от, сегодня, sids)).fetchall():
+                    разделы.setdefault(sid, {})[раздел] = int(n)
+        список = []
+        for р in строки:
+            sid = р[0]
+            первый = первые.get(sid)
+            список.append({
+                'метка': метка_устройства(sid), 'дней': int(р[1]), 'секунд': int(р[2]), 'просмотры': int(р[3]),
+                'сеансы': int(р[4]), 'был': int(р[5].timestamp() * 1000) if р[5] else None, 'сегодняСекунд': int(р[6]),
+                'город': р[7] or '', 'страна': р[8] or '', 'вход': р[9] or 'browser', 'приложение': р[10] or '',
+                'система': р[11] or '', 'устройство': р[12] or '', 'язык': р[13] or '',
+                'первыйДень': первый.isoformat() if первый else None,
+                'разделы': [{'ключ': к, 'просмотры': n} for к, n in
+                            sorted(разделы.get(sid, {}).items(), key=lambda п: (-п[1], п[0]))],
+            })
+        return {'с': от.isoformat(), 'по': сегодня.isoformat(), 'дней': дней, 'всего': всего, 'показано': len(список),
+                'устройства': список}
+
+    def много_пользуются(self, сейчас: int, дней: int = 30) -> dict:
+        """Сколько людей в день и сколько времени: корзины по минутам за сутки (ПОРОГИ_МИНУТ), по дням за дней по
+        сегодня; «усердные» — ≥ УСЕРДНЫЙ_МИНУТ в день хотя бы УСЕРДНЫЙ_ДНЕЙ дней из 7 полных."""
+        дней = max(7, min(int(дней), ХРАНИТЬ_ДНЕЙ))
+        сегодня = день_алматы(сейчас)
+        от = сегодня - timedelta(days=дней - 1)
+        п1, п2, п3 = (м * 60 for м in ПОРОГИ_МИНУТ)
+        окно_с, окно_по = сегодня - timedelta(days=7), сегодня - timedelta(days=1)
+        with self._с() as с:
+            по_дням = {р[0]: р[1:] for р in с.execute(
+                """SELECT day, count(*), count(*) FILTER (WHERE с < %s), count(*) FILTER (WHERE с >= %s AND с < %s),
+                          count(*) FILTER (WHERE с >= %s AND с < %s), count(*) FILTER (WHERE с >= %s),
+                          COALESCE(sum(с), 0),
+                          COALESCE(percentile_disc(0.5) WITHIN GROUP (ORDER BY с), 0)
+                   FROM (SELECT day, sid, sum(seconds) AS с FROM stats_sessions WHERE day >= %s AND day <= %s
+                         GROUP BY day, sid) t GROUP BY day""",
+                (п1, п1, п2, п2, п3, п3, от, сегодня)).fetchall()}
+            усердные = int(с.execute(
+                """SELECT count(*) FROM (SELECT sid FROM (SELECT day, sid, sum(seconds) AS с FROM stats_sessions
+                       WHERE day >= %s AND day <= %s GROUP BY day, sid) t WHERE с >= %s GROUP BY sid HAVING count(*) >= %s) u""",
+                (окно_с, окно_по, УСЕРДНЫЙ_МИНУТ * 60, УСЕРДНЫЙ_ДНЕЙ)).fetchone()[0] or 0)
+        ряд = []
+        for i in range(дней):
+            д = от + timedelta(days=i)
+            люди, до1, до10, до30, от30, секунд, медиана_ = (int(х or 0) for х in по_дням.get(д, (0,) * 7))
+            ряд.append({'день': д.isoformat(), 'люди': люди, 'м0': до1, 'м1': до10, 'м10': до30, 'м30': от30,
+                        'среднее': секунд // люди if люди else 0, 'медиана': медиана_})
+        полные = [р for р in ряд if окно_с.isoformat() <= р['день'] <= окно_по.isoformat()]
+        def среднее(поле: str) -> float:
+            return round(sum(р[поле] for р in полные) / len(полные), 1) if полные else 0
+        return {'пороги': list(ПОРОГИ_МИНУТ), 'ряд': ряд, 'сегодня': ряд[-1], 'вчера': ряд[-2],
+                'среднее7': {'люди': среднее('люди'), 'от10': round(среднее('м10') + среднее('м30'), 1),
+                             'от30': среднее('м30')},
+                'окно7': {'с': окно_с.isoformat(), 'по': окно_по.isoformat()},
+                'усердные7': усердные, 'усердныйМинут': УСЕРДНЫЙ_МИНУТ, 'усердныйДней': УСЕРДНЫЙ_ДНЕЙ}
 
 
 def register(app, *, статистика: ХранилищеСтатистики | None, хранилище, ключ_лимита: Callable[[Request], str],

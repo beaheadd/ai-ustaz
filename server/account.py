@@ -75,6 +75,9 @@ v1 — 16+): создать его можно лишь с отметкой «М�
            apple_redirect, ключи_провайдера, мост_админки, роль_по_почте, часы, источники, безопасная_кука,
            дополнения) -> None  — дополнения: (ид) -> dict в «Скачать мои данные» (ник, викторина, приглашения)
   определитель_аккаунта(аккаунты, часы) -> (запрос) -> я | None — кто вошёл, для quiz.py и referral.py (29.11.2026)
+  register_admin(app, *, аккаунты, доступ, админы, часы) — GET /api/admin/accounts (admin+, в журнал): {всего, новых7,
+    активных7, google, apple, показано, аккаунты: [{id, email, создан, был, способы, устройство, входов, уроков,
+    днейЗанятий, последнийДень, ник, раундов}]} — владелец 03.12.2026 («Да, делай все три»)
 """
 from __future__ import annotations
 
@@ -108,6 +111,8 @@ import admin
 КОДОВ_С_IP_В_ЧАС = admin.КОДОВ_С_IP_В_ЧАС
 МАКС_ТЕЛО = 256 * 1024
 МАКС_ДОКУМЕНТ = 64 * 1024
+АККАУНТОВ_В_СПИСКЕ = 500
+
 КЛЮЧИ = ('progress', 'dhikr', 'quran', 'settings', 'zakat')
 СОГЛАСИЕ = 'account-1'          # версия текста согласия (app/src/account/texts — «Что хранится»)
 ЗАГОЛОВОК = 'x-aiustaz-account'
@@ -461,6 +466,44 @@ class ХранилищеАккаунтов:
                                (_вр(сейчас), _вр(сейчас - ПРОСТОЙ_СЕАНСА_С * 1000), _вр(сейчас - 30 * 86_400_000))).rowcount
         return {'коды': коды, 'сеансы': сеансы}
 
+    # ───── «Аккаунты» в админке (владелец 03.12.2026: «кто пользовался, сколько пользовался» → «Да, делай все три»):
+    # то, что и так хранится для аккаунта (почта, способ входа, когда создан и заходил, прогресс), — только админам
+    # (admin+), каждый просмотр — в журнал admin_audit. Со статистикой (анонимный sid) не связываем: политика п. 8. ─────
+    def для_админки(self, сейчас: int, предел: int = АККАУНТОВ_В_СПИСКЕ) -> dict:
+        неделя = _вр(сейчас - 7 * 86_400_000)
+        with self._с() as с:
+            всего, новых7, активных7, google, apple = (int(х or 0) for х in с.execute(
+                """SELECT count(*), count(*) FILTER (WHERE created_at >= %s), count(*) FILTER (WHERE last_at >= %s
+                          OR EXISTS (SELECT 1 FROM account_sessions s WHERE s.user_id = u.id AND s.last_at >= %s)),
+                          count(*) FILTER (WHERE google_sub IS NOT NULL), count(*) FILTER (WHERE apple_sub IS NOT NULL)
+                   FROM account_users u""", (неделя, неделя, неделя)).fetchone())
+            строки = с.execute(
+                """SELECT u.id, u.email, u.created_at, GREATEST(u.last_at, s.был), u.google_sub IS NOT NULL,
+                          u.apple_sub IS NOT NULL, s.устройство, COALESCE(s.входов, 0), d.data, g.nick,
+                          (SELECT count(*) FROM quiz_rounds q WHERE q.user_id = u.id AND q.status = 'done')
+                   FROM account_users u
+                   LEFT JOIN LATERAL (SELECT max(last_at) AS был, (array_agg(device ORDER BY last_at DESC))[1] AS устройство,
+                                             count(*) FILTER (WHERE NOT revoked AND expires_at > %s) AS входов
+                                      FROM account_sessions WHERE user_id = u.id) s ON TRUE
+                   LEFT JOIN account_docs d ON d.user_id = u.id AND d.key = 'progress'
+                   LEFT JOIN game_profiles g ON g.user_id = u.id
+                   ORDER BY 4 DESC NULLS LAST, u.id DESC LIMIT %s""", (_вр(сейчас), int(предел))).fetchall()
+        список = []
+        for р in строки:
+            прогресс = р[8] if isinstance(р[8], dict) else {}
+            уроки = прогресс.get('уроки') if isinstance(прогресс.get('уроки'), dict) else {}
+            дни = [д for д in (прогресс.get('дни') or []) if isinstance(д, str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', д)]
+            список.append({
+                'id': р[0], 'email': р[1], 'создан': _мс(р[2]), 'был': _мс(р[3]),
+                'способы': ['email'] + (['google'] if р[4] else []) + (['apple'] if р[5] else []),
+                'устройство': р[6] or '', 'входов': int(р[7]),
+                'уроков': sum(1 for у in уроки.values() if isinstance(у, dict) and у.get('п') is True),
+                'днейЗанятий': len(set(дни)), 'последнийДень': max(дни) if дни else None,
+                'ник': р[9] or '', 'раундов': int(р[10] or 0),
+            })
+        return {'всего': всего, 'новых7': новых7, 'активных7': активных7, 'google': google, 'apple': apple,
+                'показано': len(список), 'аккаунты': список}
+
 
 def письмо_с_кодом(отправить: Callable[[str, str, str], bool], почта: str, код: str) -> bool:
     """Владелец 28.11.2026: текст письма «Код входа: 1234». Отправка — как у админки (admin.отправить_письмо)."""
@@ -482,6 +525,18 @@ def определитель_аккаунта(аккаунты: 'Хранили�
             return None
         return аккаунты.сеанс(admin.хэш_токена(т), int(часы() * 1000))
     return найти
+
+
+def register_admin(app, *, аккаунты: ХранилищеАккаунтов, доступ, админы, часы: Callable[[], float] = time.time) -> None:
+    """GET /api/admin/accounts (admin+) — список аккаунтов для админки; просмотр пишется в журнал admin_audit."""
+    @app.get('/api/admin/accounts')
+    async def аккаунты_админки(запрос: Request):
+        я, отказ = await доступ(запрос, 'admin')
+        if отказ:
+            return отказ
+        данные = await run_in_threadpool(аккаунты.для_админки, int(часы() * 1000))
+        await run_in_threadpool(админы.записать, я, 'просмотр аккаунтов', '', {'показано': данные['показано']})
+        return JSONResponse(данные, headers={'Cache-Control': 'no-store'})
 
 
 # ───────────────────────── маршруты ─────────────────────────

@@ -309,3 +309,11 @@ textarea { font: inherit; color: var(--текст); background: var(--повер
 }
 .таблица-входов tr.подстрока td { color: var(--второй); }
 .подсказка-входов { border-left: 3px solid var(--граница); padding: 6px 10px; margin: 12px 0 6px; color: var(--второй); }
+
+/* «Люди → Устройства / Аккаунты» (владелец 03.12.2026): карточки вместо широкой таблицы — удобно на телефоне. */
+.список-людей { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+.карточка-человека { border: 1px solid var(--граница); border-radius: 10px; padding: 10px 12px; display: grid; gap: 3px; overflow-wrap: anywhere; }
+.строка-человека { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.метка-дней { color: var(--акцент); background: var(--акцент-мягкий); border-radius: 999px; padding: 1px 8px; font-size: 0.85em; white-space: nowrap; }
+.карточка-человека .почта { word-break: break-all; }
+tr.сегодня th, tr.сегодня td { color: var(--второй); }
