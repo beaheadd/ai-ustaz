@@ -7,132 +7,64 @@
  * которых своих названий мест в данных нет (ar, tr, id, ur, bn; en — привычное английское: Mecca, не Makkah).
  * Названия — черновик для редактора-носителя (как названия мест в приложении).
  *
+ * Владелец 03.12.2026: «Да, начинай. Обязательно добавь все крупные города мира дополнительно.» — с 195 страниц до ≈ 2000:
+ *   РК — все места списка приложения на kk, ru, en; УЗ — все места на uz, ru, en (+ kk для 14 крупных); мир — данные и
+ *   критерий отбора в scripts/seo-cities-data.mjs (en — все города ≥ 1 млн; ar, tr, id, ur, bn, ru — свои страны).
+ *
  * Контракт:
- *   ГОРОДА_KZ, ГОРОДА_UZ — id мест списков РК и УЗ (крупные: города республиканского значения и областные центры;
- *     столица и центры вилоятов);
- *   МИР — { slug: { страна, en: имя GeoNames для поиска, имена: { язык: название } } } — город мира;
- *   ИМЕНА_KZ_UZ — названия мест РК/УЗ на en (и kk для мест УЗ, если есть страница kk);
- *   ГОРОДА_ЯЗЫКА — { язык: [slug…] } — порядок = порядок на странице языка (сначала свои крупные города).
- * slug — адрес страницы (/<язык>/namaz/<slug>); у мест РК/УЗ — их id в списке приложения.
+ *   ГОРОДА_KZ, ГОРОДА_UZ — id всех мест списков РК и УЗ (порядок списков приложения), кроме БЕЗ_СТРАНИЦЫ (id → почему);
+ *     КРУПНЫЕ_KZ, КРУПНЫЕ_UZ — крупные
+ *     (города республиканского значения и областные центры; столица и центры вилоятов);
+ *   МИР — { slug: { страна, en: имя GeoNames для поиска, ш, д, имена: { язык: название } } } — город мира
+ *     (seo-cities-data.mjs; ш/д — только чтобы выбрать запись, если в стране два места с одним именем);
+ *   ИМЕНА_KZ_UZ — названия мест РК/УЗ на en (и kk для мест УЗ, uz для мест РК, если есть такая страница);
+ *   ОБЛАСТИ_EN — английские названия областей РК и УЗ (группы списка городов en);
+ *   ГЛАВНЫЕ — { язык: [slug…] } — крупные города языка: блок на хабе языка /<язык>/ и таблица киблы (как список до
+ *     03.12.2026);
+ *   ГОРОДА_ЯЗЫКА — { язык: [slug…] } — все страницы языка: сначала ГЛАВНЫЕ, затем места РК, УЗ и мира (по населению).
+ * slug — адрес страницы (/<язык>/namaz/<slug>); у мест РК/УЗ — их id в списке приложения; у мира — латиница имени,
+ * при совпадении — с областью или страной (hyderabad — Пакистан, hyderabad-telangana — Индия). Один slug — один город
+ * на всех языках (hreflang).
  */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { МИР, ИМЕНА_KZ_UZ, ОБЛАСТИ_EN } from './seo-cities-data.mjs';
 
-export const ГОРОДА_KZ = [
+export { МИР, ИМЕНА_KZ_UZ, ОБЛАСТИ_EN };
+
+const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const места = (ф) => JSON.parse(fs.readFileSync(path.join(корень, 'src/prayer', ф), 'utf8')).места.map((м) => м[0]);
+
+/**
+ * Места без страницы — сервер не отдаёт таблицу ведомства (не «у ведомства нет таблицы» — с таким ответом страница по
+ * расчёту, seo-prayer.mjs), а «ещё не скачана» (404 not_ready). Страница появится, когда таблица будет: убрать отсюда.
+ */
+export const БЕЗ_СТРАНИЦЫ = {
+  qoraqalpogiya: 'УМУз: 03.12.2026 сервер отвечает not_ready на 2026 и 2027 год',
+};
+export const ГОРОДА_KZ = места('places-kz.json').filter((id) => !БЕЗ_СТРАНИЦЫ[id]);
+export const ГОРОДА_UZ = места('places-uz.json').filter((id) => !БЕЗ_СТРАНИЦЫ[id]);
+
+export const КРУПНЫЕ_KZ = [
   'astana', 'almaty', 'shymkent', 'karaganda', 'aktobe', 'taraz', 'pavlodar', 'ust-kamenogorsk', 'semey', 'atyrau',
   'kostanay', 'kyzylorda', 'uralsk', 'petropavlovsk', 'aktau', 'turkestan', 'taldykorgan', 'kokshetau', 'zhezkazgan', 'konaev',
 ];
-export const ГОРОДА_UZ = [
+export const КРУПНЫЕ_UZ = [
   'toshkent', 'samarqand', 'buxoro', 'andijon', 'fargona', 'namangan', 'navoiy', 'qarshi', 'nukus', 'termiz', 'urganch',
   'jizzax', 'guliston', 'nurafshon',
 ];
 
-/** en для мест РК и УЗ, у которых есть страница en. */
-export const ИМЕНА_KZ_UZ = {
-  almaty: { en: 'Almaty' },
-  astana: { en: 'Astana' },
-  shymkent: { en: 'Shymkent' },
-  toshkent: { en: 'Tashkent' },
-  samarqand: { en: 'Samarkand' },
-  buxoro: { en: 'Bukhara' },
-};
-
-/** Города мира: страна (ISO) и имя GeoNames (поле en шарда мира) — по ним берутся координаты и пояс. */
-export const МИР = {
-  mecca: { страна: 'SA', en: 'Makkah', имена: { ru: 'Мекка', kk: 'Мекке', uz: 'Makka', en: 'Mecca', ar: 'مكة المكرمة', tr: 'Mekke', id: 'Mekkah', ur: 'مکہ مکرمہ', bn: 'মক্কা' } },
-  medina: { страна: 'SA', en: 'Madinah', имена: { ru: 'Медина', kk: 'Медина', uz: 'Madina', en: 'Medina', ar: 'المدينة المنورة', tr: 'Medine', id: 'Madinah', ur: 'مدینہ منورہ', bn: 'মদিনা' } },
-  riyadh: { страна: 'SA', en: 'Riyadh', имена: { en: 'Riyadh', ar: 'الرياض' } },
-  jeddah: { страна: 'SA', en: 'Jeddah', имена: { en: 'Jeddah', ar: 'جدة' } },
-  dammam: { страна: 'SA', en: 'Dammam', имена: { ar: 'الدمام' } },
-  taif: { страна: 'SA', en: 'Ta’if', имена: { ar: 'الطائف' } },
-  istanbul: { страна: 'TR', en: 'Istanbul', имена: { ru: 'Стамбул', kk: 'Ыстамбұл', en: 'Istanbul', ar: 'إسطنبول', tr: 'İstanbul' } },
-  ankara: { страна: 'TR', en: 'Ankara', имена: { tr: 'Ankara' } },
-  izmir: { страна: 'TR', en: 'İzmir', имена: { tr: 'İzmir' } },
-  bursa: { страна: 'TR', en: 'Bursa', имена: { tr: 'Bursa' } },
-  antalya: { страна: 'TR', en: 'Antalya', имена: { tr: 'Antalya' } },
-  konya: { страна: 'TR', en: 'Konya', имена: { tr: 'Konya' } },
-  adana: { страна: 'TR', en: 'Adana', имена: { tr: 'Adana' } },
-  gaziantep: { страна: 'TR', en: 'Gaziantep', имена: { tr: 'Gaziantep' } },
-  sanliurfa: { страна: 'TR', en: 'Şanlıurfa', имена: { tr: 'Şanlıurfa' } },
-  kayseri: { страна: 'TR', en: 'Kayseri', имена: { tr: 'Kayseri' } },
-  diyarbakir: { страна: 'TR', en: 'Diyarbakır', имена: { tr: 'Diyarbakır' } },
-  trabzon: { страна: 'TR', en: 'Trabzon', имена: { tr: 'Trabzon' } },
-  samsun: { страна: 'TR', en: 'Samsun', имена: { tr: 'Samsun' } },
-  erzurum: { страна: 'TR', en: 'Erzurum', имена: { tr: 'Erzurum' } },
-  mersin: { страна: 'TR', en: 'Mersin', имена: { tr: 'Mersin' } },
-  cairo: { страна: 'EG', en: 'Cairo', имена: { ru: 'Каир', en: 'Cairo', ar: 'القاهرة' } },
-  alexandria: { страна: 'EG', en: 'Alexandria', имена: { ar: 'الإسكندرية' } },
-  dubai: { страна: 'AE', en: 'Dubai', имена: { ru: 'Дубай', en: 'Dubai', ar: 'دبي' } },
-  'abu-dhabi': { страна: 'AE', en: 'Abu Dhabi', имена: { en: 'Abu Dhabi', ar: 'أبوظبي' } },
-  sharjah: { страна: 'AE', en: 'Sharjah', имена: { ar: 'الشارقة' } },
-  doha: { страна: 'QA', en: 'Doha', имена: { en: 'Doha', ar: 'الدوحة' } },
-  'kuwait-city': { страна: 'KW', en: 'Kuwait City', имена: { en: 'Kuwait City', ar: 'مدينة الكويت' } },
-  manama: { страна: 'BH', en: 'Manama', имена: { ar: 'المنامة' } },
-  muscat: { страна: 'OM', en: 'Muscat', имена: { ar: 'مسقط' } },
-  london: { страна: 'GB', en: 'London', имена: { ru: 'Лондон', en: 'London' } },
-  birmingham: { страна: 'GB', en: 'Birmingham', имена: { en: 'Birmingham' } },
-  manchester: { страна: 'GB', en: 'Manchester', имена: { en: 'Manchester' } },
-  'new-york': { страна: 'US', en: 'New York City', имена: { en: 'New York' } },
-  toronto: { страна: 'CA', en: 'Toronto', имена: { en: 'Toronto' } },
-  paris: { страна: 'FR', en: 'Paris', имена: { en: 'Paris' } },
-  berlin: { страна: 'DE', en: 'Berlin', имена: { en: 'Berlin' } },
-  'kuala-lumpur': { страна: 'MY', en: 'Kuala Lumpur', имена: { en: 'Kuala Lumpur' } },
-  singapore: { страна: 'SG', en: 'Singapore', имена: { en: 'Singapore' } },
-  jakarta: { страна: 'ID', en: 'Jakarta', имена: { en: 'Jakarta', id: 'Jakarta' } },
-  surabaya: { страна: 'ID', en: 'Surabaya', имена: { id: 'Surabaya' } },
-  bandung: { страна: 'ID', en: 'Bandung', имена: { id: 'Bandung' } },
-  medan: { страна: 'ID', en: 'Medan', имена: { id: 'Medan' } },
-  semarang: { страна: 'ID', en: 'Semarang', имена: { id: 'Semarang' } },
-  makassar: { страна: 'ID', en: 'Makassar', имена: { id: 'Makassar' } },
-  palembang: { страна: 'ID', en: 'Palembang', имена: { id: 'Palembang' } },
-  yogyakarta: { страна: 'ID', en: 'Yogyakarta', имена: { id: 'Yogyakarta' } },
-  'banda-aceh': { страна: 'ID', en: 'Banda Aceh', имена: { id: 'Banda Aceh' } },
-  padang: { страна: 'ID', en: 'Padang', имена: { id: 'Padang' } },
-  pekanbaru: { страна: 'ID', en: 'Pekanbaru', имена: { id: 'Pekanbaru' } },
-  malang: { страна: 'ID', en: 'Malang', имена: { id: 'Malang' } },
-  denpasar: { страна: 'ID', en: 'Denpasar', имена: { id: 'Denpasar' } },
-  balikpapan: { страна: 'ID', en: 'Balikpapan', имена: { id: 'Balikpapan' } },
-  bekasi: { страна: 'ID', en: 'Bekasi', имена: { id: 'Bekasi' } },
-  karachi: { страна: 'PK', en: 'Karachi', имена: { en: 'Karachi', ur: 'کراچی' } },
-  lahore: { страна: 'PK', en: 'Lahore', имена: { en: 'Lahore', ur: 'لاہور' } },
-  islamabad: { страна: 'PK', en: 'Islamabad', имена: { ur: 'اسلام آباد' } },
-  rawalpindi: { страна: 'PK', en: 'Rawalpindi', имена: { ur: 'راولپنڈی' } },
-  faisalabad: { страна: 'PK', en: 'Faisalabad', имена: { ur: 'فیصل آباد' } },
-  multan: { страна: 'PK', en: 'Multan', имена: { ur: 'ملتان' } },
-  peshawar: { страна: 'PK', en: 'Peshawar', имена: { ur: 'پشاور' } },
-  quetta: { страна: 'PK', en: 'Quetta', имена: { ur: 'کوئٹہ' } },
-  hyderabad: { страна: 'PK', en: 'Hyderabad', имена: { ur: 'حیدرآباد' } },
-  sialkot: { страна: 'PK', en: 'Sialkot', имена: { ur: 'سیالکوٹ' } },
-  gujranwala: { страна: 'PK', en: 'Gujranwala', имена: { ur: 'گوجرانوالہ' } },
-  dhaka: { страна: 'BD', en: 'Dhaka', имена: { en: 'Dhaka', bn: 'ঢাকা' } },
-  chattogram: { страна: 'BD', en: 'Chattogram', имена: { bn: 'চট্টগ্রাম' } },
-  khulna: { страна: 'BD', en: 'Khulna', имена: { bn: 'খুলনা' } },
-  rajshahi: { страна: 'BD', en: 'Rajshahi', имена: { bn: 'রাজশাহী' } },
-  sylhet: { страна: 'BD', en: 'Sylhet', имена: { bn: 'সিলেট' } },
-  barishal: { страна: 'BD', en: 'Barishal', имена: { bn: 'বরিশাল' } },
-  rangpur: { страна: 'BD', en: 'Rangpur', имена: { bn: 'রংপুর' } },
-  mymensingh: { страна: 'BD', en: 'Mymensingh', имена: { bn: 'ময়মনসিংহ' } },
-  comilla: { страна: 'BD', en: 'Comilla', имена: { bn: 'কুমিল্লা' } },
-  narayanganj: { страна: 'BD', en: 'Narayanganj', имена: { bn: 'নারায়ণগঞ্জ' } },
-  moscow: { страна: 'RU', en: 'Moscow', имена: { ru: 'Москва', en: 'Moscow' } },
-  'saint-petersburg': { страна: 'RU', en: 'Saint Petersburg', имена: { ru: 'Санкт-Петербург' } },
-  kazan: { страна: 'RU', en: 'Kazan', имена: { ru: 'Казань', en: 'Kazan' } },
-  ufa: { страна: 'RU', en: 'Ufa', имена: { ru: 'Уфа' } },
-  grozny: { страна: 'RU', en: 'Grozny', имена: { ru: 'Грозный' } },
-  makhachkala: { страна: 'RU', en: 'Makhachkala', имена: { ru: 'Махачкала' } },
-  bishkek: { страна: 'KG', en: 'Bishkek', имена: { ru: 'Бишкек', en: 'Bishkek' } },
-  osh: { страна: 'KG', en: 'Osh', имена: { ru: 'Ош' } },
-  dushanbe: { страна: 'TJ', en: 'Dushanbe', имена: { ru: 'Душанбе' } },
-};
-
 const СВЯТЫЕ = ['mecca', 'medina'];
 
-export const ГОРОДА_ЯЗЫКА = {
-  kk: [...ГОРОДА_KZ, ...СВЯТЫЕ, 'istanbul'],
+export const ГЛАВНЫЕ = {
+  kk: [...КРУПНЫЕ_KZ, ...СВЯТЫЕ, 'istanbul'],
   ru: [
-    ...ГОРОДА_KZ, ...ГОРОДА_UZ,
+    ...КРУПНЫЕ_KZ, ...КРУПНЫЕ_UZ,
     'moscow', 'saint-petersburg', 'kazan', 'ufa', 'grozny', 'makhachkala', 'bishkek', 'osh', 'dushanbe',
     ...СВЯТЫЕ, 'istanbul', 'cairo', 'dubai', 'london',
   ],
-  uz: [...ГОРОДА_UZ, ...СВЯТЫЕ],
+  uz: [...КРУПНЫЕ_UZ, ...СВЯТЫЕ],
   en: [
     ...СВЯТЫЕ, 'riyadh', 'jeddah', 'istanbul', 'cairo', 'dubai', 'abu-dhabi', 'doha', 'kuwait-city', 'london',
     'birmingham', 'manchester', 'new-york', 'toronto', 'paris', 'berlin', 'kuala-lumpur', 'jakarta', 'singapore',
@@ -144,3 +76,19 @@ export const ГОРОДА_ЯЗЫКА = {
   ur: ['karachi', 'lahore', 'islamabad', 'rawalpindi', 'faisalabad', 'multan', 'peshawar', 'quetta', 'hyderabad', 'sialkot', 'gujranwala', ...СВЯТЫЕ],
   bn: ['dhaka', 'chattogram', 'khulna', 'rajshahi', 'sylhet', 'barishal', 'rangpur', 'mymensingh', 'comilla', 'narayanganj', ...СВЯТЫЕ],
 };
+
+/** Все страницы языка: свои места РК/УЗ и города мира, у которых есть название на этом языке. */
+const свои = {
+  kk: [...ГОРОДА_KZ, ...КРУПНЫЕ_UZ],
+  ru: [...ГОРОДА_KZ, ...ГОРОДА_UZ],
+  uz: [...ГОРОДА_UZ, ...ГОРОДА_KZ.filter((id) => ИМЕНА_KZ_UZ[id]?.uz)],
+  en: [...ГОРОДА_KZ, ...ГОРОДА_UZ],
+};
+export const ГОРОДА_ЯЗЫКА = Object.fromEntries(
+  Object.entries(ГЛАВНЫЕ).map(([я, главные]) => {
+    const все = [...(свои[я] ?? []), ...Object.keys(МИР).filter((s) => МИР[s].имена[я])];
+    const лишние = главные.filter((s) => !все.includes(s));
+    if (лишние.length) throw new Error(`seo-cities: главные ${я} без страницы: ${лишние.join(', ')}`);
+    return [я, [...new Set([...главные, ...все])]];
+  }),
+);

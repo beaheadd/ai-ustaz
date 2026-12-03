@@ -226,6 +226,50 @@ try {
     assert.match(прочитать('bn/index.html'), /<meta property="og:locale" content="bn_BD">/);
   });
 
+  await тест('города (владелец 03.12.2026): все места РК и УЗ, крупные города мира, одноимённые, соседи, списки по странам', async () => {
+    const { ГОРОДА_KZ, ГОРОДА_UZ, ГЛАВНЫЕ, ГОРОДА_ЯЗЫКА, БЕЗ_СТРАНИЦЫ } = await import('./seo-cities.mjs');
+    const есть = (п) => fs.existsSync(path.join(папка, п + '.html'));
+    for (const id of ГОРОДА_KZ) for (const я of ['kk', 'ru', 'en']) assert.ok(есть(`${я}/namaz/${id}`), `${я}/namaz/${id}`);
+    for (const id of ГОРОДА_UZ) for (const я of ['uz', 'ru', 'en']) assert.ok(есть(`${я}/namaz/${id}`), `${я}/namaz/${id}`);
+    assert.ok(ГОРОДА_KZ.length + Object.keys(БЕЗ_СТРАНИЦЫ).length >= 168 && ГОРОДА_UZ.length + Object.keys(БЕЗ_СТРАНИЦЫ).length >= 176);
+    const всего = Object.values(ГОРОДА_ЯЗЫКА).reduce((с, x) => с + x.length, 0);
+    assert.ok(всего >= 2000 && ГОРОДА_ЯЗЫКА.en.length >= 800, `страниц городов ${всего}, en ${ГОРОДА_ЯЗЫКА.en.length}`);
+    for (const п of ['en/namaz/tokyo', 'en/namaz/sao-paulo', 'ar/namaz/casablanca', 'tr/namaz/van', 'id/namaz/kuala-lumpur', 'ur/namaz/quetta', 'bn/namaz/sylhet', 'ru/namaz/novosibirsk']) assert.ok(есть(п), п);
+    // Одноимённые: Suzhou (Цзянсу) и Suzhou (Аньхой) — разные записи данных мира и уточнение в h1.
+    const место = (п) => прочитать(п + '.html').match(/<p class="m">Place: ([^<]*)/)[1];
+    assert.match(прочитать('en/namaz/suzhou.html'), /<h1>Prayer times in Suzhou \(Jiangsu\)<\/h1>/);
+    assert.match(прочитать('en/namaz/suzhou-anhui.html'), /<h1>Prayer times in Suzhou \(Anhui\)<\/h1>/);
+    assert.notEqual(место('en/namaz/suzhou'), место('en/namaz/suzhou-anhui'));
+    assert.match(прочитать('ru/namaz/yangibozor-05.html'), /<h1>Время намаза — Янгибазар \(Хорезмская область\)<\/h1>/);
+    // «Другие города» — не больше 12 ближайших и ссылка на весь список.
+    const другие = прочитать('kk/namaz/almaty.html').split('<section class="np"><h2>Басқа қалалар</h2>')[1].split('</section>')[0];
+    assert.equal((другие.match(/<li>/g) ?? []).length, 12);
+    assert.match(другие, /<a href="\/kk\/namaz\/konaev">/);
+    assert.match(другие, /<p><a href="\/kk\/namaz\/">/);
+    // Список городов: оглавление стран, РК — по областям; хаб языка — только главные города.
+    const список = прочитать('ru/namaz/index.html');
+    assert.match(список, /<nav class="cn" aria-label="[^"]*"><a href="#c-kz">Казахстан<\/a><a href="#c-uz">Узбекистан<\/a>/);
+    assert.match(список, /<section id="c-kz"><h2>Казахстан<\/h2><h3>Города республиканского значения<\/h3>/);
+    assert.match(прочитать('en/namaz/index.html'), /<h3>Cities of national significance<\/h3>/);
+    for (const я of Object.keys(ГЛАВНЫЕ)) {
+      const хаб = прочитать(`${я}/index.html`);
+      const блок = хаб.slice(хаб.indexOf(`<h2><a href="/${я}/namaz/">`), хаб.indexOf('</section>', хаб.indexOf(`<h2><a href="/${я}/namaz/">`)));
+      assert.equal((блок.match(/<li>/g) ?? []).length, ГЛАВНЫЕ[я].length, я);
+    }
+  });
+
+  {
+    const { НЕТ_У_ВЕДОМСТВА } = await import('./seo-prayer.mjs');
+    if (fs.existsSync(ФАЙЛ_КЭША('dumk', 'shchuchinsk', 2026))) {
+      await тест('у ведомства нет таблицы пункта (сервер: no_official) — страница по расчёту, как в приложении', async () => {
+        assert.equal(await загрузитьОфициальное('dumk', 'shchuchinsk', 2026), НЕТ_У_ВЕДОМСТВА);
+        const D = JSON.parse(прочитать('kk/namaz/shchuchinsk.html').match(/<script type="application\/json" id="d">([^<]*)<\/script>/)[1]);
+        assert.equal(D.o, 0);
+        assert.equal(D.k, 'KZ');
+      });
+    } else console.log('  – нет отметки no_official в кэше — проверка пропущена');
+  }
+
   await тест('алфавит (группа 2): уроки 1–7 — видео на языке страницы и VideoObject, урок 8 — без видео; без YouTube', () => {
     const зай = прочитать('kk/alphabet/zay.html');
     const источники = [...зай.matchAll(/<source src="([^"]+)"/g)].map((м) => м[1]);
