@@ -16,7 +16,7 @@ export const ПАПКИ_SEO = ЯЗЫКИ_SEO;
 /** Картинка превью — та же, что у карточки aiustaz.pro (batr-world server/aiustaz_og.py). */
 export const КАРТИНКА_OG = `${ДОМЕН}/api/aiustaz/og.jpg`;
 /** Файлы карты сайта: индекс и по файлу на раздел (main — корень, статические страницы, хабы). */
-export const КАРТЫ = { индекс: 'sitemap.xml', main: 'sitemap-main.xml', namaz: 'sitemap-namaz.xml', quran: 'sitemap-quran.xml' };
+export const КАРТЫ = { индекс: 'sitemap.xml', main: 'sitemap-main.xml', namaz: 'sitemap-namaz.xml', quran: 'sitemap-quran.xml', alphabet: 'sitemap-alphabet.xml', tajweed: 'sitemap-tajweed.xml' };
 export const МЕТКА_ССЫЛОК = 'aiustaz-seo';
 
 export function видАдресов() {
@@ -50,9 +50,14 @@ export const jsonВHtml = (о) => JSON.stringify(о).replace(/</g, '\\u003c');
 
 /** Разделы сайта: ключ, хаб раздела, подпись — для шапки, подвала, хаба языка и карты сайта. */
 export const РАЗДЕЛЫ = [
-  { ключ: 'namaz', хаб: (я) => `${я}/namaz/`, имя: (я) => ТЕКСТЫ[я].разделНамаз },
-  { ключ: 'quran', хаб: (я) => `${я}/quran/`, имя: (я) => ТЕКСТЫ[я].разделКоран },
+  { ключ: 'namaz', хаб: (я) => `${я}/namaz/`, имя: (я) => ТЕКСТЫ[я].разделНамаз, есть: () => true },
+  { ключ: 'quran', хаб: (я) => `${я}/quran/`, имя: (я) => ТЕКСТЫ[я].разделКоран, есть: () => true },
+  { ключ: 'alphabet', хаб: (я) => `${я}/alphabet/`, имя: (я) => ТЕКСТЫ[я].разделАлфавит, есть: () => true },
+  // Таджвид — языки правил приложения (quran/tajweed.ts ПРАВИЛА_ТАДЖВИДА: ru, kk, uz, en); как seo-alphabet ЯЗЫКИ_ТАДЖВИДА.
+  { ключ: 'tajweed', хаб: (я) => `${я}/tajweed/`, имя: (я) => ТЕКСТЫ[я].разделТаджвид, есть: (я) => ['ru', 'kk', 'uz', 'en'].includes(я) },
 ];
+/** Разделы, у которых есть страницы на языке. */
+export const разделыЯзыка = (я) => РАЗДЕЛЫ.filter((р) => р.есть(я));
 
 // Цвета — токены темы приложения (app/src/theme/tokens.ts: фон, поверхность, текст, акцент, граница, плашка).
 const СТИЛЬ = `:root{--ф:#F5EFE2;--п:#FFFCF5;--пa:#E1ECE5;--т:#1B2520;--т2:#54605A;--а:#13574A;--ат:#FFFCF5;--г:#E4D9C4;--пл:#F4E4BC;--плт:#4A3A12;--с:#EACB86;--ст:#10382F;color-scheme:light dark}
@@ -87,7 +92,7 @@ export const OG_ЛОКАЛЬ = { ru: 'ru_RU', kk: 'kk_KZ', uz: 'uz_UZ', en: 'en_
  * Оболочка страницы. альтернативы — [{ язык, путь }] той же страницы на других языках (вместе с этой); крошки —
  * [{ имя, путь }] от хаба языка до этой страницы (последняя — сама страница).
  */
-export function оболочка({ язык, путь, вид, титул, описание, крошки, тело, ld = [], альтернативы, скрипт = '', данные = '', стиль = '', шрифты = '', приложение, предзагрузка = '' }) {
+export function оболочка({ язык, путь, вид, титул, описание, крошки, тело, ld = [], альтернативы, скрипт = '', данные = '', стиль = '', шрифты = '', приложение, предзагрузка = '', медиа = false }) {
   const т = ТЕКСТЫ[язык];
   const а = (п) => адрес(п, вид);
   const канон = ДОМЕН + а(путь);
@@ -104,13 +109,13 @@ export function оболочка({ язык, путь, вид, титул, оп�
   };
   // connect-src 'self' — только ради аудиторов (Lighthouse читает robots.txt запросом из страницы; без него «robots.txt
   // не скачан» и SEO 92); скрипт страницы запросов не делает, чужие адреса по-прежнему закрыты.
-  const политика = `default-src 'none'; connect-src 'self'; ${скрипт ? `script-src 'sha256-${sha256base64(скрипт)}'; ` : ''}style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'`;
+  const политика = `default-src 'none'; connect-src 'self'; ${скрипт ? `script-src 'sha256-${sha256base64(скрипт)}'; ` : ''}style-src 'unsafe-inline'; img-src 'self'; ${медиа ? "media-src 'self'; " : ''}font-src 'self'; base-uri 'none'; form-action 'none'`;
   const языкиПодвала = ЯЗЫКИ_SEO.map((я) => {
     const своя = альт.find((x) => x.язык === я);
     const п = своя ? своя.путь : `${я}/`;
     return я === язык ? `<b lang="${ЯЗЫК_HTML[я]}">${экр(ТЕКСТЫ[я].язык)}</b>` : `<a href="${а(п)}" hreflang="${я}" lang="${ЯЗЫК_HTML[я]}">${экр(ТЕКСТЫ[я].язык)}</a>`;
   }).join('');
-  const разделы = РАЗДЕЛЫ.map((р) => `<a href="${а(р.хаб(язык))}">${экр(р.имя(язык))}</a>`).join('');
+  const разделы = разделыЯзыка(язык).map((р) => `<a href="${а(р.хаб(язык))}">${экр(р.имя(язык))}</a>`).join('');
   return (
     `<!doctype html>\n<html lang="${ЯЗЫК_HTML[язык]}"${RTL.has(язык) ? ' dir="rtl"' : ''}><head><meta charset="utf-8">` +
     `<meta http-equiv="Content-Security-Policy" content="${политика}">` +

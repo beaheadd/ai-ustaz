@@ -50,6 +50,13 @@ const ОБРАЗЦЫ = [
   'ru/',
   'kk/namaz/',
   'ar/quran/',
+  'kk/alphabet/zay',
+  'ar/alphabet/nun',
+  'bn/alphabet/ra',
+  'ru/alphabet/',
+  'ru/tajweed/',
+  'kk/tajweed/makharij/',
+  'ru/tajweed/makharij/jawf',
 ];
 const ДАННЫЕ = (отн) => {
   const D = JSON.parse(fs.readFileSync(path.join(dist, отн + '.html'), 'utf8').match(/<script type="application\/json" id="d">([^<]*)<\/script>/)[1]);
@@ -82,6 +89,12 @@ const браузер = await chromium.launch();
 try {
   async function открыть(отн, { время } = {}) {
     const контекст = await браузер.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: СНИМКИ ? 2 : 1 });
+    // Ролики и постеры /aiustaz-media/… в сборке нет (их отдаёт nginx aiustaz.pro): постер — свой значок, ролик — 204.
+    await контекст.route('**/aiustaz-media/**', (з) =>
+      /\.(jpg|png|webp)$/.test(new URL(з.request().url()).pathname)
+        ? з.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(path.join(dist, 'favicon-192x192.png')) })
+        : з.fulfill({ status: 204 }),
+    );
     const стр = await контекст.newPage();
     const ошибки = [];
     const чужие = [];
@@ -219,6 +232,25 @@ try {
     console.log(`    Нью-Йорк ${день} 01:30 EST: фаджр ${чм(фаджр)} EDT, «${отсчёт}»`);
   });
 
+  await тест('kk/alphabet/zay: видеоурок на казахском (свой файл, без автозапуска), постер, задания буквы 3', async () => {
+    const { контекст, стр, ошибки } = await открыть('kk/alphabet/zay');
+    const в = await стр.evaluate(() => {
+      const v = document.querySelector('video');
+      return { src: v.querySelector('source').getAttribute('src'), запасной: v.querySelectorAll('source')[1]?.getAttribute('src'), poster: v.getAttribute('poster'), autoplay: v.autoplay, preload: v.preload, ширина: v.getBoundingClientRect().width };
+    });
+    // Сначала облегчённый 480p, запасной — 720p (он же contentUrl в VideoObject).
+    assert.match(в.src, /^\/aiustaz-media\/alifba\/zay-kk-480\.[0-9a-f]{8}\.mp4$/);
+    assert.match(в.запасной, /^\/aiustaz-media\/alifba\/zay-kk\.[0-9a-f]{8}\.mp4$/);
+    assert.match(в.poster, /^\/aiustaz-media\/alifba\/zay-kk\.[0-9a-f]{8}\.jpg$/);
+    assert.equal(в.autoplay, false);
+    assert.equal(в.preload, 'none');
+    assert.ok(в.ширина > 200 && в.ширина <= 360, `ширина видео ${в.ширина}`);
+    const задания = await стр.getAttribute('a.btn[href*="alifba/train"]', 'href');
+    assert.match(задания, /lang=kk&.*utm_campaign=alifba-s03#\/alifba\/train\?n=3$/);
+    assert.deepEqual(ошибки, []);
+    await контекст.close();
+  });
+
   for (const [отн, аятов] of [['ru/quran/1-al-fatihah', 7], ['ar/quran/112-al-ikhlas', 4], ['ur/quran/36-ya-sin', 83]]) {
     await тест(`${отн}: шрифт Amiri загружен, аятов ${аятов}`, async () => {
       const { контекст, стр } = await открыть(отн);
@@ -237,7 +269,7 @@ try {
 
   const LH = process.env.LIGHTHOUSE;
   if (LH) {
-    for (const отн of ['kk/namaz/almaty', 'ar/quran/112-al-ikhlas', 'ru/quran/']) {
+    for (const отн of ['kk/namaz/almaty', 'ar/quran/112-al-ikhlas', 'ru/quran/', 'kk/alphabet/zay']) {
       await тест(`Lighthouse ${отн}: SEO и доступность ≥ 0,95, блокирующих отрисовку ресурсов нет`, async () => {
         const файл = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aiustaz-lh-')), 'отчёт.json');
         // Асинхронно: сервер страниц живёт в этом же процессе и должен отвечать, пока идёт Lighthouse.

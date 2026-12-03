@@ -32,6 +32,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ЯЗЫКИ_SEO, ЯЗЫК_HTML, ДОМЕН, КАРТЫ, ПАПКИ_SEO, МЕТКА_ССЫЛОК } from './seo-shell.mjs';
+import { словарьИзTsx } from './seo-alphabet.mjs';
+
+/** Плашка «черновик» алфавита — строка экрана приложения (screens/AlifbaScreen.tsx). */
+const ТЕКСТЫ_АЛФ_ЧЕРНОВИК = Object.fromEntries(Object.entries(словарьИзTsx('src/screens/AlifbaScreen.tsx', 'СЛОВАРЬ')).map(([я, д]) => [я, д.черновик]));
 import { ТЕКСТЫ } from './seo-texts.mjs';
 import { SHA256_ИСТОЧНИКА } from './seo-quran.mjs';
 import { ФАЙЛ_КЭША, МЕСЯЦЕВ, разжатьСтроки } from './seo-prayer.mjs';
@@ -208,6 +212,17 @@ export function проверитьSEO(папка) {
   // bn: названия сур — английская транслитерация Tanzil, как в приложении (src/screens/quran/common.ts; черновик).
   const индексКорана = JSON.parse(fs.readFileSync(path.join(корень, 'public', 'quran', fs.readdirSync(path.join(корень, 'public', 'quran')).find((и) => и.startsWith('index.'))), 'utf8'));
   const транслит = new Set(индексКорана.суры.flatMap((з) => (з.транслит.en ?? '').split(/[^A-Za-z'’]+/)).filter(Boolean).map((с) => с.toLowerCase()));
+  // bn: названия букв — en латиницей, как в приложении (alifba/data.ts названиеБуквы).
+  const буквыКонтента = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'letters.json'), 'utf8'));
+  for (const б of буквыКонтента) for (const с of (б.название?.en ?? '').split(/[^A-Za-z'’]+/)) if (с) транслит.add(с.toLowerCase());
+  // Ролики алфавита: свои файлы /aiustaz-media/… из content/alifba/videos.json (их нет в сборке — их отдаёт nginx
+  // aiustaz.pro; выкладка — workflow batr-world «AI Ustaz media»). Адрес → язык ролика.
+  const медиа = new Map();
+  for (const [id, языки] of Object.entries(JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'alifba', 'videos.json'), 'utf8')))) {
+    if (id.startsWith('_')) continue;
+    for (const [я, р] of Object.entries(языки)) for (const к of ['src', 'src480', 'poster']) if (р[к]) медиа.set(р[к], я);
+  }
+  const итогВидео = { страниц: 0, разметок: 0 };
   const титулы = new Map();
   const описания = new Map();
   const ссылкиСтраниц = new Map(); // файл → Set(файлов, на которые ссылается)
@@ -269,7 +284,10 @@ export function проверитьSEO(папка) {
       for (const атр of ['href', 'src']) {
         const u = с.атр[атр];
         if (u === undefined || с.имя === 'link' && (с.атр.rel === 'canonical' || с.атр.rel === 'alternate')) continue;
-        if (u.startsWith('/')) {
+        if (u.startsWith('/aiustaz-media/')) {
+          if (!медиа.has(u)) ош(`медиа не из content/alifba/videos.json: ${u}`);
+          else if (медиа.get(u) !== язык) ош(`ролик на другом языке (${медиа.get(u)}): ${u}`);
+        } else if (u.startsWith('/')) {
           const цель = файлАдреса(u.split(/[?#]/)[0]);
           if (!цель) ош(`ссылка на несуществующее: ${u}`);
           else ссылки.add(цель);
@@ -284,6 +302,10 @@ export function проверитьSEO(папка) {
     const csp = теги('meta').find((м) => м.атр['http-equiv'] === 'Content-Security-Policy')?.атр.content ?? '';
     if (!csp.startsWith("default-src 'none'")) ош("CSP: нужен default-src 'none'");
     if (/https?:|\*|'unsafe-eval'|data:/.test(csp) || /script-src[^;]*'unsafe-inline'/.test(csp)) ош(`CSP открывает чужое: ${csp}`);
+    const видео = теги('video');
+    if (/media-src/.test(csp) !== видео.length > 0) ош(видео.length ? "<video> без media-src 'self' в CSP" : 'media-src в CSP без <video>');
+    if (видео.length) итогВидео.страниц++;
+    for (const в of видео) if (в.атр.autoplay !== undefined || в.атр.preload !== 'none') ош('<video>: только preload="none", без autoplay');
     const скрипты = события.filter((с) => с.вид === 'сырой' && с.имя === 'script');
     for (const с of теги('script')) if (с.атр.src !== undefined) ош('внешний <script src>');
     const исполняемые = скрипты.filter((с) => !с.атр.type);
@@ -308,6 +330,22 @@ export function проверитьSEO(папка) {
       const проверка = обязательные[тип];
       if (!проверка) ош(`JSON-LD: неизвестный тип ${тип}`);
       else for (const о2 of проверка(о, абсолютный)) ош(`JSON-LD ${тип}: ${о2}`);
+      if (тип === 'VideoObject') {
+        итогВидео.разметок++;
+        for (const к of ['contentUrl', 'thumbnailUrl']) {
+          const п = String(о[к] ?? '');
+          if (!п.startsWith(ДОМЕН + '/aiustaz-media/') || медиа.get(п.slice(ДОМЕН.length)) !== язык) ош(`VideoObject ${к}: ${п} — не ролик этого языка из videos.json`);
+        }
+        if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(о.uploadDate ?? '')) ош('VideoObject: uploadDate — нужны дата, время и пояс (ГГГГ-ММ-ДДTчч:мм:сс+05:00)');
+        {
+          const h1 = (/<h1>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? '').replace(/<[^>]+>/g, '');
+          const имяБуквы = /^(?:Буква|The letter|حرف|Huruf|হরফ) (.+?) — |^(.+?) (?:әрпі|harfi) — /.exec(разэкр(h1));
+          const и = имяБуквы?.[1] ?? имяБуквы?.[2];
+          if (и && !String(о.name ?? '').includes(и)) ош(`VideoObject: в name нет названия буквы как в H1 («${и}»)`);
+        }
+        if (!/синтез|sintez|synthes|سنتھیسائزڈ|مُركَّب|sentezlen|sintetis|সংশ্লেষিত/i.test(о.description ?? '')) ош('VideoObject: в описании нет «синтезированный голос» (CLAUDE.md, правило 7)');
+        if (!видео.some((в) => html.includes(`<source src="${о.contentUrl.slice(ДОМЕН.length)}"`))) ош('VideoObject: ролика нет в <video> страницы');
+      }
       if (тип === 'BreadcrumbList') {
         const э = о.itemListElement;
         const последний = э[э.length - 1];
@@ -336,7 +374,13 @@ export function проверитьSEO(папка) {
     ];
     for (const к of кусочки) {
       const я = к.язык.split('-')[0];
-      if (!к.классы.includes('ar') && !к.классы.includes('tr') && !к.классы.includes('fn') && (ПОХОЖЕ_НА_КОРАН.test(к.текст) || огласовка(к.текст) >= 6)) ош(`арабский текст со знаками Корана вне блока аятов: «${к.текст.slice(0, 40)}»`);
+      // Учебная запись (класс uc: буква, форма, слог, слово алфавита, термин махраджа — не Коран): только буквы,
+      // огласовки, татвиль, пробел и скобки — плотная огласовка допустима, знаки мусхафа — нет. Правило таджвида (tjr) —
+      // строка приложения: знак мусхафа в ней — одиночный пример знака (۟), не текст.
+      const учебная = к.классы.includes('uc');
+      const знакПравила = к.классы.includes('tjr') && [...к.текст.matchAll(/[\u0600-\u06FF]+/g)].every((м) => м[0].length <= 3);
+      if (!к.классы.includes('ar') && !к.классы.includes('tr') && !к.классы.includes('fn') && !знакПравила && (ПОХОЖЕ_НА_КОРАН.test(к.текст) || (!учебная && огласовка(к.текст) >= 6))) ош(`арабский текст со знаками Корана вне блока аятов: «${к.текст.slice(0, 40)}»`);
+      if (учебная && !/^[\u0621-\u064A\u064B-\u0652\u0670\u0640\u200D ()]+$/.test(к.текст)) ош(`учебная запись не из арабских букв и огласовок: «${к.текст.slice(0, 40)}»`);
       // Перевод смыслов и сноски — текст издания QuranEnc как есть (не наш): смесь языков там не проверяем.
       if (к.классы.includes('tr') || к.классы.includes('fn')) continue;
       const слова = (ре) => [...к.текст.matchAll(ре)].map((м) => м[0]).filter((с) => !ЛАТИНИЦА_МОЖНО.has(с.toLowerCase()) && !(я === 'bn' && транслит.has(с.toLowerCase())));
@@ -352,6 +396,9 @@ export function проверитьSEO(папка) {
     // раздел: намаз — плашка черновика; Коран — аяты = Tanzil, подпись Tanzil, плашки
     const плашки = new Set(тексты.filter((с) => с.классы.includes('pl')).map((с) => с.текст));
     if (раздел === 'namaz' && ф.split('/').length === 3 && !ф.endsWith('/index.html') && !плашки.has(т.черновик)) ош(`нет плашки «${т.черновик}» в «Как считаем»`);
+    // Алфавит, таджвид, махраджи — плашка «черновик», как в приложении (правило 11).
+    if (раздел === 'alphabet' && !плашки.has(ТЕКСТЫ_АЛФ_ЧЕРНОВИК[язык])) ош(`нет плашки «${ТЕКСТЫ_АЛФ_ЧЕРНОВИК[язык]}»`);
+    if (раздел === 'tajweed' && ![...плашки].some((п) => /[Чч]ерновик|[Жж]оба|[Qq]oralama|draft/.test(п))) ош('нет плашки «черновик» (таджвид/махраджи)');
     // Время намаза (ведущий 02.12.2026): в title/description — ни одного времени (страница не должна устаревать в выдаче);
     // хиджры нет (владелец 19.11.2026); данные на МЕСЯЦЕВ месяцев; таблица и карточка = данным; КЗ/УЗ — официальная
     // таблица ведомства (кэш сборки), каждый день = таблице.
@@ -558,7 +605,7 @@ export function проверитьSEO(папка) {
 
   const итог =
     `${страницыSEO.length} страниц (${Object.entries(поРазделам).map(([к, в]) => `${к} ${в}`).join(', ')}), адресов в карте ${адресаКарты.length}, ` +
-    `аятов сверено с Tanzil ${аятовСверено}, страниц намаза по официальной таблице ${итогНамаза.официальных} из ${итогНамаза.страниц} (дней сверено ${итогНамаза.днейСверено}), ${(байт / 1048576).toFixed(1)} МБ, адреса ${вид === 'html' ? '.html' : 'чистые'}`;
+    `аятов сверено с Tanzil ${аятовСверено}, страниц намаза по официальной таблице ${итогНамаза.официальных} из ${итогНамаза.страниц} (дней сверено ${итогНамаза.днейСверено}), страниц с видео ${итогВидео.страниц} (VideoObject ${итогВидео.разметок}), ${(байт / 1048576).toFixed(1)} МБ, адреса ${вид === 'html' ? '.html' : 'чистые'}`;
   return { ошибки, предупреждения, итог };
 }
 
