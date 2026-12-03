@@ -34,6 +34,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { записатьSEO, построитьSEO, ПАПКИ_SEO, КАРТЫ } from './seo-pages.mjs';
 import { проверитьSEO } from './check-seo.mjs';
+import { ЯЗЫКИ_SEO } from './seo-shell.mjs';
 import { ФАЙЛ_КЭША, разжатьСтроки, загрузитьОфициальное } from './seo-prayer.mjs';
 import { страницыХадисов } from './seo-hadith.mjs';
 import { настройкиСодержимого, индексХисн, текстПоСсылке, цитатыКорана, словоФетвы, ДУА_СУННЫ } from './seo-sources.mjs';
@@ -600,6 +601,15 @@ try {
   await порча('хиджра на странице закята', 'en/zakat.html', (с) => один(с, '<h1>', '<p>Hijri year</p><h1>'), /хиджра/);
 
   await порча('имя страницы не по правилу nginx', 'ru/namaz/Almaty_X.html', () => прочитать('ru/namaz/almaty.html'), /имя не по правилу/);
+
+  // Языки в tools/seo-nginx.conf = ЯЗЫКИ_SEO (03.12.2026: ky/tt/az/zh выкатили, а в nginx их не было — 404 на проде).
+  await тест('nginx: в каждом правиле tools/seo-nginx.conf — все языки SEO, и только они', () => {
+    const сниппет = fs.readFileSync(path.join(корень, '..', 'tools', 'seo-nginx.conf'), 'utf8');
+    const наборы = [...сниппет.matchAll(/\(\?:([a-z|]+)\)/g)].map((м) => [...new Set(м[1].split('|'))].sort().join(','));
+    assert.ok(наборы.length >= 4, `правил с языками: ${наборы.length}`);
+    const нужно = [...ЯЗЫКИ_SEO].sort().join(',');
+    for (const н of наборы) assert.equal(н, нужно, `в правиле nginx языки «${н}», а SEO — «${нужно}»`);
+  });
 
   // nginx (если установлен): tools/seo-nginx.conf на этой сборке — чистые адреса, 301 со .html и без слеша, 404.
   const nginx = ['/usr/sbin/nginx', '/usr/local/sbin/nginx', '/usr/bin/nginx'].find((п) => fs.existsSync(п));
