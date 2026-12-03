@@ -60,7 +60,9 @@ def группы_приложений(з):
 
 
 def типы_возможностей(з):
-    return {в['attributes'].get('capabilityType') for в in все(f"/v1/bundleIds/{з['id']}/bundleIdCapabilities")}
+    # Без limit: связь bundleIdCapabilities его не принимает (400 «The parameter 'limit' can not be used with this
+    # request» — из-за этого в сборках 1.0.2–1.0.3 #6 шаг падал и Sign in with Apple не включался); отдаёт всё сразу.
+    return {в['attributes'].get('capabilityType') for в in api('GET', f"/v1/bundleIds/{з['id']}/bundleIdCapabilities").get('data', [])}
 
 
 def вход_apple(з):
