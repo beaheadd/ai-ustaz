@@ -61,6 +61,8 @@ type Свойства = {
   низ: number;
   /** «Страницами» в альбомной: пилюля стоит в нижней полосе страницы, рядом с ▶/🎤 (владелец 03.12.2026: «Поставь на нижнюю панель»). */
   наПолосе?: boolean;
+  /** Высота пилюли (px), по умолчанию ВЫСОТА_ПИЛЮЛИ; «во весь экран» — 32, как мини-кнопки его полосы. */
+  высота?: number;
   приСмене?: (идёт: boolean) => void;
   приШаге?: () => void;
   фон: string;
@@ -72,6 +74,7 @@ type Свойства = {
 export const ВЫСОТА_ПИЛЮЛИ = 44;
 
 export function Автопрокрутка(с: Свойства) {
+  const в = с.высота ?? ВЫСОТА_ПИЛЮЛИ;
   const т = useСловарь(СЛОВАРЬ);
   const { цвет } = useТема();
   const уменьшить = useУменьшитьДвижение();
@@ -190,7 +193,7 @@ export function Автопрокрутка(с: Свойства) {
         <View
           testID="авто"
           {...({ dataSet: { state: идёт ? 'идёт' : вКонце ? 'конец' : 'выкл' } } as object)}
-          style={{ height: ВЫСОТА_ПИЛЮЛИ, borderRadius: ВЫСОТА_ПИЛЮЛИ / 2, borderWidth: 1, borderColor: цвет.граница, backgroundColor: с.фон, flexDirection: 'row', alignItems: 'center' }}
+          style={{ height: в, borderRadius: в / 2, borderWidth: 1, borderColor: цвет.граница, backgroundColor: с.фон, flexDirection: 'row', alignItems: 'center' }}
         >
           <Pressable
             accessibilityRole="button"
@@ -205,9 +208,9 @@ export function Автопрокрутка(с: Свойства) {
               установитьИдёт(!идёт);
             }}
             testID="авто-кнопка"
-            style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+            style={({ pressed }) => ({ width: в, height: в, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
           >
-            <Значок имя={идёт ? 'пауза' : 'автопрокрутка'} размер={22} цвет={с.акцент} толщина={2} />
+            <Значок имя={идёт ? 'пауза' : 'автопрокрутка'} размер={в >= 40 ? 22 : 18} цвет={с.акцент} толщина={2} />
           </Pressable>
           {идёт ? (
             // Ступень — столбики по росту, заполнены до неё (не только цветом; подпись «N из 5»); нажатие — следующая по кругу.
@@ -216,7 +219,7 @@ export function Автопрокрутка(с: Свойства) {
               accessibilityLabel={т('скорость', { н: скорость + 1 })}
               onPress={() => установитьАвтопрокрутку({ скорость: (скорость + 1) % 5 })}
               testID="авто-скорость"
-              style={{ height: 44, paddingStart: 2, paddingEnd: 14, paddingBottom: 13, flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}
+              style={{ height: в, paddingStart: 2, paddingEnd: в >= 40 ? 14 : 10, paddingBottom: Math.round((в - 18) / 2), flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}
             >
               {СКОРОСТИ.map((_, i) => (
                 <View key={i} style={{ width: 4, height: 6 + i * 3, borderRadius: 2, backgroundColor: i > скорость ? с.чернила : с.акцент, opacity: i > скорость ? 0.3 : 1 }} />
