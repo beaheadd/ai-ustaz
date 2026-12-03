@@ -1243,7 +1243,7 @@
    "Meccan": "Makkiyah",
    "Medinan": "Madaniyah",
    "продолжить": "Lanjutkan membaca",
-   "закладка": "Penanda",
+   "закладки": "Penanda · {н}",
    "продолжитьГде": "{сура}, ayat {аят}",
    "поиск": "Nomor, nama, atau 2:255",
    "поискПодпись": "Cari surah atau pergi ke ayat",
@@ -1541,6 +1541,16 @@
   "components/quran/AutoScroll": {
    "авто": "Gulir otomatis",
    "скорость": "Kecepatan gulir: {н} dari 5"
+  },
+  "screens/quran/BookmarksSheet": {
+   "заголовок": "Penanda",
+   "закрыть": "Tutup",
+   "место": "{сура}, ayat {аят}",
+   "добавлена": "Ditambahkan {дата}",
+   "удалить": "Hapus penanda: {место}",
+   "удалена": "Penanda dihapus: {сура}:{аят}",
+   "вернуть": "Urungkan",
+   "пусто": "Belum ada penanda. Untuk menambah, ketuk nomor ayat di surah lalu pilih “Simpan penanda”."
   }
  },
  "таблицы": {

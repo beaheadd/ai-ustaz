@@ -38,11 +38,11 @@ import { useРазметкаСуры } from '../../quran/mushafData';
 import type { СураКорана } from '../../quran/data';
 import { КОДЫ_ТАДЖВИДА, кускиТекста, отрезкиВерны, ПРАВИЛА_ТАДЖВИДА, разобратьРазметку, цветаТаджвида, type КодТаджвида } from '../../quran/tajweed';
 import { useВидЧтения } from '../../quran/readingView';
-import { useЗакладка } from '../../quran/useBookmark';
+import { useКлючиЗакладок } from '../../quran/useBookmark';
 import { ШИРИНА_КОЛОНКИ, useТема } from '../../theme';
 import { кусокКорана, useШрифтКорана } from '../../components/quran/QuranFont';
 import { кускиДляKfgqpc } from '../../quran/displayKfgqpc';
-import { поставитьЗакладку } from './common';
+import { переключитьЗакладку } from './common';
 import { сообщитьОбОшибке } from '../../feedback/core';
 
 const ВЕБ = Platform.OS === 'web';
@@ -277,8 +277,7 @@ export function ЛистДействийАята({ сура, аят, закры�
   const т = useСловарь(СЛОВАРЬ);
   const { язык } = useПеревод();
   const { цвет, отступ, радиус } = useТема();
-  const закладка = useЗакладка();
-  const есть = !!закладка && закладка.сура === сура.сура && закладка.аят === аят;
+  const есть = useКлючиЗакладок().has(сура.сура + ':' + аят);
   const [нетЗаписи, установитьНетЗаписи] = useState(false);
   const [таджвид, установитьТаджвид] = useState(false);
   const [смысл, установитьСмысл] = useState(false);
@@ -379,7 +378,7 @@ export function ЛистДействийАята({ сура, аят, закры�
                   значок={есть ? 'закладкаЕсть' : 'закладка'}
                   надпись={есть ? т('закладкаЕсть') : т('закладка')}
                   приНажатии={() => {
-                    поставитьЗакладку(есть ? null : { сура: сура.сура, аят });
+                    void переключитьЗакладку(сура.сура, аят);
                     установитьСохранено(!есть);
                   }}
                   testID="действия-закладка"
