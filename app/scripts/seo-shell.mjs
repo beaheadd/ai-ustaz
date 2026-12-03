@@ -5,6 +5,7 @@
  */
 import crypto from 'node:crypto';
 import { ТЕКСТЫ } from './seo-texts.mjs';
+import { словарьЭкрана, строка, строкаИнтерфейса } from './seo-dict.mjs';
 
 export const ЯЗЫКИ_SEO = ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn'];
 export const ДОМЕН = 'https://aiustaz.pro';
@@ -16,7 +17,7 @@ export const ПАПКИ_SEO = ЯЗЫКИ_SEO;
 /** Картинка превью — та же, что у карточки aiustaz.pro (batr-world server/aiustaz_og.py). */
 export const КАРТИНКА_OG = `${ДОМЕН}/api/aiustaz/og.jpg`;
 /** Файлы карты сайта: индекс и по файлу на раздел (main — корень, статические страницы, хабы). */
-export const КАРТЫ = { индекс: 'sitemap.xml', main: 'sitemap-main.xml', namaz: 'sitemap-namaz.xml', quran: 'sitemap-quran.xml', alphabet: 'sitemap-alphabet.xml', tajweed: 'sitemap-tajweed.xml' };
+export const КАРТЫ = { индекс: 'sitemap.xml', main: 'sitemap-main.xml', namaz: 'sitemap-namaz.xml', quran: 'sitemap-quran.xml', alphabet: 'sitemap-alphabet.xml', tajweed: 'sitemap-tajweed.xml', dhikr: 'sitemap-dhikr.xml', guides: 'sitemap-guides.xml', hadith: 'sitemap-hadith.xml' };
 export const МЕТКА_ССЫЛОК = 'aiustaz-seo';
 
 export function видАдресов() {
@@ -55,7 +56,29 @@ export const РАЗДЕЛЫ = [
   { ключ: 'alphabet', хаб: (я) => `${я}/alphabet/`, имя: (я) => ТЕКСТЫ[я].разделАлфавит, есть: () => true },
   // Таджвид — языки правил приложения (quran/tajweed.ts ПРАВИЛА_ТАДЖВИДА: ru, kk, uz, en); как seo-alphabet ЯЗЫКИ_ТАДЖВИДА.
   { ключ: 'tajweed', хаб: (я) => `${я}/tajweed/`, имя: (я) => ТЕКСТЫ[я].разделТаджвид, есть: (я) => ['ru', 'kk', 'uz', 'en'].includes(я) },
+  // Группа 3 — только в подвале (шапка: false; в шапке — 4 главных раздела). Названия — строки приложения (плитки
+  // главной HomeDhikr, вход умры и када, экран киблы, i18n «экран.*»). Языки — те, на которых у раздела есть тексты.
+  { ключ: 'dhikr', шапка: false, хаб: (я) => `${я}/dhikr/`, имя: (я) => строкаПриложения('src/components/HomeDhikr.tsx', 'СЛОВАРЬ', я, 'зикры'), есть: (я) => ЯЗЫКИ_4.includes(я) },
+  { ключ: 'dua', шапка: false, хаб: (я) => `${я}/dua/`, имя: (я) => строкаПриложения('src/components/HomeDhikr.tsx', 'СЛОВАРЬ', я, 'дуа'), есть: (я) => ЯЗЫКИ_4.includes(я) },
+  { ключ: 'names', шапка: false, хаб: (я) => `${я}/names/`, имя: (я) => строкаПриложения('src/components/HomeDhikr.tsx', 'СЛОВАРЬ', я, 'имена'), есть: (я) => ЯЗЫКИ_4.includes(я) },
+  { ключ: 'salah', шапка: false, хаб: (я) => `${я}/salah/`, имя: (я) => строкаИнтерфейса(я, 'экран.учимсяНамазу'), есть: (я) => ЯЗЫКИ_4.includes(я) },
+  { ключ: 'umra', шапка: false, хаб: (я) => `${я}/umra/`, имя: (я) => строкаПриложения('src/umra/entry.ts', 'СЛОВАРЬ_ВХОДА_УМРЫ', я, 'название'), есть: (я) => ЯЗЫКИ_4.includes(я) },
+  { ключ: 'hadith', шапка: false, хаб: (я) => `${я}/hadith/`, имя: (я) => строкаИнтерфейса(я, 'экран.хадисы'), есть: (я) => ЯЗЫКИ_ХАДИСОВ.includes(я) },
+  { ключ: 'zakat', шапка: false, хаб: (я) => `${я}/zakat`, имя: (я) => строкаПриложения('src/components/HomeDhikr.tsx', 'СЛОВАРЬ', я, 'закят'), есть: () => true },
+  { ключ: 'qibla', шапка: false, хаб: (я) => `${я}/qibla`, имя: (я) => строкаПриложения('src/screens/QiblaScreen.tsx', 'СЛОВАРЬ', я, 'заголовок'), есть: () => true },
+  { ключ: 'qada', шапка: false, хаб: (я) => `${я}/qada`, имя: (я) => строкаПриложения('src/qada/entry.ts', 'СЛОВАРЬ_ВХОДА_КАДА', я, 'название'), есть: () => true },
 ];
+/** Языки разделов группы 3 с данными на 4 языках приложения (зикры, дуа, 99 имён, намаз, умра). */
+export const ЯЗЫКИ_4 = ['ru', 'kk', 'uz', 'en'];
+/**
+ * Хадисы — языки, на которых у хадиса есть свой перевод HadeethEnc (hadith/loader.ts языкПеревода), и ar (только
+ * арабский текст выгрузки). kk и bn в приложении показывают чужой перевод (ru / en с пометкой) — страниц не делаем.
+ */
+export const ЯЗЫКИ_ХАДИСОВ = ['ru', 'uz', 'en', 'ar', 'tr', 'id', 'ur'];
+const строкаПриложения = (файл, переменная, я, ключ) => строка(словарьЭкрана(файл, переменная), я, ключ);
+/** «О проекте» (i18n экран.оПроекте) и «Удалить аккаунт» (AccountScreen) — подвал всех страниц. */
+const оПроекте = (я) => строкаИнтерфейса(я, 'экран.оПроекте');
+const удалитьАккаунт = (я) => строкаПриложения('src/screens/AccountScreen.tsx', 'СЛОВАРЬ', я, 'удалить');
 /** Разделы, у которых есть страницы на языке. */
 export const разделыЯзыка = (я) => РАЗДЕЛЫ.filter((р) => р.есть(я));
 
@@ -90,7 +113,7 @@ export const OG_ЛОКАЛЬ = { ru: 'ru_RU', kk: 'kk_KZ', uz: 'uz_UZ', en: 'en_
 
 /**
  * Оболочка страницы. альтернативы — [{ язык, путь }] той же страницы на других языках (вместе с этой); крошки —
- * [{ имя, путь }] от хаба языка до этой страницы (последняя — сама страница).
+ * [{ имя, путь, lang? }] от хаба языка до этой страницы (последняя — сама страница; lang — язык имени, если не язык страницы).
  */
 export function оболочка({ язык, путь, вид, титул, описание, крошки, тело, ld = [], альтернативы, скрипт = '', данные = '', стиль = '', шрифты = '', приложение, предзагрузка = '', медиа = false }) {
   const т = ТЕКСТЫ[язык];
@@ -115,7 +138,9 @@ export function оболочка({ язык, путь, вид, титул, оп�
     const п = своя ? своя.путь : `${я}/`;
     return я === язык ? `<b lang="${ЯЗЫК_HTML[я]}">${экр(ТЕКСТЫ[я].язык)}</b>` : `<a href="${а(п)}" hreflang="${я}" lang="${ЯЗЫК_HTML[я]}">${экр(ТЕКСТЫ[я].язык)}</a>`;
   }).join('');
-  const разделы = разделыЯзыка(язык).map((р) => `<a href="${а(р.хаб(язык))}">${экр(р.имя(язык))}</a>`).join('');
+  const ссылкаРаздела = (р) => `<a href="${а(р.хаб(язык))}">${экр(р.имя(язык))}</a>`;
+  const разделы = разделыЯзыка(язык).filter((р) => р.шапка !== false).map(ссылкаРаздела).join('');
+  const всеРазделы = разделыЯзыка(язык).map(ссылкаРаздела).join('');
   return (
     `<!doctype html>\n<html lang="${ЯЗЫК_HTML[язык]}"${RTL.has(язык) ? ' dir="rtl"' : ''}><head><meta charset="utf-8">` +
     `<meta http-equiv="Content-Security-Policy" content="${политика}">` +
@@ -133,10 +158,14 @@ export function оболочка({ язык, путь, вид, титул, оп�
     `</head><body>` +
     `<header class="h"><div class="w"><a class="b" href="${а(`${язык}/`)}"><img src="/favicon.svg" width="28" height="28" alt="">AI Ustaz</a><nav class="n">${разделы}</nav></div></header>` +
     `<main class="w"><nav class="bc" aria-label="breadcrumb"><ol>` +
-    крошки.map((к, i) => (i === крошки.length - 1 ? `<li aria-current="page">${экр(к.имя)}</li>` : `<li><a href="${а(к.путь)}">${экр(к.имя)}</a></li>`)).join('') +
+    крошки.map((к, i) => {
+      // lang крошки — когда имя на другом языке или письме (тема хадиса без перевода на язык страницы).
+      const ln = к.lang && к.lang !== ЯЗЫК_HTML[язык] ? ` lang="${к.lang}"` : '';
+      return i === крошки.length - 1 ? `<li aria-current="page"${ln}>${экр(к.имя)}</li>` : `<li${ln}><a href="${а(к.путь)}">${экр(к.имя)}</a></li>`;
+    }).join('') +
     `</ol></nav>${тело}</main>` +
-    `<footer class="f w"><nav>${разделы}</nav><nav aria-label="${экр(т.языки)}">${языкиПодвала}</nav>` +
-    `<p>${экр(т.подвал)}</p><nav><a href="/privacy.html">${экр(т.приватность)}</a><a href="/support.html">${экр(т.поддержка)}</a><a href="/">aiustaz.pro</a></nav></footer>` +
+    `<footer class="f w"><nav>${всеРазделы}</nav><nav aria-label="${экр(т.языки)}">${языкиПодвала}</nav>` +
+    `<p>${экр(т.подвал)}</p><nav><a href="${а(`${язык}/about`)}">${экр(оПроекте(язык))}</a><a href="/privacy.html">${экр(т.приватность)}</a><a href="/support.html">${экр(т.поддержка)}</a><a href="/account-delete.html">${экр(удалитьАккаунт(язык))}</a><a href="/">aiustaz.pro</a></nav></footer>` +
     `<div class="bar"><a class="btn" href="${экр(приложение)}">${экр(т.полоса)}</a></div>` +
     данные +
     (скрипт ? `<script>${скрипт}</script>` : '') +

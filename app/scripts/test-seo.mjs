@@ -15,6 +15,11 @@
  *      без пары, сломанный JSON-LD, без плашки «черновик», «AI Устаз», заглушка, «коранный» арабский вне аятов,
  *      onclick, правка скрипта без CSP, два H1, страница без карты, сирота, Disallow, латиница в русском тексте) —
  *      check-seo находит именно её.
+ *   7. Группа 3: разделы и языки (зикры, дуа, имена, намаз, умра — ru/kk/uz/en; хадисы — языки своего перевода; закят,
+ *      кибла, када, «О проекте» — 9), аяты на страницах зикров — Tanzil по data-ref, аудио «Хисн» — только из списка
+ *      сервера и preload="none", скрытый в админке хадис — без страницы, «Проверил устаз» — вместо плашки, када — без
+ *      пункта о хиджре и без плашки, «О проекте» — без строк о проверке голосом; отрицательные — знак мусхафа в тексте
+ *      источника, порча аята зикра, нет плашки, плашка у када, хадис без HadeethEnc, чужое аудио, preload, хиджра.
  * Запуск: npm run test:seo (сначала npm run export:web — нужен dist).
  */
 import assert from 'node:assert/strict';
@@ -25,6 +30,9 @@ import { fileURLToPath } from 'node:url';
 import { записатьSEO, построитьSEO, ПАПКИ_SEO, КАРТЫ } from './seo-pages.mjs';
 import { проверитьSEO } from './check-seo.mjs';
 import { ФАЙЛ_КЭША, разжатьСтроки, загрузитьОфициальное } from './seo-prayer.mjs';
+import { страницыХадисов } from './seo-hadith.mjs';
+import { настройкиСодержимого, индексХисн, текстПоСсылке } from './seo-sources.mjs';
+import { словарьЭкрана } from './seo-dict.mjs';
 
 const корень = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(корень, 'dist');
@@ -65,7 +73,7 @@ const прочитать = (отн) => fs.readFileSync(path.join(папка, о�
 try {
   await тест('сборка: проверитьSEO без ошибок (чистые адреса)', async () => {
     const р = await записатьSEO(папка, { вид: 'чистые', сейчас: СЕЙЧАС });
-    assert.ok(р.страниц > 1200, `страниц ${р.страниц}`);
+    assert.ok(р.страниц > 7000, `страниц ${р.страниц}`);
     const { ошибки, итог } = проверитьSEO(папка);
     assert.deepEqual(ошибки.slice(0, 20), [], итог);
     console.log('    ' + итог);
@@ -258,6 +266,92 @@ try {
     assert.match(прочитать('ru/alphabet/ya.html'), /махрадж № 7 — /);
   });
 
+  await тест('группа 3: разделы на своих языках, число страниц, хабы и подвал ссылаются на разделы', () => {
+    const есть = (отн) => fs.existsSync(path.join(папка, отн));
+    const число = (отн) => (есть(отн) ? fs.readdirSync(path.join(папка, отн)).filter((и) => и.endsWith('.html')).length : 0);
+    for (const я of ['ru', 'kk', 'uz', 'en']) {
+      assert.equal(число(`${я}/names`), 100, `${я}/names: 99 имён + раздел`);
+      assert.equal(число(`${я}/salah`), 8, `${я}/salah: 7 разделов + вход`);
+      assert.equal(число(`${я}/umra`) + число(`${я}/umra/hajj`) + число(`${я}/umra/madina`), 24, `${я}/umra: 6 + 12 + 4 шагов, дуа, вход`);
+      for (const п of ['dhikr/index.html', 'dua/index.html', 'dhikr/ayat-al-kursi.html']) assert.ok(есть(`${я}/${п}`), `${я}/${п}`);
+    }
+    for (const я of ['ar', 'tr', 'id', 'ur', 'bn']) for (const р of ['dhikr', 'dua', 'names', 'salah', 'umra']) assert.ok(!есть(`${я}/${р}`), `${я}/${р}: в приложении — чужой язык, страниц нет`);
+    for (const я of ['kk', 'bn']) assert.ok(!есть(`${я}/hadith`), `${я}/hadith: в приложении — чужой перевод, страниц нет`);
+    for (const я of ['ru', 'en', 'ar', 'tr', 'id', 'ur']) assert.ok(число(`${я}/hadith`) > 800, `${я}/hadith: ${число(`${я}/hadith`)}`);
+    for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']) {
+      for (const п of ['zakat', 'qibla', 'qada', 'about']) assert.ok(есть(`${я}/${п}.html`), `${я}/${п}`);
+      const хаб = прочитать(`${я}/index.html`);
+      assert.match(хаб, new RegExp(`href="/${я}/zakat"`));
+      assert.match(хаб, new RegExp(`<footer[\\s\\S]*href="/${я}/about"[\\s\\S]*href="/account-delete\\.html"`));
+    }
+    // Хаб ru: блоки в порядке разделов, группа 3 — после таджвида.
+    const хабRu = прочитать('ru/index.html');
+    const место = (п) => хабRu.indexOf(`<h2><a href="/ru/${п}`);
+    assert.ok(место('tajweed/') < место('dhikr/') && место('dhikr/') < место('salah/') && место('salah/') < место('hadith/') && место('hadith/') < место('qada'), 'порядок блоков хаба');
+  });
+
+  await тест('группа 3: аяты зикров и дуа = Tanzil по data-ref, аудио «Хисн» — из списка сервера, preload="none"', async () => {
+    const сервер = await индексХисн([]);
+    let аятов = 0;
+    let аудио = 0;
+    for (const отн of ['ru/dhikr/ayat-al-kursi.html', 'kk/dhikr/falaq.html', 'en/salah/dva-rakaata.html', 'uz/umra/duas.html', 'ru/dhikr/before-sleep.html']) {
+      const html = прочитать(отн);
+      for (const м of html.matchAll(/<span class="ar" lang="ar" dir="rtl" data-ref="([^"]+)">([^<]+)<\/span>/g)) {
+        const текст = м[2].replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+        assert.equal(текст, текстПоСсылке(м[1]), `${отн}: ${м[1]}`);
+        аятов++;
+      }
+      for (const м of html.matchAll(/<audio([^>]*)>/g)) {
+        assert.match(м[1], / preload="none"/);
+        assert.doesNotMatch(м[1], /autoplay/);
+        const н = Number(м[1].match(/src="\/aiustaz-audio\/hisn\/(\d+)\.mp3"/)?.[1]);
+        assert.ok(сервер.has(н), `${отн}: аудио ${н} нет в списке сервера`);
+        аудио++;
+      }
+    }
+    assert.ok(аятов >= 4, `аятов ${аятов}`);
+    assert.match(прочитать('ru/dhikr/ayat-al-kursi.html'), /data-ref="2:255"/);
+    assert.ok(аудио >= 1 || сервер.size === 0, 'ни одной записи «Хисн» на образцах');
+  });
+
+  await тест('группа 3: хадис скрыт в админке — страницы нет; «Проверил устаз» — вместо плашки', async () => {
+    const настройки = await настройкиСодержимого([]);
+    const скрыт = { скрыты: new Set([...настройки.скрыты, 10575]), проверены: { ...настройки.проверены, 10566: ['Тестовый устаз', '01.12.2026'] } };
+    const р = await страницыХадисов({ вид: 'чистые', настройки: скрыт });
+    assert.ok(!р.страницы.some((с) => /\/hadith\/10575$/.test(с.путь)), 'страница скрытого хадиса');
+    assert.ok(!р.страницы.some((с) => с.html.includes('/hadith/10575"')), 'ссылка на скрытый хадис');
+    const проверен = р.страницы.find((с) => с.путь === 'ru/hadith/10566').html;
+    assert.match(проверен, /Проверил устаз: Тестовый устаз, 01\.12\.2026/);
+    assert.doesNotMatch(проверен, /<span class="pl">/);
+    // Без отметок — плашка, источник: номер HadeethEnc, степень и кто передал.
+    const обычный = прочитать('ru/hadith/10575.html');
+    assert.match(обычный, /<span class="pl">Черновик — проверяет устаз<\/span>/);
+    assert.match(обычный, /href="https:\/\/hadeethenc\.com\/ru\/browse\/hadith\/10575"/);
+    assert.match(обычный, /HadeethEnc № 10575/);
+    assert.match(обычный, /<b>Степень: <span class="hx" lang="ru">/);
+  });
+
+  await тест('группа 3: када без хиджры и без плашки; умра без строки ведомства; «О проекте» без проверки голосом', () => {
+    const КД = словарьЭкрана('src/qada/texts.ts', 'СЛОВАРЬ_КАДА');
+    const ОП = словарьЭкрана('src/screens/AboutScreen.tsx', 'СЛОВАРЬ');
+    const УХ = словарьЭкрана('src/umra/texts.ts', 'СЛОВАРЬ_ХАДЖА');
+    const экр = (с) => с.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    for (const я of ['ru', 'kk', 'uz', 'en', 'ar', 'tr', 'id', 'ur', 'bn']) {
+      const када = прочитать(`${я}/qada.html`);
+      assert.ok(!када.includes(экр(КД.языки[я].как2)), `${я}/qada: пункт о хиджре`);
+      assert.ok(када.includes(экр(КД.языки[я].как1)), `${я}/qada: нет «как считаем»`);
+      assert.doesNotMatch(када, /class="pl"/);
+      const о = прочитать(`${я}/about.html`);
+      for (const к of ['чтоЭтоТекст', 'линия4', 'приватность2', 'приватность4']) if (ОП.языки[я][к]) assert.ok(!о.includes(экр(ОП.языки[я][к])), `${я}/about: ${к}`);
+      assert.ok(о.includes(экр(ОП.языки[я].разработано)), `${я}/about: «Разработано в Казахстане»`);
+      assert.ok(!прочитать(`${я}/zakat.html`).includes(экр(ОП.языки[я].разработано)), `${я}/zakat: «Разработано…» — только в «О проекте»`);
+    }
+    for (const я of ['ru', 'kk', 'uz', 'en']) {
+      for (const отн of [`${я}/umra/index.html`, `${я}/umra/hajj/day9.html`, `${я}/umra/duas.html`]) assert.ok(!прочитать(отн).includes(экр(УХ.языки[я].книга)), `${отн}: строка книги с ведомством`);
+      assert.doesNotMatch(прочитать(`${я}/umra/hajj/day9.html`), /ДУМК|QMDB|муфтият/i);
+    }
+  });
+
   await тест('официальные таблицы КЗ/УЗ: без таблицы сборка падает; расчёт — только MUGALIM_SEO_OFFICIAL=off', async () => {
     const было = { режим: process.env.MUGALIM_SEO_OFFICIAL, адрес: process.env.MUGALIM_SEO_OFFICIAL_URL };
     const мёртвый = 'http://127.0.0.1:9';
@@ -354,6 +448,18 @@ try {
   await порча('robots.txt закрывает /ru/', 'robots.txt', (с) => с + '\nUser-agent: *\nDisallow: /ru/\n', /robots\.txt закрывает/);
   await порча('карта сайта — не XML', КАРТЫ.quran, (с) => с.replace('</urlset>', ''), /sitemap-quran\.xml/);
 
+  // Группа 3.
+  await порча('знак мусхафа в тексте источника (hd)', 'ru/dhikr/subhanallah.html', (с) => с.replace(/(<p class="hd"[^>]*>)/, '$1ٱ'), /знаками Корана/);
+  await порча('аят зикра ≠ Tanzil', 'ru/dhikr/ayat-al-kursi.html', (с) => один(с, 'data-ref="2:255">', 'data-ref="2:255">ا'), /2:255 ≠ Tanzil/);
+  await порча('аят без ссылки на Tanzil', 'en/salah/dva-rakaata.html', (с) => с.replace(/ data-ref="[^"]+"/, ''), /без ссылки на Tanzil/);
+  await порча('зикр без плашки', 'kk/dhikr/ayat-al-kursi.html', (с) => с.replace(/<span class="pl">[^<]*<\/span>/g, ''), /нет плашки/);
+  await порча('умра без плашки', 'en/umra/ihram.html', (с) => с.replace(/<span class="pl">[^<]*<\/span>/g, ''), /нет плашки/);
+  await порча('плашка у када', 'ru/qada.html', (с) => один(с, '<h1>', '<span class="pl">Черновик</span><h1>'), /плашка у када/);
+  await порча('хадис без ссылки на HadeethEnc', 'en/hadith/10575.html', (с) => с.replace(/https:\/\/hadeethenc\.com\/en\/browse\/hadith\/10575/g, 'https://hadeethenc.com/en/'), /HadeethEnc/);
+  await порча('аудио не из списка сервера', 'ru/dhikr/before-sleep.html', (с) => с.replace(/\/aiustaz-audio\/hisn\/\d+\.mp3/, '/aiustaz-audio/hisn/99999.mp3'), /аудио не из списка/);
+  await порча('аудио с preload="auto"', 'ru/dhikr/before-sleep.html', (с) => с.replace('preload="none"', 'preload="auto"'), /preload="none"/);
+  await порча('хиджра на странице закята', 'en/zakat.html', (с) => один(с, '<h1>', '<p>Hijri year</p><h1>'), /хиджра/);
+
   await порча('имя страницы не по правилу nginx', 'ru/namaz/Almaty_X.html', () => прочитать('ru/namaz/almaty.html'), /имя не по правилу/);
 
   // nginx (если установлен): tools/seo-nginx.conf на этой сборке — чистые адреса, 301 со .html и без слеша, 404.
@@ -400,6 +506,13 @@ try {
           '/ru/namaz/almaty/': [404],
           '/rux': [404],
           '/sitemap.xml': [200, 'sitemap.xml'],
+          '/ru/umra/hajj/day9': [200, 'ru/umra/hajj/day9.html'],
+          '/ru/zakat': [200, 'ru/zakat.html'],
+          '/ur/hadith/': [200, 'ur/hadith/index.html'],
+          '/kk/salah': [301, '/kk/salah/'],
+          '/ru/umra/hajj': [404],
+          '/ru/zakat/': [404],
+          '/sitemap-hadith.xml': [200, 'sitemap-hadith.xml'],
           '/index.html': [200, 'index.html'],
         };
         for (const [адрес, [код, что]] of Object.entries(ждём)) {
