@@ -213,7 +213,7 @@ try {
     assert.match(прочитать('bn/index.html'), /<meta property="og:locale" content="bn_BD">/);
   });
 
-  await тест('алфавит (группа 2): уроки 1–5 — видео на языке страницы и VideoObject, уроки 6–7 — без видео; без YouTube', () => {
+  await тест('алфавит (группа 2): уроки 1–6 — видео на языке страницы и VideoObject, урок 7 — без видео; без YouTube', () => {
     const зай = прочитать('kk/alphabet/zay.html');
     const источники = [...зай.matchAll(/<source src="([^"]+)"/g)].map((м) => м[1]);
     // Сначала 480p, запасной — 720p; в VideoObject contentUrl — 720p.
@@ -232,7 +232,10 @@ try {
     assert.match(зай, /синтезделген дауыс/);
     assert.match(зай, /"@type":"VideoObject"/);
     assert.match(зай, /media-src 'self'/);
-    for (const ф of ['ru/alphabet/nun.html', 'ru/alphabet/ya.html']) {
+    // Урок 6 (нун) — с роликом с 03.12.2026; урок 7 (йа) — пока без видео (ждёт одобрения владельца).
+    assert.match(прочитать('kk/alphabet/nun.html'), /<source src="\/aiustaz-media\/alifba\/nun-kk-480\.[0-9a-f]+\.mp4"/);
+    assert.match(прочитать('ru/alphabet/nun.html'), /"@type":"VideoObject"/);
+    for (const ф of ['ru/alphabet/ya.html']) {
       const h = прочитать(ф);
       assert.doesNotMatch(h, /<video|VideoObject|media-src/, ф);
       assert.match(h, /alifba\/train\?n=\d+/, ф);
