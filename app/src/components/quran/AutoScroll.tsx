@@ -57,14 +57,19 @@ type Свойства = {
   дальше?: () => boolean;
   ждёт: boolean;
   видна: boolean;
-  /** Низ пилюли от низа экрана (px, плюс safe-area). */
+  /** Низ пилюли от низа экрана (px, плюс safe-area; наПолосе — без safe-area, как кнопки нижней полосы страниц). */
   низ: number;
+  /** «Страницами» в альбомной: пилюля стоит в нижней полосе страницы, рядом с ▶/🎤 (владелец 03.12.2026: «Поставь на нижнюю панель»). */
+  наПолосе?: boolean;
   приСмене?: (идёт: boolean) => void;
   приШаге?: () => void;
   фон: string;
   чернила: string;
   акцент: string;
 };
+
+/** Высота пилюли (px) — для места в нижней полосе страниц. */
+export const ВЫСОТА_ПИЛЮЛИ = 44;
 
 export function Автопрокрутка(с: Свойства) {
   const т = useСловарь(СЛОВАРЬ);
@@ -180,12 +185,12 @@ export function Автопрокрутка(с: Свойства) {
 
   if (!ВЕБ || !(с.видна || идёт)) return null;
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: `calc(${с.низ}px + env(safe-area-inset-bottom))` as unknown as number, alignItems: 'center' }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: с.наПолосе ? с.низ : (`calc(${с.низ}px + env(safe-area-inset-bottom))` as unknown as number), alignItems: 'center' }}>
       <View pointerEvents="box-none" style={{ width: '100%', maxWidth: ШИРИНА_КОЛОНКИ, paddingHorizontal: 16, alignItems: 'flex-start' }}>
         <View
           testID="авто"
           {...({ dataSet: { state: идёт ? 'идёт' : вКонце ? 'конец' : 'выкл' } } as object)}
-          style={{ height: 44, borderRadius: 22, borderWidth: 1, borderColor: цвет.граница, backgroundColor: с.фон, flexDirection: 'row', alignItems: 'center' }}
+          style={{ height: ВЫСОТА_ПИЛЮЛИ, borderRadius: ВЫСОТА_ПИЛЮЛИ / 2, borderWidth: 1, borderColor: цвет.граница, backgroundColor: с.фон, flexDirection: 'row', alignItems: 'center' }}
         >
           <Pressable
             accessibilityRole="button"
