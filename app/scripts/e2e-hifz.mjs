@@ -244,6 +244,16 @@ export async function слежениеСквозной({ папка = process.en
       await п.э('сура-записать').click();
       await п.э('сура-лист-слежения').waitFor({ timeout: 5000 });
       с.ответы.push(ок([[1, 1], [1, 2]], { аят: 1, слово: 3 }));
+      // Пошаговая подсветка (владелец 04.12.2026: «как тартиль… по частям, поэтапно, а не сразу полный аят»):
+      // запоминаем, какие слова по очереди были на подложке.
+      await стр.evaluate(() => {
+        window.__подложки = [];
+        new MutationObserver(() => {
+          const э = document.querySelector('[data-sled-now]');
+          const т = э?.textContent ?? null;
+          if (т && window.__подложки[window.__подложки.length - 1] !== т) window.__подложки.push(т);
+        }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-sled-now'] });
+      });
       await п.э('сура-слежение-да').click();
       await стр.waitForFunction(() => document.querySelector('[data-testid="сура-записать"]')?.getAttribute('aria-pressed') === 'true', null, { timeout: 10000 });
       const фонКнопки = await стр.evaluate(() => getComputedStyle(document.querySelector('[data-testid="сура-записать"]')).backgroundColor);
@@ -257,6 +267,8 @@ export async function слежениеСквозной({ папка = process.en
       );
       п.проверить(з1?.аудио?.wav && з1.аудио.байт > 44 && з1.аудио.байт < 16000 * 2 * 13 + 100, `audio — WAV 16 кГц, кусок ≤ 13 с (${з1?.аудио?.байт} байт)`);
       await слова(п, { 1: 'вв*вв', 2: 'вв' }, 'текст открыт: слово 1:2, до которого дошли, — на подложке, ничего не скрыто');
+      const подложки = await стр.evaluate(() => window.__подложки);
+      п.проверить(подложки.length >= 2, `подсветка шагает по словам, а не прыгает (${подложки.length} шага)`);
       await стр.waitForFunction(() => document.querySelector('[data-testid="сура-окошко-слово"]'), null, { timeout: 5000 }).catch(() => {});
       const вОкошке = await стр.evaluate(() => {
         const э = document.querySelector('[data-testid="сура-окошко-слово"]')?.cloneNode(true);
