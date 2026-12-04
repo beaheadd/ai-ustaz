@@ -40,7 +40,8 @@
  */
 import { createElement, useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
-import { АрабскийТекст, Карточка, Кнопка, Плашка, Значок, Текст, Экран } from '../components';
+import { Карточка, Кнопка, Плашка, Значок, Текст, Экран } from '../components';
+import { ЗнакБуквы } from '../components/LetterGlyph';
 import { НАЖАТИЕ_СРАЗУ } from '../components/press';
 import { ПанельЗаписи } from '../components/RecordPanel';
 import type { БукваДанные, ЗнакДанные } from '../content/types';
@@ -687,17 +688,8 @@ type ФункцияТ = (ключ: КлючТ, параметры?: Record<strin
 
 /** Арабский знак (буква, форма, слог) шрифтом Amiri, по центру своей строки (как в AlifbaScreen). */
 function Знак({ текст, кегль, цвет, testID }: { текст: string; кегль: number; цвет?: string; testID?: string }) {
-  return (
-    <АрабскийТекст
-      размер="малый"
-      цвет={цвет}
-      выбираемый={false}
-      testID={testID}
-      стиль={{ fontSize: кегль, lineHeight: Math.round(кегль * 1.6), textAlign: 'center', transform: [{ translateY: -Math.round(кегль * 0.1) }] }}
-    >
-      {текст}
-    </АрабскийТекст>
-  );
+  // По центру по видимым границам знака (владелец 04.12.2026: «Сделай, чтобы всегда стояла по центру») — components/LetterGlyph.
+  return <ЗнакБуквы текст={текст} кегль={кегль} цвет={цвет} testID={testID} />;
 }
 
 type Отклик = { вид: 'получилось' | 'вместе' | 'ответ'; текст: string } | null;

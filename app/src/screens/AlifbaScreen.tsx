@@ -60,7 +60,8 @@
 import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, View, useWindowDimensions } from 'react-native';
 import видеоСырые from '../alifba/videos.generated.json';
-import { АрабскийТекст, Вкладки, Значок, Карточка, Кнопка, Плашка, Текст, Экран } from '../components';
+import { Вкладки, Значок, Карточка, Кнопка, Плашка, Текст, Экран } from '../components';
+import { ЗнакБуквы } from '../components/LetterGlyph';
 import { НАЖАТИЕ_СРАЗУ } from '../components/press';
 import type { БукваДанные, ЗнакДанные } from '../content/types';
 import { useНавигация } from '../engine/navigation';
@@ -71,7 +72,7 @@ import {
   ВИДЫ_ФОРМ,
   ВСЕГО_БУКВ,
   вариантыУпражнения,
-  звукДляБуквы,
+  слогДляБуквы,
   названиеБуквы,
   поАлфавиту,
   слогиБуквы,
@@ -656,21 +657,12 @@ function ПлашкаЧерновика({ testID }: { testID: string }) {
 }
 
 /**
- * Арабский знак в своей рамке: шрифт Amiri, свой кегль и межстрочный (буквы и формы — не Коран). У Amiri глубокий
- * нижний вынос: одиночная буква сидит низко — строка ниже (1,6 кегля) и сдвиг вверх на 0,1 кегля, чтобы буква была по центру.
+ * Арабский знак в своей рамке: шрифт Amiri, свой кегль (буквы и формы — не Коран). Высота рамки и сдвиг — по видимым
+ * границам знака (components/LetterGlyph): ي и кясра не садятся на нижний край и не наезжают на подпись.
  */
 function Знак({ текст, кегль, цвет, testID }: { текст: string; кегль: number; цвет?: string; testID?: string }) {
-  return (
-    <АрабскийТекст
-      размер="малый"
-      цвет={цвет}
-      выбираемый={false}
-      testID={testID}
-      стиль={{ fontSize: кегль, lineHeight: Math.round(кегль * 1.6), transform: [{ translateY: -Math.round(кегль * 0.1) }] }}
-    >
-      {текст}
-    </АрабскийТекст>
-  );
+  // По центру по видимым границам знака (владелец 04.12.2026: «Сделай, чтобы всегда стояла по центру») — components/LetterGlyph.
+  return <ЗнакБуквы текст={текст} кегль={кегль} цвет={цвет} testID={testID} />;
 }
 
 // ───────────────────────── Путь по буквам (#/alifba) ─────────────────────────
@@ -1046,12 +1038,21 @@ function КарточкаБуквы({ буква, буквы, знаки, язы
               <View
                 key={знак.id}
                 testID={'алифба-огласовка-' + знак.id}
-                style={{ width: '30%', flexGrow: 1, alignItems: 'center', paddingVertical: отступ.xs, borderRadius: радиус.m, borderWidth: 1, borderColor: цвет.граница, backgroundColor: цвет.поверхность }}
+                style={{ width: '30%', flexGrow: 1, alignItems: 'center', justifyContent: 'space-between', paddingVertical: отступ.xs, borderRadius: радиус.m, borderWidth: 1, borderColor: цвет.граница, backgroundColor: цвет.поверхность }}
               >
-                <Знак текст={запись} кегль={40} />
-                <Текст вид="мелкий" стиль={{ textAlign: 'center' }}>
-                  {т('огласовка', { название: текстЯзыка(знак.название, язык), звук: звукДляБуквы(текстЯзыка(знак.звук, язык), буква, язык) })}
-                </Текст>
+                {/* Карточки ряда одной высоты: знак — по центру своей части, подписи — по низу на одной линии. */}
+                <View style={{ flexGrow: 1, justifyContent: 'center' }}>
+                  <Знак текст={запись} кегль={40} />
+                </View>
+                <View style={{ alignItems: 'center' }} accessible accessibilityLabel={т('огласовка', { название: текстЯзыка(знак.название, язык), звук: слогДляБуквы(текстЯзыка(знак.звук, 'ru'), текстЯзыка(знак.звук, язык), буква, язык) })}>
+                  {/* Две ровные строки (название огласовки, слог) — буквы в ряду на одной высоте. */}
+                  <Текст вид="мелкий" цвет={цвет.текстВторой} numberOfLines={1}>
+                    {текстЯзыка(знак.название, язык)}
+                  </Текст>
+                  <Текст вид="кнопка" numberOfLines={1}>
+                    {слогДляБуквы(текстЯзыка(знак.звук, 'ru'), текстЯзыка(знак.звук, язык), буква, язык)}
+                  </Текст>
+                </View>
               </View>
             ))}
           </View>
