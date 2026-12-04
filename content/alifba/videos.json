@@ -180,17 +180,6 @@
     }
   },
   "zay": {
-    "kk": {
-      "src": "/aiustaz-media/alifba/zay-kk.0154c6c4.mp4",
-      "src480": "/aiustaz-media/alifba/zay-kk-480.6895257c.mp4",
-      "poster": "/aiustaz-media/alifba/zay-kk.3047d9ec.jpg",
-      "длительность": 117,
-      "sha256": "0154c6c4ca7cd9be524c0997b20e5775e40e692847c3992790751105e1fb7c4d",
-      "байт": 27305943,
-      "sha256_480": "6895257cee2be17cdb42f2fb8c42ba115abe17d83ad96a17e70812e6923ad88b",
-      "байт_480": 9763763,
-      "sha256_постер": "3047d9ec12b964beeae42165443fce4cd7c4937c06a05dd2b5fe7e89afe3a713"
-    },
     "ru": {
       "src": "/aiustaz-media/alifba/zay-ru.6305c390.mp4",
       "src480": "/aiustaz-media/alifba/zay-ru-480.19e02f3a.mp4",
@@ -202,16 +191,16 @@
       "байт_480": 9700365,
       "sha256_постер": "a2cd4cf3fb45fa0db1bfbe305c3b46af14c49cadbef53e3d17aadb83662f2b40"
     },
-    "en": {
-      "src": "/aiustaz-media/alifba/zay-en.ab77f596.mp4",
-      "src480": "/aiustaz-media/alifba/zay-en-480.f7e94a6b.mp4",
-      "poster": "/aiustaz-media/alifba/zay-en.3f54bd0e.jpg",
+    "kk": {
+      "src": "/aiustaz-media/alifba/zay-kk.0154c6c4.mp4",
+      "src480": "/aiustaz-media/alifba/zay-kk-480.6895257c.mp4",
+      "poster": "/aiustaz-media/alifba/zay-kk.3047d9ec.jpg",
       "длительность": 117,
-      "sha256": "ab77f59697b2af6cf4be0cc4e8a29c467f626985809a1771f88bfc5fe1f609df",
-      "байт": 27144756,
-      "sha256_480": "f7e94a6b3f8d3e2e2f73bd8165614b20e6ecd4af75d85ebc7a69f3d3ab2a6324",
-      "байт_480": 9661177,
-      "sha256_постер": "3f54bd0e82ef791bc1a0fe8f4caa772fe0d9377867fec668b6b16ddce915d104"
+      "sha256": "0154c6c4ca7cd9be524c0997b20e5775e40e692847c3992790751105e1fb7c4d",
+      "байт": 27305943,
+      "sha256_480": "6895257cee2be17cdb42f2fb8c42ba115abe17d83ad96a17e70812e6923ad88b",
+      "байт_480": 9763763,
+      "sha256_постер": "3047d9ec12b964beeae42165443fce4cd7c4937c06a05dd2b5fe7e89afe3a713"
     },
     "uz": {
       "src": "/aiustaz-media/alifba/zay-uz.490ec69b.mp4",
@@ -224,16 +213,16 @@
       "байт_480": 9729818,
       "sha256_постер": "b77002df67d655af643605f67f8a19a6723340b5bb2b92f590867ecce90c0859"
     },
-    "id": {
-      "src": "/aiustaz-media/alifba/zay-id.02c42d4e.mp4",
-      "src480": "/aiustaz-media/alifba/zay-id-480.8ebc4d6d.mp4",
-      "poster": "/aiustaz-media/alifba/zay-id.97cd834c.jpg",
+    "en": {
+      "src": "/aiustaz-media/alifba/zay-en.ab77f596.mp4",
+      "src480": "/aiustaz-media/alifba/zay-en-480.f7e94a6b.mp4",
+      "poster": "/aiustaz-media/alifba/zay-en.3f54bd0e.jpg",
       "длительность": 117,
-      "sha256": "02c42d4e0eaa89a18f5758468920067a2442f4d547eab207933026450f064d6a",
-      "байт": 27221831,
-      "sha256_480": "8ebc4d6d89c666e80651a865be474a3bd5273e2794327de52cea584960c86367",
-      "байт_480": 9723119,
-      "sha256_постер": "97cd834c544a343001fb17da8b3bd653a9e4c0d18d25aba3b84ab6403405535f"
+      "sha256": "ab77f59697b2af6cf4be0cc4e8a29c467f626985809a1771f88bfc5fe1f609df",
+      "байт": 27144756,
+      "sha256_480": "f7e94a6b3f8d3e2e2f73bd8165614b20e6ecd4af75d85ebc7a69f3d3ab2a6324",
+      "байт_480": 9661177,
+      "sha256_постер": "3f54bd0e82ef791bc1a0fe8f4caa772fe0d9377867fec668b6b16ddce915d104"
     },
     "tr": {
       "src": "/aiustaz-media/alifba/zay-tr.12e2f667.mp4",
@@ -245,6 +234,17 @@
       "sha256_480": "21439dee8912858ae196d2557a22103ed66dbe7246bf1a6dd96bba3ec8da2adc",
       "байт_480": 9647889,
       "sha256_постер": "3351be8e0b5b8f3bb389499495875a030e193efb2e316847f8e74738b627bc27"
+    },
+    "id": {
+      "src": "/aiustaz-media/alifba/zay-id.02c42d4e.mp4",
+      "src480": "/aiustaz-media/alifba/zay-id-480.8ebc4d6d.mp4",
+      "poster": "/aiustaz-media/alifba/zay-id.97cd834c.jpg",
+      "длительность": 117,
+      "sha256": "02c42d4e0eaa89a18f5758468920067a2442f4d547eab207933026450f064d6a",
+      "байт": 27221831,
+      "sha256_480": "8ebc4d6d89c666e80651a865be474a3bd5273e2794327de52cea584960c86367",
+      "байт_480": 9723119,
+      "sha256_постер": "97cd834c544a343001fb17da8b3bd653a9e4c0d18d25aba3b84ab6403405535f"
     },
     "ur": {
       "src": "/aiustaz-media/alifba/zay-ur.ef6596c7.mp4",
@@ -270,17 +270,6 @@
     }
   },
   "mim": {
-    "kk": {
-      "src": "/aiustaz-media/alifba/mim-kk.fe9e8dfd.mp4",
-      "src480": "/aiustaz-media/alifba/mim-kk-480.cec93439.mp4",
-      "poster": "/aiustaz-media/alifba/mim-kk.9678b292.jpg",
-      "длительность": 121,
-      "sha256": "fe9e8dfd8a6c41ed3930e4332cd49a502547ce9099524710e222cd6a14a6093c",
-      "байт": 28155272,
-      "sha256_480": "cec93439feeb5a779353c2e7cb7c9fc8e7ebb354bcc211c757dfb84268cca632",
-      "байт_480": 9615200,
-      "sha256_постер": "9678b29254964bcd33f163635226890bb15a85fc7b6f598ce392c051546336ef"
-    },
     "ru": {
       "src": "/aiustaz-media/alifba/mim-ru.a078e5c4.mp4",
       "src480": "/aiustaz-media/alifba/mim-ru-480.189edc48.mp4",
@@ -292,16 +281,16 @@
       "байт_480": 9568578,
       "sha256_постер": "6e98f7711959072a6eb21dde2889b22f4f22983d2b985e4eaaa928cbabdf19f2"
     },
-    "en": {
-      "src": "/aiustaz-media/alifba/mim-en.2bece779.mp4",
-      "src480": "/aiustaz-media/alifba/mim-en-480.bcbda76d.mp4",
-      "poster": "/aiustaz-media/alifba/mim-en.3e69d2c7.jpg",
+    "kk": {
+      "src": "/aiustaz-media/alifba/mim-kk.fe9e8dfd.mp4",
+      "src480": "/aiustaz-media/alifba/mim-kk-480.cec93439.mp4",
+      "poster": "/aiustaz-media/alifba/mim-kk.9678b292.jpg",
       "длительность": 121,
-      "sha256": "2bece779ec3bd764c78b85d5d0127cd3d8f502511d94c80eba3f1519fc72e9e4",
-      "байт": 28032884,
-      "sha256_480": "bcbda76d92080286040708c06109b148dfbfccf7c07b3c00d29acf11bc404e95",
-      "байт_480": 9536981,
-      "sha256_постер": "3e69d2c722f12719adbe370a927d26ee5ac4cf550c99e3c1e5efdbb1ff13594f"
+      "sha256": "fe9e8dfd8a6c41ed3930e4332cd49a502547ce9099524710e222cd6a14a6093c",
+      "байт": 28155272,
+      "sha256_480": "cec93439feeb5a779353c2e7cb7c9fc8e7ebb354bcc211c757dfb84268cca632",
+      "байт_480": 9615200,
+      "sha256_постер": "9678b29254964bcd33f163635226890bb15a85fc7b6f598ce392c051546336ef"
     },
     "uz": {
       "src": "/aiustaz-media/alifba/mim-uz.c89e20ad.mp4",
@@ -314,16 +303,16 @@
       "байт_480": 9573341,
       "sha256_постер": "4f8600dc1d2847f6ac6361c14c3828a3804a7b3d2c9f7ad52846c1b599ae01a9"
     },
-    "id": {
-      "src": "/aiustaz-media/alifba/mim-id.e3018b70.mp4",
-      "src480": "/aiustaz-media/alifba/mim-id-480.136f0c21.mp4",
-      "poster": "/aiustaz-media/alifba/mim-id.48e40131.jpg",
+    "en": {
+      "src": "/aiustaz-media/alifba/mim-en.2bece779.mp4",
+      "src480": "/aiustaz-media/alifba/mim-en-480.bcbda76d.mp4",
+      "poster": "/aiustaz-media/alifba/mim-en.3e69d2c7.jpg",
       "длительность": 121,
-      "sha256": "e3018b70fb134a8357552bddf243cc9b482146851b086782d6d8f65f34a2f310",
-      "байт": 28001890,
-      "sha256_480": "136f0c21cb2d5977b4bcc3d75be04dd9af11fba22faf52f10ff6019aa2ca7a67",
-      "байт_480": 9534149,
-      "sha256_постер": "48e4013136de9584115b9e33e4c9d2216829a42c4352ae6bbe3ac0b5ec036b6e"
+      "sha256": "2bece779ec3bd764c78b85d5d0127cd3d8f502511d94c80eba3f1519fc72e9e4",
+      "байт": 28032884,
+      "sha256_480": "bcbda76d92080286040708c06109b148dfbfccf7c07b3c00d29acf11bc404e95",
+      "байт_480": 9536981,
+      "sha256_постер": "3e69d2c722f12719adbe370a927d26ee5ac4cf550c99e3c1e5efdbb1ff13594f"
     },
     "tr": {
       "src": "/aiustaz-media/alifba/mim-tr.f747768a.mp4",
@@ -335,6 +324,17 @@
       "sha256_480": "360016bbe0062a91d271be228d7379491dc124642d6f1da49d3486b088bc1cb3",
       "байт_480": 9506710,
       "sha256_постер": "cd71feace524418cabbf22a43478e6f838ffc771a5ff27c8358594e3d5e5d3bc"
+    },
+    "id": {
+      "src": "/aiustaz-media/alifba/mim-id.e3018b70.mp4",
+      "src480": "/aiustaz-media/alifba/mim-id-480.136f0c21.mp4",
+      "poster": "/aiustaz-media/alifba/mim-id.48e40131.jpg",
+      "длительность": 121,
+      "sha256": "e3018b70fb134a8357552bddf243cc9b482146851b086782d6d8f65f34a2f310",
+      "байт": 28001890,
+      "sha256_480": "136f0c21cb2d5977b4bcc3d75be04dd9af11fba22faf52f10ff6019aa2ca7a67",
+      "байт_480": 9534149,
+      "sha256_постер": "48e4013136de9584115b9e33e4c9d2216829a42c4352ae6bbe3ac0b5ec036b6e"
     },
     "ur": {
       "src": "/aiustaz-media/alifba/mim-ur.8fee4211.mp4",
@@ -360,17 +360,6 @@
     }
   },
   "ta": {
-    "kk": {
-      "src": "/aiustaz-media/alifba/ta-kk.cff3577d.mp4",
-      "src480": "/aiustaz-media/alifba/ta-kk-480.ddb86a4a.mp4",
-      "poster": "/aiustaz-media/alifba/ta-kk.728c2ea1.jpg",
-      "длительность": 116,
-      "sha256": "cff3577d2062d8953ca44241b2da38d19a1c615c33afa7110c80eb8c445495b9",
-      "байт": 27346866,
-      "sha256_480": "ddb86a4a0e2de226e13a2391ded20879437a04227c4374dccd5fc0404b280e0e",
-      "байт_480": 9508904,
-      "sha256_постер": "728c2ea19c722703087bc5d0891df373ebbe666c2f17aeefb0d3ddd85037527b"
-    },
     "ru": {
       "src": "/aiustaz-media/alifba/ta-ru.83350305.mp4",
       "src480": "/aiustaz-media/alifba/ta-ru-480.1e763163.mp4",
@@ -382,16 +371,16 @@
       "байт_480": 9451015,
       "sha256_постер": "897627906b27f696133b2add49266b967b96253d277e2461092d1ab621875a91"
     },
-    "en": {
-      "src": "/aiustaz-media/alifba/ta-en.7825c1c1.mp4",
-      "src480": "/aiustaz-media/alifba/ta-en-480.864e1240.mp4",
-      "poster": "/aiustaz-media/alifba/ta-en.463cbdcc.jpg",
+    "kk": {
+      "src": "/aiustaz-media/alifba/ta-kk.cff3577d.mp4",
+      "src480": "/aiustaz-media/alifba/ta-kk-480.ddb86a4a.mp4",
+      "poster": "/aiustaz-media/alifba/ta-kk.728c2ea1.jpg",
       "длительность": 116,
-      "sha256": "7825c1c1cfbceed52bbad0665769b008cd159edb34d85a0a173633c115a70704",
-      "байт": 27134647,
-      "sha256_480": "864e124053e308d81f8adf5acfed842e608921e89027c7602230a19402416558",
-      "байт_480": 9397816,
-      "sha256_постер": "463cbdcc57b561570a4546e3132faf24a43e9bbbf780efe3caea9d78cf2cc480"
+      "sha256": "cff3577d2062d8953ca44241b2da38d19a1c615c33afa7110c80eb8c445495b9",
+      "байт": 27346866,
+      "sha256_480": "ddb86a4a0e2de226e13a2391ded20879437a04227c4374dccd5fc0404b280e0e",
+      "байт_480": 9508904,
+      "sha256_постер": "728c2ea19c722703087bc5d0891df373ebbe666c2f17aeefb0d3ddd85037527b"
     },
     "uz": {
       "src": "/aiustaz-media/alifba/ta-uz.27f76911.mp4",
@@ -404,16 +393,16 @@
       "байт_480": 9445367,
       "sha256_постер": "a3b8cc3afba1a1159800c283280bb1f2fd473c79acdc8b3fe52445a705a54971"
     },
-    "id": {
-      "src": "/aiustaz-media/alifba/ta-id.cbb42959.mp4",
-      "src480": "/aiustaz-media/alifba/ta-id-480.ecef2309.mp4",
-      "poster": "/aiustaz-media/alifba/ta-id.94aedc75.jpg",
+    "en": {
+      "src": "/aiustaz-media/alifba/ta-en.7825c1c1.mp4",
+      "src480": "/aiustaz-media/alifba/ta-en-480.864e1240.mp4",
+      "poster": "/aiustaz-media/alifba/ta-en.463cbdcc.jpg",
       "длительность": 116,
-      "sha256": "cbb429591d95ef437d5bf59afaee7290a0b5998d8dc039c8dd4b7b1d7a3e99e9",
-      "байт": 27175727,
-      "sha256_480": "ecef2309469ad4d897ee852aeeeed73592d2bc898320ee0a622a5dcfbb1a7a4e",
-      "байт_480": 9442648,
-      "sha256_постер": "94aedc75c20442e04d2b31378ee4fbd1c197b00332afda97f6a58b5a24d489d1"
+      "sha256": "7825c1c1cfbceed52bbad0665769b008cd159edb34d85a0a173633c115a70704",
+      "байт": 27134647,
+      "sha256_480": "864e124053e308d81f8adf5acfed842e608921e89027c7602230a19402416558",
+      "байт_480": 9397816,
+      "sha256_постер": "463cbdcc57b561570a4546e3132faf24a43e9bbbf780efe3caea9d78cf2cc480"
     },
     "tr": {
       "src": "/aiustaz-media/alifba/ta-tr.37261d49.mp4",
@@ -425,6 +414,17 @@
       "sha256_480": "93f8ff5cc16faa46edd802cfffa1562d51e67dc78707a6d455dc6d03b2237845",
       "байт_480": 9378098,
       "sha256_постер": "27d26a379bfb8c4e47b9c6bd6e425e87e62a3f8c955191be4f78e285f5b53e23"
+    },
+    "id": {
+      "src": "/aiustaz-media/alifba/ta-id.cbb42959.mp4",
+      "src480": "/aiustaz-media/alifba/ta-id-480.ecef2309.mp4",
+      "poster": "/aiustaz-media/alifba/ta-id.94aedc75.jpg",
+      "длительность": 116,
+      "sha256": "cbb429591d95ef437d5bf59afaee7290a0b5998d8dc039c8dd4b7b1d7a3e99e9",
+      "байт": 27175727,
+      "sha256_480": "ecef2309469ad4d897ee852aeeeed73592d2bc898320ee0a622a5dcfbb1a7a4e",
+      "байт_480": 9442648,
+      "sha256_постер": "94aedc75c20442e04d2b31378ee4fbd1c197b00332afda97f6a58b5a24d489d1"
     },
     "ur": {
       "src": "/aiustaz-media/alifba/ta-ur.b28b28e5.mp4",
@@ -450,183 +450,183 @@
     }
   },
   "nun": {
-    "kk": {
-      "src": "/aiustaz-media/alifba/nun-kk.7698cebf.mp4",
-      "src480": "/aiustaz-media/alifba/nun-kk-480.3a9da57b.mp4",
-      "poster": "/aiustaz-media/alifba/nun-kk.6bf8424c.jpg",
-      "длительность": 123,
-      "sha256": "7698cebf658f3d590bf27de65e5bc4ad663578f9b4327a9465f51478c49c3bb5",
-      "байт": 27875884,
-      "sha256_480": "3a9da57b025d29d0f917a387214ce066622a59cdf869a8788757aa53c30b8844",
-      "байт_480": 9622947,
-      "sha256_постер": "6bf8424cbbf93067fe9652777b1e4c0b06aac7ac2ae62651dc9a239ee0ac7314"
-    },
     "ru": {
-      "src": "/aiustaz-media/alifba/nun-ru.5f2e7874.mp4",
-      "src480": "/aiustaz-media/alifba/nun-ru-480.7f2e8d52.mp4",
-      "poster": "/aiustaz-media/alifba/nun-ru.be545feb.jpg",
+      "src": "/aiustaz-media/alifba/nun-ru.a8bbaeff.mp4",
+      "src480": "/aiustaz-media/alifba/nun-ru-480.579c95e2.mp4",
+      "poster": "/aiustaz-media/alifba/nun-ru.16148648.jpg",
       "длительность": 123,
-      "sha256": "5f2e787414c62e717deaac267b7a2aef8f91fc24cad781b91848e94d2b7c3f27",
-      "байт": 27772901,
-      "sha256_480": "7f2e8d524592094fe4ec1617424cc72729cbff3207b665d347b0e223e565e5b1",
-      "байт_480": 9598904,
-      "sha256_постер": "be545feb5d781bc286776ef9385a34e99284eff0d4a87286308298919fdc8b74"
+      "sha256": "a8bbaeff7a93a86468dc12a839288600564ab6a2d89776b47f22c92032e172c3",
+      "байт": 27815055,
+      "sha256_480": "579c95e2ebac134f31bfeabd2b28cf593c924169ee1d767069208f628e6f76a7",
+      "байт_480": 9593679,
+      "sha256_постер": "16148648327cb14b6173c521736651272e66f65919c69a2e9b93fa6217bd1136"
     },
-    "en": {
-      "src": "/aiustaz-media/alifba/nun-en.37fe69c4.mp4",
-      "src480": "/aiustaz-media/alifba/nun-en-480.c70c35c4.mp4",
-      "poster": "/aiustaz-media/alifba/nun-en.cc0e9ffe.jpg",
+    "kk": {
+      "src": "/aiustaz-media/alifba/nun-kk.cf5e93dd.mp4",
+      "src480": "/aiustaz-media/alifba/nun-kk-480.745152d3.mp4",
+      "poster": "/aiustaz-media/alifba/nun-kk.8ac33216.jpg",
       "длительность": 123,
-      "sha256": "37fe69c499b7a92b1bab9fe5f0e55c4c58de426e000cd5d27509f4bf10d79d6a",
-      "байт": 27646045,
-      "sha256_480": "c70c35c47340d63d09de26aa8d60d26892bb14e47fbd72484ca2de3030fa7554",
-      "байт_480": 9539136,
-      "sha256_постер": "cc0e9ffef10b9b9fc767bef723a1b30caea30fb1c15b0b210a9253dfd71812de"
+      "sha256": "cf5e93dd6d20e73868d52a98e06378f23c133ab237e05e42631c2dcbfd8aaaef",
+      "байт": 27874666,
+      "sha256_480": "745152d35ae83ddb4ede8f7e2e05f4ad5c9f8badce5018f14930faaa17e73a75",
+      "байт_480": 9622618,
+      "sha256_постер": "8ac33216eba4a7c7473c6d4d95dfb74801190187ff045eb0ad94690bde342e8a"
     },
     "uz": {
-      "src": "/aiustaz-media/alifba/nun-uz.9fb058a7.mp4",
-      "src480": "/aiustaz-media/alifba/nun-uz-480.affe75e1.mp4",
-      "poster": "/aiustaz-media/alifba/nun-uz.24131a10.jpg",
+      "src": "/aiustaz-media/alifba/nun-uz.bf9cc29d.mp4",
+      "src480": "/aiustaz-media/alifba/nun-uz-480.8b038f48.mp4",
+      "poster": "/aiustaz-media/alifba/nun-uz.0f687dd1.jpg",
       "длительность": 123,
-      "sha256": "9fb058a72f63c3ab69140b245acc1ba7c3215d3693e8c04409a858ebd3d60667",
-      "байт": 27777988,
-      "sha256_480": "affe75e16fe12d20f10ca9a23854bdc23b4d0f0f1c18f868087e5d920fe80dae",
-      "байт_480": 9582479,
-      "sha256_постер": "24131a102dcceaf1dc3d27189378542f4d72b7203051519555881f19ecd4b6df"
+      "sha256": "bf9cc29d090c79d96960a99b87c9689323b0312a6d63073bc8462c0a758ed9f4",
+      "байт": 27787942,
+      "sha256_480": "8b038f48f193e6aa0144ea42a558a434a4e02c66ea2f4eeeba83d1ac73ab2ced",
+      "байт_480": 9582430,
+      "sha256_постер": "0f687dd19cc2393154b0194402ce99edab63817b8b1bb70ab67c7efb9914d748"
     },
-    "id": {
-      "src": "/aiustaz-media/alifba/nun-id.a8e95396.mp4",
-      "src480": "/aiustaz-media/alifba/nun-id-480.99eec397.mp4",
-      "poster": "/aiustaz-media/alifba/nun-id.3ec08e2f.jpg",
+    "en": {
+      "src": "/aiustaz-media/alifba/nun-en.561cd959.mp4",
+      "src480": "/aiustaz-media/alifba/nun-en-480.abc797c1.mp4",
+      "poster": "/aiustaz-media/alifba/nun-en.3fefb7a7.jpg",
       "длительность": 123,
-      "sha256": "a8e95396efc4130457213b949aacb41975f09dddef79644647720190b3599454",
-      "байт": 27785380,
-      "sha256_480": "99eec397ede0b632d289fd80f7fde56cbfbcd2d17649356bb18c38cbbf190158",
-      "байт_480": 9563841,
-      "sha256_постер": "3ec08e2f12466c65b01b9d404fb7fafdd0d0993924c1cfe9055de5cd6014a9b9"
+      "sha256": "561cd95947bc7a76c42f684aa4483ed0d89f156d09a5046f507488c66d010d4a",
+      "байт": 27661672,
+      "sha256_480": "abc797c135068f2f55bb8ff8d0ef0d80fa43ae5a3b9942a23134901eeb8bd3c2",
+      "байт_480": 9541244,
+      "sha256_постер": "3fefb7a7f0ddb2a5686c21a8828e6edfacec04994b9589ebe1f0f6a3f1907163"
     },
     "tr": {
-      "src": "/aiustaz-media/alifba/nun-tr.0ebd54df.mp4",
-      "src480": "/aiustaz-media/alifba/nun-tr-480.30472306.mp4",
-      "poster": "/aiustaz-media/alifba/nun-tr.61657107.jpg",
+      "src": "/aiustaz-media/alifba/nun-tr.d52f97e6.mp4",
+      "src480": "/aiustaz-media/alifba/nun-tr-480.6cdcc44a.mp4",
+      "poster": "/aiustaz-media/alifba/nun-tr.55163caa.jpg",
       "длительность": 123,
-      "sha256": "0ebd54dfae41e197c6fcc8322308cde6db6031ccf8ccd0126dfe9a4a6f70a2ee",
-      "байт": 27679204,
-      "sha256_480": "304723061139367ec7fd76d2c4c5c6971dd44d9ec4a47afddba13150d4550cec",
-      "байт_480": 9516782,
-      "sha256_постер": "616571074e3207171be8d97f96b9480b6bcff15f43c9989eee21ff3f4ae959b7"
+      "sha256": "d52f97e654cd97c66c75befcb2dacd77cec7547c5f4d5f068461587d716da7c4",
+      "байт": 27696797,
+      "sha256_480": "6cdcc44a1234557131e8bd2527beb13242866a6b30dbcb509f8df21c6329c702",
+      "байт_480": 9517988,
+      "sha256_постер": "55163caa3b7b8eb5eeea22e08884781454568185e9e95426c2c0eca0330c2af1"
+    },
+    "id": {
+      "src": "/aiustaz-media/alifba/nun-id.ef586526.mp4",
+      "src480": "/aiustaz-media/alifba/nun-id-480.93986a8e.mp4",
+      "poster": "/aiustaz-media/alifba/nun-id.ebe0c11c.jpg",
+      "длительность": 123,
+      "sha256": "ef5865265998380f4ed47e62bdd2467b27c768b99743cdcc4b2b21fbc9df284f",
+      "байт": 27769698,
+      "sha256_480": "93986a8e5910f9fad346c88660b03a7a97266fe4095fed4aa6f99c75d7d4dee8",
+      "байт_480": 9556487,
+      "sha256_постер": "ebe0c11c28a3de8595d66ef704ea85d9672ea399c106b9527010056e4da6a55d"
     },
     "ur": {
-      "src": "/aiustaz-media/alifba/nun-ur.a395197d.mp4",
-      "src480": "/aiustaz-media/alifba/nun-ur-480.11440965.mp4",
-      "poster": "/aiustaz-media/alifba/nun-ur.7de1c2e6.jpg",
+      "src": "/aiustaz-media/alifba/nun-ur.6de7fdbe.mp4",
+      "src480": "/aiustaz-media/alifba/nun-ur-480.d8336e67.mp4",
+      "poster": "/aiustaz-media/alifba/nun-ur.43160092.jpg",
       "длительность": 123,
-      "sha256": "a395197d78c6f733709bee5b42504868071cd17a3913abe494c242b98cc2d083",
-      "байт": 27592479,
-      "sha256_480": "11440965c9022b1a018c78c4278ada46845b1333087951529ad625ec4562aee3",
-      "байт_480": 9468901,
-      "sha256_постер": "7de1c2e61c040eed832007f375b140569269629dcec13dec0812b2cfead11140"
+      "sha256": "6de7fdbe2224ea3b14ab50e37cc653c661b2d711681ad2ddc6c86c36cafb2fb1",
+      "байт": 27577723,
+      "sha256_480": "d8336e672976e9aefb8d814e0ad78a35b436237104644c4c892970931cb42592",
+      "байт_480": 9474379,
+      "sha256_постер": "431600925ab91219c421452822cfa064b388933994fbd0e23af576f65071ebf0"
     },
     "bn": {
-      "src": "/aiustaz-media/alifba/nun-bn.6f08521f.mp4",
-      "src480": "/aiustaz-media/alifba/nun-bn-480.ce1e22b6.mp4",
-      "poster": "/aiustaz-media/alifba/nun-bn.0bbfe17f.jpg",
+      "src": "/aiustaz-media/alifba/nun-bn.ceef7ad8.mp4",
+      "src480": "/aiustaz-media/alifba/nun-bn-480.da0ab561.mp4",
+      "poster": "/aiustaz-media/alifba/nun-bn.3fe34059.jpg",
       "длительность": 123,
-      "sha256": "6f08521f4851e53dac99efdcce6cfe3f485186cf3b5390546a64a45f6fe7a823",
-      "байт": 27685266,
-      "sha256_480": "ce1e22b683215618296e350ef91d8bdd5c1939453a4eead675100934bdd7360a",
-      "байт_480": 9512487,
-      "sha256_постер": "0bbfe17f87ca5b8e087f6f95cff705260b78cf222de9fb3e6bab53947c318247"
+      "sha256": "ceef7ad80415fb7cb2e902cbffb91035c81e3241180c087f1be47924e476869d",
+      "байт": 27697050,
+      "sha256_480": "da0ab561fe3cfa33da97eda492a93bfb5d87bb0c0ea28ed0d3381993b3a04ed6",
+      "байт_480": 9499262,
+      "sha256_постер": "3fe3405929857ed6d8bea6750fb5a3acef80be3fd5292a71a36a607cc935f09c"
     }
   },
   "ya": {
-    "kk": {
-      "src": "/aiustaz-media/alifba/ya-kk.8e83a354.mp4",
-      "src480": "/aiustaz-media/alifba/ya-kk-480.135599c8.mp4",
-      "poster": "/aiustaz-media/alifba/ya-kk.0da52833.jpg",
-      "длительность": 118,
-      "sha256": "8e83a354f2e9e4143cc73e0b28b40bbaf432db599e949163fc965583d5974469",
-      "байт": 27382805,
-      "sha256_480": "135599c8fb40a7c94a8cd5c4785b3d9571d3c7f4d650dd1ff177b0d93ff8395a",
-      "байт_480": 9711947,
-      "sha256_постер": "0da5283356e4c454ba0e8d0a08d21b65e38ca640053a63a3e538435744300c9f"
-    },
     "ru": {
-      "src": "/aiustaz-media/alifba/ya-ru.b567b146.mp4",
-      "src480": "/aiustaz-media/alifba/ya-ru-480.919f5272.mp4",
-      "poster": "/aiustaz-media/alifba/ya-ru.6fd95e3f.jpg",
+      "src": "/aiustaz-media/alifba/ya-ru.7d3ce559.mp4",
+      "src480": "/aiustaz-media/alifba/ya-ru-480.cf99e8a5.mp4",
+      "poster": "/aiustaz-media/alifba/ya-ru.ad6d563a.jpg",
       "длительность": 118,
-      "sha256": "b567b14643f7605bcbf4221c523718b3d96a36dfe164823022aa6a68f4273e6d",
-      "байт": 27285707,
-      "sha256_480": "919f5272d661455bd9a67b5b0728773ba557a9562b52991befb4321ad2288b79",
-      "байт_480": 9643357,
-      "sha256_постер": "6fd95e3fadde11fc4c61dd3a18a6d5b23ab9f7aaf86004692848d81bee0a7d52"
+      "sha256": "7d3ce559d054ae5f30169a1fffd0fb4ad3f6e0bb4ce04c02d72b38bc7ca969af",
+      "байт": 27266084,
+      "sha256_480": "cf99e8a52a2574dcc602a64abab957adacbf144b2ce7dfe6c6a7264d81c9599a",
+      "байт_480": 9636848,
+      "sha256_постер": "ad6d563a03bae80f780234e9721cb42c85700e224683b1ea6fb1a4f26ff0cee2"
     },
-    "en": {
-      "src": "/aiustaz-media/alifba/ya-en.32d550b6.mp4",
-      "src480": "/aiustaz-media/alifba/ya-en-480.e46630e6.mp4",
-      "poster": "/aiustaz-media/alifba/ya-en.da628cec.jpg",
+    "kk": {
+      "src": "/aiustaz-media/alifba/ya-kk.99609d56.mp4",
+      "src480": "/aiustaz-media/alifba/ya-kk-480.b1ae59e7.mp4",
+      "poster": "/aiustaz-media/alifba/ya-kk.6401fb2f.jpg",
       "длительность": 118,
-      "sha256": "32d550b6c3b018f8595e8447e7ffd91053f37c15000d9c6c269322bf161a2393",
-      "байт": 27152863,
-      "sha256_480": "e46630e6365be5c9bc506e504173e1e84943e56b251686d8a723885823568456",
-      "байт_480": 9626516,
-      "sha256_постер": "da628cec325f709fa26e5d49493ea0dc8e83c7785be17018c715f09ec6519a24"
+      "sha256": "99609d56a802ffebf3e4fbfbe496d74c1e81bc042b4ae3fb4814d23a5bf97e54",
+      "байт": 27389431,
+      "sha256_480": "b1ae59e7be5c8f7eb02d9094f6412d4fa35cbf7757f3d22b1ab748dcd0213bd6",
+      "байт_480": 9709947,
+      "sha256_постер": "6401fb2f99520c1dbc85bf85021d166547da742995d631a47433162708a861c8"
     },
     "uz": {
-      "src": "/aiustaz-media/alifba/ya-uz.73eb3ca0.mp4",
-      "src480": "/aiustaz-media/alifba/ya-uz-480.e9252a7f.mp4",
-      "poster": "/aiustaz-media/alifba/ya-uz.b5806274.jpg",
+      "src": "/aiustaz-media/alifba/ya-uz.053cbc6c.mp4",
+      "src480": "/aiustaz-media/alifba/ya-uz-480.f89f4708.mp4",
+      "poster": "/aiustaz-media/alifba/ya-uz.d4b48647.jpg",
       "длительность": 118,
-      "sha256": "73eb3ca062e9054146d52fac75c4e848afc8581b84b11329c13216845d2b704c",
-      "байт": 27304356,
-      "sha256_480": "e9252a7f84092f9d65960c470f9ddc61b34f40fb6d4042904444fe63a29435f3",
-      "байт_480": 9664320,
-      "sha256_постер": "b580627468308c36ca78d460258fafc61d40e785aa22abf438e17925351459fd"
+      "sha256": "053cbc6cbbffa084796fff9f2b458cf26fb4c613918166aaf47c0490bd104fad",
+      "байт": 27307234,
+      "sha256_480": "f89f470839ad564a040f645bd200d8fcf4d13c87a662d2a6df8c81b12cc1e158",
+      "байт_480": 9663526,
+      "sha256_постер": "d4b486470fd7cae3cfc70c4e1c2da54c03582412907a74865b2754583b5f6b44"
     },
-    "id": {
-      "src": "/aiustaz-media/alifba/ya-id.467bc736.mp4",
-      "src480": "/aiustaz-media/alifba/ya-id-480.f8a940c1.mp4",
-      "poster": "/aiustaz-media/alifba/ya-id.44887268.jpg",
+    "en": {
+      "src": "/aiustaz-media/alifba/ya-en.5ea4b3fb.mp4",
+      "src480": "/aiustaz-media/alifba/ya-en-480.902f085c.mp4",
+      "poster": "/aiustaz-media/alifba/ya-en.76e7facf.jpg",
       "длительность": 118,
-      "sha256": "467bc7363e51d162181b047966c4d7d79e5ad87f94b7e578d765742b686a3d3b",
-      "байт": 27189866,
-      "sha256_480": "f8a940c1c1dbff3c09daeb1f6e6589f9843fdaf160a8325abdc3453a36b6f799",
-      "байт_480": 9631629,
-      "sha256_постер": "44887268f4fb8234fe39e1f8b267f4163c2644cfd61276ef8b11b71dfc365c60"
+      "sha256": "5ea4b3fb1f61147b4935408a059c86e5fdaaf3d48ebec61aa7c5f39a161d7c48",
+      "байт": 27148153,
+      "sha256_480": "902f085c51a28990733742eae78fd40c5c6895156dbd8540f9ef1ad17ae01ed4",
+      "байт_480": 9611745,
+      "sha256_постер": "76e7facf5b68735345d27b74e0a676fc62e6a9773cbb704db06db24fd3fc4952"
     },
     "tr": {
-      "src": "/aiustaz-media/alifba/ya-tr.2e8b0626.mp4",
-      "src480": "/aiustaz-media/alifba/ya-tr-480.f3de2e6b.mp4",
-      "poster": "/aiustaz-media/alifba/ya-tr.ff5c68a0.jpg",
+      "src": "/aiustaz-media/alifba/ya-tr.cb334ca5.mp4",
+      "src480": "/aiustaz-media/alifba/ya-tr-480.9f670986.mp4",
+      "poster": "/aiustaz-media/alifba/ya-tr.2e5fa5d8.jpg",
       "длительность": 118,
-      "sha256": "2e8b062635088b592fe662845345af3ca422fd3e46074cc8046b20c34c599628",
-      "байт": 27128878,
-      "sha256_480": "f3de2e6ba573cfc7a22abff794ed83715e0cebfdb62da04fe86adedbd9d6fb1b",
-      "байт_480": 9583311,
-      "sha256_постер": "ff5c68a0c8c34757f4980eca05c2060ec6990d426e2b2b76e1bb83d0d88f3104"
+      "sha256": "cb334ca590ac4eee24a1d74c29a5b1c0c911f0b5ece64f58a7a07df69a74f4cd",
+      "байт": 27155770,
+      "sha256_480": "9f6709866a6b8e8f4777f0c96fddbe79614b8adc466afa36cef4e4f61a30c8e8",
+      "байт_480": 9573189,
+      "sha256_постер": "2e5fa5d8787f8fac4a7ed5e0190456d7ee5bc4832ad9fe333cbf6be57881c0f4"
+    },
+    "id": {
+      "src": "/aiustaz-media/alifba/ya-id.cca6e264.mp4",
+      "src480": "/aiustaz-media/alifba/ya-id-480.92ed8d54.mp4",
+      "poster": "/aiustaz-media/alifba/ya-id.9ba304a9.jpg",
+      "длительность": 118,
+      "sha256": "cca6e2649dbc1dbda06bb82ee4d5f7459195d04aff3c4774f4e1f835a881ef69",
+      "байт": 27216445,
+      "sha256_480": "92ed8d54225e0a6e81987ef6d34837df961835ff07ddd947106e161adc57b851",
+      "байт_480": 9623816,
+      "sha256_постер": "9ba304a9dae7f3aa29c17df8b95eb3005ec5d29008e2496d15230d517cebec72"
     },
     "ur": {
-      "src": "/aiustaz-media/alifba/ya-ur.bf0a550f.mp4",
-      "src480": "/aiustaz-media/alifba/ya-ur-480.d11fd7bb.mp4",
-      "poster": "/aiustaz-media/alifba/ya-ur.30293f95.jpg",
+      "src": "/aiustaz-media/alifba/ya-ur.45164782.mp4",
+      "src480": "/aiustaz-media/alifba/ya-ur-480.a6747ba3.mp4",
+      "poster": "/aiustaz-media/alifba/ya-ur.d727fe24.jpg",
       "длительность": 118,
-      "sha256": "bf0a550f849a9824693403bc80ce0ede1f028092e435ebdbf38ea418fdcfc0a3",
-      "байт": 27070470,
-      "sha256_480": "d11fd7bb91ebc381ba4c4ca92c26cbd643fef9feea75e0dbb9c1656953433a16",
-      "байт_480": 9566220,
-      "sha256_постер": "30293f95456967ed3334a2662fd85c0ff1742d97961b17b8d3e2c5f4ac22d2c8"
+      "sha256": "451647829ad797fc019a0044d9427020ce26e3e01de05102638a8167cae03adc",
+      "байт": 27052588,
+      "sha256_480": "a6747ba3412bc6daecf7fc7e2c06533c13f017188573e3b91f350a445709701b",
+      "байт_480": 9554391,
+      "sha256_постер": "d727fe24115bf5e7bb02ed940d3e509fb6786cacfe1162f46429fa2d10faac7f"
     },
     "bn": {
-      "src": "/aiustaz-media/alifba/ya-bn.dc5cdc40.mp4",
-      "src480": "/aiustaz-media/alifba/ya-bn-480.52c0db05.mp4",
-      "poster": "/aiustaz-media/alifba/ya-bn.9c616889.jpg",
+      "src": "/aiustaz-media/alifba/ya-bn.41dc9cfa.mp4",
+      "src480": "/aiustaz-media/alifba/ya-bn-480.13cc5ab4.mp4",
+      "poster": "/aiustaz-media/alifba/ya-bn.b4a7f8fd.jpg",
       "длительность": 118,
-      "sha256": "dc5cdc40041fea55bb950c134f718131738a1677d5a77516489fefd02fea4226",
-      "байт": 27133976,
-      "sha256_480": "52c0db0557f3f2168835d70cfcdef00bde76ab3201f647b2253bcc0ec658d39a",
-      "байт_480": 9588538,
-      "sha256_постер": "9c616889cce223fc1d2958102c2395e639843b3a32352768fdb4cb464b6192d9"
+      "sha256": "41dc9cfa610e6811fe4c0e9538a531b46df13f5fceb204250bac71fd739884d5",
+      "байт": 27116897,
+      "sha256_480": "13cc5ab4cd5a97e38a984e232770c4b1c41e817804059a12c6542675589588a8",
+      "байт_480": 9586114,
+      "sha256_постер": "b4a7f8fd82131793d0fe268fe94f8f6b89dcf31936f469a74a6be02b75a286df"
     }
   }
 }
