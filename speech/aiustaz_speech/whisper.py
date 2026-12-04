@@ -13,23 +13,47 @@
 - Подсказка декодеру: <|startoftranscript|><|ar|><|transcribe|><|notimestamps|> (generation_config модели старый —
   language= в generate() не принимает). Без текстовой подсказки эталоном: иначе Whisper ещё охотнее «дописывает» аят.
 - Предел токенов — по длительности (≈ 9 токенов на секунду + 16): на шуме модель не уходит в бесконечный повтор.
+- Короткий энкодер (владелец 04.12.2026: «Тортиль это сразу распознает, а у нас что-то долго»): Whisper всегда считает
+  энкодер на 30 с (3/4 времени куска), мы — только на длину куска + запас 1 с, не меньше 4 с (окно_энкодера(); те же
+  слои и веса, позиции — первые N). Замер 04.12.2026 потоком по кускам 2 и 4 с (Хусари, Афаси: 1, 2:255, 67:1, 112 и
+  запись владельца): в 3,7 раза быстрее, узнано слов 348 против 327 у полного, ложных на чужом тексте 59 против 56.
+  усечь=False — как раньше (полные 30 с).
 - Замок: одна запись за раз на процесс (потолок нагрузки, как у core.py).
 Приватность: волна только в памяти, на диск и в журнал не пишется.
 """
 from __future__ import annotations
 
+import math
 import threading
 
 import numpy as np
 import torch
+from torch import nn
 
 from .audio import ЧАСТОТА
 
 ПОДСКАЗКА = ('<|startoftranscript|>', '<|ar|>', '<|transcribe|>', '<|notimestamps|>')
+ЗАПАС_ЭНКОДЕРА_С = 1.0
+МИН_ЭНКОДЕРА_С = 4.0
+
+
+def окно_энкодера(секунд: float) -> int:
+    """Сколько кадров мел-спектра (100 в секунду, чётное — свёртка с шагом 2) подаём в энкодер; не больше 3000."""
+    return min(3000, 2 * math.ceil(max(МИН_ЭНКОДЕРА_С, секунд + ЗАПАС_ЭНКОДЕРА_С) * 50))
+
+
+def _энкодер(э, признаки: torch.Tensor) -> torch.Tensor:
+    """WhisperEncoder.forward без проверки «ровно 3000 кадров»: те же свёртки, позиции (первые N), слои, норма."""
+    х = nn.functional.gelu(э.conv1(признаки))
+    х = nn.functional.gelu(э.conv2(х)).permute(0, 2, 1)
+    х = х + э.embed_positions.weight[: х.shape[1]]
+    for слой in э.layers:
+        х = слой(х, None, layer_head_mask=None)[0]
+    return э.layer_norm(х)
 
 
 class РаспознавательСлов:
-    def __init__(self, путь: str, потоков: int = 2, int8: bool = True):
+    def __init__(self, путь: str, потоков: int = 2, int8: bool = True, усечь: bool = True):
         from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
         torch.set_num_threads(max(1, потоков))
@@ -43,6 +67,7 @@ class РаспознавательСлов:
         self._конец = т.convert_tokens_to_ids('<|endoftext|>')
         self._служебные = int(т.convert_tokens_to_ids('<|endoftext|>'))   # всё, что ≥ — служебные токены
         self._замок = threading.Lock()
+        self._усечь = усечь
 
     @torch.inference_mode()
     def слова(self, волна: np.ndarray) -> list[str]:
@@ -53,7 +78,10 @@ class РаспознавательСлов:
         with self._замок:
             признаки = self._процессор(волна, sampling_rate=ЧАСТОТА, return_tensors='pt').input_features
             м = self._модель.model
-            код = м.encoder(признаки).last_hidden_state
+            if self._усечь:
+                код = _энкодер(м.encoder, признаки[:, :, : окно_энкодера(секунд)])
+            else:
+                код = м.encoder(признаки).last_hidden_state
             кэш = EncoderDecoderCache(DynamicCache(), DynamicCache())
             вход = torch.tensor([self._начало])
             выход: list[int] = []

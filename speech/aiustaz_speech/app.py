@@ -64,6 +64,8 @@ from .reference import эталон_аята, эталон_повтора, эт�
 МАКС_ЗАМЕЧАНИЙ = целое_из_окружения('MUGALIM_SPEECH_MAX_HINTS', 3, 1, 50)
 ПУТЬ_WHISPER = строка_из_окружения('MUGALIM_SPEECH_WHISPER_DIR', '')
 WHISPER_INT8 = целое_из_окружения('MUGALIM_SPEECH_WHISPER_INT8', 1, 0, 1) == 1
+# 1 — энкодер только на длину куска (whisper.py, замер 04.12.2026: в 3,7 раза быстрее); 0 — полные 30 с, как раньше.
+WHISPER_УСЕЧЬ = целое_из_окружения('MUGALIM_SPEECH_WHISPER_SHORT', 1, 0, 1) == 1
 
 _состояние: dict = {'ядро': None, 'очередь': 0, 'слух': None, 'очередь_слух': 0}
 
@@ -110,7 +112,7 @@ def создать(ядро: РечевоеЯдро | None = None, слух=None
                 журнал.warning('MUGALIM_SPEECH_WHISPER_DIR: нет папки — слежение за чтением выключено')
             else:
                 from .whisper import РаспознавательСлов
-                _состояние['слух'] = РаспознавательСлов(ПУТЬ_WHISPER, ПОТОКОВ, int8=WHISPER_INT8)
+                _состояние['слух'] = РаспознавательСлов(ПУТЬ_WHISPER, ПОТОКОВ, int8=WHISPER_INT8, усечь=WHISPER_УСЕЧЬ)
                 try:   # прогрев: первый проход в свежем процессе дольше
                     import numpy as np
                     _состояние['слух'].слова(np.zeros(audio.ЧАСТОТА, dtype=np.float32))
