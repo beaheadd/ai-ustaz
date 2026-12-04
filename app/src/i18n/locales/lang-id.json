@@ -1565,8 +1565,6 @@
    "микрофонСтоп": "Matikan mikrofon",
    "глазСкрыть": "Sembunyikan teks — baca dari hafalan",
    "глазПоказать": "Tampilkan teks",
-   "с.слушаю": "Mendengarkan… Bacalah — kata yang dibaca ditandai.",
-   "с.слушаюСкрыт": "Mendengarkan… Bacalah dari hafalan — kata-kata akan muncul.",
    "с.скрыт": "Teks disembunyikan. Ketuk mikrofon dan baca dari hafalan — kata-kata akan muncul.",
    "с.тишина": "Lama tidak ada suara — mikrofon dimatikan.",
    "с.микрофон": "Tidak ada akses ke mikrofon. Izinkan mikrofon untuk situs ini.",
@@ -1575,11 +1573,16 @@
    "с.недоступно": "Pemeriksaan tidak tersedia saat ini. Coba lagi nanti.",
    "с.конец": "Surah telah dibaca sampai akhir.",
    "ии": "Pengenalan AI — hanya kata; bisa keliru dan tidak menggantikan ustaz.",
-   "согласие.заголовок": "Sebelum membaca dengan pemeriksaan suara",
-   "согласие.сервер": "Selama Anda membaca, rekaman dikirim per potongan beberapa detik ke server AI Ustaz di Kazakhstan dan dihapus segera setelah dikenali.",
-   "согласие.никому": "Kami tidak menyimpan rekaman dan tidak membagikannya kepada siapa pun. Hanya kata yang dikenali — tanpa tajwid.",
-   "согласие.да": "Mengerti, baca",
-   "согласие.нет": "Nanti saja"
+   "как.заголовок": "Cara kerjanya",
+   "как.микрофон": "Ketuk mikrofon dan bacalah dengan suara — kata yang Anda baca disorot.",
+   "как.глаз": "Ikon mata menyembunyikan teks: bacalah dari hafalan — ayat muncul seiring bacaan Anda.",
+   "как.запись": "Selama merekam, tombol menyala merah dan waktu berjalan. Ketuk lagi untuk berhenti.",
+   "как.да": "Mengerti, mulai",
+   "как.нет": "Nanti saja",
+   "панель.слушаю": "Bacalah — saya mendengarkan",
+   "панель.скрыт": "Bacalah dari hafalan — saya mendengarkan",
+   "панель.аят": "Ayat {аят}",
+   "панель.запись": "Merekam"
   }
  },
  "таблицы": {

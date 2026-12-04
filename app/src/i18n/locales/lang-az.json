@@ -2098,8 +2098,6 @@
    "микрофонСтоп": "Mikrofonu söndür",
    "глазСкрыть": "Mətni gizlət — əzbərdən oxu",
    "глазПоказать": "Mətni göstər",
-   "с.слушаю": "Dinləyirəm… Oxuyun — oxunan sözlər işarələnir.",
-   "с.слушаюСкрыт": "Dinləyirəm… Əzbərdən oxuyun — sözlər görünür.",
    "с.скрыт": "Mətn gizlədildi. Mikrofonu basın və əzbərdən oxuyun — sözlər görünəcək.",
    "с.тишина": "Uzun müddət səs yoxdur — mikrofon söndürüldü.",
    "с.микрофон": "Mikrofona icazə yoxdur. Bu sayt üçün mikrofona icazə verin.",
@@ -2108,11 +2106,16 @@
    "с.недоступно": "Yoxlama hazırda əlçatan deyil. Sonra cəhd edin.",
    "с.конец": "Surə sona qədər oxundu.",
    "ии": "Süni intellekt tanıması — yalnız sözlər; səhv edə bilər və ustadı əvəz etmir.",
-   "согласие.заголовок": "Səslə yoxlanılan oxudan əvvəl",
-   "согласие.сервер": "Siz oxuyarkən yazı bir neçə saniyəlik hissələrlə Qazaxıstandakı AI Ustaz serverinə gedir və tanındıqdan dərhal sonra silinir.",
-   "согласие.никому": "Yazıları saxlamırıq və heç kimə vermirik. Yalnız sözlər tanınır — təcvidsiz.",
-   "согласие.да": "Aydındır, oxu",
-   "согласие.нет": "İndi yox"
+   "как.заголовок": "Bu necə işləyir",
+   "как.микрофон": "Mikrofona toxunun və ucadan oxuyun — oxuduğunuz söz işarələnir.",
+   "как.глаз": "Göz işarəsi mətni gizlədir: əzbərdən oxuyun — ayələr oxuduqca görünür.",
+   "как.запись": "Yazı gedərkən düymə qırmızı yanır və vaxt sayılır. Dayandırmaq üçün yenidən toxunun.",
+   "как.да": "Aydındır, başla",
+   "как.нет": "İndi yox",
+   "панель.слушаю": "Oxuyun — dinləyirəm",
+   "панель.скрыт": "Əzbərdən oxuyun — dinləyirəm",
+   "панель.аят": "Ayə {аят}",
+   "панель.запись": "Yazılır"
   }
  },
  "таблицы": {

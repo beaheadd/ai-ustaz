@@ -1565,8 +1565,6 @@
    "микрофонСтоп": "Mikrofonu kapat",
    "глазСкрыть": "Metni gizle — ezberden oku",
    "глазПоказать": "Metni göster",
-   "с.слушаю": "Dinliyorum… Okuyun — okuduğunuz kelimeler işaretlenir.",
-   "с.слушаюСкрыт": "Dinliyorum… Ezberden okuyun — kelimeler belirir.",
    "с.скрыт": "Metin gizlendi. Mikrofona dokunun ve ezberden okuyun — kelimeler belirecek.",
    "с.тишина": "Uzun süre ses yok — mikrofon kapatıldı.",
    "с.микрофон": "Mikrofon izni yok. Bu site için mikrofona izin verin.",
@@ -1575,11 +1573,16 @@
    "с.недоступно": "Kontrol şu anda kullanılamıyor. Daha sonra deneyin.",
    "с.конец": "Sure sonuna kadar okundu.",
    "ии": "Yapay zekâ tanıma — yalnızca kelimeler; hata yapabilir ve hocanın yerini tutmaz.",
-   "согласие.заголовок": "Sesli kontrolle okumadan önce",
-   "согласие.сервер": "Siz okurken kayıt birkaç saniyelik parçalar hâlinde Kazakistan'daki AI Ustaz sunucusuna gider ve tanındıktan hemen sonra silinir.",
-   "согласие.никому": "Kayıtları saklamıyor ve kimseyle paylaşmıyoruz. Yalnızca kelimeler tanınır — tecvitsiz.",
-   "согласие.да": "Anladım, oku",
-   "согласие.нет": "Şimdi değil"
+   "как.заголовок": "Nasıl çalışır",
+   "как.микрофон": "Mikrofona dokunun ve sesli okuyun — okuduğunuz kelime işaretlenir.",
+   "как.глаз": "Göz simgesi metni gizler: ezberden okuyun — ayetler okudukça belirir.",
+   "как.запись": "Kayıt sürerken düğme kırmızı yanar ve süre işler. Durdurmak için yeniden dokunun.",
+   "как.да": "Anladım, başla",
+   "как.нет": "Şimdi değil",
+   "панель.слушаю": "Okuyun — dinliyorum",
+   "панель.скрыт": "Ezberden okuyun — dinliyorum",
+   "панель.аят": "Ayet {аят}",
+   "панель.запись": "Kayıt yapılıyor"
   }
  },
  "таблицы": {
