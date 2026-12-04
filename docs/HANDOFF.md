@@ -2,6 +2,12 @@
 
 Читать перед работой, обновлять после крупного куска.
 
+## 04.12.2026: iPhone 1.0.3 отправлена на проверку App Review (владелец: «Выкладывай на iPhone новую версию»)
+- Сборка №10 (ios-build.yml, version=1.0.3; Sign in with Apple включён, звуки азана в .ipa) → ios-store.yml `steps=texts,…,screenshots,build,submit`, `build=10` → «версия 1.0.3 (сборка 10) отправлена на проверку App Review». В продаже до этого — только 1.0.0.
+- Новое: шаг `submit` в `ios-app/store/asc_store.py` (reviewSubmissions → item → submitted), в сводке — состояние всех версий; уже занятый номер версии повторно не создаётся. «Что нового» 1.0.3 — `ios-app/store/metadata.json`.
+- Сервер: `/api/account/config` → `apple_native: true`. Контакт App Review — без телефона (предупреждение скрипта; при отказе Apple — `phone` во входах ios-store).
+- Репозиторий переименован: `beaheadd/mugalim` → `beaheadd/ai-ustaz` (API — только по новому имени).
+
 ## 04.12.2026: алфавит — уроки 6–7 перевыложены с новыми обложками (владелец: «почему на сайте всё ещё старая обложка, где маленькие буквы?»)
 - Пересборка 03.12 (буква над головой львёнка, крупнее; в уроке 7 — исправленное يَمَامَةْ) была готова, но не выложена. Перекодировано `publish_video.py --poster covers/cover-<язык>-v.jpg` для nun и ya на 8 языках, файлы — через ветку media-upload и workflow «AI Ustaz media», `content/alifba/videos.json` + `app/src/alifba/videos.generated.json` обновлены.
 - YouTube уроков 6–7 этим не меняется (обложка и ролик на YouTube — отдельно).
