@@ -26,16 +26,18 @@ MODEL_DIR="$MODELS/muaalem-model-v3_2-${MODEL_REV:0:7}"
 if [ ! -f "$MODEL_DIR/model.safetensors" ]; then
   "$APP/.venv/bin/python" -I -c "from huggingface_hub import snapshot_download; snapshot_download('$MODEL_REPO', revision='$MODEL_REV', local_dir='$MODEL_DIR')"
 fi
-# Слежение за чтением по словам (владелец 03.12.2026: «в Коране подключи обычный Whisper»): tarteel-ai/whisper-base-ar-quran,
-# Apache-2.0, версия закреплена; веса — pytorch_model.bin (torch.load с weights_only), sha256 сверяем.
-WHISPER_REPO=tarteel-ai/whisper-base-ar-quran
-WHISPER_REV=5c3c53fdf9272c4f6ee0bee09a1e5a4a615ee25c
-WHISPER_SHA=ec75894993a4570a237b2b1c19fd8a448f1e8f6e083cfab699574f7be53874fa
-WHISPER_DIR="$MODELS/whisper-base-ar-quran-${WHISPER_REV:0:7}"
-if [ ! -f "$WHISPER_DIR/pytorch_model.bin" ]; then
-  "$APP/.venv/bin/python" -I -c "from huggingface_hub import snapshot_download; snapshot_download('$WHISPER_REPO', revision='$WHISPER_REV', local_dir='$WHISPER_DIR', allow_patterns=['*.json', 'merges.txt', 'pytorch_model.bin'])"
+# Слежение за чтением по словам (владелец 03.12.2026: «в Коране подключи обычный Whisper»). С 04.12.2026 —
+# deepdml/whisper-small-ar-quran-mix-norm (Apache-2.0, whisper-small, дообучен на чтении Корана): на быстром чтении владельца
+# узнаёт 14 слов из 16 против 4 у tarteel-ai/whisper-base-ar-quran (владелец: «Быстро… читаешь, он не может распознать»).
+# Версия закреплена; веса — model.safetensors, sha256 сверяем. Папка base на сервере остаётся — откат: прежние четыре строки.
+WHISPER_REPO=deepdml/whisper-small-ar-quran-mix-norm
+WHISPER_REV=2d0929ee4d62cf3642e4184c16e9cb939d86ea78
+WHISPER_SHA=50e6b2a1264d78b2189874c7e87e029c8e124e05facebfd047a3f15c6dd1e272
+WHISPER_DIR="$MODELS/whisper-small-ar-quran-${WHISPER_REV:0:7}"
+if [ ! -f "$WHISPER_DIR/model.safetensors" ]; then
+  "$APP/.venv/bin/python" -I -c "from huggingface_hub import snapshot_download; snapshot_download('$WHISPER_REPO', revision='$WHISPER_REV', local_dir='$WHISPER_DIR', allow_patterns=['*.json', 'merges.txt', 'model.safetensors'])"
 fi
-echo "$WHISPER_SHA  $WHISPER_DIR/pytorch_model.bin" | sha256sum -c --quiet
+echo "$WHISPER_SHA  $WHISPER_DIR/model.safetensors" | sha256sum -c --quiet
 chown -R mugalim:mugalim /opt/mugalim
 
 # Настройки: создаём, только если файла нет (секретов здесь нет, но права 600 — по правилу CLAUDE.md).

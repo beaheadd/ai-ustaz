@@ -1,4 +1,4 @@
-# Модель tarteel-ai/whisper-base-ar-quran@5c3c53fdf9272c4f6ee0bee09a1e5a4a615ee25c (Apache-2.0, карточка модели на Hugging Face; файла LICENSE в репозитории модели нет — стандартный текст Apache-2.0), без изменений; речевой сервис AI Ustaz, слежение за чтением Корана по словам (владелец 03.12.2026)
+# Модель deepdml/whisper-small-ar-quran-mix-norm@2d0929ee4d62cf3642e4184c16e9cb939d86ea78 (Apache-2.0, карточка модели на Hugging Face; основа — openai/whisper-small, MIT; файла LICENSE в репозитории модели нет — стандартный текст Apache-2.0), без изменений; речевой сервис AI Ustaz, слежение за чтением Корана по словам (владелец 04.12.2026)
 
                                  Apache License
                            Version 2.0, January 2004

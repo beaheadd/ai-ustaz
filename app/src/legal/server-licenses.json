@@ -12,7 +12,7 @@
   { "пакет": "anthropic", "версия": "2.11.0", "лицензия": "Apache-2.0" },
   { "пакет": "faster-whisper", "версия": "1.1.1", "лицензия": "MIT" },
   { "пакет": "whisper-weights", "версия": "small", "лицензия": "MIT" },
-  { "пакет": "whisper-base-ar-quran", "версия": "tarteel-ai@5c3c53f", "лицензия": "Apache-2.0" },
+  { "пакет": "whisper-small-ar-quran", "версия": "deepdml@2d0929e", "лицензия": "Apache-2.0" },
   { "пакет": "tesseract", "версия": "пакет дистрибутива", "лицензия": "Apache-2.0" },
   { "пакет": "dbip-city-lite", "версия": "IP Geolocation by DB-IP (db-ip.com), база IP to City Lite, ежемесячно", "лицензия": "CC-BY-4.0" }
 ]
