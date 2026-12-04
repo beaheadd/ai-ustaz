@@ -377,7 +377,7 @@ for (const [имя, ф] of Object.entries({
       п.обработчики.push(событие);
       await готово();
     };
-    const ПРОВЕРКА = { ...НАГРУЗКА, v: 2, kind: 'test', title: 'Уведомления включены · AI Ustaz', body: 'Следующий намаз: Магриб · 17:38 · Мекка', tag: 'aiustaz-test', url: '#/notifications' };
+    const ПРОВЕРКА = { ...НАГРУЗКА, v: 2, kind: 'test', title: 'Уведомления включены · AI Ustaz', body: 'Мекка', tag: 'aiustaz-test', url: '#/notifications' };
     // уведомление прежнего worker'а (тег по намазу и дню) и «обновите время» — уже на экране
     шторка.push({ title: 'Аср · 14:39', body: 'Мекка', tag: 'aiustaz-asr-2026-12-02', timestamp: 1, close() { шторка.splice(шторка.indexOf(this), 1); } });
     await послать({ ...НАГРУЗКА, kind: 'refresh', silent: true, tag: 'aiustaz-refresh' });
@@ -392,7 +392,7 @@ for (const [имя, ф] of Object.entries({
     await послать({ ...ПРОВЕРКА, ts: 1796315990000 });
     assert.equal(п.показано.length, было);
     // намаз после проверочного — замена в том же живом уведомлении (тег стабилен: aiustaz-namaz)
-    await послать({ ...НАГРУЗКА, title: 'Магриб · 17:38', body: 'Далее: Иша 19:08 · Мекка', ts: 1796316280000 });
+    await послать({ ...НАГРУЗКА, title: 'Магриб · 17:38', body: 'Мекка', ts: 1796316280000 });
     assert.deepEqual(шторка.map((н) => [н.tag, н.title]).sort(), [['aiustaz-namaz', 'Магриб · 17:38'], ['aiustaz-refresh', НАГРУЗКА.title]]);
   },
   'SW: старый движок без getNotifications — как раньше (показ с тегом)': async () => {

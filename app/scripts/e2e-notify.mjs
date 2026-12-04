@@ -648,7 +648,7 @@ export async function уведомленияСквозной(браузер, { �
       for (let i = 0; i < 50 && ид === null; i++) await стр.waitForTimeout(50);
       // Владелец 30.11.2026: «одно живое уведомление» — напоминание, затем намаз: в шторке остаётся одно, последнее.
       const напоминание = { v: 2, kind: 'soon', title: 'Через 10 мин — Аср 14:39', body: 'Алматы', tag: 'aiustaz-soon-asr-2026-11-20', live: 'aiustaz-namaz', renotify: true, url: '#/prayer', actions: [], silent: false, sound: 'phone', lang: 'ru', ts: Date.now() };
-      const нагрузка = { v: 2, kind: 'prayer', title: 'Аср · 14:39', body: 'Далее: Магриб 16:16 · Алматы', tag: 'aiustaz-asr-2026-11-20', live: 'aiustaz-namaz', renotify: true, url: '#/prayer', actions: [{ action: 'prayer', title: 'Время намаза' }, { action: 'qibla', title: 'Кибла' }], silent: false, sound: 'phone', lang: 'ru', ts: Date.now() };
+      const нагрузка = { v: 2, kind: 'prayer', title: 'Аср · 14:39', body: 'Алматы', tag: 'aiustaz-asr-2026-11-20', live: 'aiustaz-namaz', renotify: true, url: '#/prayer', actions: [{ action: 'prayer', title: 'Время намаза' }, { action: 'qibla', title: 'Кибла' }], silent: false, sound: 'phone', lang: 'ru', ts: Date.now() };
       const уведомления = () =>
         стр.evaluate(async () => {
           const р = await navigator.serviceWorker.getRegistration('/');
@@ -671,7 +671,7 @@ export async function уведомленияСквозной(браузер, { �
       проверить(JSON.stringify(н.actions) === JSON.stringify(['Время намаза', 'Кибла']) && н.silent === false, 'кнопки «Время намаза» и «Кибла», звук — системный');
       // Владелец 02.12.2026 (Мекка, «Проверить уведомление» — два одинаковых): «включены» со звуком «Часть азана», затем со
       // «Полным азаном» и тот же push повторно — на шторке одно живое (метку звука сборка из Google Play не снимает).
-      const проверка = { v: 2, kind: 'test', title: 'Уведомления включены · AI Ustaz', body: 'Следующий намаз: Магриб · 17:38 · Мекка', tag: 'aiustaz-test', live: 'aiustaz-namaz', renotify: true, url: '#/notifications', actions: [], silent: false, lang: 'ru' };
+      const проверка = { v: 2, kind: 'test', title: 'Уведомления включены · AI Ustaz', body: 'Мекка', tag: 'aiustaz-test', live: 'aiustaz-namaz', renotify: true, url: '#/notifications', actions: [], silent: false, lang: 'ru' };
       const t0 = Date.now();
       for (const д of [{ ...проверка, sound: 'takbir', ts: t0 }, { ...проверка, sound: 'adhan', ts: t0 + 30_000 }, { ...проверка, sound: 'adhan', ts: t0 + 30_000 }]) {
         await cdp.send('ServiceWorker.deliverPushMessage', { origin: 'https://aiustaz.pro', registrationId: String(ид), data: JSON.stringify(д) });

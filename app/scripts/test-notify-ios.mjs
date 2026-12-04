@@ -191,7 +191,7 @@ await тест('«Уведомления включены» = server/push.py у�
     const у = план.проверочноеIOS(я, 'Алматы', сейчас, п);
     assert.deepEqual([у.title, у.body], [сервер[i].title, сервер[i].body], я);
   });
-  assert.equal(сервер[0].body, 'Следующий намаз: Джума · ' + след.time + ' · Алматы');
+  assert.equal(сервер[0].body, 'Алматы'); // владелец 04.12.2026: без «Следующий намаз: …»
   assert.equal(план.проверочноеIOS('ru', 'Алматы', сейчас).body, сервер.at(-1).body, 'без расписания — только место');
 });
 
@@ -274,14 +274,14 @@ await тест('выключить — снять всё запланирова�
   assert.equal(у.id, план.ID_ПРОВЕРКИ);
   assert.equal(у.title, 'Notifications are on · AI Ustaz');
   assert.equal(у.body, 'Almaty', 'без расписания — только место');
-  // Владелец 30.11.2026: сразу после включения — «Уведомления включены» и следующий намаз (как server/push.py).
+  // Сразу после включения — «Уведомления включены» и город (владелец 04.12.2026, как server/push.py).
   const пп = пункты(до + 60_000);
   assert.equal(await местное.проверитьЛокально({ язык: 'ru', город: 'Алматы', пункты: пп }), 'отправлено');
   const [у2] = м.вызовы.at(-1).параметры.notifications;
   const след = план.ближайшийНамаз(пп, до + 5000);
   assert.ok(след && !след.before && след.key !== 'sunrise');
   assert.equal(у2.title, 'Уведомления включены · AI Ustaz');
-  assert.equal(у2.body, `Следующий намаз: ${план.текстПункта(след, 'ru', 'Алматы').title} · Алматы`);
+  assert.equal(у2.body, 'Алматы');
   assert.ok(у.schedule.at.getTime() - до >= 4900 && у.schedule.at.getTime() - до < 6000);
   подменитьМост({ ответы: { 'LocalNotifications.checkPermissions': { display: 'denied' } } });
   assert.equal(await местное.проверитьЛокально({ язык: 'ru', город: 'Алматы' }), 'нет-подписки');

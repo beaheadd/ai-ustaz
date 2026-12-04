@@ -101,7 +101,7 @@ def test_проверить_уведомление(мир):
     _, данные, ttl, срочность = отправлено[0]
     assert данные['kind'] == 'test' and ttl == 120 and срочность == 'high'
     # «Уведомления включены» и следующий намаз расписания этой подписки (владелец 30.11.2026).
-    assert данные['title'] == 'Уведомления включены · AI Ustaz' and данные['body'] == 'Следующий намаз: Аср · 14:39 · Алматы'
+    assert данные['title'] == 'Уведомления включены · AI Ustaz' and данные['body'] == 'Алматы'
     assert клиент.post('/api/push/test', json={'endpoint': АДРЕС_FCM}, headers=СВОЙ).status_code == 200
     assert клиент.post('/api/push/test', json={'endpoint': АДРЕС_FCM}, headers=СВОЙ).status_code == 200
     assert клиент.post('/api/push/test', json={'endpoint': АДРЕС_FCM}, headers=СВОЙ).status_code == 429  # 3 за 10 минут
@@ -156,5 +156,5 @@ def test_звук_подписки_в_проверочном(мир):
     assert клиент.post('/api/push/test', json={'endpoint': АДРЕС_FCM}, headers=СВОЙ).status_code == 200
     у = отправлено[-1][1]
     assert у['silent'] is True and у['live'] == 'aiustaz-namaz' and у['kind'] == 'test'
-    assert у['body'] == 'Следующий намаз: Аср · 14:39 · Алматы'
+    assert у['body'] == 'Алматы'
     assert клиент.post('/api/push/subscribe', json=dict(тело(), sound='loud'), headers=СВОЙ).json() == {'ошибка': 'sound'}
