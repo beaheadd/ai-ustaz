@@ -17,6 +17,8 @@
  *
  * Контракт:
  *   проверитьСлова(сырые) → Record<id буквы, string[]> — только строки из арабских букв и огласовок (3–5 букв);
+ *   проверитьТранскрипции(сырые) → Record<слово, string> — учебная транскрипция слова из уроков (кириллица §10.1;
+ *     владелец 04.12.2026: «нужно написать ниже как читается на их языке»; на язык экрана — i18n/translit.ts);
  *   раскраситьСлово(слово, знак, связки = false) → Кусок[] ({ текст, своя }) — склейка без ZWJ = слово;
  *   нужныСвязки(ua) — движок WebKit (iPhone/iPad/Safari): ставить ZWJ на стыках;
  *   ZWJ — U+200D.
@@ -42,6 +44,25 @@ export function проверитьСлова(сырые: unknown): Record<string
       .map((з) => (з && typeof з === 'object' ? (з as { слово?: unknown }).слово : з))
       .filter((з): з is string => typeof з === 'string' && СЛОВО.test(з));
     if (слова.length) итог[id] = слова;
+  }
+  return итог;
+}
+
+const ТРАНСКРИПЦИЯ = /^[\p{Script=Cyrillic}\u0300-\u036f‘’ -]{1,40}$/u;
+
+export function проверитьТранскрипции(сырые: unknown): Record<string, string> {
+  const итог: Record<string, string> = {};
+  const с = (сырые as { слова?: unknown } | null)?.слова;
+  if (!с || typeof с !== 'object' || Array.isArray(с)) return итог;
+  for (const список of Object.values(с as Record<string, unknown>)) {
+    if (!Array.isArray(список)) continue;
+    for (const з of список) {
+      if (!з || typeof з !== 'object') continue;
+      const { слово, транскрипция } = з as { слово?: unknown; транскрипция?: unknown };
+      if (typeof слово === 'string' && СЛОВО.test(слово) && typeof транскрипция === 'string' && ТРАНСКРИПЦИЯ.test(транскрипция)) {
+        итог[слово] = транскрипция;
+      }
+    }
   }
   return итог;
 }

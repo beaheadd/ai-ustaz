@@ -11,6 +11,7 @@
  *
  * Контракт:
  *   СЛОВА_БУКВ — учебные слова букв (content/alifba/words.json через alifba/words.ts проверитьСлова);
+ *   ТРАНСКРИПЦИИ_СЛОВ — как читается слово (учебная кириллица из уроков; на язык экрана — транскрипцияЯзыка);
  *   <СловоСБуквой слово знак подсветить кегль testID? /> — учебное слово шрифтом Amiri; подсветить — буква знак золотым
  *     цветом (золотоТекст: ≥ 4,5:1 на поверхности, заметно отличается от чёрного арабского и зелёного акцента; testID
  *     куска — <testID>-буква); без подсветки — то же слово одной строкой;
@@ -23,10 +24,11 @@ import { Platform, Text } from 'react-native';
 import { useШрифтКорана } from '../components/quran/QuranFont';
 import { useТема } from '../theme';
 import словаСырые from '@content/alifba/words.json';
-import { нужныСвязки, проверитьСлова, раскраситьСлово } from './words';
+import { нужныСвязки, проверитьСлова, проверитьТранскрипции, раскраситьСлово } from './words';
 
 /** Учебные слова букв (content/alifba/words.json, черновик): id буквы → слова. */
 export const СЛОВА_БУКВ = проверитьСлова(словаСырые);
+export const ТРАНСКРИПЦИИ_СЛОВ = проверитьТранскрипции(словаСырые);
 
 /** WebKit (iPhone, iPad, Safari) — ZWJ на стыках кусков (alifba/words.ts); Chromium и Firefox — без них. */
 const СВЯЗКИ = Platform.OS === 'web' ? typeof navigator !== 'undefined' && нужныСвязки(navigator.userAgent || '') : Platform.OS === 'ios';

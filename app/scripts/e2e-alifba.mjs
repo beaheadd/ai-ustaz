@@ -838,7 +838,7 @@ async function тренажёрСквозной(браузер, база, адр
   проверить(await п.есть('алифба-слово-0-буква'), '«В словах»: буква подсвечена в слове');
   const соединение = await стр.evaluate(() =>
     [...document.querySelectorAll('[data-testid^="алифба-слово-"]')]
-      .filter((е) => !е.getAttribute('data-testid').endsWith('-буква'))
+      .filter((е) => !е.getAttribute('data-testid').endsWith('-буква') && !е.getAttribute('data-testid').includes('-чтение-'))
       .map((е) => {
         const копия = е.cloneNode(false);
         копия.textContent = е.textContent.replaceAll('\u200d', '');
@@ -850,6 +850,11 @@ async function тренажёрСквозной(браузер, база, адр
       }),
   );
   проверить(соединение.length >= 2 && соединение.every(([, с, без]) => Math.abs(с - без) <= 1.5), `подсветка не рвёт соединение букв (ширина с подсветкой = без): ${соединение.map((с) => с.join(' ')).join('; ')}`);
+  // Как читается слово (владелец 04.12.2026: «нужно написать ниже как читается на их языке») — транскрипция из уроков.
+  const словаБа = JSON.parse(fs.readFileSync(path.join(корень, '..', 'content', 'alifba', 'words.json'), 'utf8')).слова.ba.slice(0, 3);
+  const чтения = [];
+  for (let i = 0; i < словаБа.length; i++) чтения.push((await п.сырой('алифба-слово-чтение-' + i))?.trim());
+  проверить(чтения.length === 3 && чтения.every((ч, i) => ч && ч === словаБа[i].транскрипция), `«В словах»: под каждым словом — как читается (ru — учебная транскрипция уроков): ${чтения.join(', ')}`);
   await п.э('алифба-слова').scrollIntoViewIfNeeded();
   await п.снимок('trainer-letter-words');
   await п.э('алифба-в-тренажёр').scrollIntoViewIfNeeded();

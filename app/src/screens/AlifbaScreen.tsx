@@ -82,7 +82,8 @@ import { отметитьБукву as отметить, отметитьДос�
 import { КЛЮЧ_ТЕСТА_ВИДЕО, адресВидео, выбратьВидео, длительностьТекстом, проверитьВидео, type Связь } from '../alifba/video';
 import { видХоста } from '../install/platform';
 import { наПовтор, освоена } from '../trainer/srs';
-import { СЛОВА_БУКВ, СловоСБуквой, СхемаЗвука } from '../alifba/parts';
+import { СЛОВА_БУКВ, СловоСБуквой, СхемаЗвука, ТРАНСКРИПЦИИ_СЛОВ } from '../alifba/parts';
+import { транскрипцияЯзыка } from '../i18n/translit.ts';
 
 const ВЕБ = Platform.OS === 'web';
 
@@ -1028,8 +1029,15 @@ function КарточкаБуквы({ буква, буквы, знаки, язы
           </Текст>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: отступ.s, justifyContent: 'center' }}>
             {СЛОВА_БУКВ[буква.id].slice(0, 3).map((слово, i) => (
-              <View key={слово} style={{ minWidth: 96, flexGrow: 1, alignItems: 'center', borderRadius: радиус.m, borderWidth: 1, borderColor: цвет.граница, backgroundColor: цвет.поверхность }}>
+              <View key={слово} style={{ minWidth: 96, flexGrow: 1, alignItems: 'center', borderRadius: радиус.m, borderWidth: 1, borderColor: цвет.граница, backgroundColor: цвет.поверхность, paddingBottom: ТРАНСКРИПЦИИ_СЛОВ[слово] && язык !== 'ar' ? отступ.xs : 0 }}>
                 <СловоСБуквой слово={слово} знак={буква.знак} подсветить кегль={34} testID={'алифба-слово-' + i} />
+                {/* Как читается — на языке экрана (владелец 04.12.2026: «нужно написать ниже как читается на их языке»);
+                    учебная транскрипция из уроков (content/alifba/words.json), на арабском экране не нужна. */}
+                {ТРАНСКРИПЦИИ_СЛОВ[слово] && язык !== 'ar' ? (
+                  <Текст вид="кнопка" numberOfLines={1} стиль={{ marginTop: 14 }} testID={'алифба-слово-чтение-' + i}>
+                    {транскрипцияЯзыка(ТРАНСКРИПЦИИ_СЛОВ[слово], язык)}
+                  </Текст>
+                ) : null}
               </View>
             ))}
           </View>
