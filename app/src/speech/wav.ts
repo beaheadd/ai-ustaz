@@ -8,6 +8,6 @@
  * Ничего не отправляет по сети: отправку делает только speech/check.ts по нажатию «Проверить».
  */
 
-export type ГотовыйWav = { wav: Blob; длительностьСек: number };
+export type ГотовыйWav = { wav: Blob; длительностьСек: number; отсчёты: Float32Array }; // отсчёты — 16 кГц моно (для сжатия в Opus, speech/opus.ts)
 
 export declare function вWav16кГц(запись: Blob): Promise<ГотовыйWav>;

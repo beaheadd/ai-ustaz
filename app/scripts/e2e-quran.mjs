@@ -1383,6 +1383,7 @@ export async function коранСквозной(браузер, база, { п�
   await страницыПоворот(браузер, база, адрес, страницаАятаМусхафа(папка), папкаСнимков);
   await выборИЧтение(браузер, база, адрес);
   await подсветкаСлов(браузер, база, адрес, папка);
+  await читатьОтсюда(браузер, база, адрес, папка);
   await автопрокрутка(браузер, база, адрес, данные, process.env.AUTOSCROLL_SHOTS || null);
   await закладкиСписком(браузер, база, адрес, данные, process.env.BOOKMARKS_SHOTS || null);
 
@@ -2114,6 +2115,189 @@ async function подсветкаСлов(браузер, база, адрес, 
     await п.снимок('слово-тёмная');
     await п.безПроблем('подсветка слов, тёмная: без ошибок');
     await к.контекст.close();
+  }
+}
+
+/**
+ * «Читать отсюда» (владелец 04.12.2026: «Где-то ты не знаешь, как читать… Вот это зажимаешь и нажимаешь, чтобы Кары
+ * чтец читал оттуда»; screens/quran/WordMenu.tsx): долгое нажатие на слово — меню слова; «Кари читает отсюда» —
+ * плеер с начала этого слова по таймингам quran-align (−80 мс), у чтеца без таймингов — с начала аята; короткое нажатие
+ * по-прежнему открывает действия аята; протяжка (прокрутка) меню не открывает; касание пальцем — меню, без выделения
+ * текста; «Страницами» — то же; на 127.0.0.1 (слежения нет) пункта «Я читаю отсюда» нет. Текст Корана не меняется.
+ * WORDMENU_SHOTS=папка — снимки меню (kk, 412×800, deviceScaleFactor 2).
+ */
+async function читатьОтсюда(браузер, база, адрес, папка) {
+  console.log('\n══ «Читать отсюда»: долгое нажатие на слово ══');
+  const снимки = process.env.WORDMENU_SHOTS || null;
+  if (снимки) fs.mkdirSync(снимки, { recursive: true });
+  const дс = path.join(папка, 'quran-words', 'ar.husary');
+  const индекс = JSON.parse(fs.readFileSync(path.join(дс, fs.readdirSync(дс).find((ф) => /^index\.[0-9a-f]{20}\.json$/.test(ф))), 'utf8'));
+  const файл = JSON.parse(fs.readFileSync(path.join(папка, индекс.суры['2'].файл), 'utf8'));
+  const плоский = файл.аяты[1];
+  const начала = [];
+  for (let i = 0, к = 0; i + 1 < плоский.length; i += 2) {
+    const н = i === 0 ? плоский[0] : к + плоский[i];
+    к = н + плоский[i + 1];
+    начала.push(н * 10);
+  }
+  const записьВремени = () => {
+    window.__устан = [];
+    const о = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime');
+    Object.defineProperty(HTMLMediaElement.prototype, 'currentTime', {
+      configurable: true,
+      get() {
+        return о.get.call(this);
+      },
+      set(в) {
+        window.__устан.push(в);
+        window.__элемент = this;
+        о.set.call(this, в);
+      },
+    });
+  };
+  // Слова аята — узлы [data-group] (без значения) по порядку: i-й узел — слово i+1.
+  const слово = (стр, корень, i) => стр.locator(корень).first().locator('[data-group]').nth(i);
+  const долго = async (стр, л, мс = 700) => {
+    const р = await л.boundingBox();
+    await стр.mouse.move(р.x + р.width / 2, р.y + р.height / 2);
+    await стр.mouse.down();
+    await стр.waitForTimeout(мс);
+    await стр.mouse.up();
+  };
+  const текстАята = (стр) =>
+    стр.evaluate(() => {
+      const е = document.querySelector('[data-testid="коран-аят-2-2-текст"]') ?? document.querySelector('[data-ayah="2:2"]');
+      const к = е.cloneNode(true);
+      к.querySelectorAll('[data-o]').forEach((х) => х.replaceWith(х.getAttribute('data-o')));
+      return к.textContent;
+    });
+  const АЯТ = '[data-testid="коран-аят-2-2-текст"]';
+  const СТРАНИЦА = '[data-testid="мусхаф-страница"] [data-ayah="2:2"]';
+  // Аят за аятом, аль-Хусари (тайминги есть).
+  {
+    const к = await новаяСтраница(браузер, база, { тон: 30 });
+    const { стр } = к;
+    const п = помощники(стр, к.проблемы, 'читать отсюда', null);
+    await к.контекст.addInitScript(записьВремени);
+    await стр.goto(адрес('#/quran/sura?n=2&a=2'));
+    await п.э('коран-аят-2-2-текст').waitFor({ timeout: 15000 });
+    await стр.waitForTimeout(500);
+    const текстДо = await текстАята(стр);
+    await долго(стр, слово(стр, АЯТ, 2));
+    await п.э('слово-меню').waitFor({ timeout: 5000 });
+    п.проверить(/Слово 3 · аят 2:2/.test(await п.текстЭ('слово-заголовок')), `долгое нажатие на 3-е слово 2:2 → меню «${await п.текстЭ('слово-заголовок')}»`);
+    await стр.waitForTimeout(1600);
+    п.проверить(!(await п.есть('сура-действия')) && (await п.есть('слово-кари')) && !(await п.есть('слово-я')) && !(await п.есть('слово-кари-сначала')), 'после долгого нажатия действия аята не открылись; «Кари читает отсюда» есть, «Я читаю отсюда» на 127.0.0.1 нет (слежения нет)');
+    await стр.evaluate(() => (window.__устан = []));
+    await п.э('слово-кари').click();
+    await стр.waitForFunction(() => document.querySelector('[aria-current="true"]')?.getAttribute('data-testid') === 'коран-аят-2-2', null, { timeout: 8000 });
+    const ждём = Math.max(0, начала[2] - 80) / 1000;
+    await стр.waitForFunction((ж) => (window.__устан ?? []).some((в) => Math.abs(в - ж) < 0.02), ждём, { timeout: 5000 }).catch(() => {});
+    const устан = await стр.evaluate(() => window.__устан);
+    п.проверить(!(await п.есть('слово-меню')) && устан.some((в) => Math.abs(в - ждём) < 0.02), `«Кари читает отсюда»: меню закрыто, аят 2:2 играет с ${ждём.toFixed(2)} с — начало 3-го слова по таймингам quran-align (−80 мс); currentTime: ${JSON.stringify(устан.map((в) => +в.toFixed(2)))}`);
+    await стр.waitForFunction((ж) => window.__элемент && !window.__элемент.paused && window.__элемент.currentTime > ж + 0.1, ждём, { timeout: 5000 }).catch(() => {});
+    const идёт = await стр.evaluate(() => ({ т: window.__элемент?.currentTime ?? -1, пауза: window.__элемент?.paused ?? true }));
+    п.проверить(!идёт.пауза && идёт.т > ждём + 0.1, `звук идёт дальше с этого места, а не с начала аята (${идёт.т.toFixed(2)} с)`);
+    await п.э('сура-слушать').click();
+    await стр.waitForFunction(() => navigator.mediaSession?.playbackState === 'paused', null, { timeout: 3000 });
+    п.проверить((await текстАята(стр)) === текстДо, 'текст аята в DOM не изменился');
+    // Короткое нажатие — по-старому действия аята, меню слова нет.
+    await слово(стр, АЯТ, 2).click();
+    await п.э('сура-действия').waitFor({ timeout: 5000 });
+    п.проверить(!(await п.есть('слово-меню')), 'короткое нажатие на слово — действия аята, как раньше');
+    await стр.keyboard.press('Escape');
+    await стр.waitForTimeout(400);
+    // Протяжка (как прокрутка) — меню нет.
+    {
+      const р = await слово(стр, АЯТ, 2).boundingBox();
+      await стр.mouse.move(р.x + р.width / 2, р.y + р.height / 2);
+      await стр.mouse.down();
+      await стр.mouse.move(р.x + р.width / 2, р.y + р.height / 2 + 40, { steps: 5 });
+      await стр.waitForTimeout(700);
+      await стр.mouse.up();
+      await стр.waitForTimeout(300);
+      п.проверить(!(await п.есть('слово-меню')), 'палец сдвинулся (прокрутка) — меню слова нет');
+      if (await п.есть('сура-действия')) await стр.keyboard.press('Escape');
+    }
+    // Касание пальцем (CDP touch): меню, текст не выделяется.
+    {
+      const р = await слово(стр, АЯТ, 1).boundingBox();
+      const cdp = await к.контекст.newCDPSession(стр);
+      const точка = [{ x: р.x + р.width / 2, y: р.y + р.height / 2 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: точка });
+      await стр.waitForTimeout(800);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await п.э('слово-меню').waitFor({ timeout: 5000 });
+      await стр.waitForTimeout(500);
+      const выделено = await стр.evaluate(() => String(getSelection()));
+      п.проверить(/Слово 2 · аят 2:2/.test(await п.текстЭ('слово-заголовок')) && выделено === '' && !(await п.есть('сура-действия')), `касание пальцем 0,8 с — меню «Слово 2 · аят 2:2», текст не выделен, действия аята не открылись`);
+      await п.э('слово-закрыть').click();
+      await стр.waitForTimeout(300);
+      п.проверить(!(await п.есть('слово-меню')), '«Закрыть» закрывает меню');
+    }
+    // «Страницами»: то же на странице мусхафа.
+    await п.э('сура-вид').click();
+    await п.э('режим-страницы').click();
+    await стр.keyboard.press('Escape');
+    await стр.waitForSelector(СТРАНИЦА + ' [data-group]', { timeout: 15000 });
+    await стр.waitForTimeout(600);
+    await долго(стр, слово(стр, СТРАНИЦА, 2));
+    await п.э('слово-меню').waitFor({ timeout: 5000 });
+    п.проверить(/Слово 3 · аят 2:2/.test(await п.текстЭ('слово-заголовок')), '«Страницами»: долгое нажатие на слово страницы — то же меню «Слово 3 · аят 2:2»');
+    await стр.keyboard.press('Escape');
+    await стр.waitForTimeout(300);
+    п.проверить(!(await п.есть('слово-меню')), 'Esc закрывает меню');
+    await п.безПроблем('«Читать отсюда»: без ошибок');
+    await к.контекст.close();
+  }
+  // Айюб (таймингов нет) — с начала аята.
+  {
+    const к = await новаяСтраница(браузер, база, { тон: 30 });
+    const { стр } = к;
+    const п = помощники(стр, к.проблемы, 'читать отсюда: Айюб', null);
+    await к.контекст.addInitScript(() => localStorage.setItem('aiustaz:quran-reciter.v1', 'ayyub'));
+    await к.контекст.addInitScript(записьВремени);
+    await стр.goto(адрес('#/quran/sura?n=2&a=2'));
+    await стр.reload();
+    await п.э('коран-аят-2-2-текст').waitFor({ timeout: 15000 });
+    await стр.waitForTimeout(500);
+    await долго(стр, слово(стр, АЯТ, 2));
+    await п.э('слово-меню').waitFor({ timeout: 5000 });
+    await п.э('слово-кари-сначала').waitFor({ timeout: 5000 });
+    п.проверить(true, 'чтец без таймингов слов: в меню — «с начала аята»');
+    await стр.evaluate(() => (window.__устан = []));
+    await п.э('слово-кари').click();
+    await стр.waitForFunction(() => document.querySelector('[aria-current="true"]')?.getAttribute('data-testid') === 'коран-аят-2-2', null, { timeout: 8000 });
+    await стр.waitForTimeout(800);
+    const устан = await стр.evaluate(() => window.__устан);
+    п.проверить(устан.every((в) => в < 0.3) && (await к.cdn).some((u) => u.includes('ar.muhammadayyoub')), `Айюб: аят 2:2 играет с начала (currentTime: ${JSON.stringify(устан)})`);
+    await п.безПроблем('«Читать отсюда», Айюб: без ошибок');
+    await к.контекст.close();
+  }
+  // Снимки меню на kk.
+  if (снимки) {
+    for (const [режим, имя] of [['аяты', 'аят-за-аятом'], ['страницы', 'страницами']]) {
+      const к = await новаяСтраница(браузер, база, { тон: 30, язык: 'kk', снимки: true });
+      const { стр } = к;
+      const п = помощники(стр, к.проблемы, 'читать отсюда: снимки', снимки);
+      await стр.goto(адрес('#/quran/sura?n=2&a=2'));
+      await п.э('коран-аят-2-2-текст').waitFor({ timeout: 15000 });
+      let корень = АЯТ;
+      if (режим === 'страницы') {
+        await п.э('сура-вид').click();
+        await п.э('режим-страницы').click();
+        await стр.keyboard.press('Escape');
+        корень = СТРАНИЦА;
+        await стр.waitForSelector(корень + ' [data-group]', { timeout: 15000 });
+      }
+      await стр.evaluate(() => document.fonts.ready);
+      await стр.waitForTimeout(600);
+      await долго(стр, слово(стр, корень, 2));
+      await п.э('слово-меню').waitFor({ timeout: 5000 });
+      await стр.waitForTimeout(700);
+      await стр.screenshot({ path: path.join(снимки, `меню-слова-kk-${имя}.png`) });
+      await к.контекст.close();
+    }
   }
 }
 

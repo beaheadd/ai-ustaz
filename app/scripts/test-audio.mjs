@@ -306,7 +306,7 @@ console.log('Ядро плеера (поддельный <audio> и Media Sessio
 
 class ПоддельныйЗвук {
   constructor() {
-    Object.assign(this, { src: '', currentTime: 0, duration: NaN, paused: true, ended: false, playbackRate: 1, preload: '', error: null });
+    Object.assign(this, { src: '', currentTime: 0, duration: NaN, paused: true, ended: false, playbackRate: 1, preload: '', error: null, readyState: 0 });
     this.слушатели = new Map();
     this.журнал = [];
     this.отказ = null; // имя ошибки следующего play()
@@ -342,6 +342,7 @@ class ПоддельныйЗвук {
   /** Браузер: метаданные пришли и звук пошёл. */
   пошло(длительность = 4.2) {
     this.duration = длительность;
+    this.readyState = 1;
     this.событие('loadedmetadata');
     this.событие('playing');
   }
@@ -478,6 +479,32 @@ await тест('предзагрузка не успела → прямой ад
   звук.доиграно(); // конец отрезка
   assert.equal(п.снимок().состояние, 'стоп');
   assert.ok(освобождено.includes('blob:13'), 'после остановки blob освобождён');
+});
+
+await тест('«Кари читает отсюда» (сМс): первый аят с места слова; Safari — ещё раз по метаданным; бисмилла и следующий аят — сначала', () => {
+  const { п, звук } = создать();
+  assert.equal(п.играть({ сура: 2, сАята: 255, сМс: 4300 }), true);
+  assert.equal(звук.src, '/aiustaz-audio/test/002255.mp3');
+  assert.equal(звук.currentTime, 4.3, 'позиция до загрузки');
+  // Safari: позиция до загрузки потерялась — ставится на loadedmetadata
+  звук.currentTime = 0;
+  звук.пошло(20);
+  assert.equal(звук.currentTime, 4.3);
+  звук.доиграно();
+  assert.equal(звук.src, '/aiustaz-audio/test/002256.mp3');
+  звук.currentTime = 0; // браузер: новый src — с нуля
+  звук.readyState = 0;
+  звук.пошло(20);
+  assert.equal(звук.currentTime, 0, 'следующий аят — сначала (метаданные не перематывают)');
+  // Первый шаг — бисмилла: сМс не применяется
+  const б = создать();
+  б.п.играть({ сура: 3, сАята: 1, сМс: 2000 });
+  assert.equal(б.звук.src, '/aiustaz-audio/test/bismillah.mp3');
+  assert.equal(б.звук.currentTime, 0);
+  // Мусор — сначала
+  const м = создать();
+  м.п.играть({ сура: 1, сАята: 2, сМс: Number.NaN });
+  assert.equal(м.звук.currentTime, 0);
 });
 
 await тест('повтор аята ×3: тот же файл сначала без смены src; подпись «повтор 2 из 3»; конец суры → стоп', async () => {

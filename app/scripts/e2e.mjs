@@ -1164,11 +1164,12 @@ async function проверкаГолосом(браузерОбычный, па
     п.проверить(запросы.length === 1 && запросы[0].метод === 'POST' && запросы[0].url === база + '/api/speech/v1/proverka', 'один POST на свой адрес /api/speech/v1/proverka');
     const поля = запросы[0].поля;
     const wav = поля.audio ?? Buffer.alloc(0);
+    // Сжатие перед отправкой (владелец 04.12.2026): Chromium умеет WebCodecs — Ogg Opus 32 кбит/с, моно, вход 16 кГц.
     п.проверить(
-      wav.subarray(0, 4).toString('latin1') === 'RIFF' && wav.subarray(8, 12).toString('latin1') === 'WAVE' && wav.readUInt16LE(20) === 1 && wav.readUInt16LE(22) === 1 && wav.readUInt32LE(24) === 16000 && wav.readUInt16LE(34) === 16,
-      `audio — WAV PCM16 16 кГц моно (${wav.length} байт)`,
+      wav.subarray(0, 4).toString('latin1') === 'OggS' && wav.subarray(28, 36).toString('latin1') === 'OpusHead' && wav[37] === 1 && wav.readUInt32LE(40) === 16000,
+      `audio — Ogg Opus 16 кГц моно (${wav.length} байт)`,
     );
-    п.проверить(wav.length > 44 + 16000, 'в WAV есть звук (больше 0,5 с)');
+    п.проверить(wav.length > 1500 && wav.length < 20 * 5000, `в записи есть звук и она сжата (${wav.length} байт)`);
     п.проверить(поля.text?.toString('utf8') === текстЭталона && !поля.sura && !поля.kinds, `text — учебные слоги задания (${текстЭталона}); sura/kinds не переданы`);
     const подсказки = await стр.getByTestId('подсказка-проверки').allInnerTexts();
     п.проверить(подсказки.length === 2 && подсказки.every((т) => т.startsWith('Проверьте себя: ')), 'две подсказки «Проверьте себя: …» (уровень «ошибка» от сервиса показан как «Проверьте себя»)');

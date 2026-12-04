@@ -33,6 +33,19 @@ def test_envnum(monkeypatch):
     assert envnum.целое_из_окружения('X_NUM', 7, 1, 100) == 7
 
 
+def test_запись_ogg_opus():
+    """Сжатие перед отправкой (владелец 04.12.2026): клиент шлёт Ogg Opus 16 кГц (speech/oggOpus.ts + кодер браузера).
+    Образец — тон 1,5 с от кодера Chromium; тот же файл проверяет app/scripts/test-speech.mjs (пересборка байт в байт)."""
+    байты = open(os.path.join(os.path.dirname(__file__), 'data', 'opus-ton.ogg'), 'rb').read()
+    волна, частота = audio.прочитать_запись(байты)
+    assert частота == 16000
+    assert len(волна) == 24000            # добивка кодера отрезана по последней грануле
+    assert audio.оценить_звук(волна) is None
+    б = io.BytesIO()
+    sf.write(б, np.sin(np.arange(16000) / 5).astype(np.float32) * 0.3, 16000, format='OGG', subtype='OPUS')
+    assert len(audio.прочитать_запись(б.getvalue())[0]) == 16000
+
+
 def test_запись_и_частота():
     волна, частота = audio.прочитать_запись(wav(1.0, 44100))
     assert частота == 44100 and abs(len(волна) - 16000) <= 1

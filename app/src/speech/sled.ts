@@ -6,12 +6,14 @@
  *   отправитьКусок(отсчёты: Float32Array 16 кГц, запрос: { сура, якорь, доАята, окончательный }, опции?: { сигнал? })
  *     → Promise<ОтветСлежения> — исключений не бросает.
  * Сервис: POST /api/speech/v1/sled — ОТНОСИТЕЛЬНЫЙ адрес, только свой домен (CSP connect-src 'self'); multipart: audio
- *   (WAV 16 кГц моно PCM16), sura, aya, word, final, to_aya, search (место ещё ищем). Таймаут 10 с. 503 — занят или Whisper не подключён.
+ *   (Ogg Opus ≈ 24 кбит/с — speech/opus.ts, владелец 04.12.2026: «сжимать перед отправкой»; браузер без WebCodecs —
+ *   WAV 16 кГц моно PCM16), sura, aya, word, final, to_aya, search (место ещё ищем). Таймаут 10 с. 503 — занят или Whisper не подключён.
  * Правила (CLAUDE.md «Данные и приватность»; QML — только свой домен): только при проверкаГолосомВключена(); кусок
  *   уходит только на свой сервер в РК, без cookie и Referer, и забывается после ответа; ответ — только номера слов.
  */
 import { проверкаГолосомВключена } from './flag';
 import { поляСлежения, разобратьОтветСлежения, ЧАСТОТА_СЛЕЖЕНИЯ, type МестоЧтения, type ОтветСлежения } from './sledCore';
+import { сжатьВOpus } from './opus';
 import { закодироватьWav } from './wavEncode';
 
 export type { МестоЧтения, ОтветСлежения } from './sledCore';
@@ -26,7 +28,10 @@ export async function отправитьКусок(отсчёты: Float32Array,
   const { сигнал } = опции;
   if (сигнал?.aborted) return { вид: 'ошибка', ошибка: 'отменено' };
   const форма = new FormData();
-  форма.append('audio', new Blob([закодироватьWav(отсчёты, ЧАСТОТА_СЛЕЖЕНИЯ)], { type: 'audio/wav' }), 'kusok.wav');
+  const сжатый = await сжатьВOpus(отсчёты, ЧАСТОТА_СЛЕЖЕНИЯ);
+  if (сигнал?.aborted) return { вид: 'ошибка', ошибка: 'отменено' };
+  if (сжатый) форма.append('audio', сжатый, 'kusok.ogg');
+  else форма.append('audio', new Blob([закодироватьWav(отсчёты, ЧАСТОТА_СЛЕЖЕНИЯ)], { type: 'audio/wav' }), 'kusok.wav');
   for (const [имя, значение] of поляСлежения(запрос.сура, запрос.якорь, запрос.доАята, запрос.окончательный, запрос.поиск)) форма.append(имя, значение);
 
   const управление = new AbortController();

@@ -18,7 +18,7 @@
  *   эталонЗадания(читать) → { эталон, текстПоказа } — из поля «читать» задания (учебный или Коран).
  *
  * Сервис: POST /api/speech/v1/proverka — ОТНОСИТЕЛЬНЫЙ адрес, только свой домен (CSP connect-src 'self');
- *   multipart: audio (WAV 16 кГц моно PCM16, speech/wav.web.ts), text | sura+aya(+uthmani_from, uthmani_words), kinds
+ *   multipart: audio (Ogg Opus 32 кбит/с — speech/opus.ts; без WebCodecs — WAV 16 кГц моно PCM16, speech/wav.web.ts), text | sura+aya(+uthmani_from, uthmani_words), kinds
  *   — поля собирает speech/fields.ts (поляЭталона; чистая функция, тест в node).
  *   Таймаут 20 с. 503 — сервис занят; 413 — запись велика; 400 — запись или эталон не разобраны.
  *
@@ -32,6 +32,7 @@ import { разобратьОтвет, type ИтогПроверки } from './a
 import { диапазонОтвета, поляЭталона, текстДляСервиса, type ЭталонПроверки } from './fields';
 import { проверкаГолосомВключена } from './flag';
 import { отметитьДействие } from '../stats/actions';
+import { сжатьВOpus } from './opus';
 import { вWav16кГц } from './wav';
 
 export type { ЭталонПроверки } from './fields';
@@ -40,6 +41,8 @@ export { текстДляСервиса };
 export const АДРЕС_ПРОВЕРКИ = '/api/speech/v1/proverka';
 export const ТАЙМАУТ_ПРОВЕРКИ_МС = 20_000;
 export const МАКС_СЕК_ПРОВЕРКИ = 20;
+export const БИТРЕЙТ_ПРОВЕРКИ = 32_000;
+const ЧАСТОТА_ПРОВЕРКИ_ЗВУКА = 16_000; // = ЧАСТОТА_ПРОВЕРКИ (speech/wavEncode.ts), вывод вWav16кГц
 
 export function эталонЗадания(читать: { учебный: string } | { коран: ФрагментКорана }): { эталон: ЭталонПроверки; текстПоказа: string } {
   if ('коран' in читать) {
@@ -69,18 +72,22 @@ export async function проверитьЧтение(
   const { сигнал } = опции;
   const текстПоказа = опции.текстПоказа !== undefined ? опции.текстПоказа : 'текст' in эталон ? эталон.текст : null;
 
-  let wav: Blob;
+  let звук: Blob;
+  let имяФайла = 'zapis.wav';
   try {
     const готовый = await вWav16кГц(запись);
     if (готовый.длительностьСек > МАКС_СЕК_ПРОВЕРКИ) return { вид: 'плохой-звук', причина: 'длинно' };
-    wav = готовый.wav;
+    // Владелец 04.12.2026: «сжимать перед отправкой» — Opus 32 кбит/с (фонемы как у WAV); не умеет браузер — WAV.
+    const сжатый = await сжатьВOpus(готовый.отсчёты, ЧАСТОТА_ПРОВЕРКИ_ЗВУКА, БИТРЕЙТ_ПРОВЕРКИ);
+    звук = сжатый ?? готовый.wav;
+    if (сжатый) имяФайла = 'zapis.ogg';
   } catch {
     return { вид: 'ошибка', ошибка: 'запись' };
   }
   if (сигнал?.aborted) return { вид: 'ошибка', ошибка: 'отменено' };
 
   const форма = new FormData();
-  форма.append('audio', wav, 'zapis.wav');
+  форма.append('audio', звук, имяФайла);
   for (const [имя, значение] of поляЭталона(эталон, виды)) форма.append(имя, значение);
 
   const управление = new AbortController();

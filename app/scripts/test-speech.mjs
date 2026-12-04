@@ -18,6 +18,9 @@
  *                         остановка → следующая часть с возвратом на слово; 1:1, 2:282, 9:1, ۞ и ۩.
  *   speech/sledCore.ts — слежение Whisper (03.12.2026): нарезка непрерывной записи (паузы, 12 с, промежуточные 1,5 с,
  *     тишину не шлём), понижение частоты 48 → 16 кГц, поля и разбор ответа /v1/sled (только номера);
+ *   speech/oggOpus.ts — сжатие перед отправкой (владелец 04.12.2026): упаковка Opus в Ogg — CRC страниц, гранулы,
+ *     обрезка добивки по последней грануле; образец scripts/fixtures/opus-ton.ogg (тон, кодер Chromium) пересобирается
+ *     байт в байт (тот же образец читает сервер: speech/tests/test_speech.py);
  * Модули — TypeScript без импортов (кроме `import type`): node ≥ 22.18 снимает типы сам
  * (на 22.6–22.17 — запуск с --experimental-strip-types).
  */
@@ -40,6 +43,7 @@ const { частиДляЗаписи, эталонЧасти, оценкаСек
 const { разборАята, словаАята, частиПоОстановкам } = await import('../src/quran/text.ts');
 const { МАНИФЕСТ_КОРАНА } = await import('../src/quran/manifest.generated.ts');
 const { Нарезка, понижатель, поляСлежения, разобратьОтветСлежения } = await import('../src/speech/sledCore.ts');
+const { собратьOggOpus, crcOgg, длительностьПакета48, заголовокOpus, предпропускИз } = await import('../src/speech/oggOpus.ts');
 
 let проверок = 0;
 function тест(имя, ф) {
@@ -618,6 +622,65 @@ function прогнать(н, куски, занято = false) {
   assert.deepEqual(разобратьОтветСлежения({ статус: 'плохой_звук', причина: 'перегруз' }), { вид: 'плохой-звук' });
   for (const плохо of [null, 'x', { статус: 'ок', слова: [['a', 1]] }, { статус: 'ок', слова: [[0, 1]] }, { статус: 'ок', слова: [], позиция: { аят: 'x' } }])
     assert.deepEqual(разобратьОтветСлежения(плохо), { вид: 'ошибка', ошибка: 'недоступно' });
+});
+
+console.log('speech/oggOpus (сжатие перед отправкой)');
+function страницыOgg(б) {
+  const стр = [];
+  for (let м = 0; м < б.length; ) {
+    assert.equal(String.fromCharCode(...б.subarray(м, м + 4)), 'OggS');
+    const n = б[м + 26];
+    const сегм = Array.from(б.subarray(м + 27, м + 27 + n));
+    const длина = 27 + n + сегм.reduce((а, с) => а + с, 0);
+    const д = new DataView(б.buffer, б.byteOffset + м, длина);
+    const пакеты = [];
+    let т = м + 27 + n, нач = т;
+    for (const с of сегм) { т += с; if (с < 255) { пакеты.push(б.slice(нач, т)); нач = т; } }
+    стр.push({ флаги: б[м + 5], гранула: д.getUint32(6, true) + д.getUint32(10, true) * 2 ** 32, серия: д.getUint32(14, true), номер: д.getUint32(18, true), crc: д.getUint32(22, true), байты: б.slice(м, м + длина), пакеты });
+    м += длина;
+  }
+  return стр;
+}
+тест('Ogg Opus: образец кодера Chromium — CRC страниц и пересборка байт в байт', () => {
+  const образец = new Uint8Array(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'opus-ton.ogg')));
+  const стр = страницыOgg(образец);
+  for (const с of стр) {
+    const копия = с.байты.slice();
+    копия.fill(0, 22, 26);
+    assert.equal(crcOgg(копия), с.crc, `CRC страницы ${с.номер}`);
+  }
+  assert.equal(стр[0].флаги, 0x02);
+  assert.equal(стр.at(-1).флаги, 0x04);
+  const заголовок = стр[0].пакеты[0];
+  assert.equal(предпропускИз(заголовок) > 0, true);
+  const пакеты = стр.slice(2).flatMap((с) => с.пакеты);
+  const отсчётов = 24000; // 1,5 с при 16 кГц
+  assert.equal(стр.at(-1).гранула, предпропускИз(заголовок) + отсчётов * 3, 'конец = предпропуск + отсчёты × 48/16');
+  const снова = собратьOggOpus({ пакеты, частотаВхода: 16000, отсчётов, заголовок, серия: стр[0].серия });
+  assert.deepEqual(Array.from(снова), Array.from(образец));
+});
+тест('Ogg Opus: свой OpusHead, длительности по TOC, большие пакеты и много страниц', () => {
+  const з = заголовокOpus(16000, 312);
+  assert.equal(з.length, 19);
+  assert.equal(String.fromCharCode(...з.subarray(0, 8)), 'OpusHead');
+  assert.equal(предпропускИз(з), 312);
+  assert.equal(new DataView(з.buffer).getUint32(12, true), 16000);
+  assert.equal(предпропускИз(new Uint8Array(5)), null);
+  assert.equal(длительностьПакета48(Uint8Array.of(0b01001000)), 960); // SILK WB 20 мс, код 0 (конфиг 9)
+  assert.equal(длительностьПакета48(Uint8Array.of((9 << 3) | 1, 0)), 1920); // два кадра
+  assert.equal(длительностьПакета48(Uint8Array.of((31 << 3) | 3, 3)), 2880); // CELT 20 мс × 3
+  assert.equal(длительностьПакета48(new Uint8Array(0)), 0);
+  // 300 пакетов по 20 мс (6 с) + один пакет 600 байт (сегменты 255+255+90)
+  const пакеты = Array.from({ length: 300 }, (_, i) => Uint8Array.of(9 << 3, i & 0xff, 7));
+  пакеты.splice(10, 0, Uint8Array.from({ length: 600 }, (_, i) => (i === 0 ? 9 << 3 : i & 0xff)));
+  const б = собратьOggOpus({ пакеты, частотаВхода: 16000, отсчётов: 16000 * 6 });
+  const стр = страницыOgg(б);
+  assert.equal(стр.length > 4, true);
+  стр.forEach((с, i) => assert.equal(с.номер, i));
+  assert.deepEqual(стр.slice(2).flatMap((с) => с.пакеты).map((п) => п.length), пакеты.map((п) => п.length));
+  for (let i = 3; i < стр.length; i += 1) assert.equal(стр[i].гранула >= стр[i - 1].гранула, true);
+  assert.equal(стр.at(-1).гранула, 312 + 16000 * 6 * 3); // 301 × 960 > конца → обрезано
+  for (const с of стр) { const к = с.байты.slice(); к.fill(0, 22, 26); assert.equal(crcOgg(к), с.crc); }
 });
 
 console.log(`\nOK: тест проверки голосом — ${проверок} проверок`);

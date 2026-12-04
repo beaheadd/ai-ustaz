@@ -2116,6 +2116,14 @@
    "панель.скрыт": "Əzbərdən oxuyun — dinləyirəm",
    "панель.аят": "Ayə {аят}",
    "панель.запись": "Yazılır"
+  },
+  "screens/quran/WordMenu": {
+   "заголовок": "Söz {слово} · ayə {сура}:{аят}",
+   "кари": "Qari buradan oxusun",
+   "сНачала": "Bu qarinin söz vaxtları yoxdur — ayənin əvvəlindən başlayır.",
+   "я": "Buradan mən oxuyuram",
+   "яПодсказка": "Mikrofon bu sözdən dinləyir",
+   "закрыть": "Bağla"
   }
  },
  "таблицы": {

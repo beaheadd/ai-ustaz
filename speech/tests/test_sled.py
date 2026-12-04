@@ -265,3 +265,16 @@ def test_api_поиск_места():
         о = п(search='1')
         assert о['слова'] == [[110, 8], [110, 9], [110, 10], [110, 11], [110, 12]]
         assert о['позиция'] == {'аят': 110, 'слово': 13}
+
+
+def test_api_слежение_ogg_opus():
+    """Сжатый кусок (Ogg Opus) принимается так же, как WAV."""
+    import os
+    байты = open(os.path.join(os.path.dirname(__file__), 'data', 'opus-ton.ogg'), 'rb').read()
+    окно, _ = sled.окно(1, 1, 1)
+    with клиент_с(Слух([w.текст for w in окно[:3]])) as к:
+        о = к.post('/v1/sled', files={'audio': ('kusok.ogg', байты, 'audio/ogg')},
+                   data={'sura': '1', 'aya': '1', 'word': '1', 'final': '1'})
+        assert о.status_code == 200, о.text
+        assert о.json()['статус'] == 'ок'
+        assert о.json()['длительность_сек'] == 1.5

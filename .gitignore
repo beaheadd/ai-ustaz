@@ -53,6 +53,9 @@ recordings/
 !content/sounds/adhan*.wav
 !content/sounds/adhan*.ogg
 !content/sounds/takbir.caf
+# Исключение: синтетический тон 1,5 с (не голос) — образец Ogg Opus для тестов сжатия перед отправкой (04.12.2026).
+!app/scripts/fixtures/opus-ton.ogg
+!speech/tests/data/opus-ton.ogg
 !content/sounds/takbir.wav
 !content/sounds/takbir.ogg
 
