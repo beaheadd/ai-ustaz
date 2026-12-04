@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       steps:
-        description: 'Шаги через запятую: texts,categories,rights,age,price,countries,review,screenshots,build'
+        description: 'Шаги через запятую: texts,categories,rights,age,price,countries,review,screenshots,build,submit (submit — отправить на проверку)'
         type: string
         default: 'texts,categories,rights,age,price,countries,review,screenshots'
       version:

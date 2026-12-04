@@ -85,8 +85,10 @@ def исправить(тип, ид, атрибуты):
 
 
 def создать(тип, атрибуты, связи):
-    return api('POST', f'/v1/{тип}', {'data': {'type': тип, 'attributes': атрибуты, 'relationships': {
-        имя: {'data': {'type': т, 'id': и}} for имя, (т, и) in связи.items()}}})['data']
+    данные = {'type': тип, 'relationships': {имя: {'data': {'type': т, 'id': и}} for имя, (т, и) in связи.items()}}
+    if атрибуты:
+        данные['attributes'] = атрибуты
+    return api('POST', f'/v1/{тип}', {'data': данные})['data']
 
 
 # ── контекст: приложение, информация о приложении, версия ────────────────────────────────────────────
@@ -110,6 +112,8 @@ def версия(ид_прил, строка_версии):
     версии = все(f'/v1/apps/{ид_прил}/appStoreVersions', {'filter[platform]': 'IOS'})
     редактируемые = [в for в in версии if в['attributes'].get('appStoreState') in (
         'PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY')]
+    for в in версии:  # для сводки: что сейчас в App Store Connect
+        print(f"  версия {в['attributes']['versionString']}: {в['attributes'].get('appStoreState')}")
     if редактируемые:
         в = редактируемые[0]
         if строка_версии and в['attributes']['versionString'] != строка_версии:
@@ -117,6 +121,10 @@ def версия(ид_прил, строка_версии):
             в = исправить('appStoreVersions', в['id'], {'versionString': строка_версии})['data']
             print(f'  версия в App Store → {строка_версии}')
         return в
+    занята = [в for в in версии if в['attributes']['versionString'] == строка_версии]
+    if занята:
+        raise SystemExit(f"Версия {строка_версии} уже {занята[0]['attributes'].get('appStoreState')} — новую сборку "
+                         f"выпускать под следующим номером (version=…)")
     return создать('appStoreVersions', {'platform': 'IOS', 'versionString': строка_версии or '1.0.0'},
                    {'app': ('apps', ид_прил)})
 
@@ -333,9 +341,31 @@ def шаг_сборка(кт):
     print(f"  к версии привязана сборка {сборка['attributes']['version']}")
 
 
+def шаг_отправка(кт):
+    """Отправить версию на проверку App Review (владелец 04.12.2026: «Выкладывай на iPhone новую версию» — раньше
+    это была кнопка «Добавить для проверки» в App Store Connect). Без привязанной сборки не отправляем."""
+    вид = кт['версия']['id']
+    сборка = api('GET', f'/v1/appStoreVersions/{вид}/build')['data']
+    if not сборка:
+        raise RuntimeError('к версии не привязана сборка — сначала шаг build')
+    открытые = api('GET', '/v1/reviewSubmissions', параметры={
+        'filter[app]': кт['прил']['id'], 'filter[platform]': 'IOS', 'filter[state]': 'READY_FOR_REVIEW'})['data']
+    if открытые:
+        отправка = открытые[0]
+    else:
+        отправка = создать('reviewSubmissions', {'platform': 'IOS'}, {'app': ('apps', кт['прил']['id'])})
+    элементы = все(f"/v1/reviewSubmissions/{отправка['id']}/items")
+    if not элементы:
+        создать('reviewSubmissionItems', {}, {'reviewSubmission': ('reviewSubmissions', отправка['id']),
+                                              'appStoreVersion': ('appStoreVersions', вид)})
+    исправить('reviewSubmissions', отправка['id'], {'submitted': True})
+    print(f"  версия {кт['версия']['attributes']['versionString']} (сборка {сборка['attributes']['version']}) "
+          f"отправлена на проверку App Review")
+
+
 ШАГИ = {'texts': шаг_тексты, 'categories': шаг_категории, 'rights': шаг_права, 'age': шаг_возраст,
         'price': шаг_цена, 'countries': шаг_страны, 'review': шаг_проверка, 'screenshots': шаг_скриншоты,
-        'build': шаг_сборка}
+        'build': шаг_сборка, 'submit': шаг_отправка}
 
 
 def main():
