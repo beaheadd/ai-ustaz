@@ -674,13 +674,31 @@
               "en": "Between the Yemeni Corner and the Black Stone: “Rabbana atina…”."
             },
             {
-              "kk": "Қалған уақытта — кез келген зікір, өз тіліңізде дұға, Құран.",
-              "ru": "В остальное время — любой зикр, дуа на своём языке, Коран.",
-              "uz": "Qolgan vaqtda — istalgan zikr, oʻz tilingizda duo, Qurʼon.",
-              "en": "The rest of the time — any dhikr, dua in your own language, Quran."
+              "kk": "Қалған уақытта — кез келген зікір, өз тіліңізде дұға, Құран (төменде — таңдауға дұғалар).",
+              "ru": "В остальное время — любой зикр, дуа на своём языке, Коран (ниже — дуа на выбор).",
+              "uz": "Qolgan vaqtda — istalgan zikr, oʻz tilingizda duo, Qurʼon (quyida — tanlash uchun duolar).",
+              "en": "The rest of the time — any dhikr, dua in your own language, Quran (duas to choose from below)."
             }
           ],
           "дуа": ["rabbana-atina"]
+        },
+        {
+          "заголовок": {"kk": "Айналымдарда не оқылады", "ru": "Что читать в кругах", "uz": "Aylanishlarda nima oʻqiladi", "en": "What to recite in the circuits"},
+          "пункты": [
+            {
+              "kk": "Әр айналымға арналған міндетті дұға жоқ: кез келген зікір, Құран және өз тіліңіздегі дұға оқыла береді.",
+              "ru": "Обязательного дуа для каждого круга нет: можно читать любой зикр, Коран и дуа на своём языке.",
+              "uz": "Har aylanish uchun majburiy duo yoʻq: istalgan zikr, Qurʼon va oʻz tilingizdagi duo oʻqilaveradi.",
+              "en": "There is no required dua for each circuit: you may recite any dhikr, Quran and dua in your own language."
+            },
+            {
+              "kk": "Төменде — кітаптағы таңдаулы дұғалар (61–84-беттер), қалағаныңызды таңдаңыз; бәрін оқу міндетті емес.",
+              "ru": "Ниже — избранные дуа из книги (с. 61–84) на выбор; читать все не обязательно.",
+              "uz": "Quyida — kitobdagi tanlangan duolar (61–84-betlar), xohlaganingizni tanlang; hammasini oʻqish shart emas.",
+              "en": "Below are selected duas from the book (pp. 61–84) to choose from; you do not have to recite them all."
+            }
+          ],
+          "дуа": ["arba-kalimat", "sayyid-istighfar", "afiya", "afini", "hamm", "munkarat", "aslih-ismah", "sihha", "tubarik", "thabat", "fawatih", "mujibat", "salawat-end"]
         },
         {
           "заголовок": {"kk": "Тек ерлерге", "ru": "Только мужчинам", "uz": "Faqat erkaklarga", "en": "Men only"},

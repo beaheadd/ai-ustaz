@@ -1,3 +1,3 @@
 // Создано tools/umra/build_umra.py — не править руками.
 // Умра и хадж (владелец 29.11 и 01–02.12.2026): шаги — черновик для устаза; арабский — дословно из «Хисн аль-муслим», HadeethEnc, Tanzil и книги «Қажылық анықтамалығы» (набор по странице), текст — fetch umra/.
-export const МАНИФЕСТ_УМРЫ = { файл: 'umra/umra.9a0b900e93d5888f8abc.json', sha256: '9a0b900e93d5888f8abcdb6ebe8e9fd8f0b386f9e64e2f2a4c3267b631755c2e', шагов: 6, хадж: 12, медина: 4, дуа: 31 } as const;
+export const МАНИФЕСТ_УМРЫ = { файл: 'umra/umra.8f9ddfcda49b935869dc.json', sha256: '8f9ddfcda49b935869dc73bf1dfc428fe190924e9cfe44bcb3db18d48bb02c99', шагов: 6, хадж: 12, медина: 4, дуа: 31 } as const;
